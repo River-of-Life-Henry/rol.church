@@ -1,12 +1,12 @@
 {
-  "video_id": "b57d18c2e8c489adf4e56f467664baf4",
-  "title": "Sunday Service",
-  "created": "2026-08-16T14:54:03.200403Z",
-  "duration": 9081.53,
-  "thumbnail": "https://customer-ysn6m98an1n31qj6.cloudflarestream.com/b57d18c2e8c489adf4e56f467664baf4/thumbnails/thumbnail.jpg",
+  "video_id": "33acecabc6887b5824dceda4dfc86bcf",
+  "title": "8/23/2026: Wednesday Template Copy - Special Events",
+  "created": "2026-08-23T14:54:03.019737Z",
+  "duration": 8207.13,
+  "thumbnail": "https://customer-ysn6m98an1n31qj6.cloudflarestream.com/33acecabc6887b5824dceda4dfc86bcf/thumbnails/thumbnail.jpg",
   "poster_url": null,
   "series_title": null,
-  "plan_title": null,
-  "service_type": null,
-  "updated_at": "2026-08-18T17:13:20Z"
+  "plan_title": "Wednesday Template Copy",
+  "service_type": "Special Events",
+  "updated_at": "2026-08-23T17:11:47Z"
 }
