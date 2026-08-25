@@ -1,10 +1,12 @@
 name: Daily Website Sync
 
 on:
-  schedule:
-    # Run every 6 hours (4 times daily)
-    # 0:00, 6:00, 12:00, 18:00 UTC = roughly 6 PM, 12 AM, 6 AM, 12 PM Chicago time
-    - cron: '0 */6 * * *'
+# DISABLED: automatic triggers are commented out to stop scheduled/push runs.
+# Re-enable by uncommenting the block below. Manual runs via workflow_dispatch still work.
+#  schedule:
+#    # Run every 6 hours (4 times daily)
+#    # 0:00, 6:00, 12:00, 18:00 UTC = roughly 6 PM, 12 AM, 6 AM, 12 PM Chicago time
+#    - cron: '0 */6 * * *'
   workflow_dispatch: # Allow manual trigger or webhook trigger
     inputs:
       triggered_by:
