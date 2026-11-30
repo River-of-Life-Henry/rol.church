@@ -2,7 +2,11 @@
 
 The official website for **River of Life Church**, an Apostolic Pentecostal church in Henry, IL. Built with [Astro](https://astro.build).
 
-**Live site:** [rol.church](https://rol.church)
+**Live site:** [rol.church](https://rol.church) — currently a 301 redirect to
+[rolhenry.churchcenter.com](https://rolhenry.churchcenter.com) (Planning Center Church Center),
+served by AWS CloudFront + a CloudFront Function. See [`infra/CLAUDE.md`](infra/CLAUDE.md) for
+how it works, how to change the redirect, and the certificate-renewal gotcha. The Astro site
+documented below is legacy and still builds to `dev.rol.church` (GitHub Pages).
 
 ## Quick Start
 

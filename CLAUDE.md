@@ -1,5 +1,11 @@
 # River of Life Church Website - AI Context
 
+> **⚠️ Current status (Nov 2026):** `rol.church` and `www.rol.church` now **301-redirect to
+> Planning Center Church Center (https://rolhenry.churchcenter.com)** via AWS CloudFront.
+> The Astro site below is legacy (GitHub Actions are disabled; `dev.rol.church` still serves
+> the last build). See **[`infra/CLAUDE.md`](infra/CLAUDE.md)** for the redirect setup,
+> the Nov 2026 expired-certificate incident (ACM `CAA_ERROR`), and operating instructions.
+
 This is the official website for **River of Life Church**, an Apostolic Pentecostal church in Henry, IL.
 
 **Live URL:** https://rol.church
