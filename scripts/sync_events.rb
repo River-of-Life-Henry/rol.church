@@ -71,6 +71,38 @@ def to_chicago_time(iso_string)
   chicago_time.strftime("%Y-%m-%dT%H:%M:%S%:z")
 end
 
+# Decide which Planning Center calendars feed the website.
+# Override with PCO_EVENT_CALENDAR_IDS="714,954" if the name-based pick is wrong.
+def select_church_calendars(api, calendar_ids)
+  if ENV["PCO_EVENT_CALENDAR_IDS"].to_s.strip != ""
+    ids = ENV["PCO_EVENT_CALENDAR_IDS"].split(",").map(&:strip)
+    puts "INFO: Using calendars from PCO_EVENT_CALENDAR_IDS: #{ids.join(', ')}"
+    return ids
+  end
+  return ["default"] if calendar_ids.include?("default")
+
+  names = {}
+  calendar_ids.compact.each do |id|
+    begin
+      cal = api.calendar.v2.calendars[id].get
+      names[id] = cal.dig("data", "attributes", "name")
+    rescue => e
+      names[id] = nil
+      puts "WARNING: Could not look up calendar #{id}: #{e.message}"
+    end
+  end
+  puts "INFO: Calendars with upcoming events: #{names.map { |id, n| "#{id}=#{n.inspect}" }.join(', ')}"
+
+  main = names.select { |_, n| n.to_s =~ /river of life|\Arol\b|main|church/i }.keys
+  if main.any?
+    puts "INFO: Using church calendar(s): #{main.join(', ')}"
+    main
+  else
+    puts "WARNING: No calendar named like the church; using all Church Center-visible calendars"
+    calendar_ids
+  end
+end
+
 def sync_events
   puts "INFO: Starting events sync from Planning Center Calendar"
 
@@ -88,7 +120,8 @@ def sync_events
     # Include event data so we can filter by calendar
     all_instances = []
     included_events = {}
-    skipped_calendars = Hash.new(0)
+    calendar_counts = Hash.new(0)
+    candidates = []
     offset = 0
     loop do
       begin
@@ -124,24 +157,27 @@ def sync_events
           event_id = instance.dig("relationships", "event", "data", "id")
           event_data = included_events[event_id]
           calendar_id = event_data&.dig("relationships", "calendar", "data", "id")
-          unless calendar_id == "default"
-            skipped_calendars[calendar_id.inspect] += 1
-            next
-          end
-
-          all_instances << instance
+          calendar_counts[calendar_id] += 1
+          candidates << [calendar_id, instance]
         end
 
         offset += 100
         break unless response.dig("links", "next")
-        break if all_instances.length >= 100 # Limit
+        break if candidates.length >= 300 # Limit
       rescue => e
         errors << "Fetching instances page #{offset}: #{e.message}"
         break
       end
     end
 
-    puts "WARNING: Skipped instances from non-default calendars: #{skipped_calendars}" if skipped_calendars.any?
+    # Planning Center used to put the main church calendar under the id "default";
+    # since mid-2026 calendars have numeric ids. Keep the main "River of Life"
+    # calendar, resolved by name, falling back to every Church Center-visible calendar.
+    keep_calendars = select_church_calendars(api, calendar_counts.keys)
+    candidates.each do |calendar_id, instance|
+      all_instances << instance if keep_calendars.include?(calendar_id)
+    end
+    all_instances = all_instances.first(100)
     puts "INFO: Found #{all_instances.length} event instances, fetching details in parallel..."
 
     # Step 2: Get unique event IDs to fetch (avoid duplicate API calls)
