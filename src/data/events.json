@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02T18:20:00-06:00",
+  "updated_at": "2026-12-02T19:42:33-06:00",
   "events": [
     {
       "id": "244078349",
@@ -248,6 +248,21 @@
       "endsAt": "2027-02-05T23:59:59-06:00",
       "location": "",
       "allDay": true,
+      "tags": [],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "206976720",
+      "name": "Growth Groups",
+      "slug": "growth-groups",
+      "description": "",
+      "summary": null,
+      "startsAt": "2027-02-24T19:00:00-06:00",
+      "endsAt": "2027-02-24T20:00:00-06:00",
+      "location": "",
+      "allDay": false,
       "tags": [],
       "featured": false,
       "imageUrl": null,
