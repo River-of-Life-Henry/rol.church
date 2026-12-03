@@ -221,6 +221,7 @@ ruby sync_facebook_photos.rb  # Photos from Facebook (smile detection)
 | `/about/contact` | Contact information |
 | `/directions` | Location and directions |
 | `/give` | Online giving |
+| `/chillicothe` | Chillicothe campus: the building, timeline, and the "100 seats, 100 givers" $25/week ask. Update `SEATS_SPONSORED` at the top of `src/pages/chillicothe.astro` as givers sign up. |
 | `/next-steps` | "Start here" hub: visit → connect → foundations → baptism → groups → serve |
 | `/next-steps/visit` | Plan your visit (what to expect, kids, FAQ structured data) |
 | `/connect` | Digital connect card for service QR codes: I'm new, prayer, next step, question (existing Church Center forms) |

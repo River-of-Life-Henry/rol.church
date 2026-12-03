@@ -68,6 +68,7 @@ try {
         </ul>
       </li>
       <li><a href="/events">Events</a></li>
+      <li><a href="/chillicothe">Chillicothe</a></li>
       <li class="has-dropdown">
         <a href="/about">About</a>
         <ul class="dropdown">
@@ -145,11 +146,11 @@ try {
   const alwaysScrolled = header?.classList.contains('scrolled');
 
   function handleScroll() {
-    if (alwaysScrolled || window.scrollY > scrollThreshold) {
-      header?.classList.add('scrolled');
-    } else {
-      header?.classList.remove('scrolled');
-    }
+    const pastTop = window.scrollY > scrollThreshold;
+    // Background style: some pages start "scrolled" (dark header) even at the top
+    header?.classList.toggle('scrolled', alwaysScrolled || pastTop);
+    // Logo swap: full logo at the top of every page, round icon once you scroll down
+    header?.classList.toggle('compact', pastTop);
   }
 
   window.addEventListener('scroll', handleScroll, { passive: true });
@@ -221,6 +222,27 @@ try {
 
   header .logo-icon {
     display: none;
+  }
+
+  /* Scrolled down: swap the full wordmark for the round icon (all screen sizes) */
+  header.compact .logo-full {
+    display: none;
+  }
+
+  header.compact .logo-icon {
+    display: block;
+    height: 40px;
+    width: 40px;
+    animation: logo-icon-in 0.3s ease;
+  }
+
+  @keyframes logo-icon-in {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    header.compact .logo-icon { animation: none; }
   }
 
   /* Hamburger Menu */
@@ -383,6 +405,11 @@ try {
 
     header.scrolled .logo-img {
       height: 36px;
+    }
+
+    header.compact .logo-icon {
+      height: 36px;
+      width: 36px;
     }
 
     .hamburger {
