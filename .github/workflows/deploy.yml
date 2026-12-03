@@ -1,13 +1,11 @@
 name: Deploy to GitHub Pages
 
 on:
-# DISABLED: automatic triggers are commented out to stop scheduled/push runs.
-# Re-enable by uncommenting the block below. Manual runs via workflow_dispatch still work.
-#  push:
-#    branches: [main]
-#    paths-ignore:
-#      - 'webhooks/**'
-#      - '.github/workflows/deploy-webhooks.yml'
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'webhooks/**'
+      - '.github/workflows/deploy-webhooks.yml'
   workflow_dispatch:
 
 permissions:

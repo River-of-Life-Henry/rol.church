@@ -1,15 +1,13 @@
 name: Sync Cloudflare Video (Post-Service)
 
 on:
-# DISABLED: automatic triggers are commented out to stop scheduled/push runs.
-# Re-enable by uncommenting the block below. Manual runs via workflow_dispatch still work.
-#  schedule:
-#    # Run at 1:00 PM Chicago time on Sundays (after 11am-12:30pm service)
-#    # 1 PM CDT = 6 PM UTC, 1 PM CST = 7 PM UTC
-#    # Using 6 PM UTC to cover summer time
-#    - cron: '0 18 * * 0'
-#    # Also run at 2:00 PM Chicago time as backup
-#    - cron: '0 19 * * 0'
+  schedule:
+    # Run at 1:00 PM Chicago time on Sundays (after 11am-12:30pm service)
+    # 1 PM CDT = 6 PM UTC, 1 PM CST = 7 PM UTC
+    # Using 6 PM UTC to cover summer time
+    - cron: '0 18 * * 0'
+    # Also run at 2:00 PM Chicago time as backup
+    - cron: '0 19 * * 0'
   workflow_dispatch: # Allow manual trigger
 
 permissions:

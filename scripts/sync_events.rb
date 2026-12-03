@@ -88,6 +88,7 @@ def sync_events
     # Include event data so we can filter by calendar
     all_instances = []
     included_events = {}
+    skipped_calendars = Hash.new(0)
     offset = 0
     loop do
       begin
@@ -100,6 +101,7 @@ def sync_events
         )
 
         instances = response["data"] || []
+        puts "INFO: Page at offset #{offset}: #{instances.length} instances from API" if offset.zero? || instances.empty?
         break if instances.empty?
 
         # Build a lookup of included events by ID
@@ -122,7 +124,10 @@ def sync_events
           event_id = instance.dig("relationships", "event", "data", "id")
           event_data = included_events[event_id]
           calendar_id = event_data&.dig("relationships", "calendar", "data", "id")
-          next unless calendar_id == "default"
+          unless calendar_id == "default"
+            skipped_calendars[calendar_id.inspect] += 1
+            next
+          end
 
           all_instances << instance
         end
@@ -136,6 +141,7 @@ def sync_events
       end
     end
 
+    puts "WARNING: Skipped instances from non-default calendars: #{skipped_calendars}" if skipped_calendars.any?
     puts "INFO: Found #{all_instances.length} event instances, fetching details in parallel..."
 
     # Step 2: Get unique event IDs to fetch (avoid duplicate API calls)

@@ -221,6 +221,14 @@ class ReviewSync
 
     data = JSON.parse(response.body)
 
+    if data["status"] == "REQUEST_DENIED"
+      # Account/config problem (e.g. billing disabled on the Google Cloud project).
+      # Existing Google reviews in reviews.json are kept, so report it as an alert
+      # rather than failing the whole sync.
+      puts "ALERT: Google reviews not refreshed - Places API REQUEST_DENIED: #{data['error_message']}"
+      return
+    end
+
     if data["status"] != "OK"
       puts "ERROR: Google Places API: #{data['status']} - #{data['error_message']}"
       @errors << "Google Places API: #{data['status']}"
