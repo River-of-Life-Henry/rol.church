@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02T19:42:26-06:00",
+  "updated_at": "2026-12-02T19:51:59-06:00",
   "summary": {
     "google": {
       "rating": 4.4,
@@ -8,10 +8,30 @@
     },
     "facebook": {
       "recommendation_percent": 100,
-      "reviews_url": "https://www.facebook.com/rolhenry/reviews"
+      "reviews_url": "https://www.facebook.com/rolhenry"
     }
   },
   "reviews": [
+    {
+      "id": "google_manual_lauradevore",
+      "source": "google",
+      "author": {
+        "name": "Laura Devore",
+        "profile_url": "https://www.google.com/maps/contrib/111934209553067848529/reviews",
+        "photo_url": "https://lh3.googleusercontent.com/a/ACg8ocKdU_ejGXlINAMfgLoEjzFVfkAxE78H2tbEyIxC8XMnL1dYQ1s=s128-p-rp-mo-ba12-br100",
+        "is_local_guide": true,
+        "review_count": null,
+        "photo_count": null
+      },
+      "rating": 5,
+      "text": "You walk in and immediately feel the presence... Yeah I'm talking something special in there.  Friendly, warm, welcoming!  The preaching is off the hook excellent!  The music.. it's very encouraging, soothing and exciting.  You feel like it's home on your first visit.",
+      "full_text": "You walk in and immediately feel the presence... Yeah I'm talking something special in there.  Friendly, warm, welcoming!  The preaching is off the hook excellent!  The music.. it's very encouraging, soothing and exciting.  You feel like it's home on your first visit.",
+      "date": "2026-11-11",
+      "relative_time": "3 weeks ago",
+      "review_url": null,
+      "featured": true,
+      "date_approximate": true
+    },
     {
       "id": "google_82fe57ee",
       "source": "google",
@@ -94,7 +114,7 @@
       "source": "facebook",
       "author": {
         "name": "Ashlynn Fountain",
-        "profile_url": "https://www.facebook.com/rolhenry/reviews",
+        "profile_url": "https://www.facebook.com/rolhenry",
         "photo_url": null,
         "is_local_guide": false,
         "review_count": null,
@@ -147,6 +167,85 @@
       "relative_time": null,
       "review_url": null,
       "featured": true
+    },
+    {
+      "id": "google_manual_brentmuxfeld",
+      "source": "google",
+      "author": {
+        "name": "Brent Muxfeld",
+        "profile_url": "https://www.google.com/maps/contrib/113412695975360821242/reviews",
+        "photo_url": "https://lh3.googleusercontent.com/a/ACg8ocK33bd9vQVwr30JRNYOJQHteFY902nmT73suMo6J5h4yYVxTg=s128-p-rp-mo-br100",
+        "is_local_guide": false,
+        "review_count": null,
+        "photo_count": null
+      },
+      "rating": 1,
+      "text": "They claim to be a biblical based church. The issue is they are not. What they teach is not biblical. They were very nice, but not teaching the trinity and only way to saved is by baptism and speaking in tongues. That is not biblical. There are more gifts of the spirit than just tongues. Spirit gives a message of wisdom. To others the same Spirit gives a message of knowledge. 9 To others the same Spirit gives faith. To others that one Spirit gives gifts of healing. 10 To others he gives the power to do miracles. To others he gives the ability to prophesy. To others he gives the ability to tell the spirits apart. To others he gives the ability to speak in different kinds of languages they had not known before. And to still others he gives the ability to explain what was said in those languages.",
+      "full_text": "They claim to be a biblical based church. The issue is they are not. What they teach is not biblical. They were very nice, but not teaching the trinity and only way to saved is by baptism and speaking in tongues. That is not biblical. There are more gifts of the spirit than just tongues. Spirit gives a message of wisdom. To others the same Spirit gives a message of knowledge. 9 To others the same Spirit gives faith. To others that one Spirit gives gifts of healing. 10 To others he gives the power to do miracles. To others he gives the ability to prophesy. To others he gives the ability to tell the spirits apart. To others he gives the ability to speak in different kinds of languages they had not known before. And to still others he gives the ability to explain what was said in those languages.",
+      "date": "2026-08-01",
+      "relative_time": "4 months ago",
+      "review_url": null,
+      "featured": false,
+      "date_approximate": true
+    },
+    {
+      "id": "google_61820ed9",
+      "source": "google",
+      "author": {
+        "name": "May Dellio",
+        "profile_url": "https://www.google.com/maps/contrib/110864337265715609181/reviews",
+        "photo_url": "https://lh3.googleusercontent.com/a-/ALV-UjUNLxKcJsbKoI3Jq3WmNB1D6zrJejERYbXc56xq9_ZSvCJTAhVt=s128-c0x00000000-cc-rp-mo-ba4",
+        "is_local_guide": false,
+        "review_count": null,
+        "photo_count": null
+      },
+      "rating": 1,
+      "text": "Not accepting or a loving place to be, in my experience. Plenty of other places in the area to try.",
+      "full_text": "Not accepting or a loving place to be, in my experience. Plenty of other places in the area to try.",
+      "date": "2026-01-18",
+      "relative_time": "10 months ago",
+      "review_url": null,
+      "featured": false
+    },
+    {
+      "id": "google_manual_jasminewestallrist",
+      "source": "google",
+      "author": {
+        "name": "Jasmine Westall (Rist)",
+        "profile_url": "https://www.google.com/maps/contrib/114728860727745857704/reviews",
+        "photo_url": "https://lh3.googleusercontent.com/a-/ALV-UjWx_plaUwvFPOG68b_xST-RgbYuGGEz1wiRBTORHr72bjtDe3EurQ=s128-p-rp-mo-ba12-br100",
+        "is_local_guide": true,
+        "review_count": null,
+        "photo_count": null
+      },
+      "rating": 5,
+      "text": "You feel God before you even go through the doors",
+      "full_text": "You feel God before you even go through the doors",
+      "date": "2020-12-01",
+      "relative_time": "6 years ago",
+      "review_url": null,
+      "featured": false,
+      "date_approximate": true
+    },
+    {
+      "id": "google_manual_nolamccune",
+      "source": "google",
+      "author": {
+        "name": "Nola Mccune",
+        "profile_url": "https://www.google.com/maps/contrib/100103720489629347322/reviews",
+        "photo_url": "https://lh3.googleusercontent.com/a/ACg8ocKFQAlecWSS163dgeHCt7ujz4wnB347jnWvZvTFmkyZfteSAw=s128-p-rp-mo-ba12-br100",
+        "is_local_guide": true,
+        "review_count": null,
+        "photo_count": null
+      },
+      "rating": 5,
+      "text": "Great church",
+      "full_text": "Great church",
+      "date": "2019-12-01",
+      "relative_time": "7 years ago",
+      "review_url": null,
+      "featured": false,
+      "date_approximate": true
     },
     {
       "id": "facebook_235d98fb",

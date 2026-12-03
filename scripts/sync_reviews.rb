@@ -309,7 +309,7 @@ class ReviewSync
       rating: data["overall_star_rating"],
       rating_count: data["rating_count"],
       fan_count: data["fan_count"],
-      reviews_url: "https://www.facebook.com/rolhenry/reviews"
+      reviews_url: "https://www.facebook.com/rolhenry"
     }
 
     if @facebook_data[:rating]
@@ -475,37 +475,33 @@ class ReviewSync
     # Build new reviews list
     new_reviews = []
 
-    # Add Google reviews (update existing or add new)
-    @google_reviews.each do |review|
-      existing = existing_reviews.find { |r| r["id"] == review[:id] }
-      if existing
-        # Preserve featured status from existing
-        review[:featured] = existing["featured"] || false
-      end
+    # The same review can exist from an earlier sync or a manual entry under a
+    # different id (manual entries can't reproduce the API's id hash), so match
+    # on id, or on source + author name.
+    same_review = lambda do |a, b|
+      a_id = a[:id] || a["id"]
+      b_id = b[:id] || b["id"]
+      next true if a_id && a_id == b_id
+      a_src = a[:source] || a["source"]
+      b_src = b[:source] || b["source"]
+      a_name = (a[:author] || a["author"] || {}).then { |h| h[:name] || h["name"] }.to_s.strip.downcase
+      b_name = (b[:author] || b["author"] || {}).then { |h| h[:name] || h["name"] }.to_s.strip.downcase
+      a_src == b_src && !a_name.empty? && a_name != "facebook user" && a_name == b_name
+    end
+
+    # API reviews win (fresh text/rating), keeping the existing featured flag
+    (@google_reviews + @facebook_reviews).each do |review|
+      existing = existing_reviews.find { |r| same_review.call(r, review) }
+      review[:featured] = existing["featured"] || false if existing
       new_reviews << review
     end
 
-    # Add Facebook reviews (update existing or add new)
-    @facebook_reviews.each do |review|
-      existing = existing_reviews.find { |r| r["id"] == review[:id] }
-      if existing
-        # Preserve featured status from existing
-        review[:featured] = existing["featured"] || false
-      end
-      new_reviews << review
-    end
-
-    # Keep manual reviews that aren't from API sources
+    # Keep every existing review the APIs didn't return. Google's API only
+    # returns 5 reviews and either API can fail (e.g. billing disabled), so
+    # dropping missing reviews would silently delete them from the site.
     existing_reviews.each do |review|
-      review_id = review["id"]
-      # Skip if already added from API
-      next if new_reviews.any? { |r| r[:id] == review_id }
-
-      # Keep manual reviews (not google_ or facebook_ prefixed) or featured reviews
-      is_api_review = review_id&.start_with?("google_") || review_id&.start_with?("facebook_")
-      if review["featured"] || !is_api_review
-        new_reviews << symbolize_keys(review)
-      end
+      next if new_reviews.any? { |r| same_review.call(review, r) }
+      new_reviews << symbolize_keys(review)
     end
 
     # Sort: featured first, then by date (newest first)
@@ -521,7 +517,7 @@ class ReviewSync
       google: @google_summary || existing_data&.dig("summary", "google"),
       facebook: {
         recommendation_percent: @facebook_data&.dig(:recommendation_percent) || existing_data&.dig("summary", "facebook", "recommendation_percent"),
-        reviews_url: "https://www.facebook.com/rolhenry/reviews"
+        reviews_url: "https://www.facebook.com/rolhenry"
       }
     }
 
