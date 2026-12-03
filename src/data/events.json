@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02T18:14:38-06:00",
+  "updated_at": "2026-12-02T18:20:00-06:00",
   "events": [
     {
       "id": "244078349",
@@ -34,15 +34,15 @@
       "registrationUrl": null
     },
     {
-      "id": "206372684",
+      "id": "244514913",
       "name": "Hyphen Christmas Party",
       "slug": "hyphen-christmas-party",
       "description": "",
       "summary": null,
-      "startsAt": "2026-12-12T00:00:00-06:00",
-      "endsAt": "2026-12-12T23:59:59-06:00",
-      "location": "",
-      "allDay": true,
+      "startsAt": "2026-12-12T17:00:00-06:00",
+      "endsAt": "2026-12-12T21:00:00-06:00",
+      "location": "Ummel's Residence - 306 South St, Henry, IL 61537, USA",
+      "allDay": false,
       "tags": [],
       "featured": false,
       "imageUrl": null,
@@ -100,15 +100,15 @@
       "registrationUrl": null
     },
     {
-      "id": "242467145",
+      "id": "244515031",
       "name": "Children's Christmas Party/Practice",
       "slug": "childrens-christmas-partypractice",
       "description": "",
       "summary": null,
-      "startsAt": "2026-12-19T00:00:00-06:00",
-      "endsAt": "2026-12-19T23:59:59-06:00",
-      "location": "",
-      "allDay": true,
+      "startsAt": "2026-12-19T16:00:00-06:00",
+      "endsAt": "2026-12-19T18:00:00-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
       "tags": [
         "David-Import-2026"
       ],
@@ -129,7 +129,7 @@
       "tags": [
         "David-Import-2026"
       ],
-      "featured": false,
+      "featured": true,
       "imageUrl": null,
       "registrationUrl": null
     },
