@@ -22,9 +22,6 @@ const MAP_URL = 'https://www.google.com/maps/search/?api=1&query=422+W+Truitt+Av
 const perDay = (WEEKLY / 7).toFixed(2);
 const perMonth = Math.round((WEEKLY * 52) / 12);
 const perYear = WEEKLY * 52;
-const groupWeek = WEEKLY * SEATS;
-const groupMonth = Math.round((groupWeek * 52) / 12);
-const groupYear = groupWeek * 52;
 const fmt = (n: number) => '$' + n.toLocaleString('en-US');
 
 // 10 rows × 10 seats, 5 on each side of a center aisle
@@ -219,21 +216,10 @@ const timeline = [
             <li><span>Per year</span><b>{fmt(perYear)}</b></li>
           </ul>
         </div>
-        <div class="math-times" aria-hidden="true">×&nbsp;{SEATS}</div>
-        <div class="math-card accent">
-          <h3>All 100 seats</h3>
-          <p class="big">{fmt(groupWeek)}<span>/week</span></p>
-          <ul>
-            <li><span>Per month</span><b>{fmt(groupMonth)}</b></li>
-            <li><span>Per year</span><b>{fmt(groupYear)}</b></li>
-            <li><span>Before a fall 2027 launch</span><b>≈ $100,000</b></li>
-          </ul>
-        </div>
       </div>
       <p class="uses">
         <strong>Where it goes:</strong> securing the building, repairs and restoration, utilities and insurance, and getting ready for our first Sunday.
       </p>
-      <p class="fine">The pre-launch figure assumes all 100 seats are sponsored starting this month (about 40 weeks).</p>
     </div>
   </section>
 
@@ -436,7 +422,7 @@ const timeline = [
   .math p { color: rgba(255, 255, 255, 0.85); }
   .math-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 30rem);
     gap: 1.5rem;
     align-items: center;
     margin: 2rem 0 1.5rem;
@@ -447,7 +433,6 @@ const timeline = [
     border-radius: 1rem;
     padding: 1.75rem;
   }
-  .math-card.accent { background: var(--color-teal); }
   .math-card h3 { margin: 0; font-size: 1rem; font-weight: 600; opacity: 0.9; }
   .math .big {
     color: white;
@@ -467,7 +452,6 @@ const timeline = [
     border-top: 1px solid rgba(255, 255, 255, 0.2);
   }
   .math-card b { white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .math-times { color: var(--color-gold); font-size: 2rem; font-weight: 800; white-space: nowrap; }
   .uses { max-width: 50em; }
   .uses strong { color: var(--color-gold); }
 
@@ -526,7 +510,6 @@ const timeline = [
   @media (max-width: 900px) {
     .hero-grid, .two-col, .building-grid, .ask-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
     .math-grid { grid-template-columns: minmax(0, 1fr); }
-    .math-times { text-align: center; }
   }
   @media (max-width: 600px) {
     .timeline li { grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
