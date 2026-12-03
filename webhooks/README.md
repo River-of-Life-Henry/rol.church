@@ -55,7 +55,7 @@ Example: If 5 webhooks fire while job #1 is running:
 
 1. **Node.js** (for Serverless Framework)
 2. **Serverless Framework v3+**
-3. **Ruby 3.2** (for setup/teardown scripts)
+3. **Ruby 3.4** (for setup/teardown scripts)
 4. **AWS CLI** configured with credentials
 
 ```bash

@@ -20,7 +20,7 @@ This is the official website for **River of Life Church**, an Apostolic Pentecos
 - **Deployment:** GitHub Pages via GitHub Actions
 - **Analytics:** Google Analytics 4, Microsoft Clarity, Meta Pixel
 - **Error Monitoring:** Bugsnag (client-side, sync scripts)
-- **Webhooks:** AWS Lambda (Ruby 3.2) via Serverless Framework
+- **Webhooks:** AWS Lambda (Ruby 3.4) via Serverless Framework
 - **Video:** Cloudflare Stream for service recordings
 
 ## Project Structure
@@ -308,7 +308,7 @@ Bugsnag is integrated across all components of the system.
 - `GET /health` - Health check
 
 ### Infrastructure
-- **Runtime:** Ruby 3.2
+- **Runtime:** Ruby 3.4
 - **Region:** us-east-1
 - **Memory:** 256MB
 - **Timeout:** 30s
@@ -356,7 +356,7 @@ Bugsnag is integrated across all components of the system.
 ### Ruby Lambda Deployment
 - Serverless Framework doesn't auto-bundle Ruby gems
 - Gems must be vendored or made optional with `rescue LoadError`
-- Local Ruby version may differ from Lambda (3.2.0 in Lambda)
+- Local Ruby version may differ from Lambda (ruby3.4 in Lambda; ruby3.2 was deprecated by AWS 2026-03-31)
 
 ### GitHub Actions Concurrency
 - Use `cancel-in-progress: false` when deployments shouldn't be interrupted

@@ -22,7 +22,6 @@
 require "net/http"
 require "uri"
 require "json"
-require "base64"
 
 module WebhookManager
   # Planning Center API configuration

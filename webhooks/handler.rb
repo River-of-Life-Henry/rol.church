@@ -75,8 +75,7 @@ def receive(event:, context:)
 
   # Handle base64-encoded bodies (API Gateway sometimes encodes)
   if event["isBase64Encoded"]
-    require "base64"
-    body = Base64.decode64(body)
+    body = body.unpack1("m") # Base64 decode without the base64 gem (not a default gem since Ruby 3.4)
   end
 
   # Build Lambda context for logging
