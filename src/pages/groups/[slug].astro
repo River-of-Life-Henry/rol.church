@@ -70,9 +70,13 @@ function capitalizeAmPm(text: string): string {
   return text.replace(/(\d)(am|pm)/gi, (_, num, period) => `${num} ${period.toUpperCase()}`);
 }
 
-const metaDescription = group.description
-  ? stripHtml(group.description).substring(0, 160)
-  : `Learn about the ${group.name} group at River of Life church.`;
+const groupText = group.description ? stripHtml(group.description).trim() : '';
+const groupSentence = groupText
+  ? ` ${groupText.charAt(0).toUpperCase()}${groupText.slice(1)}${/[.!?]$/.test(groupText) ? '' : '.'}`
+  : '';
+const metaDescription = groupText.length >= 80
+  ? groupText.substring(0, 160)
+  : `${group.name} at River of Life, a Pentecostal church in Henry, IL.${groupSentence || " See when and where the group meets and how to get involved."}`.substring(0, 160);
 ---
 
 <Base title={group.name} description={metaDescription}>

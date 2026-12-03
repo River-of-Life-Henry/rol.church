@@ -6,7 +6,7 @@
 > the last build). See **[`infra/CLAUDE.md`](infra/CLAUDE.md)** for the redirect setup,
 > the Nov 2026 expired-certificate incident (ACM `CAA_ERROR`), and operating instructions.
 
-This is the official website for **River of Life Church**, an Apostolic Pentecostal church in Henry, IL.
+This is the official website for **River of Life Church**, a Pentecostal church in Henry, IL.
 
 **Live URL:** https://rol.church
 **Dev URL:** https://dev.rol.church (Cloudflare Pages preview)
@@ -211,7 +211,7 @@ Requires environment variables:
 
 7. **SEO & AI Optimization:** Every site update should consider SEO and AI discoverability
    - Use semantic HTML (proper H1, H2, H3 hierarchy)
-   - Include "River of Life" and "Apostolic Pentecostal church" in key pages
+   - Include "River of Life" and "Pentecostal church" in key pages
    - Write descriptive meta descriptions
    - Use alt text for images
    - Maintain structured data (JSON-LD) in Base.astro
@@ -225,7 +225,7 @@ Requires environment variables:
 ## Church Identity
 
 - **Name:** River of Life (ROL)
-- **Denomination:** Apostolic Pentecostal
+- **Denomination:** Pentecostal (say "Pentecostal church" — never "Apostolic")
 - **Location:** 425 University Ave, Henry, IL 61537
 - **Tagline:** "Where life begins"
 - **Pastor:** Andrew & Chelsea Coffield
@@ -236,7 +236,7 @@ Requires environment variables:
 ## SEO Keywords
 Include naturally in content:
 - River of Life, ROL Henry
-- Apostolic Pentecostal church
+- Pentecostal church
 - Henry IL church
 - Pentecostal church near me
 

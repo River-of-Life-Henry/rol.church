@@ -28,14 +28,21 @@ interface Props {
   description?: string;
   image?: string;
   headerScrolled?: boolean;
+  /** Extra page-specific JSON-LD (e.g. FAQPage, BreadcrumbList) */
+  schema?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
   title = "River of Life",
-  description = "Where life begins - A loving community of Christ-followers in Henry, IL dedicated to serving people on their spiritual journey.",
+  description = "River of Life is a Pentecostal church in Henry, IL - a loving community of Christ-followers. Sunday worship at 11am, Christian Education at 10am, and Wednesday Bible Study at 7pm.",
   image = "/logo-full.jpg",
-  headerScrolled = false
+  headerScrolled = false,
+  schema
 } = Astro.props;
+
+// Per-page canonical URL (one canonical per page, never the home page for everything)
+const canonicalUrl = new URL(Astro.url.pathname, "https://rol.church").href;
+const pageSchemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 
 // Load featured event for hello bar
 let featuredEvent = null;
@@ -59,16 +66,20 @@ try {
 
 const siteUrl = "https://rol.church";
 const fullTitle = title === "River of Life"
-  ? "River of Life | Apostolic Pentecostal Church in Henry, IL"
-  : `${title} | River of Life`;
+  ? "River of Life | Pentecostal Church in Henry, IL"
+  : `${title} | River of Life, Henry IL`;
 
 // Structured data for Church
 const churchSchema = {
   "@context": "https://schema.org",
   "@type": "Church",
+  "@id": `${siteUrl}/#church`,
   "name": "River of Life",
-  "alternateName": "ROL Henry",
-  "description": description,
+  "alternateName": ["ROL Henry", "River of Life - Henry", "River of Life Church"],
+  "description": "River of Life is a Pentecostal church in Henry, Illinois. Everyone is welcome: Sunday Christian Education at 10am, Sunday worship at 11am, and Wednesday Bible Study at 7pm.",
+  "hasMap": "https://www.google.com/maps/place/?q=place_id:ChIJE3ycD3_NC4gR0ko5wg9J2nw",
+  "isAccessibleForFree": true,
+  "publicAccess": true,
   "slogan": "Where life begins",
   "url": siteUrl,
   "logo": `${siteUrl}/logo.png`,
@@ -120,7 +131,7 @@ const churchSchema = {
     <title>{fullTitle}</title>
     <meta name="title" content={fullTitle} />
     <meta name="description" content={description} />
-    <meta name="keywords" content="church, Henry IL, River of Life, Christian, worship, bible study, community, faith" />
+    <meta name="keywords" content="River of Life, ROL Henry, Pentecostal church, Pentecostal church Henry IL, church near me, Henry IL church, Marshall County church, worship, Bible study, kids ministry, youth group" />
     <meta name="author" content="River of Life" />
 
     <!-- Favicon -->
@@ -138,7 +149,7 @@ const churchSchema = {
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={siteUrl} />
+    <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={`${siteUrl}${image}`} />
@@ -147,18 +158,19 @@ const churchSchema = {
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content={siteUrl} />
+    <meta name="twitter:url" content={canonicalUrl} />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={`${siteUrl}${image}`} />
 
     <!-- Additional SEO -->
-    <link rel="canonical" href={siteUrl} />
+    <link rel="canonical" href={canonicalUrl} />
     <meta name="robots" content="index, follow" />
     <meta name="googlebot" content="index, follow" />
 
     <!-- Structured Data -->
     <script type="application/ld+json" set:html={JSON.stringify(churchSchema)} />
+    {pageSchemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
 
     <!-- Analytics (GA4, Clarity, Meta Pixel) -->
     <Analytics />

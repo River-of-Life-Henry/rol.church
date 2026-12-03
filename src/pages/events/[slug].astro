@@ -94,7 +94,11 @@ function isExternalLocation(location: string): boolean {
 
 // Use event image or fallback to a hero image
 const heroImage = event.imageUrl || '/hero/4.jpg';
-const description = event.summary || event.description?.replace(/<[^>]*>/g, '').substring(0, 160) || `Join us for ${event.name} at River of Life Church.`;
+const eventText = (event.summary || event.description?.replace(/<[^>]*>/g, '') || '').trim();
+const eventDate = new Date(event.startsAt).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+const description = eventText.length >= 80
+  ? eventText.substring(0, 160)
+  : `${eventText ? eventText + ' ' : ''}Join us for ${event.name} on ${eventDate} at River of Life, a Pentecostal church in Henry, IL.`.substring(0, 160);
 
 // Site URL for absolute paths
 const siteUrl = 'https://rol.church';

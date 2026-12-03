@@ -154,4 +154,16 @@ const transformOrigins = [
       justify-content: center;
     }
   }
+
+  /* Respect "reduce motion": show the first photo, no crossfade or zoom */
+  @media (prefers-reduced-motion: reduce) {
+    .slide,
+    .slide img {
+      animation: none;
+    }
+
+    .slide:first-child {
+      opacity: 1;
+    }
+  }
 </style>

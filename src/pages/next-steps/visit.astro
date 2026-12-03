@@ -1,9 +1,25 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/shared/PageHero.astro';
+
+// Plain-text Q&A for search engines and AI assistants (mirrors the page copy below)
+const faqs = [
+  { q: "What time are services at River of Life in Henry, IL?", a: "Sunday Christian Education is at 10 AM and the Sunday worship service is at 11 AM. Wednesday Bible Study is at 7 PM." },
+  { q: "Where is River of Life?", a: "425 University Ave, Henry, IL 61537. Free parking is in the lot behind the building; enter through the main doors." },
+  { q: "What kind of church is River of Life?", a: "River of Life is a Pentecostal church. Worship is lively and heartfelt, with energetic music, singing, clapping, raised hands and prayer. Guests are welcome to join in or simply take it all in." },
+  { q: "What should I wear?", a: "Wear whatever makes you comfortable. You'll see everything from jeans and t-shirts to dresses and button-ups." },
+  { q: "How long is the service?", a: "The Sunday worship service lasts about 90 minutes: worship followed by a practical message from God's Word." },
+  { q: "Is there something for kids?", a: "Yes. Sunday School for children through age 11 meets at 10 AM every Sunday, and youth ages 12-18 meet Wednesdays at 7 PM." },
+  { q: "Will I be singled out as a visitor?", a: "No. You're free to observe, participate as much as you'd like, and explore at your own pace." },
+];
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faqs.map(({ q, a }) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a } })),
+};
 ---
 
-<Base title="Plan Your Visit" description="Planning to visit River of Life Church in Henry, IL? We can't wait to meet you! Learn what to expect and let us know you're coming.">
+<Base title="Plan Your Visit" description="Planning to visit River of Life, a Pentecostal church in Henry, IL? Service times, parking, kids, what to wear, and what to expect on your first Sunday. We can't wait to meet you!" schema={faqSchema}>
   <PageHero title="Plan Your Visit" image="/hero/3.jpg" />
 
   <section class="visit-content">
@@ -82,6 +98,22 @@ import PageHero from '../../components/shared/PageHero.astro';
             </div>
             <h3>Personal Welcome</h3>
             <p>When you let us know you're coming, our hospitality team will be ready to greet you, show you around, and answer any questions you have.</p>
+          </div>
+
+          <div class="expect-item">
+            <div class="expect-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+            </div>
+            <h3>What's the Service Like?</h3>
+            <p>We're a Pentecostal church, so worship is lively and heartfelt. You'll hear energetic music and see people singing, clapping, raising their hands, and praying. Join in as much as you like, or simply take it all in.</p>
+          </div>
+
+          <div class="expect-item">
+            <div class="expect-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"/></svg>
+            </div>
+            <h3>Have Questions?</h3>
+            <p>We'd love to talk! Ask anyone after service, or <a href="/about/contact">reach out to us</a> anytime. No question is too big or too small.</p>
           </div>
         </div>
       </div>

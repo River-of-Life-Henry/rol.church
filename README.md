@@ -1,6 +1,6 @@
 # River of Life Church Website
 
-The official website for **River of Life Church**, an Apostolic Pentecostal church in Henry, IL. Built with [Astro](https://astro.build).
+The official website for **River of Life Church**, a Pentecostal church in Henry, IL. Built with [Astro](https://astro.build).
 
 **Live site:** [rol.church](https://rol.church) — currently a 301 redirect to
 [rolhenry.churchcenter.com](https://rolhenry.churchcenter.com) (Planning Center Church Center),
@@ -216,12 +216,14 @@ ruby sync_facebook_photos.rb  # Photos from Facebook (smile detection)
 | `/events/[slug]` | Featured event detail pages |
 | `/groups` | Ministry groups overview |
 | `/groups/[slug]` | Individual group pages |
-| `/pastor` | Senior pastor page |
+| `/about/pastor` | Senior pastor page |
 | `/about` | About the church |
-| `/contact` | Contact information |
+| `/about/contact` | Contact information |
 | `/directions` | Location and directions |
 | `/give` | Online giving |
-| `/next-steps/visit` | Plan your visit |
+| `/next-steps` | "Start here" hub: visit → connect → foundations → baptism → groups → serve |
+| `/next-steps/visit` | Plan your visit (what to expect, kids, FAQ structured data) |
+| `/connect` | Digital connect card for service QR codes: I'm new, prayer, next step, question (existing Church Center forms) |
 | `/next-steps/baptism` | Baptism information |
 | `/next-steps/foundations` | Foundations class |
 | `/next-steps/volunteer` | Volunteer opportunities |
@@ -260,6 +262,15 @@ npm run build && npm run preview
 The site is hosted on **GitHub Pages** at [rol.church](https://rol.church).
 
 Deployment happens automatically when changes are pushed to the `main` branch.
+
+## SEO & AI Discoverability
+
+- Describe the church as **"a Pentecostal church"** in Henry, IL. Never use "Apostolic". Don't add doctrinal / "what we believe" content: belief questions are answered in person or via Contact.
+- Every page gets a **per-page canonical URL** and Open Graph URL (from `Astro.url`) and a title ending in `| River of Life, Henry IL`.
+- `Base.astro` emits `Church` JSON-LD on every page; pass extra page JSON-LD with the `schema` prop (`/next-steps/visit` adds `FAQPage`, `/next-steps` adds `ItemList`; event pages emit `Event`).
+- `public/llms.txt` is a plain-text fact sheet for AI assistants (times, address, key pages). Keep it in sync with service times.
+- Keep name, address, phone and service times identical here, on Google Business Profile, Facebook and Church Center.
+- The hero slider stops animating for visitors with "reduce motion" turned on.
 
 ## Analytics
 
