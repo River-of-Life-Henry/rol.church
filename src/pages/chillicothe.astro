@@ -16,7 +16,9 @@ const SEATS = 100;
 const SEATS_SPONSORED = 0; // ← update with the real count of $25/week givers
 const WEEKLY = 25;
 
-const GIVE_URL = 'https://rolhenry.churchcenter.com/giving';
+// Prefilled Church Center link: Chillicothe Campus fund, $25, recurring (defaults to Weekly).
+// Params per https://help.planningcenter.com/en/144372-link-to-your-donation-form-on-your-website.html
+const GIVE_URL = `https://rolhenry.churchcenter.com/giving/to/chillicothe-campus?default_amount=${WEEKLY}&recurring=true`;
 const MAP_URL = 'https://www.google.com/maps/search/?api=1&query=422+W+Truitt+Ave+Chillicothe+IL+61523';
 
 const perDay = (WEEKLY / 7).toFixed(2);
@@ -239,7 +241,7 @@ const timeline = [
         </p>
         <ol class="steps">
           <li>Tap <b>Sponsor a seat</b> below.</li>
-          <li>Enter <b>{fmt(WEEKLY)}</b>, choose <b>weekly</b>, and pick the <b>Chillicothe</b> fund.</li>
+          <li>Your <b>{fmt(WEEKLY)} weekly</b> gift to the <b>Chillicothe Campus</b> fund is already filled in. Just tap <b>Continue to give</b>.</li>
           <li>Pray for the person who will sit in your seat.</li>
         </ol>
         <a href={GIVE_URL} data-open-in-church-center-modal="true" class="btn btn-large btn-gold ask-btn">
