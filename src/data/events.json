@@ -1,21 +1,6 @@
 {
-  "updated_at": "2026-12-04T14:34:15-06:00",
+  "updated_at": "2026-12-05T00:58:33-06:00",
   "events": [
-    {
-      "id": "244078349",
-      "name": "Youth Christmas Party",
-      "slug": "youth-christmas-party",
-      "description": "",
-      "summary": null,
-      "startsAt": "2026-12-04T18:00:00-06:00",
-      "endsAt": "2026-12-04T20:00:00-06:00",
-      "location": "River of Life - Chillicothe - 708 N Stanley Dr, Chillicothe, IL 61523",
-      "allDay": false,
-      "tags": [],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
     {
       "id": "244514772",
       "name": "Ladies Christmas Party",
