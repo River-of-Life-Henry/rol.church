@@ -1,0 +1,253 @@
+---
+/**
+ * EventsFeed Component
+ *
+ * The one events widget for the site. It loads events.json and groups.json,
+ * applies the display window (filterEventsForDisplay: 6 weeks, featured 12),
+ * attaches each event's group(s), groups by month and renders the same
+ * EventCards everywhere. The /events page and every group page call this, so
+ * an event looks the same and appears under the same rules on both.
+ *
+ * Usage:
+ *   <EventsFeed filters />                                   (events page)
+ *   <EventsFeed group={group} title="Upcoming Events" emptyText={null} />  (group page)
+ *
+ * Props:
+ *   group     - only events connected to this group (eventMatchesGroup)
+ *   filters   - show the group filter chips (?group=<key> deep links work)
+ *   title     - heading above the feed
+ *   emptyText - message when there are no events; null renders nothing instead
+ */
+import EventList from './EventList.astro';
+import { filterEventsForDisplay, groupEventsByMonth } from '../../utils/eventFilters';
+import { eventMatchesGroup, getEventGroupsForDisplay, type GroupRef } from '../../utils/eventGroups';
+import groupsJson from '../../data/groups.json';
+
+interface Props {
+  group?: GroupRef;
+  filters?: boolean;
+  title?: string;
+  emptyText?: string | null;
+}
+
+const {
+  group,
+  filters = false,
+  title,
+  emptyText = 'No upcoming events at this time. Check back soon!',
+} = Astro.props;
+
+let events: any[] = [];
+try {
+  const eventsData = await import('../../data/events.json');
+  events = filterEventsForDisplay(eventsData.events || []);
+} catch (e) {
+  console.log('Events data not yet generated');
+}
+
+if (group) events = events.filter(event => eventMatchesGroup(event, group));
+
+// Each event's group(s) for display (empty → shown as "TBD")
+const groups: GroupRef[] = (groupsJson.groups || []).map(g => ({
+  id: g.id,
+  name: g.name,
+  slug: g.slug,
+  image: g.hasHeaderImage ? g.headerImage : null,
+}));
+events = events.map(event => ({ ...event, displayGroups: getEventGroupsForDisplay(event, groups) }));
+
+const groupedEvents = groupEventsByMonth(events);
+
+// Filter chips: every group that has at least one upcoming event (Whole Church first)
+const chipMap = new Map<string, string>();
+for (const ev of events) for (const g of ev.displayGroups || []) chipMap.set(g.key, g.name);
+const filterChips = filters
+  ? [...chipMap.entries()]
+      .map(([key, name]) => ({ key, name }))
+      .sort((a, b) => (a.key === 'whole-church' ? -1 : b.key === 'whole-church' ? 1 : a.name.localeCompare(b.name)))
+  : [];
+
+const hideWhenEmpty = emptyText === null;
+// Month headings sit under the title when there is one
+const MonthHeading = title ? 'h3' : 'h2';
+---
+
+{(events.length > 0 || !hideWhenEmpty) && (
+  <div class="events-feed" data-hide-when-empty={hideWhenEmpty ? '' : undefined}>
+    {title && <h2 class="events-feed-title">{title}</h2>}
+
+    {events.length > 0 && filters && (
+      <div class="events-intro">
+        <p class="events-lead">Everyone is welcome at every event. Bring a friend!</p>
+        {filterChips.length > 1 && (
+          <div class="filter-chips" role="group" aria-label="Filter events by group">
+            <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">All events</button>
+            {filterChips.map(c => (
+              <button type="button" class="chip" data-filter={c.key} aria-pressed="false">{c.name}</button>
+            ))}
+          </div>
+        )}
+      </div>
+    )}
+
+    {!hideWhenEmpty && (
+      <p class="no-events feed-empty" hidden={events.length > 0}>
+        {emptyText}
+      </p>
+    )}
+
+    {filters && (
+      <p class="no-events filter-empty" hidden>
+        Nothing coming up for this group right now. <button type="button" class="link-btn" data-filter="all">See all events</button>
+      </p>
+    )}
+
+    {Object.entries(groupedEvents).map(([month, monthEvents]) => (
+      <div class="month-group">
+        <MonthHeading class="month-header">{month}</MonthHeading>
+        <EventList events={monthEvents} showGroup />
+      </div>
+    ))}
+  </div>
+)}
+
+<script>
+  // Per feed: group filter chips (?group=kids deep-links work too), hide months
+  // whose events have all ended or been filtered out, and handle an empty feed.
+  document.querySelectorAll<HTMLElement>('.events-feed').forEach(feed => {
+    const chips = Array.from(feed.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const filterEmpty = feed.querySelector<HTMLElement>('.filter-empty');
+    const feedEmpty = feed.querySelector<HTMLElement>('.feed-empty');
+    const hasChips = chips.some(c => c.classList.contains('chip'));
+    let current = hasChips ? new URLSearchParams(location.search).get('group') || 'all' : 'all';
+
+    function apply(key: string, push = false) {
+      if (key !== 'all' && !chips.some(c => c.dataset.filter === key && c.classList.contains('chip'))) key = 'all';
+      current = key;
+      chips.forEach(c => {
+        if (!c.classList.contains('chip')) return;
+        const on = c.dataset.filter === key;
+        c.classList.toggle('is-active', on);
+        c.setAttribute('aria-pressed', String(on));
+      });
+      feed.querySelectorAll<HTMLElement>('.event-card[data-groups]').forEach(card => {
+        const groups = (card.dataset.groups || '').split(' ');
+        card.classList.toggle('is-filtered-out', key !== 'all' && !groups.includes(key));
+      });
+      let anyVisible = false;
+      let anyNotEnded = false;
+      feed.querySelectorAll<HTMLElement>('.month-group').forEach(m => {
+        const visible = m.querySelector('.event-card:not(.is-filtered-out):not(.is-ended)');
+        m.hidden = !visible;
+        if (visible) anyVisible = true;
+        if (m.querySelector('.event-card:not(.is-ended)')) anyNotEnded = true;
+      });
+      // Static builds can be hours old: every event may have ended since the build
+      if (feed.hasAttribute('data-hide-when-empty')) feed.hidden = !anyNotEnded;
+      if (feedEmpty) feedEmpty.hidden = anyNotEnded;
+      if (filterEmpty) filterEmpty.hidden = anyVisible || !anyNotEnded;
+      if (push) {
+        const url = new URL(location.href);
+        if (key === 'all') url.searchParams.delete('group'); else url.searchParams.set('group', key);
+        history.replaceState(null, '', url);
+      }
+    }
+
+    chips.forEach(c => c.addEventListener('click', () => {
+      apply(c.dataset.filter || 'all', true);
+      const w = window as any;
+      if (w.gtag) w.gtag('event', 'event_filter', { event_category: 'events', event_label: c.dataset.filter });
+      if (w.clarity) w.clarity('set', 'event_filter', c.dataset.filter || 'all');
+      if (w.fbq) w.fbq('trackCustom', 'event_filter', { event_label: c.dataset.filter });
+    }));
+    document.addEventListener('events:updated', () => apply(current));
+    apply(current);
+  });
+</script>
+
+<style>
+  .events-feed[hidden],
+  .month-group[hidden],
+  .no-events[hidden] {
+    display: none;
+  }
+
+  .events-feed-title {
+    color: var(--color-navy);
+    font-size: 1.75rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .no-events {
+    text-align: center;
+    color: var(--color-text-light);
+    font-size: 1.1rem;
+    padding: 3rem;
+  }
+
+  .month-group {
+    margin-bottom: 3rem;
+  }
+
+  .events-intro {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .events-lead {
+    color: var(--color-text-light);
+    font-size: 1.05rem;
+    margin: 0 0 1.25rem;
+  }
+
+  .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    min-height: 40px;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid rgba(26, 58, 74, 0.18);
+    background: white;
+    color: var(--color-navy);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+
+  .chip:hover {
+    border-color: var(--color-teal);
+  }
+
+  .chip.is-active {
+    background: var(--color-navy);
+    border-color: var(--color-navy);
+    color: white;
+  }
+
+  .link-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: var(--color-teal-dark);
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .month-header {
+    color: var(--color-navy);
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--color-gold);
+  }
+</style>

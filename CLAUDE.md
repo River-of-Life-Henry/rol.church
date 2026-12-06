@@ -40,6 +40,8 @@ src/
 │   │   └── TestimonialsCarousel.astro
 │   ├── shared/             # Reusable components
 │   │   ├── PageHero.astro
+│   │   ├── EventsFeed.astro  # THE events widget (events page + group pages)
+│   │   ├── EventList.astro
 │   │   ├── EventCard.astro
 │   │   └── GroupCard.astro
 │   └── utils/              # Utility components
@@ -119,11 +121,17 @@ Contains:
   - Footer styles
   - Button/link styles
 
-### `src/pages/events.astro`
-- Displays events from `events.json`
-- Groups events by month
-- Limited to 6 weeks ahead
+### `src/components/shared/EventsFeed.astro` (the one events widget)
+- Loads `events.json`, applies `filterEventsForDisplay` (6 weeks; featured 12),
+  attaches groups (`eventGroups.ts`), groups by month, renders `EventList`/`EventCard`
+- Used by `/events` (`<EventsFeed filters />`) and every group page
+  (`<EventsFeed group={group} title="Upcoming Events" emptyText={null} />`), so an event
+  looks the same and follows the same rules on both. **Don't render events any other way**;
+  add a prop to EventsFeed instead.
 - All times displayed in Chicago timezone (`America/Chicago`)
+
+### `src/pages/events/index.astro`
+- Page wrapper around `<EventsFeed filters />` (month groups + group filter chips)
 
 ### `src/pages/pastor.astro`
 - Static page showing pastor info (hardcoded, not synced)
@@ -132,7 +140,7 @@ Contains:
 ### `src/pages/groups/[slug].astro`
 - Dynamic pages for each ministry group
 - Shows group description, upcoming events, leaders
-- Events filtered by group name/tags
+- Upcoming events: `EventsFeed` limited to the group's connected events (hidden when none)
 
 ## Design System
 
@@ -395,7 +403,7 @@ Bugsnag is integrated across all components of the system.
 - An event's groups come from Planning Center Calendar → Event → Connections → **Connected groups**
   (synced as `groups` in `events.json`). Each group gets its own group icon + name (no commas).
 - "All Church Events" is displayed as **Whole Church** with no link; other groups link to `/groups/[slug]`.
-- No connected group → "TBD". Logic: `src/utils/eventGroups.ts` (shared with group pages).
+- No connected group → "TBD". Logic: `src/utils/eventGroups.ts`, used only through `EventsFeed`.
 
 ### Event Filtering
 - Events are filtered by end time, not start time (prevents showing past events)

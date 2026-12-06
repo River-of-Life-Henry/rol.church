@@ -2,45 +2,14 @@
 /**
  * Events Page
  *
- * Lists all upcoming events grouped by month.
- * Events are filtered by end time - once an event ends, it's removed.
+ * Lists all upcoming events grouped by month, with group filter chips.
+ * The list itself is EventsFeed, the same widget the group pages use.
  */
 
 import Base from '../../layouts/Base.astro';
 import { PAGE_HERO } from '../../utils/pagePhotos';
 import PageHero from '../../components/shared/PageHero.astro';
-import EventList from '../../components/shared/EventList.astro';
-import { filterEventsForDisplay, groupEventsByMonth } from '../../utils/eventFilters';
-import { getEventGroupsForDisplay } from '../../utils/eventGroups';
-import groupsJson from '../../data/groups.json';
-
-// Load events data and filter
-let events: any[] = [];
-try {
-  const eventsData = await import('../../data/events.json');
-  const allEvents = eventsData.events || [];
-  events = filterEventsForDisplay(allEvents);
-} catch (e) {
-  console.log('Events data not yet generated');
-}
-
-// Attach each event's group(s) for display (empty → shown as "TBD")
-const groups = (groupsJson.groups || []).map(g => ({
-  id: g.id,
-  name: g.name,
-  slug: g.slug,
-  image: g.hasHeaderImage ? g.headerImage : null,
-}));
-events = events.map(event => ({ ...event, displayGroups: getEventGroupsForDisplay(event, groups) }));
-
-const groupedEvents = groupEventsByMonth(events);
-
-// Filter chips: every group that has at least one upcoming event (Whole Church first)
-const chipMap = new Map<string, string>();
-for (const ev of events) for (const g of ev.displayGroups || []) chipMap.set(g.key, g.name);
-const filterChips = [...chipMap.entries()]
-  .map(([key, name]) => ({ key, name }))
-  .sort((a, b) => (a.key === 'whole-church' ? -1 : b.key === 'whole-church' ? 1 : a.name.localeCompare(b.name)));
+import EventsFeed from '../../components/shared/EventsFeed.astro';
 ---
 
 <Base title="Events" description="Upcoming events at River of Life, a Pentecostal church in Henry, IL: worship nights, kids and youth events, ladies and men's gatherings and more. Everyone is welcome.">
@@ -48,80 +17,10 @@ const filterChips = [...chipMap.entries()]
 
   <section class="events-content">
     <div class="container">
-      {events.length === 0 && (
-        <p class="no-events">No upcoming events at this time. Check back soon!</p>
-      )}
-
-      {events.length > 0 && (
-        <div class="events-intro">
-          <p class="events-lead">Everyone is welcome at every event. Bring a friend!</p>
-          {filterChips.length > 1 && (
-            <div class="filter-chips" role="group" aria-label="Filter events by group">
-              <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">All events</button>
-              {filterChips.map(c => (
-                <button type="button" class="chip" data-filter={c.key} aria-pressed="false">{c.name}</button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      <p class="no-events filter-empty" hidden>
-        Nothing coming up for this group right now. <button type="button" class="link-btn" data-filter="all">See all events</button>
-      </p>
-
-      {Object.entries(groupedEvents).map(([month, monthEvents]) => (
-        <div class="month-group">
-          <h2 class="month-header">{month}</h2>
-          <EventList events={monthEvents} showGroup />
-        </div>
-      ))}
+      <EventsFeed filters />
     </div>
   </section>
-
 </Base>
-
-<script>
-  // Group filter chips (?group=kids deep-links work too)
-  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
-  const empty = document.querySelector<HTMLElement>('.filter-empty');
-  let current = new URLSearchParams(location.search).get('group') || 'all';
-
-  function apply(key: string, push = false) {
-    if (key !== 'all' && !chips.some(c => c.dataset.filter === key && c.classList.contains('chip'))) key = 'all';
-    current = key;
-    chips.forEach(c => {
-      if (!c.classList.contains('chip')) return;
-      const on = c.dataset.filter === key;
-      c.classList.toggle('is-active', on);
-      c.setAttribute('aria-pressed', String(on));
-    });
-    document.querySelectorAll<HTMLElement>('.event-card[data-groups]').forEach(card => {
-      const groups = (card.dataset.groups || '').split(' ');
-      card.classList.toggle('is-filtered-out', key !== 'all' && !groups.includes(key));
-    });
-    let anyVisible = false;
-    document.querySelectorAll<HTMLElement>('.month-group').forEach(m => {
-      const visible = m.querySelector('.event-card:not(.is-filtered-out):not(.is-ended)');
-      m.hidden = !visible;
-      if (visible) anyVisible = true;
-    });
-    if (empty) empty.hidden = anyVisible;
-    if (push) {
-      const url = new URL(location.href);
-      if (key === 'all') url.searchParams.delete('group'); else url.searchParams.set('group', key);
-      history.replaceState(null, '', url);
-    }
-  }
-
-  chips.forEach(c => c.addEventListener('click', () => {
-    apply(c.dataset.filter || 'all', true);
-    const w = window as any;
-    if (w.gtag) w.gtag('event', 'event_filter', { event_category: 'events', event_label: c.dataset.filter });
-  }));
-  document.addEventListener('events:updated', () => apply(current));
-  apply(current);
-</script>
 
 <style>
   .events-content {
@@ -132,85 +31,5 @@ const filterChips = [...chipMap.entries()]
   .events-content .container {
     max-width: 900px;
     margin: 0 auto;
-  }
-
-  .no-events {
-    text-align: center;
-    color: var(--color-text-light);
-    font-size: 1.1rem;
-    padding: 3rem;
-  }
-
-  .month-group {
-    margin-bottom: 3rem;
-  }
-
-  .month-group[hidden] {
-    display: none;
-  }
-
-  .events-intro {
-    text-align: center;
-    margin-bottom: 2.5rem;
-  }
-
-  .events-lead {
-    color: var(--color-text-light);
-    font-size: 1.05rem;
-    margin: 0 0 1.25rem;
-  }
-
-  .filter-chips {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-  }
-
-  .chip {
-    min-height: 40px;
-    padding: 0.45rem 1rem;
-    border-radius: 999px;
-    border: 1.5px solid rgba(26, 58, 74, 0.18);
-    background: white;
-    color: var(--color-navy);
-    font: inherit;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s, color 0.2s, border-color 0.2s;
-  }
-
-  .chip:hover {
-    border-color: var(--color-teal);
-  }
-
-  .chip.is-active {
-    background: var(--color-navy);
-    border-color: var(--color-navy);
-    color: white;
-  }
-
-  .filter-empty[hidden] {
-    display: none;
-  }
-
-  .link-btn {
-    background: none;
-    border: 0;
-    padding: 0;
-    font: inherit;
-    color: var(--color-teal-dark);
-    font-weight: 600;
-    text-decoration: underline;
-    cursor: pointer;
-  }
-
-  .month-header {
-    color: var(--color-navy);
-    font-size: 1.5rem;
-    margin-bottom: 1.5rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid var(--color-gold);
   }
 </style>

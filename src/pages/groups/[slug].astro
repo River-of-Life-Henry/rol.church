@@ -7,23 +7,12 @@
  */
 
 import Base from '../../layouts/Base.astro';
-import EventList from '../../components/shared/EventList.astro';
+import EventsFeed from '../../components/shared/EventsFeed.astro';
 import LeaderCard from '../../components/shared/LeaderCard.astro';
 import groupsJson from '../../data/groups.json';
-import { filterPastEvents } from '../../utils/eventFilters';
-import { eventMatchesGroup } from '../../utils/eventGroups';
 
 // Cache buster version (use updated_at timestamp)
 const cacheVersion = groupsJson.updated_at ? `?v=${new Date(groupsJson.updated_at).getTime()}` : '';
-
-// Load events from Calendar (filter out past events)
-let allEvents: any[] = [];
-try {
-  const eventsData = await import('../../data/events.json');
-  allEvents = filterPastEvents(eventsData.events || []);
-} catch (e) {
-  console.log('Events data not yet generated');
-}
 
 export function getStaticPaths() {
   const groups = groupsJson.groups || [];
@@ -46,9 +35,6 @@ if (!group) {
 function stripHtml(html: string): string {
   return html.replace(/<[^>]*>/g, '').trim();
 }
-
-// Filter events that match this group by name or tags (shared with the events page)
-const groupEvents = allEvents.filter(event => eventMatchesGroup(event, group)).slice(0, 10);
 
 // Capitalize AM/PM in schedule text
 function capitalizeAmPm(text: string): string {
@@ -97,11 +83,10 @@ const metaDescription = groupText.length >= 80
       )}
 
       <!-- Upcoming Events Section -->
-      {groupEvents.length > 0 && (
-        <div class="events-section">
-          <EventList events={groupEvents} title="Upcoming Events" />
-        </div>
-      )}
+      <!-- Same widget and rules as /events, limited to this group; hidden when empty -->
+      <div class="events-section">
+        <EventsFeed group={group} title="Upcoming Events" emptyText={null} />
+      </div>
 
       <!-- Leaders Section -->
       {group.leaders.length > 0 && (
@@ -233,13 +218,6 @@ const metaDescription = groupText.length >= 80
 
   .events-section {
     margin-bottom: 3rem;
-  }
-
-  .events-section h2 {
-    color: var(--color-navy);
-    font-size: 1.75rem;
-    margin-bottom: 1.5rem;
-    text-align: center;
   }
 
   .leaders-section {

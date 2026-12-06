@@ -65,6 +65,7 @@ Content is managed through **Planning Center** and synced to the website automat
 - Groups come from the event's **Connections → Connected groups** in Planning Center Calendar
 - "All Church Events" shows as **Whole Church** (no link); other groups link to `/groups/[slug]`; no connected group shows "TBD"
 - The same connections decide which events appear on each group page's "Upcoming Events"
+- **One widget everywhere:** `/events` and every group page render events with `src/components/shared/EventsFeed.astro`, so cards, month headings and the 6-week window (12 for featured) are identical; a group page just limits it to that group's events
 - Logic: `src/utils/eventGroups.ts` (falls back to name/tag matching only if connections couldn't be synced)
 
 ### Groups/Ministries
@@ -316,7 +317,7 @@ All event times are displayed in **Chicago time (Central Time)**.
 |------|-----------------|-----------------|------|
 | Group Info | Groups → Edit Group | Group page content | [Groups](https://groups.planningcenteronline.com/groups) |
 | Group Leaders | Groups → Members → Set role "Leader" | Leader photos/names on group pages | [Groups](https://groups.planningcenteronline.com/groups) |
-| Group Events | Calendar → Create Event → Tag with group name | Events shown on group pages | [Calendar Events](https://calendar.planningcenteronline.com/events) |
+| Group Events | Calendar → Event → Connections → Connected groups | Events shown on group pages (same widget and 6-week window as /events) | [Calendar Events](https://calendar.planningcenteronline.com/events) |
 | Pastor Bio | People → Andrew Coffield → "Website - ROL.Church" tab | Pastor page text | [People](https://people.planningcenteronline.com) |
 | Pastor Photo | People → Andrew Coffield → Profile Photo | Pastor page image | [People](https://people.planningcenteronline.com) |
 | Hero Slider Images | Services → Media → "Website Hero Images" | Home page slider background | [Media](https://services.planningcenteronline.com/medias/3554537) |
