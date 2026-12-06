@@ -52,6 +52,12 @@ Content is managed through **Planning Center** and synced to the website automat
 - Featured events also get their own page at `/events/[slug]`
 - Add a header image and description for best results
 
+**Event Groups:**
+- Each event on `/events` shows its group (people icon) linking to `/groups/[slug]`, or "TBD" if no group matches
+- An event is matched to a group by a Calendar tag with the group's name (strongest), the group name appearing in the event name (e.g. "Men's Breakfast" → Men), or the event's first word being in the group name
+- To assign a group explicitly, tag the event with the group's exact name (e.g. `Kids`)
+- Matching logic lives in `src/utils/eventGroups.ts` and is shared with the group pages' "Upcoming Events"
+
 ### Groups/Ministries
 
 1. Go to [Planning Center Groups](https://groups.planningcenteronline.com/groups)

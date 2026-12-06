@@ -11,6 +11,7 @@ import EventList from '../../components/shared/EventList.astro';
 import LeaderCard from '../../components/shared/LeaderCard.astro';
 import groupsJson from '../../data/groups.json';
 import { filterPastEvents } from '../../utils/eventFilters';
+import { eventMatchesGroup } from '../../utils/eventGroups';
 
 // Cache buster version (use updated_at timestamp)
 const cacheVersion = groupsJson.updated_at ? `?v=${new Date(groupsJson.updated_at).getTime()}` : '';
@@ -46,23 +47,8 @@ function stripHtml(html: string): string {
   return html.replace(/<[^>]*>/g, '').trim();
 }
 
-// Filter events that match this group by name or tags
-const groupNameLower = group.name.toLowerCase();
-const groupEvents = allEvents.filter(event => {
-  const eventNameLower = (event.name || '').toLowerCase();
-  const eventTags = (event.tags || []).map(t => t.toLowerCase());
-
-  // Match by event name containing group name
-  if (eventNameLower.includes(groupNameLower)) return true;
-
-  // Match by group name containing first word of event name
-  if (groupNameLower.includes(eventNameLower.split(' ')[0] || '')) return true;
-
-  // Match by tags
-  if (eventTags.some(tag => tag.includes(groupNameLower) || groupNameLower.includes(tag))) return true;
-
-  return false;
-}).slice(0, 10);
+// Filter events that match this group by name or tags (shared with the events page)
+const groupEvents = allEvents.filter(event => eventMatchesGroup(event, group)).slice(0, 10);
 
 // Capitalize AM/PM in schedule text
 function capitalizeAmPm(text: string): string {

@@ -160,6 +160,17 @@
     });
   });
 
+  // Track event → group clicks on the events page
+  document.querySelectorAll('.group-link').forEach(link => {
+    link.addEventListener('click', function(this: HTMLElement) {
+      trackEvent('event_group_click', {
+        event_category: 'events',
+        event_label: this.textContent?.trim(),
+        link_url: this.getAttribute('href') || this.getAttribute('data-group-url')
+      });
+    });
+  });
+
   // Track social media clicks in footer
   document.querySelectorAll('.social-links a').forEach(link => {
     link.addEventListener('click', function(this: HTMLElement) {

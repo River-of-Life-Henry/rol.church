@@ -26,11 +26,14 @@ interface Props {
     featured?: boolean;
     imageUrl?: string;
     registrationUrl?: string;
+    group?: { name: string; slug: string } | null;
   }>;
   title?: string;
+  /** Show each event's group link ("TBD" when no group) */
+  showGroup?: boolean;
 }
 
-const { events, title } = Astro.props;
+const { events, title, showGroup = false } = Astro.props;
 ---
 
 {events.length > 0 && (
@@ -38,7 +41,7 @@ const { events, title } = Astro.props;
     {title && <h2 class="event-list-title">{title}</h2>}
     <div class="events-list">
       {events.map((event) => (
-        <EventCard event={event} />
+        <EventCard event={event} showGroup={showGroup} />
       ))}
     </div>
   </div>
@@ -71,6 +74,20 @@ const { events, title } = Astro.props;
       if (url) {
         window.open(url, '_blank', 'noopener,noreferrer');
       }
+    });
+  });
+
+  // Handle group clicks inside clickable event cards (can't nest <a> tags)
+  document.querySelectorAll<HTMLElement>('span.group-link[data-group-url]').forEach(el => {
+    const go = (e: Event) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const url = el.getAttribute('data-group-url');
+      if (url) window.location.href = url;
+    };
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', (e) => {
+      if ((e as KeyboardEvent).key === 'Enter') go(e);
     });
   });
 
