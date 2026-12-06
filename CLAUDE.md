@@ -401,6 +401,18 @@ Bugsnag is integrated across all components of the system.
 - Events are filtered by end time, not start time (prevents showing past events)
 - 6-week window for event display
 
+### GitHub Actions image tools (Dec 2026)
+- Install ImageMagick/webp with plain `apt-get` in workflows. The cached-apt action restored the
+  packages but not the `convert`/`identify` symlinks, so photos were silently never resized or
+  face-cropped on CI ("No image optimization tool available" / "Could not read image dimensions").
+- Never use macOS-only `sips` directly in sync scripts; use `ImageUtils.dimensions` / `ImageUtils.crop`
+  (sips on Mac, ImageMagick on Linux).
+- Facebook album posts: the cover (`full_picture`) is not reliably the first album photo — don't
+  swap a cover file for `subattachments[0]`.
+- One-off maintenance: `gh workflow run daily-sync.yml -f fb_recrop=1` re-downloads full-size photos
+  and smart-crops any `fb_*` photo that isn't 16:9. Don't push to main while a sync is running
+  (a rejected push makes the workflow reset and re-run).
+
 ### Image Processing
 - ImageMagick 7 uses `magick` command, v6 uses `convert` - code detects both
 - WebP generation requires `cwebp` (preferred) or ImageMagick
