@@ -233,7 +233,16 @@ Requires environment variables:
    - Exceptions: mailing address (Give → By Mail) and Church JSON-LD stay Henry-only until Chillicothe opens.
    - Event locations: use "River of Life - Henry"/"River of Life - Chillicothe" (`resolveEventLocation()`).
 
-9. **Button Icons:** All buttons (`.btn`, `.btn-large`) should have SVG icons for visual appeal
+9. **Smiling faces on every page:** Every page should show real, smiling River of Life people.
+   - Page hero/banner photos are hand-picked in `src/utils/pagePhotos.ts` (`PAGE_HERO`, plus
+     `PHOTO_FOCUS` for photos whose faces aren't ~1/3 from the top). Never use backs of heads,
+     slides/graphics, or photos with no visible faces.
+   - Reference stable `/hero/fb_*.jpg` files only — numbered `/hero/1.jpg`… are renumbered from
+     PCO Media on every sync. Prefer photos from 2023+ (current pastors).
+   - Candidates: `src/data/facebook_photo_scores.json` (people/smiling counts). To pull older
+     Facebook photos: `gh workflow run daily-sync.yml -f fb_backfill_years=8` (don't push while it runs).
+
+10. **Button Icons:** All buttons (`.btn`, `.btn-large`) should have SVG icons for visual appeal
 
 ## Church Identity
 

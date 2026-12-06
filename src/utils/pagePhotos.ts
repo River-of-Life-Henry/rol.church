@@ -22,22 +22,40 @@ export const PHOTOS = {
   science: fb('fb_20260704_147553505345372_1298633592431567'),       // volunteers in lab coats
   trio: fb('fb_20260615_147553505345372_1282255884069338'),          // three smiling in front of backdrop
   family: fb('fb_20261029_147553505345372_1398537739107818'),        // family portrait outdoors
+  youngAdultsSign: fb('fb_20261108_147553505345372_1409048868056705_p1409046671390258'), // young adults smiling in front of the River of Life sign
+  christmasFamily: fb('fb_20241221_147553505345372_874907168137547_p874905468137717'), // church family in Christmas sweaters by the River of Life sign
+  ladiesSign: fb('fb_20250803_147553505345372_1034749692153293_p1034748855486710'),      // ladies smiling in front of the River of Life sign
+  ladiesGroup: fb('fb_20230423_147553505345372_527192059575728'),     // ladies' group gathering
+  banquet: fb('fb_20230214_147553505345372_490397226588545_p490397196588548'),         // big dressed-up church group
+  foursomeSign: fb('fb_20251204_147553505345372_1132033455758249_p1132026775758917'), // four smiling in front of the River of Life sign
   baptismPrayer: fb('fb_20261108_147553505345372_1409048868056705'), // praying in the baptism tank
 } as const;
 
 /** Hero photo per page (path → photo) */
 export const PAGE_HERO: Record<string, string> = {
   about: PHOTOS.familyGroup,
-  directions: PHOTOS.familyGroup,
+  directions: PHOTOS.banquet,
   give: PHOTOS.kidsHayride,
-  contact: PHOTOS.youngAdults,
-  visit: PHOTOS.kidsHayride,
-  groups: PHOTOS.paintNight,
+  contact: PHOTOS.ladiesSign,
+  visit: PHOTOS.christmasFamily,
+  groups: PHOTOS.ladiesGroup,
   events: PHOTOS.paintNight,
-  foundations: PHOTOS.trio,
+  foundations: PHOTOS.foursomeSign,
   volunteer: PHOTOS.science,
-  nextSteps: PHOTOS.youngAdults,
-  connect: PHOTOS.familyGroup,
+  nextSteps: PHOTOS.youngAdultsSign,
+  connect: PHOTOS.youngAdults,
   eventFallback: PHOTOS.paintNight,
   baptism: PHOTOS.baptismPrayer, // the smiling river + celebration photos are in the page body
+};
+
+/**
+ * Focal point (CSS background-position) for photos whose faces aren't ~1/3 from the
+ * top. PageHero uses this automatically; default is 'center 30%'.
+ */
+export const PHOTO_FOCUS: Record<string, string> = {
+  [PHOTOS.familyGroup]: 'center 50%',
+  [PHOTOS.science]: 'center 42%',
+  [PHOTOS.trio]: 'center 22%',
+  [PHOTOS.youngAdults]: 'center 18%',
+  [PHOTOS.foursomeSign]: 'center 44%',
 };
