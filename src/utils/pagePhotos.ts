@@ -45,7 +45,7 @@ export const PAGE_HERO: Record<string, string> = {
   nextSteps: PHOTOS.youngAdultsSign,
   connect: PHOTOS.youngAdults,
   eventFallback: PHOTOS.paintNight,
-  baptism: PHOTOS.baptismPrayer, // the smiling river + celebration photos are in the page body
+  baptism: PHOTOS.baptismJoy, // body shows the river group + praying-in-the-water photos // the smiling river + celebration photos are in the page body
 };
 
 /**
@@ -58,4 +58,5 @@ export const PHOTO_FOCUS: Record<string, string> = {
   [PHOTOS.trio]: 'center 22%',
   [PHOTOS.youngAdults]: 'center 18%',
   [PHOTOS.foursomeSign]: 'center 44%',
+  [PHOTOS.baptismJoy]: 'center 25%',
 };
