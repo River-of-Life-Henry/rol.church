@@ -121,6 +121,10 @@ LOOKBACK_YEARS = 2
 # photos are still skipped, so this only adds photos that weren't picked up before.
 BACKFILL_YEARS = ENV["FB_BACKFILL_YEARS"].to_i
 
+# One-off: FB_RECROP=1 re-downloads every existing fb_* photo at full size, re-detects
+# faces and smart-crops it to 16:9 in place (same filename). Nothing is uploaded to PCO.
+RECROP = ENV["FB_RECROP"] == "1"
+
 # Smile scores for every saved photo (used to pick the best photos for page heroes)
 SCORES_FILE = File.join(__dir__, "..", "src", "data", "facebook_photo_scores.json")
 
@@ -223,6 +227,12 @@ class FacebookPhotoSync
     puts "INFO: Found #{@existing_images.length} existing hero images"
     puts "INFO: Tracking #{@uploaded_post_ids.length} previously synced post IDs"
     puts "INFO: Tracking #{@deleted_post_ids.length} deleted post IDs (will not re-sync)" if @deleted_post_ids.length > 0
+
+    if RECROP
+      recrop_existing_photos
+      cleanup
+      return true
+    end
 
     # Fetch photos from Facebook posts
     if BACKFILL_YEARS > 0
@@ -357,6 +367,78 @@ class FacebookPhotoSync
     }))
   end
 
+  # Re-download existing photos at full size and smart-crop them to 16:9 in place
+  def recrop_existing_photos
+    scores = File.exist?(SCORES_FILE) ? (JSON.parse(File.read(SCORES_FILE)) rescue {}) : {}
+    scores["photos"] ||= {}
+    files = Dir.glob(File.join(HERO_DIR, "fb_*.jpg")).sort
+    todo = files.reject { |f| scores["photos"].dig("/hero/#{File.basename(f)}", "recropped") }
+    puts "INFO: Re-crop mode: #{todo.length} of #{files.length} photos to re-crop"
+    mutex = Mutex.new
+    done = 0
+
+    Parallel.each(todo, in_threads: PARALLEL_THREADS) do |jpg_path|
+      base = File.basename(jpg_path, ".jpg")
+      m = base.match(/\Afb_(\d{8})_(.+)\z/)
+      next unless m
+      safe_id = m[2]
+      photo_id = safe_id[/_p(\d+)\z/, 1]
+      photo_id ||= cover_photo_id_for_post(safe_id)
+      unless photo_id
+        puts "WARN: No Facebook photo ID for #{base}, keeping as-is"
+        next
+      end
+
+      url = best_image_url({ "photo_id" => photo_id, "image_url" => nil })
+      temp_path = File.join(TEMP_DIR, "recrop_#{safe_id}.jpg")
+      unless url && download_image(url, temp_path)
+        puts "WARN: Could not download full-size #{base}, keeping as-is"
+        next
+      end
+
+      result = analyze_with_rekognition(temp_path)
+      faces = result[:face_boxes] || []
+      smart_crop_and_optimize(temp_path, jpg_path, faces)
+      ImageUtils.generate_webp(jpg_path)
+      w, h = ImageUtils.dimensions(jpg_path)
+      FileUtils.rm_f(temp_path)
+
+      mutex.synchronize do
+        key = "/hero/#{base}.jpg"
+        entry = scores["photos"][key] || {}
+        entry["people"] = result[:total_people] if result[:total_people]
+        entry["smiling"] = result[:smiling_count] if result[:smiling_count]
+        entry["width"] = w
+        entry["height"] = h
+        entry["recropped"] = true
+        scores["photos"][key] = entry
+        done += 1
+        puts "  ✓ Re-cropped #{base} -> #{w}x#{h} (#{faces.length} faces)"
+      end
+    end
+
+    scores["updated_at"] = Time.now.iso8601
+    File.write(SCORES_FILE, JSON.pretty_generate(scores))
+    puts "SUCCESS: Re-cropped #{done} photos"
+  end
+
+  # The first photo of a post (for cover images saved under the post ID)
+  def cover_photo_id_for_post(safe_post_id)
+    post_id = safe_post_id # page-id_post-id, already in Graph API form
+    uri = URI("https://graph.facebook.com/v18.0/#{post_id}")
+    uri.query = URI.encode_www_form(
+      "fields" => "attachments{target,subattachments.limit(1){target}}",
+      "access_token" => @page_token
+    )
+    body = make_request(uri, quiet: true)
+    return nil unless body
+    att = (JSON.parse(body).dig("attachments", "data") || []).first || {}
+    att.dig("subattachments", "data", 0, "target", "id") || att.dig("target", "id")
+  rescue => e
+    puts "WARN: Could not look up post #{safe_post_id}: #{e.message}"
+    nil
+  end
+
   def save_scores(saved)
     scores = File.exist?(SCORES_FILE) ? (JSON.parse(File.read(SCORES_FILE)) rescue {}) : {}
     scores["photos"] ||= {}
@@ -440,7 +522,7 @@ class FacebookPhotoSync
         uri = URI(next_url)
       else
         params = {
-          "fields" => "id,created_time,full_picture,message,attachments{media,subattachments.limit(50){media,target}}",
+          "fields" => "id,created_time,full_picture,message,attachments{media,target,subattachments.limit(50){media,target}}",
           "since" => since_timestamp.to_s,
           "limit" => "100",
           "access_token" => @page_token
@@ -472,21 +554,25 @@ class FacebookPhotoSync
         next unless post["full_picture"]
 
         # First/cover photo keeps the post ID (compatible with earlier syncs)
+        attachments = post.dig("attachments", "data") || []
+        subs = attachments.flat_map { |a| a.dig("subattachments", "data") || [] }
+        cover_photo_id = subs.first&.dig("target", "id") || attachments.first&.dig("target", "id")
         photos << {
           "id" => post["id"],
+          "photo_id" => cover_photo_id,
           "created_time" => post["created_time"],
           "image_url" => post["full_picture"],
           "message" => post["message"]
         }
 
         # Every other photo in a multi-photo post (album) gets its own ID
-        subs = (post.dig("attachments", "data") || []).flat_map { |a| a.dig("subattachments", "data") || [] }
         subs.drop(1).each_with_index do |sub, i|
           src = sub.dig("media", "image", "src")
           next unless src
           target_id = sub.dig("target", "id") || (i + 2).to_s
           photos << {
             "id" => "#{post["id"]}_p#{target_id}",
+            "photo_id" => sub.dig("target", "id"),
             "created_time" => post["created_time"],
             "image_url" => src,
             "message" => post["message"]
@@ -507,7 +593,24 @@ class FacebookPhotoSync
     photos
   end
 
-  def make_request(uri)
+  # Largest version of a photo (post/album previews are capped at ~720px; the photo
+  # node's `images` list goes up to the original upload, often 2048px)
+  def best_image_url(photo)
+    photo_id = photo["photo_id"]
+    return photo["image_url"] unless photo_id && @page_token
+
+    uri = URI("https://graph.facebook.com/v18.0/#{photo_id}")
+    uri.query = URI.encode_www_form("fields" => "images", "access_token" => @page_token)
+    body = make_request(uri, quiet: true)
+    images = body ? (JSON.parse(body)["images"] || []) : []
+    best = images.max_by { |i| i["width"].to_i * i["height"].to_i }
+    best && best["source"] ? best["source"] : photo["image_url"]
+  rescue => e
+    puts "WARN: Could not get full-size image for #{photo_id}: #{e.message}"
+    photo["image_url"]
+  end
+
+  def make_request(uri, quiet: false)
     http = Net::HTTP.new(uri.host, uri.port)
     http.use_ssl = true
     http.verify_mode = OpenSSL::SSL::VERIFY_PEER
@@ -521,7 +624,7 @@ class FacebookPhotoSync
     when Net::HTTPSuccess
       response.body
     else
-      puts "ERROR: HTTP #{response.code}: #{response.body[0..200]}"
+      puts "#{quiet ? 'WARN' : 'ERROR'}: HTTP #{response.code}: #{response.body[0..200]}"
       nil
     end
   rescue OpenSSL::SSL::SSLError => e
@@ -540,11 +643,11 @@ class FacebookPhotoSync
     when Net::HTTPSuccess
       response.body
     else
-      puts "ERROR: HTTP #{response.code}: #{response.body[0..200]}"
+      puts "#{quiet ? 'WARN' : 'ERROR'}: HTTP #{response.code}: #{response.body[0..200]}"
       nil
     end
   rescue => e
-    puts "ERROR: Request failed: #{e.message}"
+    puts "#{quiet ? 'WARN' : 'ERROR'}: Request failed: #{e.message}"
     nil
   end
 
@@ -553,17 +656,21 @@ class FacebookPhotoSync
     return { qualifies: false, reason: "No image URL" } unless image_url
 
     safe_id = photo['id'].gsub(/[^a-zA-Z0-9]/, '_')
+    temp_path = File.join(TEMP_DIR, "#{safe_id}.jpg")
 
     # Check if we already have cached Rekognition data for this photo
     cached_result = load_cached_rekognition_data(safe_id)
     if cached_result
       puts "DEBUG: Using cached Rekognition data for #{photo['id']}"
+      # save_photo needs the image on disk even when the analysis is cached
+      if cached_result[:qualifies] && !File.exist?(temp_path)
+        return { qualifies: false, reason: "Failed to download" } unless download_image(best_image_url(photo), temp_path)
+      end
       return cached_result
     end
 
-    # Download image to temp file
-    temp_path = File.join(TEMP_DIR, "#{safe_id}.jpg")
-    unless download_image(image_url, temp_path)
+    # Download image to temp file (largest size Facebook offers)
+    unless download_image(best_image_url(photo), temp_path)
       return { qualifies: false, reason: "Failed to download" }
     end
 
@@ -674,6 +781,11 @@ class FacebookPhotoSync
         uri = URI(response['location'])
       when Net::HTTPSuccess
         File.binwrite(path, response.body)
+        # Facebook sometimes serves WebP/PNG/HEIC; Rekognition needs JPEG/PNG
+        unless ImageUtils.normalize_to_jpeg(path)
+          puts "WARN: Unsupported image format, skipping (#{File.basename(path)})"
+          return false
+        end
         return true
       else
         puts "ERROR: Download HTTP #{response.code}"
@@ -759,6 +871,10 @@ class FacebookPhotoSync
       reason: reason,
       face_boxes: face_boxes
     }
+  rescue Aws::Rekognition::Errors::InvalidImageFormatException, Aws::Rekognition::Errors::ImageTooLargeException => e
+    # A bad/unsupported image is not a sync failure — skip it
+    puts "WARN: Skipping image Rekognition can't read: #{e.message}"
+    { qualifies: false, reason: "Unreadable image: #{e.message}" }
   rescue Aws::Rekognition::Errors::ServiceError => e
     puts "ERROR: Rekognition error: #{e.message}"
     { qualifies: false, reason: "Rekognition error: #{e.message}" }
@@ -840,10 +956,8 @@ class FacebookPhotoSync
   # @param output_path [String] Path for cropped/optimized output
   # @param face_boxes [Array] Rekognition face bounding boxes (normalized 0-1 coords)
   def smart_crop_and_optimize(input_path, output_path, face_boxes)
-    # Read image dimensions using sips
-    dims = `sips -g pixelWidth -g pixelHeight "#{input_path}" 2>/dev/null`
-    width = dims[/pixelWidth:\s*(\d+)/, 1].to_i
-    height = dims[/pixelHeight:\s*(\d+)/, 1].to_i
+    # Read image dimensions (sips on macOS, ImageMagick on Linux/GitHub Actions)
+    width, height = ImageUtils.dimensions(input_path)
 
     if width == 0 || height == 0
       puts "WARNING: Could not read image dimensions, using standard optimize"
@@ -907,13 +1021,9 @@ class FacebookPhotoSync
     puts "INFO: Smart crop: #{width}x#{height} -> #{crop_width}x#{crop_height} @ (#{crop_x},#{crop_y})"
     puts "INFO: Face center at #{(avg_face_center_y * 100).round}% from top, targeting #{(target_face_position * 100).round}%"
 
-    # Use sips to crop the image
-    temp_cropped = input_path.sub('.jpg', '_cropped.jpg')
+    temp_cropped = input_path.sub(/\.jpg$/, '_cropped.jpg')
 
-    # sips crop uses --cropToHeightWidth and --cropOffset
-    system("sips --cropToHeightWidth #{crop_height} #{crop_width} --cropOffset #{crop_y} #{crop_x} \"#{input_path}\" --out \"#{temp_cropped}\" >/dev/null 2>&1")
-
-    if File.exist?(temp_cropped)
+    if ImageUtils.crop(input_path, temp_cropped, crop_width, crop_height, crop_x, crop_y)
       # Now optimize the cropped image
       ImageUtils.optimize_image(temp_cropped, output_path, ImageUtils::HERO_MAX_WIDTH, ImageUtils::HERO_MAX_HEIGHT)
       File.delete(temp_cropped)

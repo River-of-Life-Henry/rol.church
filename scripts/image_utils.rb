@@ -209,6 +209,58 @@ module ImageUtils
       false
     end
 
+    # Image dimensions [width, height] — sips on macOS, ImageMagick identify on Linux.
+    # Returns [0, 0] if unreadable.
+    def dimensions(path)
+      if macos?
+        out = `sips -g pixelWidth -g pixelHeight "#{path}" 2>/dev/null`
+        w = out[/pixelWidth:\s*(\d+)/, 1].to_i
+        h = out[/pixelHeight:\s*(\d+)/, 1].to_i
+        return [w, h] if w > 0 && h > 0
+      end
+      if imagemagick_available?
+        identify = `which magick 2>/dev/null`.strip.length > 0 ? 'magick identify' : 'identify'
+        out = `#{identify} -format "%w %h" "#{path}[0]" 2>/dev/null`.strip
+        w, h = out.split.map(&:to_i)
+        return [w.to_i, h.to_i] if w.to_i > 0 && h.to_i > 0
+      end
+      [0, 0]
+    end
+
+    # Crop a region (pixels) out of an image — sips on macOS, ImageMagick on Linux.
+    # @return [Boolean] true if the output exists
+    def crop(input_path, output_path, width, height, x, y)
+      if macos?
+        system("sips --cropToHeightWidth #{height} #{width} --cropOffset #{y} #{x} \"#{input_path}\" --out \"#{output_path}\" >/dev/null 2>&1")
+      elsif imagemagick_available?
+        system("#{imagemagick_command} \"#{input_path}\" -crop #{width}x#{height}+#{x}+#{y} +repage \"#{output_path}\" >/dev/null 2>&1")
+      end
+      File.exist?(output_path) && File.size(output_path) > 0
+    end
+
+    # Normalize any downloaded image (WebP, PNG, HEIC, GIF, EXIF-rotated JPEG…) to a
+    # plain, upright JPEG in place. Rekognition only accepts JPEG/PNG.
+    # @return [Boolean] true if the file is now a readable JPEG
+    def normalize_to_jpeg(path)
+      tmp = "#{path}.norm.jpg"
+      ok = if imagemagick_available?
+        system("#{imagemagick_command} \"#{path}[0]\" -auto-orient -strip -quality 92 \"#{tmp}\" >/dev/null 2>&1")
+      elsif macos?
+        system("sips -s format jpeg \"#{path}\" --out \"#{tmp}\" >/dev/null 2>&1")
+      else
+        false
+      end
+      if ok && File.exist?(tmp) && File.size(tmp) > 0
+        FileUtils.mv(tmp, path)
+        true
+      else
+        FileUtils.rm_f(tmp)
+        # Fall back to checking the magic bytes: JPEG (FFD8) or PNG
+        head = File.binread(path, 8) rescue ''
+        head.start_with?("\xFF\xD8".b) || head.start_with?("\x89PNG".b)
+      end
+    end
+
     private
 
     def dimensions_for_type(type)
