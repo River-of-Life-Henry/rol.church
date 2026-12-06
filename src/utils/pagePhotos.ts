@@ -53,10 +53,6 @@ export const PAGE_HERO: Record<string, string> = {
  * top. PageHero uses this automatically; default is 'center 30%'.
  */
 export const PHOTO_FOCUS: Record<string, string> = {
-  [PHOTOS.familyGroup]: 'center 50%',
-  [PHOTOS.science]: 'center 42%',
-  [PHOTOS.trio]: 'center 22%',
-  [PHOTOS.youngAdults]: 'center 18%',
-  [PHOTOS.foursomeSign]: 'center 44%',
-  [PHOTOS.baptismJoy]: 'center 25%',
+  // Synced photos are smart-cropped to 16:9 with faces ~1/3 from the top, so the
+  // default works for them. Add an entry only for a photo that needs it.
 };
