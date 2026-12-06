@@ -14,6 +14,19 @@ export const CHURCH_CENTER_URL = 'https://rolhenry.churchcenter.com';
 
 export const CHURCH = {
   name: 'River of Life',
+  /** Other names people use (schema.org alternateName) */
+  alternateNames: ['River of Life Church', 'River of Life - Henry', 'ROL Henry'],
+  /** One-sentence description used for SEO, schema and llms.txt. Say "Pentecostal", never "Apostolic". */
+  description:
+    'River of Life is a Pentecostal church in Henry, Illinois. Everyone is welcome: Sunday Christian Education at 10 AM, Sunday worship at 11 AM and Wednesday Bible Study at 7 PM.',
+  slogan: 'Where life begins',
+  pastors: 'Andrew and Chelsea Coffield',
+  /** Google Maps listing (Google Business Profile place) */
+  mapsPlaceUrl: 'https://www.google.com/maps/place/?q=place_id:ChIJE3ycD3_NC4gR0ko5wg9J2nw',
+  /** Building coordinates */
+  geo: { latitude: 41.1114, longitude: -89.3564 },
+  /** Default share image (1200×630), relative to the site root */
+  shareImage: '/og-default.jpg',
   /** As shown to people */
   phone: '(309) 364-3165',
   /** tel: link */
@@ -40,6 +53,16 @@ export const SOCIAL_LINKS = [
 
 export const GIVING_URL = `${CHURCH_CENTER_URL}/giving`;
 
+/**
+ * Planning Center groups that are internal teams or catch-alls: not in the
+ * menu or on /groups, kept out of search (noindex) and the sitemap. Their
+ * pages still build (events link to them).
+ */
+export const UNLISTED_GROUPS = ['all-church-events', 'leadership', 'maintenance'];
+
+/** Pages that stay live by direct link but are left out of the sitemap. */
+export const UNLISTED_PAGES = ['/chillicothe/', ...UNLISTED_GROUPS.map(slug => `/groups/${slug}/`)];
+
 /** Planning Center People forms (open in the Church Center modal). */
 export const FORMS = {
   visit: '1102408',
@@ -65,6 +88,8 @@ export interface Service {
 export interface ServiceDay {
   day: 'Sunday' | 'Wednesday';
   services: Service[];
+  /** When the day's last gathering usually ends (schema.org opening hours) */
+  ends: string;
 }
 
 /** Weekly gatherings, in order. */
@@ -75,10 +100,12 @@ export const SERVICE_TIMES: ServiceDay[] = [
       { time: '10 AM', name: 'Christian Education' },
       { time: '11 AM', name: 'Worship Service' },
     ],
+    ends: '12:30 PM',
   },
   {
     day: 'Wednesday',
     services: [{ time: '7 PM', name: 'Bible Study' }],
+    ends: '8 PM',
   },
 ];
 

@@ -1,4 +1,5 @@
+# River of Life (rol.church). All crawlers welcome, including AI search and assistant bots.
 User-agent: *
 Allow: /
 
-Sitemap: https://rol.church/sitemap.xml
+Sitemap: https://rol.church/sitemap-index.xml

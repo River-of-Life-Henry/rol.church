@@ -12,9 +12,10 @@ import PageHero from '../components/shared/PageHero.astro';
 import { LOCATIONS } from '../utils/locations';
 import Icon from '../components/ui/Icon.astro';
 import Button from '../components/ui/Button.astro';
+import Photo from '../components/ui/Photo.astro';
 ---
 
-<Base title="Directions" description="Get directions to River of Life, a Pentecostal church at 425 University Ave, Henry, IL 61537.">
+<Base title="Directions & Parking" description="River of Life is at 425 University Ave, Henry, IL 61537. Free parking behind the building; enter through the main doors. Map and directions." image={PAGE_HERO.directions}>
   <PageHero title="Directions" image={PAGE_HERO.directions} />
 
   <section class="directions-content">
@@ -22,11 +23,7 @@ import Button from '../components/ui/Button.astro';
       {LOCATIONS.map((loc) => (
         <article id={loc.key} class="campus">
           <div class="building-photo">
-            <img
-              src="/building.jpg"
-              alt={`${loc.label} church building at ${loc.full}`}
-              loading="eager"
-            />
+            <Photo src="/building.jpg" alt={`${loc.label} church building at ${loc.full}`} eager width={1600} height={803} />
           </div>
 
           <div class="address">

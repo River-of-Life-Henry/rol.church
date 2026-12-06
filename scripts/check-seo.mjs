@@ -1,0 +1,86 @@
+#!/usr/bin/env node
+/**
+ * Build-time SEO / AI-readiness checker (runs after `astro build`).
+ *
+ * Fails the build when a built page breaks a rule in docs/research/seo.md:
+ *   - exactly one <h1>, a <title>, a meta description (≤ 160 chars, not cut
+ *     mid-word), a canonical on https://rol.church with a trailing slash,
+ *     og:image, and valid JSON-LD
+ *   - titles and descriptions are unique across indexable pages
+ *   - "Chillicothe" appears only on /chillicothe/ (pages, llms.txt, sitemap)
+ *   - the church is never called "Apostolic"
+ */
+import { readdir, readFile } from 'fs/promises';
+import { join, dirname, relative, sep } from 'path';
+import { fileURLToPath } from 'url';
+
+const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
+
+async function files(dir, ext) {
+  const out = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) out.push(...await files(p, ext));
+    else if (ext.some(x => e.name.endsWith(x))) out.push(p);
+  }
+  return out;
+}
+
+const decode = s => s.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+const meta = (html, attr, name) => {
+  const m = html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`));
+  return m ? decode(m[1]) : null;
+};
+
+const problems = [];
+const seenTitle = new Map();
+const seenDesc = new Map();
+
+for (const file of await files(dist, ['.html'])) {
+  const path = '/' + relative(dist, dirname(file)).split(sep).join('/') + '/';
+  const page = path.replace(/\/+/g, '/');
+  const html = await readFile(file, 'utf8');
+  if (page === '/presentation/' || file.endsWith('presentation.html')) continue; // internal deck (noindex)
+  const err = msg => problems.push(`${page}: ${msg}`);
+  const noindex = /<meta name="robots" content="noindex/.test(html);
+
+  const h1 = (html.match(/<h1[\s>]/g) || []).length;
+  if (h1 !== 1) err(`${h1} <h1> elements (want 1)`);
+
+  const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1];
+  if (!title) err('no <title>');
+  const desc = meta(html, 'name', 'description');
+  if (!desc) err('no meta description');
+  else {
+    if (desc.length > 160) err(`description is ${desc.length} chars (max 160)`);
+    if (/\w$/.test(desc) && !/[.!?)]$/.test(desc) && desc.length > 140) err('description looks cut mid-word');
+  }
+  const canonical = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
+  if (!canonical || !/^https:\/\/rol\.church\/(.*\/)?$/.test(canonical)) err(`bad canonical ${canonical}`);
+  if (!meta(html, 'property', 'og:image')) err('no og:image');
+
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try { JSON.parse(m[1]); } catch (e) { err(`invalid JSON-LD: ${e.message}`); }
+  }
+
+  const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
+  if (page !== '/chillicothe/' && /chillicothe/i.test(text)) err('mentions Chillicothe (only /chillicothe/ may)');
+  if (/\bapostolic\b/i.test(text)) err('says "Apostolic" (say "Pentecostal")');
+
+  if (!noindex) {
+    if (title) { if (seenTitle.has(title)) err(`same <title> as ${seenTitle.get(title)}`); else seenTitle.set(title, page); }
+    if (desc) { if (seenDesc.has(desc)) err(`same description as ${seenDesc.get(desc)}`); else seenDesc.set(desc, page); }
+  }
+}
+
+for (const file of await files(dist, ['.txt', '.xml'])) {
+  const body = await readFile(file, 'utf8');
+  if (/chillicothe/i.test(body)) problems.push(`/${relative(dist, file)}: mentions Chillicothe`);
+}
+
+if (problems.length) {
+  console.error(`\n✗ SEO check: ${problems.length} problem(s):`);
+  for (const p of problems) console.error('  ' + p);
+  process.exit(1);
+}
+console.log('\n✓ SEO check passed.');

@@ -35,7 +35,7 @@ function formatFeaturedDate(dateStr: string): string {
 ---
 
 {event && (
-  <a href={`/events/${event.slug}`} class="hello-bar" data-ends-at={event.endsAt}>
+  <a href={`/events/${event.slug}/`} class="hello-bar" data-ends-at={event.endsAt}>
     <div class="hello-bar-content">
       <span class="hello-bar-text">
         <strong>{event.name}</strong> — {formatFeaturedDate(event.startsAt)}

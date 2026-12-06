@@ -18,6 +18,7 @@ Research and plans:
 
 | Doc | |
 |---|---|
+| [research/seo.md](research/seo.md) | SEO and AI search: what matters, what's implemented (schema graph, share images, llms.txt, build checks), decisions needed, launch checklist |
 | [research/live-page.md](research/live-page.md) | How to make /live convert: prayer prompt (yes, non-modal, at the altar time), viewer counts (no; host presence instead), check-in, reminders, measurement |
 
 Also see:

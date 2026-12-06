@@ -13,7 +13,7 @@ import Icon from '../../components/ui/Icon.astro';
 import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS, formUrl } from '../../config/church';
 ---
 
-<Base title="Contact" description="Contact River of Life, a Pentecostal church at 425 University Ave in Henry, IL. Call (309) 364-3165, send us a message, or stop by after a service.">
+<Base title="Contact Us" description="Call (309) 364-3165, email info@rol.church, or send a message to River of Life, 425 University Ave, Henry, IL 61537. We'd love to hear from you." image={PAGE_HERO.contact}>
   <PageHero title="Contact Us" image={PAGE_HERO.contact} />
 
   <!-- Location Section -->
@@ -28,7 +28,7 @@ import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS, formUrl } from '../../config/churc
         {HENRY.street}<br />
         {HENRY.cityStateZip}
       </a>
-      <a href="/directions" class="btn-outline">Get Directions</a>
+      <a href="/directions/" class="btn-outline">Get Directions</a>
     </div>
   </section>
 
@@ -47,7 +47,7 @@ import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS, formUrl } from '../../config/churc
           </div>
         ))}
       </div>
-      <a href="/next-steps/visit" class="btn-outline">
+      <a href="/next-steps/visit/" class="btn-outline">
         <Icon name="calendarNote" size={18} />
         Plan Your Visit
       </a>

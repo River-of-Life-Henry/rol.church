@@ -95,9 +95,11 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
    - Ruby scripts: `ENV['TZ'] = 'America/Chicago'` at top
    - Frontend: `timeZone: 'America/Chicago'` in toLocaleTimeString
 
-2. **SEO:** Each page should have:
-   - Descriptive title via `<Base title="...">`
-   - Description via `<Base description="...">`
+2. **SEO:** Each page should have (enforced by `scripts/check-seo.mjs` in `npm run build`):
+   - Descriptive title via `<Base title="...">`, description ≤160 chars via `<Base description="...">`
+   - Share image via `<Base image={PAGE_HERO.x}>`; page JSON-LD via `<Base schema={...}>`
+   - Site-wide schema graph, llms.txt and FAQ are generated from config (`utils/seo.ts`,
+     `pages/llms.txt.ts`, `config/faq.ts`). See `docs/research/seo.md`.
 
 3. **Analytics:** All user interactions should be tracked to GA4, Microsoft Clarity, and Meta Pixel
    - Use `track()` from `src/utils/analytics.ts` for custom events (never copy the gtag/clarity/fbq code)

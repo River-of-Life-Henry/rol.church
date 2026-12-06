@@ -6,6 +6,7 @@
  */
 
 import Base from '../../layouts/Base.astro';
+import { absoluteUrl, ids } from '../../utils/seo';
 
 // Load team data from Planning Center sync
 let pastor = null;
@@ -26,10 +27,27 @@ const bioParagraphs = pastorBio
   .split(/\n\n|\n/)
   .map(p => p.trim())
   .filter(p => p.length > 0);
+
+// ProfilePage + Person (the site Organization lists the pastor as employee by this @id)
+const pastorSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: absoluteUrl('/about/pastor/'),
+  mainEntity: {
+    '@type': 'Person',
+    '@id': ids.pastor,
+    name: pastorName,
+    honorificPrefix: 'Pastor',
+    jobTitle: 'Senior Pastor',
+    image: absoluteUrl(pastorImage),
+    worksFor: { '@id': ids.organization },
+    spouse: { '@type': 'Person', name: 'Chelsea Coffield', jobTitle: 'Senior Pastor' },
+  },
+};
 ---
 
-<Base title="Our Pastor" description="Meet Pastors Andrew and Chelsea Coffield of River of Life, a Pentecostal church in Henry, IL. A welcome from our pastor and an invitation to visit." headerScrolled={true}>
-  <h1 class="sr-only">Pastor Andrew Coffield - River of Life, Henry, IL</h1>
+<Base title="Pastor Andrew Coffield" description="Meet Andrew and Chelsea Coffield, senior pastors of River of Life, a Pentecostal church in Henry, IL. A welcome from our pastors and an invitation to visit." headerScrolled={true} image={pastorImage} schema={pastorSchema}>
+  <h1 class="sr-only">Meet Pastors Andrew &amp; Chelsea Coffield</h1>
   <section class="pastor-letter">
     <div class="pastor-letter-content">
       <div class="letter-text">

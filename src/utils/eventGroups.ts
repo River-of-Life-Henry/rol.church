@@ -114,7 +114,7 @@ export function getEventGroupsForDisplay(event: EventLike, groups: GroupRef[]): 
       ? { name: WHOLE_CHURCH_LABEL, url: null, image: group?.image || null, key: 'whole-church' }
       : {
           name: group?.name || name,
-          url: group ? `/groups/${group.slug}` : null,
+          url: group ? `/groups/${group.slug}/` : null,
           image: group?.image || null,
           key: group?.slug || toKey(name),
         };

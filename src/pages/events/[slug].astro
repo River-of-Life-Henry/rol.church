@@ -11,8 +11,9 @@ import { PAGE_HERO } from '../../utils/pagePhotos';
 import { resolveEventLocation, HENRY, postalAddress } from '../../utils/locations';
 import AddToCalendar from '../../components/shared/AddToCalendar.astro';
 import Icon from '../../components/ui/Icon.astro';
-import { CHURCH, SITE_URL } from '../../config/church';
+import { CHURCH } from '../../config/church';
 import { isListedOnWebsite } from '../../utils/eventFilters';
+import { absoluteUrl, ids, metaDescription } from '../../utils/seo';
 
 // Load events data
 let events = [];
@@ -86,30 +87,31 @@ function isExternalLocation(_location: string): boolean {
 const heroImage = event.imageUrl || PAGE_HERO.eventFallback;
 const eventText = (event.summary || event.description?.replace(/<[^>]*>/g, '') || '').trim();
 const eventDate = new Date(event.startsAt).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-const description = eventText.length >= 80
-  ? eventText.substring(0, 160)
-  : `${eventText ? eventText + ' ' : ''}Join us for ${event.name} on ${eventDate} at River of Life, a Pentecostal church in Henry, IL.`.substring(0, 160);
+const description = metaDescription(eventText.length >= 80
+  ? eventText
+  : `${eventText ? eventText + ' ' : ''}${event.name} at River of Life, 425 University Ave, Henry, IL, on ${eventDate}. Free and open to everyone.`);
+// All-day events: date-only start/end (Chicago), not midnight-to-23:59 times
+const shortDate = new Date(event.startsAt).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric' });
+const chicagoDate = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
 
-// Site URL for absolute paths
-const siteUrl = SITE_URL;
 
 // Build ReligiousEvent schema for SEO/AI
 const eventSchema = {
   "@context": "https://schema.org",
   "@type": "Event",
-  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
   "eventStatus": "https://schema.org/EventScheduled",
   "name": event.name,
   "description": description,
-  "startDate": event.startsAt,
-  "endDate": event.endsAt,
-  "image": event.imageUrl ? event.imageUrl : `${siteUrl}${PAGE_HERO.eventFallback}`,
-  "url": `${siteUrl}/events/${event.slug}`,
+  "startDate": event.allDay ? chicagoDate(event.startsAt) : event.startsAt,
+  "endDate": event.allDay ? chicagoDate(event.endsAt || event.startsAt) : event.endsAt,
+  // Only the event's own image (never the generic fallback photo)
+  "image": event.imageUrl || undefined,
+  "url": absoluteUrl(`/events/${event.slug}/`),
   "location": (() => {
     // Structured address: church campus from our locations; otherwise the PCO location as text
     const campus = resolvedLocation?.campus;
     if (campus) {
-      return { "@type": "Place", "name": campus.label, "address": postalAddress(campus) };
+      return { "@type": "Place", "@id": ids.church, "name": campus.label, "address": postalAddress(campus) };
     }
     return {
       "@type": "Place",
@@ -117,15 +119,7 @@ const eventSchema = {
       "address": resolvedLocation?.address || HENRY.full
     };
   })(),
-  "organizer": {
-    "@type": "Church",
-    "name": "River of Life",
-    "url": siteUrl
-  },
-  "performer": {
-    "@type": "Church",
-    "name": "River of Life"
-  },
+  "organizer": { "@type": "Organization", "@id": ids.organization, "name": CHURCH.name, "url": absoluteUrl('/') },
   "offers": event.registrationUrl ? {
     "@type": "Offer",
     "url": event.registrationUrl,
@@ -137,9 +131,7 @@ const eventSchema = {
 };
 ---
 
-<Base title={event.name} description={description}>
-  <!-- ReligiousEvent Schema for SEO/AI -->
-  <script type="application/ld+json" set:html={JSON.stringify(eventSchema)} />
+<Base title={`${event.name}, ${shortDate}`} description={description} image={event.imageUrl || undefined} schema={eventSchema}>
   <section class="event-hero" style={`background-image: url('${heroImage}')`}>
     <div class="hero-overlay"></div>
     <div class="hero-content">
@@ -168,7 +160,7 @@ const eventSchema = {
                 Join us for {event.name}{resolvedLocation ? ` at ${resolvedLocation.name}` : ''}.
                 Everyone is welcome, so bring a friend!
               </p>
-              <p>Questions? Call us at <a href={CHURCH.phoneHref}>{CHURCH.phone}</a> or <a href="/about/contact">send us a message</a>.</p>
+              <p>Questions? Call us at <a href={CHURCH.phoneHref}>{CHURCH.phone}</a> or <a href="/about/contact/">send us a message</a>.</p>
             </div>
           )}
 
@@ -227,14 +219,14 @@ const eventSchema = {
           </div>
 
           <div class="event-share">
-            <AddToCalendar link={`/events/${event.slug}`} variant="block" />
+            <AddToCalendar link={`/events/${event.slug}/`} variant="block" />
             <button type="button" class="share-btn share-event" data-title={event.name}>
               <Icon name="share" size={18} />
               <span class="share-label">Invite a Friend</span>
             </button>
           </div>
 
-          <a href="/events" class="back-link">
+          <a href="/events/" class="back-link">
             <Icon name="arrowLeft" size={18} />
             Back to All Events
           </a>

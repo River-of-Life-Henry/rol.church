@@ -72,7 +72,7 @@ const monthName = eventDate.toLocaleDateString('en-US', { month: 'short', timeZo
 
 const isFeatured = !!event.featured;
 const hasRegistration = !!event.registrationUrl;
-const detailUrl = isFeatured && event.slug ? `/events/${event.slug}` : null;
+const detailUrl = isFeatured && event.slug ? `/events/${event.slug}/` : null;
 const titleUrl = detailUrl || event.registrationUrl || null;
 // "Copy event link": the detail page, else registration, else this card on /events
 // (date in the anchor: a repeating event has one card per date)

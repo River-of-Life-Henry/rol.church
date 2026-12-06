@@ -43,7 +43,9 @@ Step-by-step for common changes. Each ends with: build, check, commit, push
      </Section>
    </Base>
    ```
-3. Add its header photo to `PAGE_HERO` in `utils/pagePhotos.ts`.
+3. Add its header photo to `PAGE_HERO` in `utils/pagePhotos.ts` and pass it as
+   the share image: `<Base … image={PAGE_HERO.x}>`. Link to other pages with
+   trailing slashes (`/about/`).
 4. Link to it (menu, footer or another page).
 5. Add it to `public/llms.txt` if it answers a question people ask.
 6. Document it in [architecture.md → Pages](architecture.md#pages).

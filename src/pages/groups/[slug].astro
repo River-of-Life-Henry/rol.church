@@ -12,6 +12,8 @@ import LeaderCard from '../../components/shared/LeaderCard.astro';
 import groupsJson from '../../data/groups.json';
 import Icon from '../../components/ui/Icon.astro';
 import PageHero from '../../components/shared/PageHero.astro';
+import { UNLISTED_GROUPS } from '../../config/church';
+import { metaDescription } from '../../utils/seo';
 
 // Cache buster version (use updated_at timestamp)
 const cacheVersion = groupsJson.updated_at ? `?v=${new Date(groupsJson.updated_at).getTime()}` : '';
@@ -48,12 +50,13 @@ const groupText = group.description ? stripHtml(group.description).trim() : '';
 const groupSentence = groupText
   ? ` ${groupText.charAt(0).toUpperCase()}${groupText.slice(1)}${/[.!?]$/.test(groupText) ? '' : '.'}`
   : '';
-const metaDescription = groupText.length >= 80
-  ? groupText.substring(0, 160)
-  : `${group.name} at River of Life, a Pentecostal church in Henry, IL.${groupSentence || " See when and where the group meets and how to get involved."}`.substring(0, 160);
+const description = metaDescription(groupText.length >= 80
+  ? groupText
+  : `${group.name} at River of Life, a Pentecostal church in Henry, IL.${groupSentence || " See when and where the group meets and how to get involved."}`);
+const unlisted = UNLISTED_GROUPS.includes(group.slug);
 ---
 
-<Base title={group.name} description={metaDescription}>
+<Base title={group.name} description={description} noindex={unlisted} image={group.hasHeaderImage ? group.headerImage : undefined}>
   <PageHero title={group.name} image={group.hasHeaderImage ? `${group.headerImage}${cacheVersion}` : null} focus="center" />
 
   <section class="group-content">
@@ -101,7 +104,7 @@ const metaDescription = groupText.length >= 80
         <h2>Want to Join?</h2>
         <p>We'd love to have you! Reach out to connect with this group.</p>
         <div class="join-actions">
-          <a href="/about/contact" class="btn">
+          <a href="/about/contact/" class="btn">
             <Icon name="email" size={18} />
             Contact Us
           </a>
@@ -110,7 +113,7 @@ const metaDescription = groupText.length >= 80
 
       <!-- Back to Groups -->
       <div class="back-link">
-        <a href="/groups">&larr; View All Groups</a>
+        <a href="/groups/">&larr; View All Groups</a>
       </div>
     </div>
   </section>

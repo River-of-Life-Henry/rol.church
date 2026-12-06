@@ -4,11 +4,12 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/check-assets.mjs",
+    "build": "astro build && node scripts/check-assets.mjs && node scripts/check-seo.mjs",
     "build:only": "astro build",
     "check-assets": "node scripts/check-assets.mjs",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check-seo": "node scripts/check-seo.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.6.0",

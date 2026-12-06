@@ -14,25 +14,13 @@ import PageHero from '../../components/shared/PageHero.astro';
 import Icon from '../../components/ui/Icon.astro';
 import { SERVICE_TIMES } from '../../config/church';
 import Button from '../../components/ui/Button.astro';
+import { VISIT_FAQ, faqSchema } from '../../config/faq';
 
-// Plain-text Q&A for search engines and AI assistants (mirrors the page copy below)
-const faqs = [
-  { q: "What time are services at River of Life in Henry, IL?", a: "Sunday Christian Education is at 10 AM and the Sunday worship service is at 11 AM. Wednesday Bible Study is at 7 PM." },
-  { q: "Where is River of Life?", a: "River of Life - Henry is at 425 University Ave, Henry, IL 61537. Free parking is in the lot behind the building; enter through the main doors." },
-  { q: "What kind of church is River of Life?", a: "River of Life is a Pentecostal church. Worship is lively and heartfelt, with energetic music, singing, clapping, raised hands and prayer. Guests are welcome to join in or simply take it all in." },
-  { q: "What should I wear?", a: "Wear whatever makes you comfortable. You'll see everything from jeans and t-shirts to dresses and button-ups." },
-  { q: "How long is the service?", a: "The Sunday worship service lasts about 90 minutes: worship followed by a practical message from God's Word." },
-  { q: "Is there something for kids?", a: "Yes. Sunday School for children through age 11 meets at 10 AM every Sunday, and youth ages 12-18 meet Wednesdays at 7 PM." },
-  { q: "Will I be singled out as a visitor?", a: "No. You're free to observe, participate as much as you'd like, and explore at your own pace." },
-];
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": faqs.map(({ q, a }) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a } })),
-};
+// Plain-text Q&A for search engines and AI assistants (config/faq.ts; mirrors the page copy)
+const visitFaqSchema = faqSchema(VISIT_FAQ);
 ---
 
-<Base title="Plan Your Visit" description="Planning to visit River of Life, a Pentecostal church in Henry, IL? Service times, parking, kids, what to wear, and what to expect on your first Sunday. We can't wait to meet you!" schema={faqSchema}>
+<Base title="Plan Your Visit" description="First time at River of Life in Henry, IL? Service times, free parking, kids' classes, what to wear and what a Pentecostal service is like." schema={visitFaqSchema} image={PAGE_HERO.visit}>
   <PageHero title="Plan Your Visit" image={PAGE_HERO.visit} />
 
   <section class="visit-content">
@@ -129,7 +117,7 @@ const faqSchema = {
               <Icon name="feedback" size={28} />
             </div>
             <h3>Have Questions?</h3>
-            <p>We'd love to talk! Ask anyone after service, or <a href="/about/contact">reach out to us</a> anytime. No question is too big or too small.</p>
+            <p>We'd love to talk! Ask anyone after service, or <a href="/about/contact/">reach out to us</a> anytime. No question is too big or too small.</p>
           </div>
         </div>
       </div>
@@ -165,7 +153,7 @@ const faqSchema = {
       <div class="questions-section slant-box">
         <h3>Still Have Questions?</h3>
         <p>We're here to help! Reach out anytime and we'll get back to you.</p>
-        <a href="/about/contact" class="contact-link">Contact Us &rarr;</a>
+        <a href="/about/contact/" class="contact-link">Contact Us &rarr;</a>
       </div>
     </div>
   </section>

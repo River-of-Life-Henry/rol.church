@@ -18,6 +18,7 @@ import videoData from '../data/cloudflare_video.json';
 import Icon from '../components/ui/Icon.astro';
 import { CHURCH, SOCIAL } from '../config/church';
 import Photo from '../components/ui/Photo.astro';
+import { ids } from '../utils/seo';
 
 // Cloudflare Stream configuration
 const CLOUDFLARE_CUSTOMER_CODE = 'ysn6m98an1n31qj6';
@@ -29,9 +30,28 @@ const POSTER_URL = videoData?.poster_url || null;
 
 // YouTube channel for archived videos
 const YOUTUBE_CHANNEL_URL = SOCIAL.youtubeVideos;
+
+// The latest recorded service as a VideoObject (what search/AI can see; the
+// player itself loads client-side). Live state isn't marked up: a static build
+// can't update a BroadcastEvent while we're live.
+const isoDuration = (seconds: number) => {
+  const s = Math.round(seconds);
+  return `PT${Math.floor(s / 3600)}H${Math.floor((s % 3600) / 60)}M${s % 60}S`;
+};
+const videoSchema = videoData?.video_id ? {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: videoData.title,
+  description: `${videoData.title}: a recorded service from River of Life, a Pentecostal church in Henry, IL.`,
+  thumbnailUrl: videoData.thumbnail,
+  uploadDate: videoData.created,
+  duration: videoData.duration ? isoDuration(videoData.duration) : undefined,
+  embedUrl: `https://customer-${CLOUDFLARE_CUSTOMER_CODE}.cloudflarestream.com/${videoData.video_id}/iframe`,
+  publisher: { '@id': ids.organization },
+} : undefined;
 ---
 
-<Base title="Watch Live" description="Watch River of Life, a Pentecostal church in Henry, IL, live online: Sunday worship at 11am and Wednesday Bible Study at 7pm (Central). Catch up on recent services anytime." headerScrolled={true}>
+<Base title="Watch Church Live Online" description="Watch River of Life live: Sunday worship 11 AM and Wednesday Bible Study 7 PM Central. Past services on YouTube, or listen by phone." headerScrolled={true} schema={videoSchema}>
   <h1 class="sr-only">Watch River of Life Live - Pentecostal Church in Henry, IL</h1>
 
   <!-- Stream Video Section -->
@@ -100,7 +120,7 @@ const YOUTUBE_CHANNEL_URL = SOCIAL.youtubeVideos;
         <div class="in-person-text">
           <h3>Watching from home? We'd love to meet you.</h3>
           <p>Join us in person Sundays at 11 AM and Wednesdays at 7 PM in Henry. Everyone is welcome.</p>
-          <a href="/next-steps/visit" class="btn">
+          <a href="/next-steps/visit/" class="btn">
             <Icon name="pin" size={18} />
             Plan Your Visit
           </a>

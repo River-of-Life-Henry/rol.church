@@ -18,42 +18,42 @@ import { SITE_URL } from '../../config/church';
 const steps: { title: string; href: string; cta: string; text: string; icon: IconName }[] = [
   {
     title: "Plan Your Visit",
-    href: "/next-steps/visit",
+    href: "/next-steps/visit/",
     cta: "Plan My Visit",
     text: "Service times, parking, kids, and what to expect on your first Sunday. Let us know you're coming and we'll be ready to welcome you.",
     icon: 'calendarEvent',
   },
   {
     title: "Say Hi",
-    href: "/connect",
+    href: "/connect/",
     cta: "Connect With Us",
     text: "Visited recently or watching online? Tell us you were here, share a prayer request, or ask a question. We'd love to get to know you.",
     icon: 'chat',
   },
   {
     title: "Foundations Class",
-    href: "/next-steps/foundations",
+    href: "/next-steps/foundations/",
     cta: "Learn More",
     text: "A short class on Sunday mornings to get to know River of Life, our church family, and the basics of a life of faith.",
     icon: 'book',
   },
   {
     title: "Baptism",
-    href: "/next-steps/baptism",
+    href: "/next-steps/baptism/",
     cta: "Learn More",
     text: "Ready to take the step of baptism, or have questions about it? We'd be honored to talk with you.",
     icon: 'waterFilled',
   },
   {
     title: "Join a Group",
-    href: "/groups",
+    href: "/groups/",
     cta: "Find a Group",
     text: "Kids, youth, young adults (Hyphen), ladies, and men. Groups are the best way to make friends and grow together.",
     icon: 'group',
   },
   {
     title: "Volunteer",
-    href: "/next-steps/volunteer",
+    href: "/next-steps/volunteer/",
     cta: "Serve With Us",
     text: "Welcome, hosting, kids, and media teams. Use your gifts to make someone else's Sunday great.",
     icon: 'heart',
@@ -75,8 +75,9 @@ const listSchema = {
 
 <Base
   title="Next Steps"
-  description="New to River of Life, a Pentecostal church in Henry, IL? Start here: plan your visit, connect with us, take the Foundations class, get baptized, join a group, and serve."
+  description="New to River of Life in Henry, IL? Start here: plan your visit, connect, take the Foundations class, get baptized, join a group and serve."
   schema={listSchema}
+  image={PAGE_HERO.nextSteps}
 >
   <PageHero title="Next Steps" image={PAGE_HERO.nextSteps} />
 
@@ -96,7 +97,7 @@ const listSchema = {
 
     <div class="questions">
       <h3>Not sure where to start?</h3>
-      <p class="lead-text">Talk to us after any service, or <a href="/about/contact">contact us</a> and we'll help you find your next step.</p>
+      <p class="lead-text">Talk to us after any service, or <a href="/about/contact/">contact us</a> and we'll help you find your next step.</p>
     </div>
   </Section>
 </Base>

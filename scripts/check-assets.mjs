@@ -20,6 +20,8 @@ const assetPatterns = [
   /href="(\/[^"]+\.(css|js|png|jpg|jpeg|webp|svg|ico|pdf|woff2?|ttf|eot))"/g,
   /srcset="([^"]+)"/g,
   /url\(['"]?(\/[^'")]+)['"]?\)/g,
+  // Our own absolute URLs to files: og:image/twitter:image and JSON-LD images/logos
+  /"https:\/\/rol\.church(\/[^"\s]+\.(?:png|jpe?g|webp|svg|txt|xml))"/g,
 ];
 
 // External patterns to ignore

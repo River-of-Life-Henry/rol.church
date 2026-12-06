@@ -84,7 +84,19 @@ backs of heads, no slides. Pick from `src/utils/pagePhotos.ts`; to add one see
 - Every subscribe/Add to Calendar button subscribes to the **whole** River of
   Life calendar, whatever its label says.
 
-## 6. Verify, then ship
+## 6. Search and AI
+
+- Every page: one `<h1>`, a unique title and a description ≤160 characters
+  that names River of Life and Henry, IL (`<Base title description>`), a share
+  image (`<Base image={PAGE_HERO.x}>`).
+- Structured data comes from `utils/seo.ts` and the page's `schema` prop;
+  facts in it come from config, never typed in.
+- Internal links use the trailing-slash URL (`/next-steps/visit/`).
+- Say "Pentecostal", never "Apostolic".
+- `npm run build` enforces these (`scripts/check-seo.mjs`). See
+  [research/seo.md](research/seo.md).
+
+## 7. Verify, then ship
 
 1. `npm run build` must pass (it also checks every local asset exists).
 2. For any refactor or styling change, run the screenshot diff

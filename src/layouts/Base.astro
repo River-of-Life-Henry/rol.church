@@ -25,29 +25,35 @@ import HelloBar from '../components/layout/HelloBar.astro';
 import LivePopup from '../components/layout/LivePopup.astro';
 import Analytics from '../components/layout/Analytics.astro';
 import EventTracking from '../components/layout/EventTracking.astro';
-import { CHURCH, SOCIAL, SITE_URL } from '../config/church';
-import { postalAddress } from '../utils/locations';
+import { CHURCH } from '../config/church';
 import { isListedOnWebsite } from '../utils/eventFilters';
+import { siteGraph, absoluteUrl } from '../utils/seo';
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
   headerScrolled?: boolean;
-  /** Extra page-specific JSON-LD (e.g. FAQPage, BreadcrumbList) */
+  /** Extra page-specific JSON-LD (e.g. FAQPage, Event, ProfilePage) */
   schema?: Record<string, unknown> | Record<string, unknown>[];
+  /** Keep this page out of search results (still crawlable) */
+  noindex?: boolean;
 }
 
 const {
   title = "River of Life",
-  description = "River of Life is a Pentecostal church in Henry, IL - a loving community of Christ-followers. Sunday worship at 11am, Christian Education at 10am, and Wednesday Bible Study at 7pm.",
-  image = "/logo-full.jpg",
+  description = "Pentecostal church in Henry, IL. Sunday Christian Education 10 AM, worship 11 AM and Wednesday Bible Study 7 PM at 425 University Ave. Everyone is welcome.",
+  image = CHURCH.shareImage,
   headerScrolled = false,
-  schema
+  schema,
+  noindex = false,
 } = Astro.props;
 
 // Per-page canonical URL (one canonical per page, never the home page for everything)
-const canonicalUrl = new URL(Astro.url.pathname, SITE_URL).href;
+const canonicalUrl = absoluteUrl(Astro.url.pathname);
+// Share image: a page's own photo (path or URL), else the default 1200×630 image
+const shareImageUrl = /^https?:/.test(image) ? image : absoluteUrl(image);
+const isDefaultImage = image === CHURCH.shareImage;
 const pageSchemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 
 // Load featured event for hello bar
@@ -71,68 +77,21 @@ try {
   console.log('Featured event data not yet generated');
 }
 
-const siteUrl = SITE_URL;
 const fullTitle = title === "River of Life"
   ? "River of Life | Pentecostal Church in Henry, IL"
   : `${title} | River of Life, Henry IL`;
 
-// Structured data for Church
-const churchSchema = {
-  "@context": "https://schema.org",
-  "@type": "Church",
-  "@id": `${siteUrl}/#church`,
-  "name": "River of Life",
-  "alternateName": ["ROL Henry", "River of Life - Henry", "River of Life Church"],
-  "description": "River of Life is a Pentecostal church in Henry, Illinois. Everyone is welcome: Sunday Christian Education at 10am, Sunday worship at 11am, and Wednesday Bible Study at 7pm.",
-  "hasMap": "https://www.google.com/maps/place/?q=place_id:ChIJE3ycD3_NC4gR0ko5wg9J2nw",
-  "isAccessibleForFree": true,
-  "publicAccess": true,
-  "slogan": "Where life begins",
-  "url": siteUrl,
-  "logo": `${siteUrl}/logo.png`,
-  "image": `${siteUrl}/logo-full.jpg`,
-  "telephone": CHURCH.phoneIntl,
-  "email": CHURCH.email,
-  "address": postalAddress(CHURCH.location),
-  "geo": {
-    "@type": "GeoCoordinates",
-    "latitude": "41.1114",
-    "longitude": "-89.3564"
-  },
-  "openingHoursSpecification": [
-    {
-      "@type": "OpeningHoursSpecification",
-      "dayOfWeek": "Sunday",
-      "opens": "10:00",
-      "closes": "12:30"
-    },
-    {
-      "@type": "OpeningHoursSpecification",
-      "dayOfWeek": "Wednesday",
-      "opens": "19:00",
-      "closes": "20:30"
-    }
-  ],
-  "sameAs": [
-    SOCIAL.facebook,
-    SOCIAL.youtube,
-    SOCIAL.churchCenter
-  ]
-};
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <!-- Primary Meta Tags -->
     <title>{fullTitle}</title>
-    <meta name="title" content={fullTitle} />
     <meta name="description" content={description} />
-    <meta name="keywords" content="River of Life, ROL Henry, Pentecostal church, Pentecostal church Henry IL, church near me, Henry IL church, Marshall County church, worship, Bible study, kids ministry, youth group" />
-    <meta name="author" content="River of Life" />
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="/favicon.png" />
@@ -144,15 +103,15 @@ const churchSchema = {
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin>
 
-    <!-- Preload hero image for LCP -->
-    <link rel="preload" as="image" type="image/webp" href="/hero/1.webp" fetchpriority="high">
-
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={`${siteUrl}${image}`} />
+    <meta property="og:image" content={shareImageUrl} />
+    {isDefaultImage && <meta property="og:image:width" content="1200" />}
+    {isDefaultImage && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:alt" content={isDefaultImage ? 'Smiling River of Life members in front of the River of Life sign in Henry, Illinois' : fullTitle} />
     <meta property="og:site_name" content="River of Life" />
     <meta property="og:locale" content="en_US" />
 
@@ -161,15 +120,14 @@ const churchSchema = {
     <meta name="twitter:url" content={canonicalUrl} />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={`${siteUrl}${image}`} />
+    <meta name="twitter:image" content={shareImageUrl} />
 
     <!-- Additional SEO -->
     <link rel="canonical" href={canonicalUrl} />
-    <meta name="robots" content="index, follow" />
-    <meta name="googlebot" content="index, follow" />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
 
     <!-- Structured Data -->
-    <script type="application/ld+json" set:html={JSON.stringify(churchSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(siteGraph())} />
     {pageSchemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
 
     <!-- Analytics (GA4, Clarity, Meta Pixel) -->

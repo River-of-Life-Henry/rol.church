@@ -145,7 +145,12 @@ button), the Church Center modal script and click/scroll tracking.
 ## Build and deploy
 
 - `npm run build` = `astro build` + `scripts/check-assets.mjs` (fails if any
-  page references a missing local file).
+  page, share image or schema image references a missing local file) +
+  `scripts/check-seo.mjs` (fails on SEO rule breaks: h1/title/description/
+  canonical/og:image, duplicates, invalid JSON-LD, Chillicothe outside its
+  page, "Apostolic").
+- Generated files besides pages: `/sitemap-index.xml` (+ `sitemap-0.xml`,
+  minus `UNLISTED_PAGES`) and `/llms.txt` (`src/pages/llms.txt.ts`).
 - `deploy.yml`: on push to `main` (except `webhooks/**`), builds and publishes
   `dist/` to GitHub Pages, then notifies Bugsnag.
 - `daily-sync.yml`: every 6 hours (and on demand / via webhooks) runs the

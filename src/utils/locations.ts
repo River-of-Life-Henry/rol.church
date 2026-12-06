@@ -47,7 +47,7 @@ export const HENRY = build({
   state: 'IL',
   zip: '61537',
   street: '425 University Ave',
-  directionsUrl: '/directions#henry',
+  directionsUrl: '/directions/#henry',
   comingSoon: false,
 });
 

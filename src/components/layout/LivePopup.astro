@@ -17,10 +17,10 @@ import Icon from '../ui/Icon.astro';
 
 <dialog id="live-popup" class="live-popup" aria-labelledby="live-popup-title">
   <div class="live-popup-badge"><span class="live-popup-dot"></span> LIVE NOW</div>
-  <h2 id="live-popup-title">We're live!</h2>
+  <p id="live-popup-title" class="live-popup-title">We're live!</p>
   <p>River of Life is starting now. Want to watch the service live?</p>
   <div class="live-popup-actions">
-    <a href="/live" class="btn live-popup-watch">
+    <a href="/live/" class="btn live-popup-watch">
       <Icon name="play" size={18} />
       Watch Live
     </a>
@@ -134,7 +134,9 @@ import Icon from '../ui/Icon.astro';
     50% { opacity: 0.3; }
   }
 
-  .live-popup h2 {
+  /* Styled like a heading, but not one (it shouldn't precede each page's h1) */
+  .live-popup .live-popup-title {
+    font-weight: 600;
     margin: 1rem 0 0.5rem;
     font-size: 1.75rem;
     color: var(--color-navy);
