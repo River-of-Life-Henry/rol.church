@@ -23,185 +23,65 @@ This is the official website for **River of Life Church**, a Pentecostal church 
 - **Webhooks:** AWS Lambda (Ruby 3.4) via Serverless Framework
 - **Video:** Cloudflare Stream for service recordings
 
-## Project Structure
+## Developer docs (read these)
+
+Full, verbose docs live in **[`docs/`](docs/README.md)**: keep them current with every change.
+
+| Doc | Covers |
+|---|---|
+| [`docs/conventions.md`](docs/conventions.md) | House rules: components first, nothing hardcoded, nothing square, recent real photos, verify before shipping |
+| [`docs/architecture.md`](docs/architecture.md) | Folder map, every page and what it's built from, data flow, build/deploy |
+| [`docs/components.md`](docs/components.md) | Every component: props tables, examples, where used; how scoped styles pass into components |
+| [`docs/styles.md`](docs/styles.md) | Tokens, global classes (buttons, layout, slants), breakpoints, scoped-style gotchas |
+| [`docs/config-and-data.md`](docs/config-and-data.md) | `config/church.ts`, `utils/*`, synced `data/*.json` shapes |
+| [`docs/recipes.md`](docs/recipes.md) | Step-by-step: add a page/section/button/form/icon/photo/menu item/component/style/tracking |
+| [`docs/visual-testing.md`](docs/visual-testing.md) | `tools/visual-diff`: screenshot every page and pixel-diff before/after |
+
+## Project Structure (summary; details in docs/architecture.md)
 
 ```
 src/
+├── config/church.ts     Church facts: phone, email, SITE_URL, socials, giving, FORMS, SERVICE_TIMES
+├── styles/              Global CSS (tokens, base, layout, buttons, slant), imported by Base.astro
+├── layouts/Base.astro   <head>/SEO/JSON-LD + Header, HelloBar, LivePopup, Footer, ChurchCenterModal, EventTracking
 ├── components/
-│   ├── layout/             # Layout components
-│   │   ├── Analytics.astro # GA4, Clarity, Meta Pixel, Bugsnag
-│   │   ├── Header.astro    # Navigation, hamburger menu
-│   │   ├── Footer.astro    # Footer with service times
-│   │   ├── HelloBar.astro  # Top announcement bar
-│   │   └── EventTracking.astro # Click/scroll tracking
-│   ├── home/               # Home page components
-│   │   ├── HeroSlider.astro
-│   │   ├── HeroCards.astro
-│   │   └── TestimonialsCarousel.astro
-│   ├── shared/             # Reusable components
-│   │   ├── PageHero.astro
-│   │   ├── EventsFeed.astro  # THE events widget (events page + group pages)
-│   │   ├── AddToCalendar.astro # THE Add to Calendar button (subscribes to the PCO iCal feed)
-│   │   ├── EventList.astro
-│   │   ├── EventCard.astro
-│   │   └── GroupCard.astro
-│   └── utils/              # Utility components
-│       ├── MapEmbed.astro
-│       └── PlanningCenterForm.astro
-├── layouts/
-│   └── Base.astro          # Main layout wrapper
-├── pages/                  # URL routes (file-based routing)
-│   ├── index.astro         # Home page
-│   ├── events/
-│   │   ├── index.astro     # Events listing
-│   │   └── [slug].astro    # Individual event pages
-│   ├── groups/
-│   │   ├── index.astro     # Groups overview
-│   │   └── [slug].astro    # Dynamic group pages
-│   ├── about/
-│   │   ├── index.astro     # About page
-│   │   ├── pastor.astro    # Pastor page
-│   │   └── contact.astro   # Contact page
-│   ├── next-steps/         # Visitor journey pages
-│   └── live.astro          # Live stream page (schedule: src/utils/liveSchedule.ts; site-wide
-│                           #   "We're live!" popup: components/layout/LivePopup.astro)
-└── data/                   # JSON data (auto-generated - DO NOT EDIT)
-    ├── events.json         # From Planning Center Calendar
-    ├── featured_event.json # Featured event for hello bar
-    ├── groups.json         # From Planning Center Groups
-    ├── team.json           # Team member profiles
-    ├── hero_images.json    # From Planning Center Media + Facebook
-    ├── cloudflare_video.json # Latest service recording
-    ├── reviews.json        # Google and Facebook reviews
-    └── facebook_sync_state.json # Facebook photo sync tracking
-
-scripts/                    # Ruby sync scripts (run in GitHub Actions)
-├── sync_all.rb             # Master orchestrator
-├── sync_events.rb          # Planning Center Calendar
-├── sync_groups.rb          # Planning Center Groups
-├── sync_hero_images.rb     # Hero slider images
-├── sync_facebook_photos.rb # AI-powered photo selection
-├── sync_team.rb            # Team member profiles
-├── sync_cloudflare_video.rb # Cloudflare Stream video
-├── sync_reviews.rb         # Google Places + Facebook reviews
-├── pco_client.rb           # Planning Center API client
-└── image_utils.rb          # Image optimization
-
-webhooks/                   # AWS Lambda webhook handler
-├── handler.rb              # Main Lambda function
-├── serverless.yml          # Infrastructure as code
-├── Gemfile                 # Ruby dependencies
-└── lib/                    # Supporting modules
-    ├── webhook_verifier.rb
-    ├── github_trigger.rb
-    └── webhook_logger.rb
-
-.github/workflows/          # GitHub Actions
-├── deploy.yml              # Deploy to GitHub Pages
-├── daily-sync.yml          # Sync data every 6 hours
-├── sync-cloudflare-video.yml # Sunday video sync
-└── deploy-webhooks.yml     # Deploy Lambda
-
-public/
-├── hero/                   # Hero slider images
-├── groups/                 # Group headers and leader photos
-├── team/                   # Pastor photo
-└── logo.png, favicon.png   # Brand assets
+│   ├── ui/              Generic building blocks: Icon, Button, Photo, Section, SectionIntro,
+│   │                    SignupSection, CardGrid, ActionCard
+│   ├── shared/          Site widgets: PageHero, PhotoPair, EventsFeed (THE events widget),
+│   │                    EventList, EventCard, AddToCalendar (THE calendar button), GroupCard, LeaderCard
+│   ├── layout/          Every page: Header, Footer, HelloBar, LivePopup, PrayerRequestButton,
+│   │                    ChurchCenterModal, Analytics, EventTracking
+│   └── home/            Home only: HeroSlider, HeroCards, ServiceInfoBar, AboutSection, TestimonialsCarousel
+├── pages/               One file per URL
+├── utils/               icons, analytics (track), images (webp), pagePhotos, locations, calendar,
+│                        liveSchedule, eventFilters, eventGroups
+└── data/                Synced JSON (DO NOT EDIT)
+scripts/                 Ruby sync scripts (scripts/SCRIPTS.md) + check-assets.mjs
+tools/visual-diff/       Screenshot + pixel-diff tool
+docs/                    Developer docs
+webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
 ```
 
-## Key Files
+## Key rules for code (details in docs/conventions.md)
 
-### `src/layouts/Base.astro` (Most Important)
-Contains:
-- HTML head with meta tags, SEO, structured data (JSON-LD)
-- Google Analytics, Clarity, Meta Pixel scripts
-- Header with navigation (responsive with hamburger menu)
-- Footer with service times, location, contact, social links
-- All global CSS styles including:
-  - CSS variables (colors, fonts)
-  - Navigation styles (desktop + mobile)
-  - Footer styles
-  - Button/link styles
-
-### `src/components/shared/EventsFeed.astro` (the one events widget)
-- Loads `events.json`, applies `filterEventsForDisplay` (6 weeks; featured 12),
-  attaches groups (`eventGroups.ts`), groups by month, renders `EventList`/`EventCard`
-- Used by `/events` (`<EventsFeed filters spotlight />`) and every group page
-  (`<EventsFeed group={group} title="Upcoming Events" emptyText={null} />`), so an event
-  looks the same and follows the same rules on both. **Don't render events any other way**;
-  add a prop to EventsFeed instead.
-- Events page top, in order: header photo (real church family, last 3 years) with
-  "Everyone is welcome at every event. Bring a friend!"; featured event(s) below the
-  header (never overlapping it); one toolbar (group links | subscribe button); months.
-- `spotlight` (events page): featured events pinned first. A featured event is
-  always the same navy-and-gold `EventCard` (pinned at the top, in its month,
-  on group pages); `pinned` only drops the duplicate anchor id
-- Every feed starts with a big subscribe button, the same `AddToCalendar` widget
-  (`variant="subscribe"`) as the cards' Add to Calendar button: "Subscribe to the
-  River of Life Calendar" on /events, "Subscribe to <Group> Events Calendar" on a
-  group page. **Every one subscribes to the whole River of Life calendar**; only the
-  wording changes
-- All times displayed in Chicago timezone (`America/Chicago`)
-
-### `src/pages/events/index.astro`
-- Page wrapper around `<EventsFeed filters spotlight />` (month groups + chips linking to each group page, where that group's events are listed; `?group=<slug>` redirects there)
-
-### `src/pages/pastor.astro`
-- Static page showing pastor info (hardcoded, not synced)
-- Previously was `/team` with multiple team members
-
-### `src/pages/groups/[slug].astro`
-- Dynamic pages for each ministry group
-- Shows group description, upcoming events, leaders
-- Upcoming events: `EventsFeed` limited to the group's connected events (hidden when none)
-
-## Design System
-
-### Colors (CSS Variables)
-- `--color-teal: #2d9cca` - Primary accent
-- `--color-teal-dark: #1a7ba8` - Hover states
-- `--color-gold: #f5c542` - Highlights, tagline
-- `--color-navy: #1a3a4a` - Text, headers, footer background
-- `--color-navy-light: #2a4a5a` - Secondary navy
-
-### Fonts
-- **Montserrat** (`--font-sans`) - Body text, headings
-- **Dancing Script** (`--font-script`) - Decorative tagline "Where life begins"
-
-### Breakpoints
-- Mobile menu: `900px`
-- Stack layouts: `768px`
-
-## Common Tasks
-
-### Add/Edit a Page
-1. Create/edit `.astro` file in `src/pages/`
-2. Import Base layout: `import Base from '../layouts/Base.astro';`
-3. Wrap content: `<Base title="Page Title">content</Base>`
-4. Add navigation link in `Base.astro` if needed
-
-### Update Navigation
-Edit `src/layouts/Base.astro` around line 170-198:
-- Main nav items in `.nav-menu`
-- Dropdown menus in `.has-dropdown > .dropdown`
-
-### Update Footer
-Edit `src/layouts/Base.astro` around line 430-488:
-- Service times, location, contact info, social links
-
-### Change Styles
-- Global styles: `<style is:global>` in `Base.astro`
-- Page-specific: `<style>` in individual page files
-- Component-specific: `<style>` in component files
-
-### Sync Data from Planning Center
-```bash
-cd scripts
-ruby sync_all.rb  # Or individual scripts
-```
-Requires environment variables:
-- `ROL_PLANNING_CENTER_CLIENT_ID`
-- `ROL_PLANNING_CENTER_SECRET`
+- **Component/widget/global heavy (David's standing preference):** break every part, section,
+  widget and button into a component and reuse it; extract anything that appears twice; extend
+  with a prop instead of copying. Centralize data: facts in `config/church.ts`, addresses in
+  `utils/locations.ts`, icons in `utils/icons.ts` (`<Icon>`, never an inline `<svg>`), photos in
+  `utils/pagePhotos.ts` (`<Photo>`), analytics via `utils/analytics.ts` `track()`, shared CSS in
+  `src/styles/`. No hardcoded phone numbers, URLs, form ids, hex colors or copied CSS.
+- **Events:** only ever rendered by `EventsFeed` → `EventList` → `EventCard`. Events page top, in
+  order: header photo with "Everyone is welcome at every event. Bring a friend!"; featured
+  event(s) below the header (never overlapping it); one toolbar (group links | subscribe
+  button); months. A featured event is always the same navy-and-gold `EventCard`.
+- **Add to Calendar / Subscribe:** only `AddToCalendar`; every label subscribes to the whole
+  River of Life calendar ("Subscribe to <Group> Events Calendar" on group pages).
+- **Nothing is square:** `slant-box` / `slant-section`, slanted page headers, hello bar, footer,
+  home cards and menus; keep rounded corners; no full outlines on slanted boxes; nothing
+  overlaps a page header.
+- **Photos:** real, smiling River of Life people from the last 3 years.
+- **Verify refactors** with `tools/visual-diff` (pixel-identical unless intended) and check the
+  console for script errors.
 
 ## Important Conventions
 
@@ -220,7 +100,7 @@ Requires environment variables:
    - Description via `<Base description="...">`
 
 3. **Analytics:** All user interactions should be tracked to GA4, Microsoft Clarity, and Meta Pixel
-   - Use the `trackEvent()` function in Base.astro for custom events
+   - Use `track()` from `src/utils/analytics.ts` for custom events (never copy the gtag/clarity/fbq code)
    - CTAs, form opens, navigation clicks, scroll depth, and time on page are auto-tracked
    - When adding new interactive elements, ensure they are tracked
 
@@ -231,7 +111,8 @@ Requires environment variables:
 
 5. **Data Files:** Never edit files in `src/data/` manually - they're auto-generated by sync scripts
 
-6. **Documentation:** Always keep README.md up to date when making changes to the site
+6. **Documentation:** Always keep `docs/` (and each component's doc comment), README.md and this
+   file up to date when making changes to the site
    - Document new features
    - Update instructions if workflows change
    - Keep Planning Center sync instructions current
@@ -262,7 +143,7 @@ Requires environment variables:
    - Candidates: `src/data/facebook_photo_scores.json` (people/smiling counts). To pull older
      Facebook photos: `gh workflow run daily-sync.yml -f fb_backfill_years=8` (don't push while it runs).
 
-10. **Button Icons:** All buttons (`.btn`, `.btn-large`) should have SVG icons for visual appeal
+10. **Button Icons:** All buttons should have an icon: `<Button icon="…">` (names in `utils/icons.ts`)
 
 ## Church Identity
 
@@ -445,25 +326,3 @@ Bugsnag is integrated across all components of the system.
 - WebP generation requires `cwebp` (preferred) or ImageMagick
 - Hero images must have both .jpg and .webp versions (HeroSlider expects both)
 - `image_utils.rb` auto-generates webp when optimizing images
-
-## Page header shape
-
-Page headers are never square at the bottom (the pastor's preference): PageHero,
-the group and event detail heroes and the home page's service bar all end in the
-same slant, `clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--hero-slant)), 0 100%)`,
-with `--hero-slant` set in Base.astro. New headers should use it too.
-
-## Body photos
-
-Next Steps pages show real, smiling people in the body with `PhotoPair`
-(`src/components/shared/PhotoPair.astro`: two captioned photos, first wider),
-using `PHOTOS` from `utils/pagePhotos.ts` (photos from the last 3 years). Start Here,
-Plan a Visit, Baptism, Foundations and Volunteer use it.
-
-## Slanted boxes and sections
-
-Nothing is square: boxes (cards, panels) carry `slant-box` (`slant-box-sm` for
-small ones) and full-width colored sections `slant-section`; both are global in
-Base.astro (`--box-slant`, `--section-slant`). Add the class to any new box.
-Menus (header dropdowns, mobile menu, Add to Calendar) are slanted with rounded
-corners too. Nothing may overlap a page header (hero).

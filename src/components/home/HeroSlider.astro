@@ -1,4 +1,12 @@
 ---
+/**
+ * HeroSlider — the home page's full-screen photo header: the 5 newest photos
+ * from hero_images.json `images` cross-fade with a slow zoom (Ken Burns), each
+ * from a different focal point. The first photo loads eagerly (LCP); the rest
+ * lazily. Slot: the HeroCards sit on top.
+ *
+ *   <HeroSlider><HeroCards /></HeroSlider>
+ */
 import heroData from '../../data/hero_images.json';
 import { webp } from '../../utils/images';
 

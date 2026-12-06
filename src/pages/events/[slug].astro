@@ -1,4 +1,11 @@
 ---
+/**
+ * Event detail page (/events/<slug>), built for featured events only.
+ *
+ * Hero (event image or PAGE_HERO.eventFallback), description, details sidebar
+ * (date, time, location via resolveEventLocation, group), Register button,
+ * AddToCalendar (block), share/invite a friend, and Event JSON-LD.
+ */
 import Base from '../../layouts/Base.astro';
 import { PAGE_HERO } from '../../utils/pagePhotos';
 import { resolveEventLocation, HENRY, postalAddress } from '../../utils/locations';

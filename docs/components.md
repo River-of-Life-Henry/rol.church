@@ -1,0 +1,409 @@
+# Components
+
+Every component lives in `src/components/<folder>/<Name>.astro` and has a doc
+comment at the top of its frontmatter with the same information as here. If you
+change a component, update both.
+
+- [UI building blocks (`components/ui/`)](#ui-building-blocks)
+  - [Icon](#icon) · [Button](#button) · [Photo](#photo) · [Section](#section) ·
+    [SectionIntro](#sectionintro) · [SignupSection](#signupsection) ·
+    [CardGrid](#cardgrid) · [ActionCard](#actioncard)
+- [Site widgets (`components/shared/`)](#site-widgets)
+  - [PageHero](#pagehero) · [PhotoPair](#photopair) · [EventsFeed](#eventsfeed) ·
+    [EventList](#eventlist) · [EventCard](#eventcard) · [AddToCalendar](#addtocalendar) ·
+    [GroupCard](#groupcard) · [LeaderCard](#leadercard)
+- [Every-page pieces (`components/layout/`)](#every-page-pieces)
+- [Home page sections (`components/home/`)](#home-page-sections)
+- [How props, classes and scoped styles pass through](#how-props-classes-and-scoped-styles-pass-through)
+
+Import paths below are from a page in `src/pages/`; adjust `../` for depth.
+
+---
+
+## UI building blocks
+
+Generic shapes. They don't know about events or groups; they read church facts
+only through `config/church.ts` types (e.g. a form key).
+
+### Icon
+
+`components/ui/Icon.astro` renders a named icon from `utils/icons.ts`
+(40 Material-style 24×24 icons). The SVG inherits the text color
+(`fill="currentColor"`) and is hidden from screen readers.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `name` | `IconName` | required | Key of `ICONS` in `utils/icons.ts` (typed: typos fail the build) |
+| `size` | `number` | none | Width/height in px. Omit to size with CSS (e.g. `.btn svg { width: 1.125em }`) |
+| `class` | `string` | | Class on the `<svg>` |
+| any other | | | Passed to the `<svg>` |
+
+```astro
+import Icon from '../components/ui/Icon.astro';
+
+<Icon name="pin" size={18} />
+<Icon name="star" class={filled ? 'filled' : 'empty'} />
+```
+
+Available names: `arrowLeft arrowRight book calendar calendarEvent calendarNote
+car cash chat checkCircle churchCenter clipboardCheck clock contactCard
+creditCard email facebook feedback group heart home moon music pauseCircle
+people person phone phoneAlt pin play schedule school share star stroller tv
+water waterFilled youtube youtubePlay`. To add one see
+[recipes.md → Add an icon](recipes.md#add-an-icon).
+
+Styling an icon from a parent's scoped CSS: target it with `:global(svg)`
+(e.g. `.contact-item :global(svg) { color: var(--color-teal); }`) or give it a
+class; see [scoped styles](#how-props-classes-and-scoped-styles-pass-through).
+
+### Button
+
+`components/ui/Button.astro`, the one link-button. Renders `<a class="btn …">`
+with an optional icon. Styles are global (`styles/buttons.css`).
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `href` | `string` | | Link target (or use `form`) |
+| `form` | `FormKey` | | A Planning Center form from `FORMS` (`visit`, `foundations`, `baptism`, `volunteer`, `contact`, `prayer`); sets the URL and opens it in the Church Center modal |
+| `churchCenter` | `boolean` | `false` | Open `href` in the Church Center modal (giving, other Church Center links) |
+| `size` | `'md' \| 'large' \| 'cta'` | `'md'` | `md` small, `large` = `.btn-large`, `cta` = the big sign-up size (`.btn-large.btn-cta`) |
+| `color` | `'teal' \| 'gold' \| 'ghost'` | `'teal'` | `gold` = Plan Your Visit / Chillicothe; `ghost` = outlined, for dark backgrounds |
+| `icon` | `IconName` | | Icon before the text |
+| `iconSize` | `number` | `20` | Icon px (CSS sizes it per button size anyway) |
+| `external` | `boolean` | `false` | New tab + `rel="noopener noreferrer"` |
+| `class` | `string` | | Extra class |
+| any other | | | Passed to the `<a>` (`aria-label`, `data-*`…) |
+
+```astro
+import Button from '../components/ui/Button.astro';
+import { GIVING_URL } from '../config/church';
+
+<Button href="/next-steps/visit" icon="calendarNote">Plan Your Visit</Button>
+<Button form="baptism" size="cta" icon="water">Sign Up</Button>
+<Button form="visit" size="cta" color="gold" icon="contactCard">Plan My Visit</Button>
+<Button href={GIVING_URL} churchCenter size="cta" icon="heart">Give Now</Button>
+<Button href={loc.mapsUrl} external size="cta" icon="pin">Open in Google Maps</Button>
+<Button href="#the-building" size="large" color="ghost" icon="home">See the building</Button>
+```
+
+Clicks on `.btn` are tracked automatically as `cta_click` (EventTracking), and
+Church Center modal opens as `form_open`.
+
+Not yet on Button (own styles, candidates to migrate): the event card action
+pills (`.action-btn`), the contact page's `.btn-primary`/`.btn-outline`, the
+Live page buttons and the home `HeroCards` buttons.
+
+### Photo
+
+`components/ui/Photo.astro`, the one way to show a photo. Renders a
+`<picture>` with the `.webp` twin of a site photo (`utils/images.ts`) and the
+original as fallback; remote images (Planning Center event images) are served as-is.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `src` | `string` | required | `/hero/fb_….jpg` (from `PHOTOS`) or a URL |
+| `alt` | `string` | required | What the photo shows; `""` if purely decorative |
+| `eager` | `boolean` | `false` | Load immediately (above-the-fold photos); otherwise lazy |
+| `width`, `height` | `number` | | On the `<img>` (prevents layout shift) |
+| `class` | `string` | | Class on the `<img>` |
+| any other | | | On the `<picture>` |
+
+```astro
+import Photo from '../components/ui/Photo.astro';
+import { PHOTOS } from '../utils/pagePhotos';
+
+<Photo src={PHOTOS.familyGroup} alt="Smiling River of Life church family gathered outdoors" />
+```
+
+The caller's style scope is applied to both `<picture>` and `<img>`, so a
+parent's scoped `.in-person img { … }` keeps working.
+
+### Section
+
+`components/ui/Section.astro`, a page body section: `<section class="page-content">`
+(padding `4rem 2rem`) with a centered container.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `width` | `number` | `900` | Max content width in px (sets `--content-width`) |
+| `compactOnMobile` | `boolean` | `false` | `3rem 1.25rem` padding at ≤700px |
+| `class` | `string` | | Extra class on `<section>` |
+
+```astro
+<Section width={800}> … </Section>
+<Section compactOnMobile> … </Section>
+```
+
+### SectionIntro
+
+`components/ui/SectionIntro.astro`, the centered `h2` + lead paragraph that
+opens a section (global `.intro`). The slot is the paragraph (optional).
+
+| Prop | Type | |
+|---|---|---|
+| `title` | `string` | The `h2` |
+| `class` | `string` | Extra class, e.g. to tweak the paragraph from the page: `.give-intro :global(p) { max-width: 600px; }` |
+
+```astro
+<SectionIntro title="Serve With Us">At River of Life, we believe…</SectionIntro>
+```
+
+### SignupSection
+
+`components/ui/SignupSection.astro`, the closing "ready? sign up" block:
+`h2`, one line and a big `Button` that opens a Planning Center form.
+
+| Prop | Type | |
+|---|---|---|
+| `title` | `string` | Heading |
+| `form` | `FormKey` | Which form the button opens |
+| `button` | `string` | Button text |
+| `icon` | `IconName` | Button icon |
+
+```astro
+<SignupSection title="Ready to Be Baptized?" form="baptism" icon="water" button="Sign Up">
+  We'd love to celebrate this step with you! Sign up and we'll reach out with next steps.
+</SignupSection>
+```
+
+Used by Baptism, Foundations and Volunteer.
+
+### CardGrid
+
+`components/ui/CardGrid.astro`, an `h3` over a responsive grid
+(`minmax(200px, 1fr)`) of simple light-blue text cards (title + one line),
+each slanted.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `title` | `string` | required | Heading over the grid |
+| `items` | `{ title: string; text: string }[]` | required | The cards |
+| `centered` | `boolean` | `false` | Center the card text |
+| `accent` | `boolean` | `false` | Gold stripe on each card's left edge |
+
+```astro
+<CardGrid title="Why Get Baptized?" centered items={[
+  { title: "For Remission of Sins", text: "Baptism in Jesus' name washes away our sins…" },
+]} />
+```
+
+Used by Baptism ("Why Get Baptized?", centered) and Volunteer ("Serving Opportunities", accent).
+
+### ActionCard
+
+`components/ui/ActionCard.astro`, a card that leads somewhere: title, text
+(slot) and a `Button`.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `title` | `string` | required | |
+| `cta` | `string` | required | Button text |
+| `icon` | `IconName` | required | Button icon |
+| `href` / `form` | `string` / `FormKey` | | Where the button goes (`form` opens the Church Center modal) |
+| `number` | `number` | | Numbered step: number badge left, teal stripe on the left edge. Without it: teal stripe on top, button at the bottom |
+| `as` | `'div' \| 'li'` | `'div'` | Use `li` inside an `<ol>` |
+
+```astro
+<ActionCard title="Prayer Request" form="prayer" cta="Share a Request" icon="heart">
+  How can we pray for you? We would be honored to pray with you.
+</ActionCard>
+
+<ol class="steps">
+  {steps.map((s, i) => (
+    <ActionCard as="li" number={i + 1} title={s.title} href={s.href} cta={s.cta} icon={s.icon}>{s.text}</ActionCard>
+  ))}
+</ol>
+```
+
+Used by Connect (top-stripe cards) and Start Here (numbered steps).
+
+---
+
+## Site widgets
+
+### PageHero
+
+`components/shared/PageHero.astro`, the photo header at the top of a page:
+`h1` (+ optional script subtitle) over a photo with a navy overlay and a
+slanted bottom edge (`--hero-slant`).
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `title` | `string` | required | The page's `h1` |
+| `subtitle` | `string` | | Script-font line under the title |
+| `image` | `string \| null` | auto | Photo path. Omitted: picked from `hero_images.json` by URL. `null`: no photo (plain navy) |
+| `focus` | `string` | `PHOTO_FOCUS[image]` or `center 30%` | CSS `background-position` |
+
+```astro
+<PageHero title="Events" subtitle="Everyone is welcome at every event. Bring a friend!" image={PAGE_HERO.events} />
+<PageHero title={group.name} image={group.hasHeaderImage ? group.headerImage : null} focus="center" />
+```
+
+The event detail page has its own left-aligned hero (`.event-hero`); it slants the same way.
+
+### PhotoPair
+
+`components/shared/PhotoPair.astro`, two captioned photos side by side
+(first wider, `3fr 2fr`; stacked on phones), each a slanted box with a navy
+caption fade. Uses `Photo`.
+
+| Prop | Type | |
+|---|---|---|
+| `photos` | `[{ src, alt, caption? }, { src, alt, caption? }]` | Exactly two, from `PHOTOS` |
+
+```astro
+<PhotoPair photos={[
+  { src: PHOTOS.family, alt: 'A smiling River of Life family…', caption: 'Bring the whole family' },
+  { src: PHOTOS.farmKids, alt: 'A smiling mom with two boys…', caption: 'Kids are welcome here' },
+]} />
+```
+
+Used by Start Here, Plan a Visit, Baptism, Foundations and Volunteer.
+
+### EventsFeed
+
+`components/shared/EventsFeed.astro`, **the** events widget. Loads
+`events.json` + `groups.json`, applies the display window (6 weeks; featured
+events 12), attaches each event's groups, groups by month and renders
+`EventList` → `EventCard`. Every events list on the site is an `EventsFeed`, so
+an event looks the same everywhere.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `group` | `GroupRef` | | Only events connected to this group |
+| `filters` | `boolean` | `false` | Toolbar with a chip per group (linking to its group page) + the subscribe button. Old `/events?group=<slug>` links redirect to the group page |
+| `spotlight` | `boolean` | `false` | Featured events pinned first (same navy-and-gold card they get in their month) |
+| `title` | `string` | | Heading above the feed (month headings become `h3`) |
+| `emptyText` | `string \| null` | "No upcoming events…" | `null` hides the whole feed when empty |
+
+```astro
+<EventsFeed filters spotlight />                                         <!-- /events -->
+<EventsFeed group={group} title="Upcoming Events" emptyText={null} />   <!-- group page -->
+```
+
+Every feed shows a subscribe button: "Subscribe to the River of Life Calendar"
+on `/events`, "Subscribe to <Group> Events Calendar" on a group page. Both
+subscribe to the **whole** church calendar.
+
+Client side it hides months whose events have all ended and hides an empty feed.
+
+### EventList
+
+`components/shared/EventList.astro`, a list of `EventCard`s plus the
+client-side behavior for all cards on the page: "Happening now / Today /
+Tomorrow / This week" badges (Chicago time), hiding ended events (re-checked
+every minute; fires `events:updated`) and Register click tracking. Normally
+used only through `EventsFeed`.
+
+| Prop | Type | |
+|---|---|---|
+| `events` | event[] | Already filtered/sorted |
+| `title` | `string` | Optional heading |
+| `showGroup` | `boolean` | Show each event's group(s) |
+
+### EventCard
+
+`components/shared/EventCard.astro`, one event. Date badge, flags
+(`when-badge`, Featured), title (links to the detail page for featured events,
+else the registration link), time, location (River of Life - Henry →
+`/directions`, elsewhere → Google Maps), group(s), short description, and
+actions: Register, View Details, `AddToCalendar`.
+
+- Photo panel on the right: the event's Planning Center header image; only if it
+  has none (and `showGroup`), the first connected group's photo.
+- Featured events are always the big navy-and-gold card.
+- Accents are left stripes (teal = has registration, gold = featured list card),
+  never full borders (the slant would cut them).
+- Each card has an anchor id `event-<slug>-<yyyy-mm-dd>`; "Copy event link"
+  falls back to it.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `event` | event | required | From `events.json` (+ `displayGroups` from EventsFeed) |
+| `showGroup` | `boolean` | `false` | Show group(s) and allow the group photo |
+| `pinned` | `boolean` | `false` | The copy pinned at the top of `/events` (no anchor id, to avoid duplicates) |
+
+### AddToCalendar
+
+`components/shared/AddToCalendar.astro`, the one "Add to Calendar" control.
+A `<details>` menu: Apple Calendar (webcal), Google Calendar, Outlook and
+"Copy event link". It subscribes to the **whole** River of Life calendar
+(Planning Center iCal feed in `utils/calendar.ts`), never a single event.
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `variant` | `'pill' \| 'block' \| 'subscribe'` | `'pill'` | Event card pill · full-width on the event page · big teal button atop every feed |
+| `label` | `string` | "Add to Calendar" | Button text |
+| `link` | `string \| null` | | The event's link for "Copy event link" (option hidden without it) |
+
+```astro
+<AddToCalendar link={eventLink} />
+<AddToCalendar link={`/events/${event.slug}`} variant="block" />
+<AddToCalendar variant="subscribe" label="Subscribe to the River of Life Calendar" />
+```
+
+One menu open at a time; closes on outside click/Escape; tracks `add_to_calendar`.
+
+### GroupCard
+
+`components/shared/GroupCard.astro`, a group on `/groups`: header image, name,
+description and leader avatars, linking to `/groups/<slug>`. Props: `group`,
+`cacheVersion`.
+
+### LeaderCard
+
+`components/shared/LeaderCard.astro`, a leader on a group page: photo (or
+initials), name, optional bio. Props: `leader`, `cacheVersion`.
+
+---
+
+## Every-page pieces
+
+Mounted by `layouts/Base.astro` (or the Footer); you don't add these to pages.
+
+| Component | What it does |
+|---|---|
+| `Header` | Logo, nav (Watch Live with live dot, Next Steps ▾, Groups ▾ from `groups.json`, Events, About ▾), hamburger menu on mobile. Dropdowns and the mobile panel are slanted with rounded corners. The live dot uses `utils/liveSchedule.ts`. |
+| `HelloBar` | Gold bar at the top announcing the featured event (`featured_event.json`); hides after the event ends. Slanted bottom edge. |
+| `LivePopup` | "We're live!" dialog on any page the moment a service starts (schedule only, no stream polling). "Not now" holds for that service. On `/live`, "Watch Live" switches the player in place. |
+| `Footer` | Service times (`SERVICE_TIMES`), location (`HENRY`), contact (`CHURCH.phone`), social links (`SOCIAL_LINKS`). Slanted top. Mounts `PrayerRequestButton`. |
+| `PrayerRequestButton` | Floating "How can I pray for you?" button with the pastor's photo; opens the `prayer` form. |
+| `ChurchCenterModal` | Loads Church Center's modal script once; any `data-open-in-church-center-modal="true"` link opens in a modal. |
+| `Analytics` | GA4, Microsoft Clarity, Meta Pixel and Bugsnag snippets (head). |
+| `EventTracking` | Site-wide click/scroll/time tracking through `track()` (CTA clicks, form opens, outbound/phone/email/social clicks, scroll depth, time on page). |
+
+---
+
+## Home page sections
+
+| Component | What it does |
+|---|---|
+| `HeroSlider` | Full-screen rotating photos (`hero_images.json` slider pool) with Ken Burns motion; holds the `HeroCards`. |
+| `HeroCards` | "Plan Your Visit" and "Watch Live" cards (slanted, rounded). Watch Live shows the live dot during services. |
+| `ServiceInfoBar` | Navy bar: each day's service times (`dayTimes()`) and the address; slanted bottom. |
+| `AboutSection` | "Where life begins" intro with a link to `/about`. |
+| `TestimonialsCarousel` | Google/Facebook rating summary and three flipping columns of reviews (`reviews.json`). A `slant-section`. |
+
+---
+
+## How props, classes and scoped styles pass through
+
+Astro scopes a component's `<style>` to elements rendered **in that file**
+(it adds `data-astro-cid-…` attributes). Two consequences:
+
+1. **A page's scoped CSS can style a child component's root element.** Every
+   `ui/` component forwards unknown attributes (`...attrs`) to its root, which
+   includes the caller's scope attribute. So on a page:
+   ```astro
+   <Button class="ask-btn" …>…</Button>
+   <style> .ask-btn { font-size: 1.1rem; } </style>   <!-- works -->
+   ```
+2. **It cannot reach elements inside the child.** Use `:global()` for those:
+   ```css
+   .give-intro :global(p) { max-width: 600px; }      /* <p> inside SectionIntro */
+   .contact-item :global(svg) { color: var(--color-teal); }  /* <svg> inside Icon */
+   ```
+
+When you write a new `ui/` component, follow the same pattern: accept
+`[attr: string]: unknown` in `Props`, destructure `...attrs` and spread it on
+the root element.

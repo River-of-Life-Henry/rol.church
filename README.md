@@ -1,5 +1,7 @@
 # River of Life Church Website
 
+> **Developer docs:** see [`docs/`](docs/README.md): conventions, architecture, every component and its props, styles, config/data, step-by-step recipes and the visual-diff tool.
+
 The official website for **River of Life Church**, a Pentecostal church in Henry, IL. Built with [Astro](https://astro.build).
 
 **Live site:** [rol.church](https://rol.church) — currently a 301 redirect to

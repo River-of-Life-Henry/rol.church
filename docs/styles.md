@@ -1,0 +1,147 @@
+# Styles
+
+Two layers:
+
+1. **Global CSS** in `src/styles/`, imported once by `layouts/Base.astro`
+   (`import '../styles/global.css'`). Design tokens and every class that more
+   than one component or page uses.
+2. **Scoped CSS** in each component's/page's `<style>` block, for what's
+   unique to that file. Astro scopes it to that file's elements.
+
+Rule of thumb: if you are about to copy a CSS rule from another file, it
+belongs in `src/styles/` (or in a component) instead.
+
+## Files
+
+| File | Contains |
+|---|---|
+| `global.css` | `@import`s the files below in this order (order matters for equal-specificity rules) |
+| `tokens.css` | `:root` CSS variables (colors, fonts, sizes, slants) |
+| `base.css` | Reset (`* { margin:0; padding:0; box-sizing:border-box }`), `html`/`body`/`main`, headings, `blockquote`, links, `.script-font`, `.sr-only` |
+| `layout.css` | `.page-content` (+ `.compact-mobile`), `.intro`, `.lead-text`, `.signup-section` |
+| `buttons.css` | `.btn`, `.btn-large`, `.btn-cta`, `.btn-gold`, `.btn-ghost` |
+| `slant.css` | `.slant-box`, `.slant-box-sm`, `.slant-section`, the "nothing overlaps a header" rule, the open-menu exception |
+
+Some layout components still keep `<style is:global>` blocks for their own
+global needs (`HelloBar`: header offset and the bar; `Header`: menu states).
+
+## Design tokens (`tokens.css`)
+
+Use the variable, never the hex value.
+
+| Variable | Value | Use |
+|---|---|---|
+| `--color-teal` | `#2d9cca` | Primary buttons, icons, links on hover |
+| `--color-teal-dark` | `#1a7ba8` | Link color, button hover, subscribe button |
+| `--color-gold` | `#f5c542` | Accent: featured events, hello bar, gold buttons, stripes |
+| `--color-navy` | `#1a3a4a` | Headings, dark panels, footer, header (scrolled) |
+| `--color-navy-light` | `#2a4a5a` | Mobile menu gradient, secondary dark panels |
+| `--color-text` | `#1a3a4a` | Body text |
+| `--color-text-light` | `#4a6a7a` | Secondary text, lead paragraphs |
+| `--color-bg` | `#ffffff` | Page background |
+| `--color-bg-alt` | `#f0f7fa` | Light-blue panels, cards, alternate sections |
+| `--font-sans` | Montserrat, system fallbacks | Everything |
+| `--font-script` | Dancing Script | Subtitles, scripture, "Bring a friend!", taglines (`.script-font`) |
+| `--header-height` | `110px` | Space reserved for the fixed header (hero top padding) |
+| `--hello-bar-height` | `40px` (28px ≤768px) | The gold announcement bar |
+| `--hero-slant` | `clamp(28px, 5vw, 72px)` | How far a page header's bottom edge rises |
+| `--box-slant` | `16px` (8px with `.slant-box-sm`) | Box/card slant |
+| `--section-slant` | `clamp(20px, 3vw, 44px)` | Full-width section slant |
+
+Other recurring values (not yet tokens): gold hover `#e0a420`; card
+background `#f8fafb` (ActionCard); shadows `0 8px 24px rgba(26,58,74,.15)`
+(photos) and `0 18px 44px rgba(26,58,74,.28)` (featured event).
+
+### Breakpoints
+
+No variables (CSS can't use them in media queries); use these widths:
+
+| Width | Meaning |
+|---|---|
+| `max-width: 900px` | Header switches to the hamburger menu |
+| `max-width: 768px` | Tablet/phone layout for most components |
+| `max-width: 700px` | `Section compactOnMobile`, two-column grids → one |
+| `max-width: 640px` | PhotoPair stacks |
+| `max-width: 600px` | Start Here steps stack |
+| `max-width: 480px` | Small phones |
+
+## Global classes
+
+### Buttons (`buttons.css`)
+
+Render buttons with the [`Button`](components.md#button) component; these
+are the classes it sets.
+
+| Class | Look |
+|---|---|
+| `.btn` | Teal, white text, `0.5rem 1rem`, radius `0.375rem`, weight 600, hover darker + lifts 1px; `svg` 1.125em |
+| `.btn-large` | `0.875rem 1.75rem`, 1rem; `svg` 1.25em |
+| `.btn-cta` (with `.btn-large`) | The big sign-up size: `1rem 2.5rem`, 1.1rem, radius `0.5rem`, lifts 2px |
+| `.btn-gold` | Gold with navy text, hover `#e0a420`; bold when also `.btn-cta` |
+| `.btn-ghost` | Transparent with a white 2px inset outline (dark backgrounds) |
+
+### Layout (`layout.css`)
+
+| Class | Look | Component |
+|---|---|---|
+| `.page-content` | Section padding `4rem 2rem`; `> .container` centered, max `var(--content-width, 900px)` | `Section` |
+| `.page-content.compact-mobile` | `3rem 1.25rem` at ≤700px | `Section compactOnMobile` |
+| `.intro` | Centered, `margin-bottom: 3rem`; `h2` navy 2rem; `p` text-light 1.1rem / 1.8 | `SectionIntro` |
+| `.lead-text` | Same voice as the intro paragraph, for closing notes | (class) |
+| `.signup-section` | Centered; `h2` navy 2rem; `> p` text-light | `SignupSection` |
+
+### Slants
+
+The pastor doesn't like square edges, so everything slants, rising from left
+to right, parallel to the page header's bottom edge.
+
+| Class | Use | How |
+|---|---|---|
+| `.slant-box` | Any box/card/panel | `clip-path` cuts `--box-slant` off the top-left and bottom-right |
+| `.slant-box-sm` | Small boxes (with `.slant-box`) | `--box-slant: 8px` |
+| `.slant-section` | Full-width colored sections | Transparent top/bottom borders of `--section-slant` + matching negative margins, so the slanted edges overlap the neighboring sections (no white wedges). `z-index: 1` |
+
+Rules built in:
+
+- `.slant-box:has(.add-cal[open])` drops the clip while an Add to Calendar menu
+  is open, so the menu isn't cut off.
+- `:is(.page-hero, .event-hero) + .slant-section { margin-top: 0 }`: nothing
+  overlaps a page header.
+
+Using them:
+
+- Keep `border-radius` on slanted boxes; the high corners stay rounded (like
+  the event cards and home cards).
+- Leave at least `--box-slant` of padding at the top and bottom of a
+  `slant-box`, or text near the corners gets clipped.
+- Don't give slanted boxes a full outline: the slant cuts the top and bottom
+  border. Use a fill, or a left stripe (`border-left: 6px solid var(--color-gold)`).
+- `clip-path` also clips `box-shadow` and anything that overflows the box.
+  Popups inside a box must be exempted like `.add-cal[open]`.
+- Components with their own slant amounts (`PageHero`, `HeroCards`
+  `--card-slant`, `HelloBar` `--hello-slant`, the footer, header menus) use the
+  same polygon shape: `polygon(0 S, 100% 0, 100% calc(100% - S), 0 100%)` for top and
+  bottom, `polygon(0 0, 100% 0, 100% calc(100% - S), 0 100%)` for bottom only.
+
+## Scoped styles and components
+
+Astro adds a `data-astro-cid-…` attribute to every element a file renders and
+rewrites that file's selectors to require it. So:
+
+- A file's `<style>` styles only the elements written in that file.
+- **Child component roots:** `ui/` components forward the caller's scope
+  attribute to their root element, so `.my-class` on `<Button class="my-class">`
+  or `<SectionIntro class="my-intro">` is styled by the caller's scoped CSS.
+- **Inside a child component:** use `:global()`:
+  `.my-intro :global(p) { … }`, `.contact-item :global(svg) { … }`.
+- **Icons are components.** A selector like `.card svg` in a scoped style no
+  longer matches; write `.card :global(svg)`.
+- Avoid naming a scoped class the same as a global class (`.intro`,
+  `.lead-text`, `.signup-section`, `.btn-*`, `.slant-*`): the global rule
+  applies too. (This is why the Plan a Visit CTA wrapper is `.visit-cta` and
+  Chillicothe's paragraph `.lead` stays page-local.)
+
+## Fonts
+
+Loaded in `Base.astro` from Google Fonts: Montserrat (400–700) and Dancing
+Script. Headings are Montserrat 600 by default.

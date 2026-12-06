@@ -1,4 +1,17 @@
 ---
+/**
+ * Watch Live (/live)
+ *
+ * Cloudflare Stream player: the live input during service windows
+ * (utils/liveSchedule.ts, schedule only, no stream polling), otherwise the
+ * latest recording (cloudflare_video.json). Before a service a countdown bar
+ * shows d/h/m/s to the next start and switches the player the moment it starts.
+ * The site-wide LivePopup asks "Watch live?" and, on this page, switches the
+ * player in place (rol:watch-live event; dataset.watchingLive marks the mode).
+ * Also: schedule, YouTube archive link, "Watching from home?" card, PhoneLive.
+ * Video events are tracked with track() (utils/analytics.ts).
+ * Improvement ideas: docs/research/live-page.md.
+ */
 import Base from '../layouts/Base.astro';
 import { PHOTOS } from '../utils/pagePhotos';
 import videoData from '../data/cloudflare_video.json';
