@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T00:49:49-06:00",
+  "updated_at": "2026-12-06T06:16:45-06:00",
   "events": [
     {
       "id": "244514772",
@@ -13,6 +13,12 @@
       "allDay": false,
       "tags": [
         "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2414323",
+          "name": "Ladies"
+        }
       ],
       "featured": false,
       "imageUrl": null,
@@ -29,6 +35,12 @@
       "location": "Ummel's Residence - 306 South St, Henry, IL 61537, USA",
       "allDay": false,
       "tags": [],
+      "groups": [
+        {
+          "id": "2414318",
+          "name": "Hyphen"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -45,6 +57,12 @@
       "allDay": true,
       "tags": [
         "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
       ],
       "featured": false,
       "imageUrl": null,
@@ -63,6 +81,12 @@
       "tags": [
         "David-Import-2026"
       ],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -79,6 +103,12 @@
       "allDay": true,
       "tags": [
         "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2414324",
+          "name": "Men"
+        }
       ],
       "featured": false,
       "imageUrl": null,
@@ -97,6 +127,16 @@
       "tags": [
         "David-Import-2026"
       ],
+      "groups": [
+        {
+          "id": "2421710",
+          "name": "Kids"
+        },
+        {
+          "id": "2414319",
+          "name": "Youth"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -114,6 +154,12 @@
       "tags": [
         "David-Import-2026"
       ],
+      "groups": [
+        {
+          "id": "2421710",
+          "name": "Kids"
+        }
+      ],
       "featured": true,
       "imageUrl": null,
       "registrationUrl": null
@@ -129,6 +175,12 @@
       "location": "",
       "allDay": true,
       "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -144,6 +196,12 @@
       "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": false,
       "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -159,6 +217,12 @@
       "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": false,
       "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -174,6 +238,12 @@
       "location": "",
       "allDay": true,
       "tags": [],
+      "groups": [
+        {
+          "id": "2414318",
+          "name": "Hyphen"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -189,6 +259,12 @@
       "location": "",
       "allDay": false,
       "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -204,6 +280,12 @@
       "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": false,
       "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -219,6 +301,12 @@
       "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": false,
       "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -234,6 +322,12 @@
       "location": "",
       "allDay": true,
       "tags": [],
+      "groups": [
+        {
+          "id": "2414319",
+          "name": "Youth"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -249,6 +343,12 @@
       "location": "",
       "allDay": false,
       "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -264,6 +364,12 @@
       "location": "Apostolic Pentecostal Church - 2810 Tractor Ln, Bloomington, IL 61704, USA",
       "allDay": true,
       "tags": [],
+      "groups": [
+        {
+          "id": "2421710",
+          "name": "Kids"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null

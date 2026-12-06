@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T00:49:49-06:00",
+  "updated_at": "2026-12-06T06:16:45-06:00",
   "event": {
     "id": "242679599",
     "name": "Christmas Program",
@@ -12,6 +12,12 @@
     "allDay": true,
     "tags": [
       "David-Import-2026"
+    ],
+    "groups": [
+      {
+        "id": "2421710",
+        "name": "Kids"
+      }
     ],
     "featured": true,
     "imageUrl": null,
