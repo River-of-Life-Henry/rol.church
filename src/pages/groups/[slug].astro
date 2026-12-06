@@ -11,6 +11,7 @@ import EventsFeed from '../../components/shared/EventsFeed.astro';
 import LeaderCard from '../../components/shared/LeaderCard.astro';
 import groupsJson from '../../data/groups.json';
 import Icon from '../../components/ui/Icon.astro';
+import PageHero from '../../components/shared/PageHero.astro';
 
 // Cache buster version (use updated_at timestamp)
 const cacheVersion = groupsJson.updated_at ? `?v=${new Date(groupsJson.updated_at).getTime()}` : '';
@@ -53,13 +54,7 @@ const metaDescription = groupText.length >= 80
 ---
 
 <Base title={group.name} description={metaDescription}>
-  <!-- Hero with group header image -->
-  <section class="group-hero" style={group.hasHeaderImage ? `background-image: url('${group.headerImage}${cacheVersion}')` : ''}>
-    <div class="hero-overlay"></div>
-    <div class="hero-content">
-      <h1>{group.name}</h1>
-    </div>
-  </section>
+  <PageHero title={group.name} image={group.hasHeaderImage ? `${group.headerImage}${cacheVersion}` : null} focus="center" />
 
   <section class="group-content">
     <div class="group-container">
@@ -122,47 +117,6 @@ const metaDescription = groupText.length >= 80
 </Base>
 
 <style>
-  .group-hero {
-    position: relative;
-    background-size: cover;
-    background-position: center;
-    background-color: var(--color-navy);
-    color: white;
-    padding: 10rem 2rem 5rem;
-    padding-top: calc(var(--header-height) + 5rem);
-    text-align: center;
-    min-height: 300px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* Slanted bottom edge into the page (not square): high on the right */
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--hero-slant)), 0 100%);
-  }
-
-  .group-hero .hero-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      180deg,
-      rgba(26, 58, 74, 0.7) 0%,
-      rgba(26, 58, 74, 0.8) 100%
-    );
-  }
-
-  .group-hero .hero-content {
-    position: relative;
-    z-index: 1;
-    max-width: 800px;
-  }
-
-  .group-hero h1 {
-    font-family: var(--font-sans);
-    font-size: 3rem;
-    font-weight: 700;
-    margin-bottom: 0.5rem;
-    letter-spacing: 0.02em;
-  }
-
   .group-content {
     padding: 4rem 2rem;
   }
@@ -289,15 +243,6 @@ const metaDescription = groupText.length >= 80
   }
 
   @media (max-width: 768px) {
-    .group-hero {
-      padding: 8rem 1.5rem 4rem;
-      min-height: 250px;
-    }
-
-    .group-hero h1 {
-      font-size: 2rem;
-    }
-
     .leaders-grid {
       grid-template-columns: repeat(2, 1fr);
       gap: 1rem;

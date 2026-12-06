@@ -11,7 +11,7 @@
 }
 
 /* Nothing overlaps a page header: a slanted section right after one starts below it */
-:is(.page-hero, .group-hero, .event-hero) + .slant-section {
+:is(.page-hero, .event-hero) + .slant-section {
   margin-top: 0;
 }
 
