@@ -17,7 +17,7 @@ belongs in `src/styles/` (or in a component) instead.
 |---|---|
 | `global.css` | `@import`s the files below in this order (order matters for equal-specificity rules) |
 | `tokens.css` | `:root` CSS variables (colors, fonts, sizes, slants) |
-| `base.css` | Reset (`* { margin:0; padding:0; box-sizing:border-box }`), `html`/`body`/`main`, headings, `blockquote`, links, `.script-font`, `.sr-only`, `.tap-target` |
+| `base.css` | Header clearance (`--top-bar`, `--header-offset`, `--header-offset-compact`, `scroll-padding-top`), reset (`* { margin:0; padding:0; box-sizing:border-box }`), `html`/`body`/`main`, headings, `blockquote`, links, `.script-font`, `.sr-only`, `.tap-target` |
 | `layout.css` | `.page-content` (+ `.compact-mobile`), `.intro`, `.lead-text`, `.signup-section` |
 | `buttons.css` | `.btn`, `.btn-large`, `.btn-cta`, `.btn-gold`, `.btn-ghost` |
 | `slant.css` | `.slant-box`, `.slant-box-sm`, `.slant-section`, the "nothing overlaps a header" rule, the open-menu exception |
@@ -42,7 +42,8 @@ Use the variable, never the hex value.
 | `--color-bg-alt` | `#f0f7fa` | Light-blue panels, cards, alternate sections |
 | `--font-sans` | Montserrat, system fallbacks | Everything |
 | `--font-script` | Dancing Script | Subtitles, scripture, "Bring a friend!", taglines (`.script-font`) |
-| `--header-height` | `110px` | Space reserved for the fixed header (hero top padding) |
+| `--header-bar` | `110px` (64px ≤900px) | The fixed header's own height at the top of the page (no hello bar) |
+| `--header-bar-compact` | `76px` (64px ≤900px) | The header's height once scrolled, or on pages that start compact (`<Base headerScrolled>`) |
 | `--hello-bar-height` | `44px` | The gold announcement bar (a full tap tall) |
 | `--tap` | `44px` | Smallest tap target (buttons on phones, `.tap-target`); see [mobile.md](mobile.md) |
 | `--hello-slant` | `10px` (6px ≤768px) | How far the hello bar's slanted bottom reaches over the header (the header adds it to its top padding) |
@@ -66,6 +67,29 @@ No variables (CSS can't use them in media queries); use these widths:
 | `max-width: 640px` | PhotoPair stacks |
 | `max-width: 600px` | Start Here steps stack |
 | `max-width: 480px` | Small phones |
+
+## Clearing the fixed header
+
+The header and the hello bar are `position: fixed`; the page scrolls under
+them and the body has **no** top padding. So whatever comes first on a page
+must leave room itself, always with these variables (defined on `:root` in
+`base.css`, never hard-coded pixels):
+
+| Variable | Value | Use |
+|---|---|---|
+| `--top-bar` | hello bar + its slant (`54px`, `50px` on phones), `0px` when there is no hello bar | Rarely directly: e.g. the event page header is `calc(400px + var(--top-bar))` tall because the bar covers its top |
+| `--header-offset` | `--top-bar` + `--header-bar` | Top padding of the first block on a page: `padding-top: calc(var(--header-offset) + 5rem)` (`PageHero`, `HeroSlider`, Chillicothe) |
+| `--header-offset-compact` | `--top-bar` + `--header-bar-compact` | Pages that start with the compact header (`/live`, `/about/pastor/`), `position: sticky` tops, fixed panels |
+
+- They update on their own when the hello bar goes away (event over).
+- `html { scroll-padding-top }` uses them, so `#anchor` links and
+  `scrollIntoView` stop below the header. Don't add `scroll-margin-top` by hand.
+- Changing the header's or hello bar's size? Update `--header-bar*` /
+  `--hello-*` in `tokens.css`, and keep the hello bar's header-padding rule on
+  the same 900px breakpoint as the header's hamburger layout.
+- Check with `node tools/visual-diff/header-audit.js` (every page, six screen
+  sizes, with and without the hello bar). It must print
+  `No content under the header.`
 
 ## Global classes
 

@@ -5,7 +5,9 @@
   "description": "Screenshot every page (desktop + mobile) and pixel-diff two runs. See README.md.",
   "scripts": {
     "shoot": "node shoot.js",
-    "diff": "node diff.js"
+    "diff": "node diff.js",
+    "header-audit": "node header-audit.js",
+    "mobile-audit": "node mobile-audit.js"
   },
   "dependencies": {
     "pixelmatch": "5.3.0",

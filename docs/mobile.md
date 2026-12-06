@@ -43,6 +43,13 @@ than the screen, and any text under 12px. A clean run prints only the
 `--- tiny text (<12px):` header. Run it after any layout change, and look at
 the pages on a real phone too.
 
+Then check nothing hides under the header (desktop, laptop, tablet, three
+phones; with and without the hello bar):
+
+```bash
+node tools/visual-diff/header-audit.js
+```
+
 Audited 2026-12-06: before the fixes, the hello bar was 34px with 10px text,
 the hamburger 30px, footer links 24px, chips 36px, buttons 40–42px and many
 text links 18–23px tall; all now pass on all four devices.

@@ -1,5 +1,38 @@
 /* Base: reset, page, typography, links and small utilities. */
 
+/* NOTHING MAY HIDE UNDER THE HEADER. The header (and the hello bar above it,
+   when there is a featured event) are position: fixed, so the page scrolls
+   under them. The first thing on every page must start at least
+   --header-offset from the top of the page:
+
+     padding-top: calc(var(--header-offset) + 2rem);
+
+   --top-bar                  the hello bar plus its slant (0 without one)
+   --header-offset            page top -> bottom of the tall header
+   --header-offset-compact    same, for the compact header: pages that start
+                              compact (<Base headerScrolled>: /live,
+                              /about/pastor/), sticky elements and anchor jumps
+                              (the header is compact once you have scrolled)
+
+   The body has no top padding; these values already include the hello bar and
+   update on their own when it goes away (event ended). Defined on :root so
+   html's scroll-padding can use them. Checked by
+   tools/visual-diff/header-audit.js. */
+:root {
+  --top-bar: 0px;
+  --header-offset: calc(var(--top-bar) + var(--header-bar));
+  --header-offset-compact: calc(var(--top-bar) + var(--header-bar-compact));
+}
+
+:root:has(body.has-hello-bar) {
+  --top-bar: calc(var(--hello-bar-height) + var(--hello-slant));
+}
+
+/* Links to #anchors (and scrollIntoView) stop below the header */
+html {
+  scroll-padding-top: calc(var(--header-offset-compact) + 1rem);
+}
+
 * {
   margin: 0;
   padding: 0;

@@ -65,6 +65,9 @@ right, parallel to the page header's bottom edge:
 - Outlines don't survive a slant (the top/bottom border gets cut). Use a fill
   or a left stripe (`border-left`) instead of a full border on slanted boxes.
 - Nothing may overlap a page header.
+- Nothing may hide under the fixed header/hello bar: the first block on a page
+  pads its top with `var(--header-offset)` (or `--header-offset-compact`),
+  never a pixel value. See [styles.md → Clearing the fixed header](styles.md#clearing-the-fixed-header).
 
 See [styles.md → Slants](styles.md#slants).
 
@@ -99,7 +102,7 @@ and /content-check/ lists everything. Add new content spots to `SPOTS` in
 
 Every button and link is at least 44×44px on phones, text is at least 12px,
 nothing scrolls sideways. Use `Button`, `--tap` and `.tap-target`; run
-`node tools/visual-diff/mobile-audit.js` after layout changes. See [mobile.md](mobile.md).
+`node tools/visual-diff/mobile-audit.js` and `node tools/visual-diff/header-audit.js` after layout changes. See [mobile.md](mobile.md).
 
 ## 7. Search and AI
 

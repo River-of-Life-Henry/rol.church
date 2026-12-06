@@ -110,11 +110,6 @@ function formatFeaturedDate(dateStr: string): string {
     padding-top: calc(1rem + var(--hello-slant));
   }
 
-  /* Reserve space for hello bar */
-  .has-hello-bar {
-    padding-top: var(--hello-bar-height);
-  }
-
   .hello-bar-content {
     display: flex;
     align-items: center;
@@ -159,17 +154,18 @@ function formatFeaturedDate(dateStr: string): string {
     .hello-bar-text strong {
       font-weight: 600;
     }
+  }
 
+  /* Hamburger header (same breakpoint as Header.astro): its normal 0.5rem top
+     padding plus the hello bar's slant. Must be 900px, not 768px, or tablets
+     get the desktop 1.5rem padding and the header grows past --header-offset. */
+  @media (max-width: 900px) {
     .has-hello-bar header,
     .has-hello-bar header.scrolled {
       position: fixed;
       top: var(--hello-bar-height);
       background: var(--color-navy);
       padding-top: calc(0.5rem + var(--hello-slant));
-    }
-
-    .has-hello-bar {
-      padding-top: 0;
     }
   }
 </style>

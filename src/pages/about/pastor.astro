@@ -100,11 +100,11 @@ const pastorSchema = {
   }
 
   .letter-text {
-    padding: calc(var(--header-height, 110px) + 3rem) 4rem 4rem 2rem;
+    padding: calc(var(--header-offset-compact) + 3rem) 4rem 4rem 2rem;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: calc(100vh - var(--header-height, 110px) - 7rem);
+    min-height: calc(100vh - var(--header-offset-compact) - 7rem);
     max-width: 650px;
     margin-left: auto;
   }
@@ -141,10 +141,10 @@ const pastorSchema = {
 
   .pastor-photo {
     position: fixed;
-    top: 80px;
+    top: var(--header-offset-compact);
     right: 0;
     width: 50%;
-    height: calc(100vh - 80px);
+    height: calc(100vh - var(--header-offset-compact));
     overflow: hidden;
     z-index: 0;
   }
@@ -178,7 +178,7 @@ const pastorSchema = {
       height: auto;
       aspect-ratio: 4 / 3;
       order: -1;
-      margin-top: 60px;
+      margin-top: var(--header-offset-compact);
     }
 
     .pastor-photo img {

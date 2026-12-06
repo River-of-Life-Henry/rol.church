@@ -12,7 +12,11 @@
   --color-bg-alt: #f0f7fa;
   --font-sans: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-script: 'Dancing Script', cursive;
-  --header-height: 110px;
+  /* The fixed header's own height (without the hello bar): tall at the top of
+     the page, compact once scrolled or on pages that start compact (live,
+     pastor). base.css adds the hello bar to these to get --header-offset. */
+  --header-bar: 110px;
+  --header-bar-compact: 76px;
   /* How far the page headers' bottom edge rises from left to right */
   --hero-slant: clamp(28px, 5vw, 72px);
   /* Smallest comfortable tap target (Apple HIG 44pt; Material 48dp) */
@@ -29,5 +33,13 @@
   :root {
     --hello-bar-height: 44px;
     --hello-slant: 6px;
+  }
+}
+
+/* Hamburger header: one height, scrolled or not */
+@media (max-width: 900px) {
+  :root {
+    --header-bar: 64px;
+    --header-bar-compact: 64px;
   }
 }

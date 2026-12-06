@@ -57,4 +57,6 @@ those pages; a real change reproduces.
 - Console errors on the pages you touched (a broken client script can change
   the page without failing the build; e.g. the live countdown bar disappears).
 - `npm run build` (includes the missing-asset check).
+- `node tools/visual-diff/header-audit.js`: nothing hidden under the fixed
+  header on any page or screen size.
 - After deploy, spot-check https://dev.rol.church.
