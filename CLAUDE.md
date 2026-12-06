@@ -224,7 +224,14 @@ Requires environment variables:
    - Home page has a visually-hidden H1 with full church name for SEO
    - Use `.sr-only` class for SEO-important but visually hidden content
 
-8. **Address Linking:** Every time the church address (425 University Ave, Henry, IL) appears on the site, it MUST link to the `/directions` page
+8. **Address Linking & Campuses:** Addresses live in `src/utils/locations.ts` (never hardcode). Every time
+   a church address appears it MUST link to `/directions` (`#henry` / `#chillicothe`).
+   - Two campuses: **River of Life - Henry** (425 University Ave, Henry, IL 61537) and
+     **River of Life - Chillicothe** (422 W Truitt Ave, Chillicothe, IL 61523 — the former Chillicothe AOG building).
+   - Wherever the Henry address appears, show Chillicothe too, with the `<ComingSoon />` badge
+     (`src/components/shared/ComingSoon.astro`) until it opens (`comingSoon: false` in locations.ts).
+   - Exceptions: mailing address (Give → By Mail) and Church JSON-LD stay Henry-only until Chillicothe opens.
+   - Event locations: use "River of Life - Henry"/"River of Life - Chillicothe" (`resolveEventLocation()`).
 
 9. **Button Icons:** All buttons (`.btn`, `.btn-large`) should have SVG icons for visual appeal
 
@@ -232,7 +239,8 @@ Requires environment variables:
 
 - **Name:** River of Life (ROL)
 - **Denomination:** Pentecostal (say "Pentecostal church" — never "Apostolic")
-- **Location:** 425 University Ave, Henry, IL 61537
+- **Locations:** River of Life - Henry, 425 University Ave, Henry, IL 61537;
+  River of Life - Chillicothe (coming soon, fall 2027), 422 W Truitt Ave, Chillicothe, IL 61523
 - **Tagline:** "Where life begins"
 - **Pastor:** Andrew & Chelsea Coffield
 - **Service Times:**

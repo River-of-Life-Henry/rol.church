@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { resolveEventLocation } from '../../utils/locations';
 
 // Load events data
 let events = [];
@@ -53,43 +54,19 @@ function formatEventTime(dateStr: string, allDay: boolean): string {
   });
 }
 
-function getEventLocation(location: string): string {
-  if (!location || !location.trim()) return '';
-  return location;
+// Location display: church campuses show "River of Life - Henry"/"- Chillicothe" and link to /directions
+const resolvedLocation = resolveEventLocation(event.location);
+function getEventLocation(_location: string): string {
+  return resolvedLocation ? resolvedLocation.name : '';
 }
-
-// Parse location into name and address parts
-// Format from PCO is typically: "Name - Address" (e.g., "River of Life - Henry - 425 University Ave, Henry, IL 61537")
-function parseLocation(location: string): { name: string; address: string } {
-  if (!location || !location.trim()) return { name: '', address: '' };
-
-  const parts = location.split(' - ');
-  if (parts.length >= 3) {
-    // Format: "Name - City - Address"
-    return { name: parts[0].trim(), address: parts.slice(2).join(' - ').trim() };
-  } else if (parts.length === 2) {
-    // Format: "Name - Address" or "Name - City"
-    return { name: parts[0].trim(), address: parts[1].trim() };
-  }
-  // Just a name, no address
-  return { name: location.trim(), address: '' };
+function parseLocation(_location: string): { name: string; address: string } {
+  return resolvedLocation ? { name: resolvedLocation.name, address: resolvedLocation.address } : { name: '', address: '' };
 }
-
-function getLocationUrl(location: string): string {
-  if (!location || !location.trim()) return '';
-  // If location contains River of Life or is our church address, link to directions page
-  const lowerLocation = location.toLowerCase();
-  if (lowerLocation.includes('river of life') || lowerLocation.includes('425 university')) {
-    return '/directions';
-  }
-  // Otherwise link to Google Maps
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`;
+function getLocationUrl(_location: string): string {
+  return resolvedLocation ? resolvedLocation.url : '';
 }
-
-function isExternalLocation(location: string): boolean {
-  if (!location || !location.trim()) return false;
-  const lowerLocation = location.toLowerCase();
-  return !lowerLocation.includes('river of life') && !lowerLocation.includes('425 university');
+function isExternalLocation(_location: string): boolean {
+  return resolvedLocation ? resolvedLocation.external : false;
 }
 
 // Use event image or fallback to a hero image
@@ -115,18 +92,31 @@ const eventSchema = {
   "endDate": event.endsAt,
   "image": event.imageUrl ? event.imageUrl : `${siteUrl}/hero/4.jpg`,
   "url": `${siteUrl}/events/${event.slug}`,
-  "location": {
-    "@type": "Place",
-    "name": event.location || "River of Life Church",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "425 University Ave",
-      "addressLocality": "Henry",
-      "addressRegion": "IL",
-      "postalCode": "61537",
-      "addressCountry": "US"
+  "location": (() => {
+    // Structured address: church campus from our locations; otherwise the PCO location as text
+    const campus = resolvedLocation?.campus;
+    if (campus) {
+      const [locality] = campus.cityStateZip.split(',');
+      const zip = campus.cityStateZip.split(' ').pop();
+      return {
+        "@type": "Place",
+        "name": campus.label,
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": campus.street,
+          "addressLocality": locality.trim(),
+          "addressRegion": "IL",
+          "postalCode": zip,
+          "addressCountry": "US"
+        }
+      };
     }
-  },
+    return {
+      "@type": "Place",
+      "name": resolvedLocation?.name || "River of Life - Henry",
+      "address": resolvedLocation?.address || "425 University Ave, Henry, IL 61537"
+    };
+  })(),
   "organizer": {
     "@type": "Church",
     "name": "River of Life",

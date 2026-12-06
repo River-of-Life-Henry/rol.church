@@ -1,41 +1,66 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/shared/PageHero.astro';
+import ComingSoon from '../components/shared/ComingSoon.astro';
+import { LOCATIONS } from '../utils/locations';
 ---
 
-<Base title="Directions" description="Get directions to River of Life at 425 University Ave, Henry, IL 61537.">
+<Base title="Directions" description="Get directions to River of Life, a Pentecostal church at 425 University Ave, Henry, IL 61537. Coming soon: River of Life - Chillicothe at 422 W Truitt Ave, Chillicothe, IL 61523.">
   <PageHero title="Directions" image="/hero/1.jpg" />
 
   <section class="directions-content">
     <div class="container">
-      <div class="building-photo">
-        <img src="/building.jpg" alt="River of Life Church Building" />
-      </div>
+      <nav class="campus-jump" aria-label="Campuses">
+        <a href="#henry">River of Life - Henry</a>
+        <a href="#chillicothe">River of Life - Chillicothe <ComingSoon /></a>
+      </nav>
 
-      <div class="address">
-        <h2>425 University Ave</h2>
-        <p>Henry, IL 61537</p>
-      </div>
+      {LOCATIONS.map((loc) => (
+        <article id={loc.key} class="campus">
+          <div class="building-photo">
+            <img
+              src={loc.key === 'henry' ? '/building.jpg' : '/chillicothe/building-street.jpg'}
+              alt={loc.key === 'henry'
+                ? 'River of Life church building at 425 University Ave, Henry, IL'
+                : 'The former Chillicothe Assembly of God building at 422 W Truitt Ave, future home of River of Life - Chillicothe'}
+              loading={loc.key === 'henry' ? 'eager' : 'lazy'}
+            />
+          </div>
 
-      <div class="map-embed">
-        <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2984.8!2d-89.3564!3d41.1114!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x880a3e0f0f0f0f0f%3A0x0!2s425%20University%20Ave%2C%20Henry%2C%20IL%2061537!5e0!3m2!1sen!2sus!4v1234567890"
-          width="100%"
-          height="450"
-          style="border:0;"
-          allowfullscreen=""
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          title="River of Life Location"
-        ></iframe>
-      </div>
+          <div class="address">
+            <h2>{loc.label}{loc.comingSoon && <ComingSoon />}</h2>
+            <p class="street">{loc.street}</p>
+            <p>{loc.cityStateZip}</p>
+            {loc.key === 'henry' && <p class="note">Free parking in the lot behind the building. Enter through the main doors.</p>}
+            {loc.comingSoon && (
+              <p class="note">
+                Our Chillicothe campus, in the former Chillicothe Assembly of God building, is coming soon.
+                Services aren't held here yet. <a href="/chillicothe">Learn about the Chillicothe campus</a>.
+              </p>
+            )}
+          </div>
 
-      <div class="directions-link">
-        <a href="https://maps.google.com/?q=425+University+Ave,+Henry,+IL+61537" target="_blank" class="btn btn-large">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-          Open in Google Maps
-        </a>
-      </div>
+          <div class="map-embed">
+            <iframe
+              src={loc.mapEmbedUrl}
+              width="100%"
+              height="450"
+              style="border:0;"
+              allowfullscreen=""
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              title={`Map of ${loc.label}`}
+            ></iframe>
+          </div>
+
+          <div class="directions-link">
+            <a href={loc.mapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-large">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+              Open {loc.city} in Google Maps
+            </a>
+          </div>
+        </article>
+      ))}
     </div>
   </section>
 </Base>
@@ -49,6 +74,39 @@ import PageHero from '../components/shared/PageHero.astro';
   .directions-content .container {
     max-width: 900px;
     margin: 0 auto;
+  }
+
+  .campus-jump {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .campus-jump a {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.6rem 1.1rem;
+    border: 2px solid var(--color-teal);
+    border-radius: 999px;
+    font-weight: 600;
+    color: var(--color-navy);
+  }
+
+  .campus-jump a:hover {
+    background: var(--color-teal);
+    color: white;
+  }
+
+  .campus {
+    scroll-margin-top: 100px;
+  }
+
+  .campus + .campus {
+    margin-top: 4rem;
+    padding-top: 3rem;
+    border-top: 2px solid var(--color-gold);
   }
 
   .building-photo {
@@ -78,6 +136,19 @@ import PageHero from '../components/shared/PageHero.astro';
   .address p {
     color: var(--color-text-light);
     font-size: 1.1rem;
+    margin: 0;
+  }
+
+  .address .street {
+    color: var(--color-navy);
+    font-weight: 600;
+    font-size: 1.25rem;
+  }
+
+  .address .note {
+    font-size: 0.95rem;
+    max-width: 560px;
+    margin: 0.75rem auto 0;
   }
 
   .map-embed {

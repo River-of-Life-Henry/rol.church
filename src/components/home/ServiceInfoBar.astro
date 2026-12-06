@@ -7,6 +7,8 @@
  * Usage:
  *   <ServiceInfoBar />
  */
+import ComingSoon from '../shared/ComingSoon.astro';
+import { HENRY, CHILLICOTHE } from '../../utils/locations';
 ---
 
 <section class="service-info">
@@ -22,8 +24,9 @@
     </div>
     <div class="divider"></div>
     <div class="service-block">
-      <span class="label">Location</span>
-      <a href="/directions" class="location">425 University Ave, Henry, IL</a>
+      <span class="label">Locations</span>
+      <a href={HENRY.directionsUrl} class="location">{HENRY.street}, {HENRY.city}, IL</a>
+      <a href={CHILLICOTHE.directionsUrl} class="location location-secondary">{CHILLICOTHE.street}, {CHILLICOTHE.city}, IL<ComingSoon /></a>
     </div>
   </div>
 </section>
@@ -70,6 +73,12 @@
     white-space: nowrap;
   }
 
+  .service-block .location-secondary {
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.85);
+    margin-top: 0.2rem;
+  }
+
   .service-block .location:hover {
     text-decoration: underline;
   }
@@ -104,6 +113,9 @@
     .service-block .time,
     .service-block .location {
       font-size: 0.9rem;
+    }
+    .service-block .location-secondary {
+      font-size: 0.8rem;
     }
   }
 </style>

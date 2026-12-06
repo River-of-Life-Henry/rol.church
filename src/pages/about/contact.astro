@@ -6,6 +6,8 @@
  */
 
 import Base from '../../layouts/Base.astro';
+import ComingSoon from '../../components/shared/ComingSoon.astro';
+import { HENRY, CHILLICOTHE } from '../../utils/locations';
 import PageHero from '../../components/shared/PageHero.astro';
 ---
 
@@ -21,10 +23,18 @@ import PageHero from '../../components/shared/PageHero.astro';
         </svg>
       </div>
       <h2>Find Us</h2>
-      <a href="/directions" class="section-link">
-        425 University Ave<br />
-        Henry, IL 61537
+      <a href={HENRY.directionsUrl} class="section-link">
+        <strong>{HENRY.label}</strong><br />
+        {HENRY.street}<br />
+        {HENRY.cityStateZip}
       </a>
+      <p class="campus-secondary">
+        <a href={CHILLICOTHE.directionsUrl} class="section-link">
+          <strong>{CHILLICOTHE.label}</strong><ComingSoon /><br />
+          {CHILLICOTHE.street}<br />
+          {CHILLICOTHE.cityStateZip}
+        </a>
+      </p>
       <a href="/directions" class="btn-outline">Get Directions</a>
     </div>
   </section>
@@ -170,6 +180,15 @@ import PageHero from '../../components/shared/PageHero.astro';
 
   .section-link:hover {
     color: var(--color-teal);
+  }
+
+  .campus-secondary {
+    margin: 0;
+  }
+
+  .campus-secondary .section-link {
+    font-size: 1.05rem;
+    color: var(--color-text-light);
   }
 
   .phone-number {
