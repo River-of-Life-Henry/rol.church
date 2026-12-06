@@ -7,7 +7,8 @@
  */
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/shared/PageHero.astro';
-import { PAGE_HERO } from '../../utils/pagePhotos';
+import { PHOTOS, PAGE_HERO } from '../../utils/pagePhotos';
+import PhotoPair from '../../components/shared/PhotoPair.astro';
 
 const steps = [
   {
@@ -80,6 +81,11 @@ const listSchema = {
         <h2>Start Here</h2>
         <p>Wherever you are on your journey, there's a next step for you at River of Life. Here's how to go from your first visit to feeling at home.</p>
       </div>
+
+      <PhotoPair photos={[
+        { src: PHOTOS.paintNight, alt: 'Smiling River of Life ladies holding up their paintings at a paint night', caption: 'Friendships start here' },
+        { src: PHOTOS.trio, alt: 'Four smiling River of Life members together at church', caption: 'You belong here' },
+      ]} />
 
       <ol class="steps">
         {steps.map((step, i) => (

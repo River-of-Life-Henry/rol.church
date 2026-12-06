@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { PAGE_HERO } from '../../utils/pagePhotos';
+import { PHOTOS, PAGE_HERO } from '../../utils/pagePhotos';
+import PhotoPair from '../../components/shared/PhotoPair.astro';
 import { HENRY } from '../../utils/locations';
 import PageHero from '../../components/shared/PageHero.astro';
 
@@ -31,6 +32,11 @@ const faqSchema = {
         <h2>We Can't Wait to Meet You!</h2>
         <p>Whether you're exploring faith for the first time or looking for a new church home, you're welcome here. We know visiting a new church can feel uncertain—that's why we want to make your first experience as comfortable as possible.</p>
       </div>
+
+      <PhotoPair photos={[
+        { src: PHOTOS.family, alt: 'A smiling River of Life family, mom, dad and three boys, outdoors', caption: 'Bring the whole family' },
+        { src: PHOTOS.farmKids, alt: 'A smiling River of Life mom with two boys at a church farm outing', caption: 'Kids are welcome here' },
+      ]} />
 
       <!-- Quick Info Cards -->
       <div class="quick-info">

@@ -457,7 +457,8 @@ with `--hero-slant` set in Base.astro. New headers should use it too.
 
 Next Steps pages show real, smiling people in the body with `PhotoPair`
 (`src/components/shared/PhotoPair.astro`: two captioned photos, first wider),
-using `PHOTOS` from `utils/pagePhotos.ts`. Baptism, Foundations and Volunteer use it.
+using `PHOTOS` from `utils/pagePhotos.ts` (photos from the last 3 years). Start Here,
+Plan a Visit, Baptism, Foundations and Volunteer use it.
 
 ## Slanted boxes and sections
 
