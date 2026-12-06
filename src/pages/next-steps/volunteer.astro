@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { PAGE_HERO } from '../../utils/pagePhotos';
+import { PHOTOS, PAGE_HERO } from '../../utils/pagePhotos';
 import PageHero from '../../components/shared/PageHero.astro';
+import PhotoPair from '../../components/shared/PhotoPair.astro';
 ---
 
 <Base title="Volunteer" description="Use your gifts to serve others at River of Life. Find a team that fits your passions.">
@@ -13,6 +14,11 @@ import PageHero from '../../components/shared/PageHero.astro';
         <h2>Serve With Us</h2>
         <p>At River of Life, we believe everyone has gifts and talents that can be used to serve others and build God's kingdom. When you volunteer, you're not just filling a role - you're making a real impact in people's lives.</p>
       </div>
+
+      <PhotoPair photos={[
+        { src: PHOTOS.paradeTeam, alt: 'River of Life volunteers in matching shirts by the church parade float', caption: 'Serving our community together' },
+        { src: PHOTOS.kidsBasketballs, alt: 'Smiling kids in a pile of basketballs at a River of Life kids event', caption: 'Kids Ministry' },
+      ]} />
 
       <div class="teams-section">
         <h3>Serving Opportunities</h3>

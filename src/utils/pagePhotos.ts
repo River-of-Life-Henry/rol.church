@@ -29,6 +29,10 @@ export const PHOTOS = {
   banquet: fb('fb_20230214_147553505345372_490397226588545_p490397196588548'),         // big dressed-up church group
   foursomeSign: fb('fb_20251204_147553505345372_1132033455758249_p1132026775758917'), // four smiling in front of the River of Life sign
   baptismPrayer: fb('fb_20261108_147553505345372_1409048868056705'), // praying in the baptism tank
+  certificates: fb('fb_20200202_147553505345372_2236438423123526'),  // big group holding class certificates up front
+  foursomeSmiling: fb('fb_20190520_147553505345372_1790496504384389_p1790495534384486'), // four smiling in the foyer
+  paradeTeam: fb('fb_20190704_147553505345372_1860348064065899_p1860343404066365'), // serving team in matching shirts at the parade float
+  kidsBasketballs: fb('fb_20260315_147553505345372_1208179184810342_p1208178558143738'), // kids grinning in a pile of basketballs
 } as const;
 
 /** Hero photo per page (path → photo) */

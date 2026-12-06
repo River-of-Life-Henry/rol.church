@@ -1,0 +1,94 @@
+---
+/**
+ * PhotoPair Component
+ *
+ * Two real River of Life photos side by side (the first wider), each with a
+ * caption over a navy fade. Used in the body of the Next Steps pages
+ * (Baptism, Foundations, Volunteer) so every page shows real, smiling people.
+ * Photos come from utils/pagePhotos.ts (stable /hero/fb_*.jpg files, each with a
+ * .webp twin).
+ *
+ * Usage:
+ *   <PhotoPair photos={[
+ *     { src: PHOTOS.baptismRiver, alt: '...', caption: '...' },
+ *     { src: PHOTOS.baptismPrayer, alt: '...', caption: '...' },
+ *   ]} />
+ */
+interface Photo {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+interface Props {
+  photos: [Photo, Photo];
+}
+
+const { photos } = Astro.props;
+const webp = (p: string) => p.replace(/\.jpe?g$/i, '.webp');
+---
+
+<div class="photo-pair">
+  {photos.map(p => (
+    <figure class="photo">
+      <picture>
+        <source srcset={webp(p.src)} type="image/webp" />
+        <img src={p.src} alt={p.alt} loading="lazy" decoding="async" />
+      </picture>
+      {p.caption && <figcaption>{p.caption}</figcaption>}
+    </figure>
+  ))}
+</div>
+
+<style>
+  .photo-pair {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+
+  .photo {
+    position: relative;
+    margin: 0;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(26, 58, 74, 0.15);
+    height: 320px;
+  }
+
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 35%;
+    display: block;
+    transition: transform 0.5s ease;
+  }
+
+  .photo:hover img {
+    transform: scale(1.03);
+  }
+
+  .photo figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 2rem 1rem 0.75rem;
+    background: linear-gradient(to top, rgba(26, 58, 74, 0.85), rgba(26, 58, 74, 0));
+    color: white;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 640px) {
+    .photo-pair {
+      grid-template-columns: 1fr;
+    }
+
+    .photo {
+      height: 240px;
+    }
+  }
+</style>

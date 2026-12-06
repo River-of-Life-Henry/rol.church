@@ -446,3 +446,9 @@ Page headers are never square at the bottom (the pastor's preference): PageHero,
 the group and event detail heroes and the home page's service bar all end in the
 same slant, `clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--hero-slant)), 0 100%)`,
 with `--hero-slant` set in Base.astro. New headers should use it too.
+
+## Body photos
+
+Next Steps pages show real, smiling people in the body with `PhotoPair`
+(`src/components/shared/PhotoPair.astro`: two captioned photos, first wider),
+using `PHOTOS` from `utils/pagePhotos.ts`. Baptism, Foundations and Volunteer use it.

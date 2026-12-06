@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { PAGE_HERO } from '../../utils/pagePhotos';
+import { PHOTOS, PAGE_HERO } from '../../utils/pagePhotos';
 import PageHero from '../../components/shared/PageHero.astro';
+import PhotoPair from '../../components/shared/PhotoPair.astro';
 
 // Load team data from Planning Center sync
 let instructor = null;
@@ -27,6 +28,11 @@ const instructorBio = instructor?.bio || '';
         <h2>Build a Strong Foundation</h2>
         <p>Foundations is designed to help you learn about what we believe, how River of Life operates, and how you can get connected and grow in your faith journey.</p>
       </div>
+
+      <PhotoPair photos={[
+        { src: PHOTOS.certificates, alt: 'A big group of smiling River of Life members holding their class certificates at the front of the church', caption: 'Growing together in God\'s Word' },
+        { src: PHOTOS.foursomeSmiling, alt: 'Four smiling River of Life friends together after church', caption: 'You belong here' },
+      ]} />
 
       <div class={`instructor ${instructorBio ? 'has-bio' : ''}`}>
         <img src={instructorImage} alt={instructorName} class="instructor-photo" />
