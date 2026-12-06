@@ -251,13 +251,11 @@ const YOUTUBE_CHANNEL_URL = SOCIAL.youtubeVideos;
     const hours = Math.floor(minutes / 60);
     const days = Math.floor(hours / 24);
 
-    const parts = [];
-    if (days > 0) parts.push(`${days}d`);
-    if (hours % 24 > 0) parts.push(`${hours % 24}h`);
-    if (minutes % 60 > 0) parts.push(`${minutes % 60}m`);
-    if (seconds % 60 >= 0 && parts.length < 3) parts.push(`${seconds % 60}s`);
-
-    return parts.join(' ');
+    // Always days, hours, minutes and seconds, from the largest unit that isn't 0
+    // ("2d 0h 5m 9s", "19h 55m 0s", "4m 12s", "38s")
+    const units = [[days, 'd'], [hours % 24, 'h'], [minutes % 60, 'm'], [seconds % 60, 's']];
+    const first = units.findIndex(([n]) => n > 0);
+    return units.slice(first === -1 ? 3 : first).map(([n, u]) => `${n}${u}`).join(' ');
   }
 
   // Update the countdown display
