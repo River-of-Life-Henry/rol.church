@@ -24,7 +24,6 @@
 import EventList from './EventList.astro';
 import AddToCalendar from './AddToCalendar.astro';
 import EventCard from './EventCard.astro';
-import { PHOTOS } from '../../utils/pagePhotos';
 import { filterEventsForDisplay, groupEventsByMonth } from '../../utils/eventFilters';
 import { eventMatchesGroup, getEventGroupsForDisplay, type GroupRef } from '../../utils/eventGroups';
 import groupsJson from '../../data/groups.json';
@@ -91,28 +90,27 @@ const MonthHeading = title ? 'h3' : 'h2';
       </section>
     )}
 
-    <div class="feed-subscribe">
-      <AddToCalendar variant="subscribe" label={subscribeLabel} />
-    </div>
-
-    {events.length > 0 && filters && (
-      <section class="events-intro slant-box" aria-labelledby="events-welcome">
-        <picture class="welcome-photo">
-          <source srcset={PHOTOS.christmasFamily.replace(/\.jpg$/, '.webp')} type="image/webp" />
-          <img src={PHOTOS.christmasFamily} alt="The River of Life church family in Christmas sweaters by the River of Life sign" loading="lazy" decoding="async" />
-        </picture>
-        <div class="welcome-body">
-          <h2 id="events-welcome" class="welcome-title">Everyone is welcome at every event.</h2>
-          <p class="welcome-sub">Bring a friend!</p>
+    {filters ? (
+      <div class="feed-toolbar slant-box">
         {groupChips.length > 0 && (
-          <nav class="filter-chips" aria-label="Events by group">
-            {groupChips.map(c => (
-              <a href={c.url} class="chip" data-group={c.key}>{c.name}</a>
-            ))}
+          <nav class="toolbar-groups" aria-label="Events by group">
+            <span class="toolbar-label">Events for</span>
+            <div class="filter-chips">
+              {groupChips.map(c => (
+                <a href={c.url} class="chip" data-group={c.key}>{c.name}</a>
+              ))}
+            </div>
           </nav>
         )}
+        <div class="toolbar-subscribe">
+          <span class="toolbar-label">Never miss an event</span>
+          <AddToCalendar variant="subscribe" label={subscribeLabel} />
         </div>
-      </section>
+      </div>
+    ) : (
+      <div class="feed-subscribe">
+        <AddToCalendar variant="subscribe" label={subscribeLabel} />
+      </div>
     )}
 
     {!hideWhenEmpty && (
@@ -204,60 +202,79 @@ const MonthHeading = title ? 'h3' : 'h2';
     margin-bottom: 3rem;
   }
 
-  /* "Everyone is welcome": big group photo over a navy panel with the group chips */
-  .events-intro {
+  /* Featured events: pulled up over the page header's slanted edge (events page) */
+  .feed-spotlight {
+    position: relative;
+    z-index: 2;
+    margin-top: -6.5rem;
+  }
+
+  /* One row under the featured event: group links + subscribe (events page) */
+  .feed-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 1.25rem 2rem;
+    padding: calc(1.25rem + var(--box-slant)) 1.5rem;
     margin-bottom: 3rem;
-    background: var(--color-navy);
-    color: white;
-    text-align: center;
-    overflow: hidden;
+    background: var(--color-bg-alt);
   }
 
-  .welcome-photo img {
-    display: block;
-    width: 100%;
-    height: 380px;
-    object-fit: cover;
-    object-position: center 35%;
+  .toolbar-groups,
+  .toolbar-subscribe {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
   }
 
-  .welcome-body {
-    padding: 1.75rem 1.5rem calc(2rem + var(--box-slant));
+  .toolbar-subscribe {
+    padding-left: 2rem;
+    border-left: 1px solid rgba(26, 58, 74, 0.12);
   }
 
-  .welcome-title {
-    color: white;
-    font-size: 1.9rem;
-    margin: 0 0 0.25rem;
+  .toolbar-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-light);
   }
 
-  .welcome-sub {
-    font-family: var(--font-script);
-    font-size: 1.9rem;
-    color: var(--color-gold);
-    margin: 0 0 1.25rem;
+  .feed-toolbar .filter-chips {
+    justify-content: flex-start;
+    gap: 0.4rem;
   }
 
-  .events-intro .chip {
-    background: transparent;
-    border-color: rgba(255, 255, 255, 0.45);
-    color: white;
-  }
-
-  .events-intro .chip:hover {
-    background: white;
-    border-color: white;
-    color: var(--color-navy);
+  .feed-toolbar .chip {
+    min-height: 36px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.85rem;
   }
 
   @media (max-width: 768px) {
-    .welcome-photo img {
-      height: 220px;
+    .feed-spotlight {
+      margin-top: -4rem;
     }
 
-    .welcome-title,
-    .welcome-sub {
-      font-size: 1.4rem;
+    .feed-toolbar {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+
+    .toolbar-groups,
+    .toolbar-subscribe {
+      align-items: center;
+    }
+
+    .toolbar-subscribe {
+      padding: 1.25rem 0 0;
+      border-left: 0;
+      border-top: 1px solid rgba(26, 58, 74, 0.12);
+    }
+
+    .feed-toolbar .filter-chips {
+      justify-content: center;
     }
   }
 

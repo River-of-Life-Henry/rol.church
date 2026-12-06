@@ -130,6 +130,9 @@ Contains:
   (`<EventsFeed group={group} title="Upcoming Events" emptyText={null} />`), so an event
   looks the same and follows the same rules on both. **Don't render events any other way**;
   add a prop to EventsFeed instead.
+- Events page top, in order: header photo (real church family, last 3 years) with
+  "Everyone is welcome at every event. Bring a friend!"; featured event(s) pulled up
+  over the header's slanted edge; one toolbar (group links | subscribe button); months.
 - `spotlight` (events page): featured events pinned first. A featured event is
   always the same navy-and-gold `EventCard` (pinned at the top, in its month,
   on group pages); `pinned` only drops the duplicate anchor id

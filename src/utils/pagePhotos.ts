@@ -43,7 +43,7 @@ export const PAGE_HERO: Record<string, string> = {
   contact: PHOTOS.ladiesSign,
   visit: PHOTOS.christmasFamily,
   groups: PHOTOS.ladiesGroup,
-  events: PHOTOS.paintNight,
+  events: PHOTOS.christmasFamily,
   foundations: PHOTOS.foursomeSign,
   volunteer: PHOTOS.science,
   nextSteps: PHOTOS.youngAdultsSign,
