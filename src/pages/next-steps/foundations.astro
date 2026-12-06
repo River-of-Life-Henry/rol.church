@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { PAGE_HERO } from '../../utils/pagePhotos';
 import PageHero from '../../components/shared/PageHero.astro';
 
 // Load team data from Planning Center sync
@@ -18,7 +19,7 @@ const instructorBio = instructor?.bio || '';
 ---
 
 <Base title="Foundations Class" description="Learn about what we believe and how to get connected at River of Life through our Foundations class.">
-  <PageHero title="Foundations Class" image="/hero/5.jpg" />
+  <PageHero title="Foundations Class" image={PAGE_HERO.foundations} />
 
   <section class="page-content">
     <div class="container">

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { PAGE_HERO } from '../../utils/pagePhotos';
 import { resolveEventLocation } from '../../utils/locations';
 import { googleCalendarUrl, buildIcs } from '../../utils/calendar';
 
@@ -76,7 +77,7 @@ const googleUrl = googleCalendarUrl(event, calDetailsUrl);
 const ics = buildIcs(event, calDetailsUrl);
 
 // Use event image or fallback to a hero image
-const heroImage = event.imageUrl || '/hero/4.jpg';
+const heroImage = event.imageUrl || PAGE_HERO.eventFallback;
 const eventText = (event.summary || event.description?.replace(/<[^>]*>/g, '') || '').trim();
 const eventDate = new Date(event.startsAt).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 const description = eventText.length >= 80
@@ -96,7 +97,7 @@ const eventSchema = {
   "description": description,
   "startDate": event.startsAt,
   "endDate": event.endsAt,
-  "image": event.imageUrl ? event.imageUrl : `${siteUrl}/hero/4.jpg`,
+  "image": event.imageUrl ? event.imageUrl : `${siteUrl}${PAGE_HERO.eventFallback}`,
   "url": `${siteUrl}/events/${event.slug}`,
   "location": (() => {
     // Structured address: church campus from our locations; otherwise the PCO location as text

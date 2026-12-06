@@ -7,6 +7,7 @@
  */
 
 import Base from '../../layouts/Base.astro';
+import { PAGE_HERO } from '../../utils/pagePhotos';
 import PageHero from '../../components/shared/PageHero.astro';
 import EventList from '../../components/shared/EventList.astro';
 import { filterEventsForDisplay, groupEventsByMonth } from '../../utils/eventFilters';
@@ -43,7 +44,7 @@ const filterChips = [...chipMap.entries()]
 ---
 
 <Base title="Events" description="Upcoming events at River of Life, a Pentecostal church in Henry, IL: worship nights, kids and youth events, ladies and men's gatherings and more. Everyone is welcome.">
-  <PageHero title="Events" image="/hero/4.jpg" />
+  <PageHero title="Events" image={PAGE_HERO.events} />
 
   <section class="events-content">
     <div class="container">

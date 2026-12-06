@@ -1,10 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { PAGE_HERO } from '../../utils/pagePhotos';
 import PageHero from '../../components/shared/PageHero.astro';
 ---
 
 <Base title="Volunteer" description="Use your gifts to serve others at River of Life. Find a team that fits your passions.">
-  <PageHero title="Volunteer" image="/hero/2.jpg" />
+  <PageHero title="Volunteer" image={PAGE_HERO.volunteer} />
 
   <section class="page-content">
     <div class="container">

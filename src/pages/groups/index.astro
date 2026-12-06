@@ -6,6 +6,7 @@
  */
 
 import Base from '../../layouts/Base.astro';
+import { PAGE_HERO } from '../../utils/pagePhotos';
 import PageHero from '../../components/shared/PageHero.astro';
 import GroupCard from '../../components/shared/GroupCard.astro';
 
@@ -22,7 +23,7 @@ try {
 ---
 
 <Base title="Groups" description="Connect with others at River of Life through our various ministry groups for all ages and interests.">
-  <PageHero title="Groups" image="/hero/5.jpg" />
+  <PageHero title="Groups" image={PAGE_HERO.groups} />
 
   <section class="groups-content">
     <div class="groups-container">

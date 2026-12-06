@@ -7,6 +7,7 @@
  */
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/shared/PageHero.astro';
+import { PAGE_HERO } from '../../utils/pagePhotos';
 
 const steps = [
   {
@@ -71,7 +72,7 @@ const listSchema = {
   description="New to River of Life, a Pentecostal church in Henry, IL? Start here: plan your visit, connect with us, take the Foundations class, get baptized, join a group, and serve."
   schema={listSchema}
 >
-  <PageHero title="Next Steps" />
+  <PageHero title="Next Steps" image={PAGE_HERO.nextSteps} />
 
   <section class="page-content">
     <div class="container">

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { PAGE_HERO } from '../../utils/pagePhotos';
 import ComingSoon from '../../components/shared/ComingSoon.astro';
 import { HENRY, CHILLICOTHE } from '../../utils/locations';
 import PageHero from '../../components/shared/PageHero.astro';
@@ -22,7 +23,7 @@ const faqSchema = {
 ---
 
 <Base title="Plan Your Visit" description="Planning to visit River of Life, a Pentecostal church in Henry, IL? Service times, parking, kids, what to wear, and what to expect on your first Sunday. We can't wait to meet you!" schema={faqSchema}>
-  <PageHero title="Plan Your Visit" image="/hero/3.jpg" />
+  <PageHero title="Plan Your Visit" image={PAGE_HERO.visit} />
 
   <section class="visit-content">
     <div class="container">

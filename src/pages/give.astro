@@ -1,10 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
+import { PAGE_HERO } from '../utils/pagePhotos';
 import PageHero from '../components/shared/PageHero.astro';
 ---
 
 <Base title="Give" description="Give online to River of Life, a Pentecostal church in Henry, IL. Securely support the ministry and mission of our church family through Church Center.">
-  <PageHero title="Give" image="/hero/3.jpg" />
+  <PageHero title="Give" image={PAGE_HERO.give} />
 
   <section class="give-content">
     <div class="container">

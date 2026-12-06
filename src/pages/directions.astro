@@ -1,12 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
+import { PAGE_HERO } from '../utils/pagePhotos';
 import PageHero from '../components/shared/PageHero.astro';
 import ComingSoon from '../components/shared/ComingSoon.astro';
 import { LOCATIONS } from '../utils/locations';
 ---
 
 <Base title="Directions" description="Get directions to River of Life, a Pentecostal church at 425 University Ave, Henry, IL 61537. Coming soon: River of Life - Chillicothe at 422 W Truitt Ave, Chillicothe, IL 61523.">
-  <PageHero title="Directions" image="/hero/1.jpg" />
+  <PageHero title="Directions" image={PAGE_HERO.directions} />
 
   <section class="directions-content">
     <div class="container">

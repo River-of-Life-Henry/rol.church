@@ -6,13 +6,14 @@
  */
 
 import Base from '../../layouts/Base.astro';
+import { PAGE_HERO } from '../../utils/pagePhotos';
 import ComingSoon from '../../components/shared/ComingSoon.astro';
 import { HENRY, CHILLICOTHE } from '../../utils/locations';
 import PageHero from '../../components/shared/PageHero.astro';
 ---
 
 <Base title="About" description="River of Life is a Pentecostal church in Henry, IL. Where life begins - a loving community dedicated to serving people on their spiritual journey.">
-  <PageHero title="About River of Life" image="/hero/1.jpg" />
+  <PageHero title="About River of Life" image={PAGE_HERO.about} />
 
   <section class="content">
     <div class="section">

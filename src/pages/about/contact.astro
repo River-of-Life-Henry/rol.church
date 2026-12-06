@@ -6,13 +6,14 @@
  */
 
 import Base from '../../layouts/Base.astro';
+import { PAGE_HERO } from '../../utils/pagePhotos';
 import ComingSoon from '../../components/shared/ComingSoon.astro';
 import { HENRY, CHILLICOTHE } from '../../utils/locations';
 import PageHero from '../../components/shared/PageHero.astro';
 ---
 
 <Base title="Contact" description="Contact River of Life, a Pentecostal church at 425 University Ave in Henry, IL. Call (309) 364-3165, send us a message, or stop by after a service.">
-  <PageHero title="Contact Us" image="/hero/3.jpg" />
+  <PageHero title="Contact Us" image={PAGE_HERO.contact} />
 
   <!-- Location Section -->
   <section class="contact-section">

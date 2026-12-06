@@ -8,6 +8,7 @@
  */
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/shared/PageHero.astro';
+import { PAGE_HERO } from '../utils/pagePhotos';
 
 const FORMS = "https://rolhenry.churchcenter.com/people/forms";
 
@@ -51,7 +52,7 @@ const options = [
   title="Connect"
   description="Connect with River of Life, a Pentecostal church in Henry, IL. New here? Let us know you visited, share a prayer request, ask a question, or find your next step."
 >
-  <PageHero title="Connect With Us" />
+  <PageHero title="Connect With Us" image={PAGE_HERO.connect} />
 
   <section class="page-content">
     <div class="container">

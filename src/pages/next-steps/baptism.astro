@@ -1,10 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/shared/PageHero.astro';
+import { PHOTOS, PAGE_HERO } from '../../utils/pagePhotos';
+
+const webp = (p: string) => p.replace(/\.jpg$/, '.webp');
 ---
 
 <Base title="Baptism" description="Ready to take the next step? Water baptism in Jesus' name is essential for salvation and the remission of sins.">
-  <PageHero title="Baptism" image="/hero/1.jpg" />
+  <PageHero title="Baptism" image={PAGE_HERO.baptism} />
 
   <section class="page-content">
     <div class="container">
@@ -18,6 +21,23 @@ import PageHero from '../../components/shared/PageHero.astro';
           "Repent, and be baptized every one of you in the name of Jesus Christ for the remission of sins, and ye shall receive the gift of the Holy Ghost."
           <cite>— Acts 2:38</cite>
         </blockquote>
+      </div>
+
+      <div class="baptism-photos">
+        <figure class="photo photo-wide">
+          <picture>
+            <source srcset={webp(PHOTOS.baptismRiver)} type="image/webp" />
+            <img src={PHOTOS.baptismRiver} alt="Five smiling River of Life members on the riverbank after a baptism" loading="lazy" decoding="async" />
+          </picture>
+          <figcaption>Baptism day at the river</figcaption>
+        </figure>
+        <figure class="photo">
+          <picture>
+            <source srcset={webp(PHOTOS.baptismJoy)} type="image/webp" />
+            <img src={PHOTOS.baptismJoy} alt="A new believer raising their hands in celebration in the baptism tank at River of Life" loading="lazy" decoding="async" />
+          </picture>
+          <figcaption>Raised to new life</figcaption>
+        </figure>
       </div>
 
       <div class="why-baptism">
@@ -105,6 +125,57 @@ import PageHero from '../../components/shared/PageHero.astro';
     color: var(--color-gold);
     font-style: normal;
     font-weight: 600;
+  }
+
+  .baptism-photos {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+
+  .photo {
+    position: relative;
+    margin: 0;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(26, 58, 74, 0.15);
+    height: 320px;
+  }
+
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 35%;
+    display: block;
+    transition: transform 0.5s ease;
+  }
+
+  .photo:hover img {
+    transform: scale(1.03);
+  }
+
+  .photo figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 2rem 1rem 0.75rem;
+    background: linear-gradient(to top, rgba(26, 58, 74, 0.85), rgba(26, 58, 74, 0));
+    color: white;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 640px) {
+    .baptism-photos {
+      grid-template-columns: 1fr;
+    }
+
+    .photo {
+      height: 240px;
+    }
   }
 
   .why-baptism {
