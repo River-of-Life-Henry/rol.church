@@ -254,6 +254,14 @@ import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS } from '../../config/church';
     font-size: 0.875rem;
   }
 
+  /* Phones: room under the footer so the floating prayer button
+     (PrayerRequestButton) never covers the last lines */
+  @media (max-width: 768px) {
+    footer {
+      padding-bottom: 6rem;
+    }
+  }
+
   @media (max-width: 900px) {
     .footer-content {
       grid-template-columns: repeat(2, 1fr);
@@ -286,6 +294,17 @@ import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS } from '../../config/church';
 
     .connect-links {
       align-items: center;
+    }
+
+    /* Phones: each footer link is a full tap tall */
+    .contact-links,
+    .connect-links {
+      gap: 0.25rem;
+    }
+
+    .contact-item,
+    .connect-item {
+      min-height: var(--tap);
     }
   }
 </style>

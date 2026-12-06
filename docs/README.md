@@ -12,6 +12,7 @@ consistent. Start here, then jump to the guide you need.
 | [styles.md](styles.md) | Style something: design tokens, global classes (buttons, sections, slants), scoped styles and how styles reach child components. |
 | [config-and-data.md](config-and-data.md) | Change a fact (phone, service times, forms, links, photos) or understand the synced JSON data. |
 | [recipes.md](recipes.md) | Do a common task step by step: add a page, a button, an icon, a form, a photo, a section, a nav item… |
+| [mobile.md](mobile.md) | Keep the site thumb-friendly: tap-target and text-size standards, `--tap`, `.tap-target`, the phone audit |
 | [visual-testing.md](visual-testing.md) | Prove a change didn't break how the site looks (screenshot every page, pixel-diff before/after). |
 
 Research and plans:

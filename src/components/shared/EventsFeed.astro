@@ -239,7 +239,7 @@ const MonthHeading = title ? 'h3' : 'h2';
   }
 
   .feed-toolbar .chip {
-    min-height: 36px;
+    min-height: var(--tap);
     padding: 0.3rem 0.8rem;
     font-size: 0.85rem;
   }
@@ -274,6 +274,7 @@ const MonthHeading = title ? 'h3' : 'h2';
   }
 
   .chip {
+    min-height: var(--tap);
     display: inline-flex;
     align-items: center;
     text-decoration: none;

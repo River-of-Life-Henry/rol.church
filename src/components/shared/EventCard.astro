@@ -126,7 +126,7 @@ const eventEndTime = event.endsAt || event.startsAt;
       {titleUrl ? (
         <a
           href={titleUrl}
-          class="event-title-link"
+          class="event-title-link tap-target"
           target={detailUrl ? undefined : '_blank'}
           rel={detailUrl ? undefined : 'noopener noreferrer'}
         >{event.name}</a>
@@ -417,7 +417,7 @@ const eventEndTime = event.endsAt || event.startsAt;
     gap: 0.25rem;
     padding: 0.15rem 0.55rem;
     border-radius: 999px;
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -590,7 +590,7 @@ const eventEndTime = event.endsAt || event.startsAt;
     }
 
     .event-day-name {
-      font-size: 0.65rem;
+      font-size: 0.75rem;
     }
 
     .event-name {
@@ -599,7 +599,12 @@ const eventEndTime = event.endsAt || event.startsAt;
     }
 
     .event-meta {
-      gap: 0.35rem 0.9rem;
+      gap: 0 0.9rem;
+    }
+
+    /* Phones: each location/group link is a full tap tall (no overlapping hit areas) */
+    .event-meta a.location-link {
+      min-height: var(--tap);
     }
 
     .event-time,

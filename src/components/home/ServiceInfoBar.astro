@@ -25,7 +25,7 @@ import { SERVICE_TIMES, dayTimes } from '../../config/church';
     ))}
     <div class="service-block">
       <span class="label">Location</span>
-      <a href={HENRY.directionsUrl} class="location">{HENRY.street}, {HENRY.city}, IL</a>
+      <a href={HENRY.directionsUrl} class="location tap-target">{HENRY.street}, {HENRY.city}, IL</a>
     </div>
   </div>
 </section>
@@ -109,7 +109,7 @@ import { SERVICE_TIMES, dayTimes } from '../../config/church';
     }
     .service-block .label {
       margin-bottom: 0.15rem;
-      font-size: 0.65rem;
+      font-size: 0.75rem;
     }
     .service-block .time,
     .service-block .location {

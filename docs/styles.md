@@ -17,7 +17,7 @@ belongs in `src/styles/` (or in a component) instead.
 |---|---|
 | `global.css` | `@import`s the files below in this order (order matters for equal-specificity rules) |
 | `tokens.css` | `:root` CSS variables (colors, fonts, sizes, slants) |
-| `base.css` | Reset (`* { margin:0; padding:0; box-sizing:border-box }`), `html`/`body`/`main`, headings, `blockquote`, links, `.script-font`, `.sr-only` |
+| `base.css` | Reset (`* { margin:0; padding:0; box-sizing:border-box }`), `html`/`body`/`main`, headings, `blockquote`, links, `.script-font`, `.sr-only`, `.tap-target` |
 | `layout.css` | `.page-content` (+ `.compact-mobile`), `.intro`, `.lead-text`, `.signup-section` |
 | `buttons.css` | `.btn`, `.btn-large`, `.btn-cta`, `.btn-gold`, `.btn-ghost` |
 | `slant.css` | `.slant-box`, `.slant-box-sm`, `.slant-section`, the "nothing overlaps a header" rule, the open-menu exception |
@@ -43,7 +43,8 @@ Use the variable, never the hex value.
 | `--font-sans` | Montserrat, system fallbacks | Everything |
 | `--font-script` | Dancing Script | Subtitles, scripture, "Bring a friend!", taglines (`.script-font`) |
 | `--header-height` | `110px` | Space reserved for the fixed header (hero top padding) |
-| `--hello-bar-height` | `40px` (28px ≤768px) | The gold announcement bar |
+| `--hello-bar-height` | `44px` | The gold announcement bar (a full tap tall) |
+| `--tap` | `44px` | Smallest tap target (buttons on phones, `.tap-target`); see [mobile.md](mobile.md) |
 | `--hello-slant` | `10px` (6px ≤768px) | How far the hello bar's slanted bottom reaches over the header (the header adds it to its top padding) |
 | `--hero-slant` | `clamp(28px, 5vw, 72px)` | How far a page header's bottom edge rises |
 | `--box-slant` | `16px` (8px with `.slant-box-sm`) | Box/card slant |

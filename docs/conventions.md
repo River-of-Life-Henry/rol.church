@@ -84,7 +84,13 @@ backs of heads, no slides. Pick from `src/utils/pagePhotos.ts`; to add one see
 - Every subscribe/Add to Calendar button subscribes to the **whole** River of
   Life calendar, whatever its label says.
 
-## 6. Search and AI
+## 6. Thumb-friendly
+
+Every button and link is at least 44×44px on phones, text is at least 12px,
+nothing scrolls sideways. Use `Button`, `--tap` and `.tap-target`; run
+`node tools/visual-diff/mobile-audit.js` after layout changes. See [mobile.md](mobile.md).
+
+## 7. Search and AI
 
 - Every page: one `<h1>`, a unique title and a description ≤160 characters
   that names River of Life and Henry, IL (`<Base title description>`), a share
@@ -96,7 +102,7 @@ backs of heads, no slides. Pick from `src/utils/pagePhotos.ts`; to add one see
 - `npm run build` enforces these (`scripts/check-seo.mjs`). See
   [research/seo.md](research/seo.md).
 
-## 7. Verify, then ship
+## 8. Verify, then ship
 
 1. `npm run build` must pass (it also checks every local asset exists).
 2. For any refactor or styling change, run the screenshot diff

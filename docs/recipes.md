@@ -1,7 +1,7 @@
 # Recipes
 
 Step-by-step for common changes. Each ends with: build, check, commit, push
-(see [conventions.md → Verify, then ship](conventions.md#6-verify-then-ship)).
+(see [conventions.md → Verify, then ship](conventions.md#8-verify-then-ship)).
 
 - [Add a page](#add-a-page)
 - [Add a section to a page](#add-a-section-to-a-page)
