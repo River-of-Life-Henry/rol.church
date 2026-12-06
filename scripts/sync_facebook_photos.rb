@@ -372,7 +372,11 @@ class FacebookPhotoSync
     scores = File.exist?(SCORES_FILE) ? (JSON.parse(File.read(SCORES_FILE)) rescue {}) : {}
     scores["photos"] ||= {}
     files = Dir.glob(File.join(HERO_DIR, "fb_*.jpg")).sort
-    todo = files.reject { |f| scores["photos"].dig("/hero/#{File.basename(f)}", "recropped") }
+    # Skip only photos that really are 16:9 already (a "recropped" flag alone isn't proof)
+    todo = files.reject do |f|
+      w, h = ImageUtils.dimensions(f)
+      h > 0 && (w.to_f / h - 16.0 / 9.0).abs < 0.02
+    end
     puts "INFO: Re-crop mode: #{todo.length} of #{files.length} photos to re-crop"
     mutex = Mutex.new
     done = 0
@@ -402,6 +406,9 @@ class FacebookPhotoSync
       ImageUtils.generate_webp(jpg_path)
       w, h = ImageUtils.dimensions(jpg_path)
       FileUtils.rm_f(temp_path)
+      if h == 0 || (w.to_f / h - 16.0 / 9.0).abs >= 0.02
+        puts "WARN: #{base} is #{w}x#{h} after re-crop (expected 16:9)"
+      end
 
       mutex.synchronize do
         key = "/hero/#{base}.jpg"

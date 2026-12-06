@@ -53,11 +53,16 @@ jobs:
           bundler-cache: true
           working-directory: scripts
 
-      - name: Install ImageMagick and WebP tools (cached)
-        uses: awalsh128/cache-apt-pkgs-action@v1.6.3  # pinned: @latest tracks v2 release candidates
-        with:
-          packages: imagemagick webp
-          version: 1.0
+      # Plain apt-get: the cached-apt action restored the package files but not the
+      # /usr/bin/convert and /usr/bin/identify alternatives symlinks, so ImageMagick was
+      # silently missing and photos were never resized or face-cropped.
+      - name: Install ImageMagick and WebP tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends imagemagick webp
+          convert -version | head -1
+          identify -version | head -1
+          cwebp -version
 
       - name: Install dependencies
         run: |
