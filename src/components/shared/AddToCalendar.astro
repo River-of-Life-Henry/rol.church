@@ -10,16 +10,20 @@
  * Usage:
  *   <AddToCalendar link={url} />                  (pill button, event cards)
  *   <AddToCalendar link={url} variant="block" />  (full-width button, event detail page)
+ *   <AddToCalendar variant="link" label="Subscribe to the River of Life calendar" />
+ *                                                 (text link, top of every EventsFeed)
  */
 import { CHURCH_CALENDAR } from '../../utils/calendar';
 
 interface Props {
-  variant?: 'pill' | 'block';
+  variant?: 'pill' | 'block' | 'link';
+  /** Button text (default "Add to Calendar") */
+  label?: string;
   /** The event's link (path or URL) for "Copy event link" */
   link?: string | null;
 }
 
-const { variant = 'pill', link } = Astro.props;
+const { variant = 'pill', link, label = 'Add to Calendar' } = Astro.props;
 
 const calIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm-7-8h5v5h-5z"/></svg>`;
 ---
@@ -27,7 +31,7 @@ const calIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" 
 <details class:list={['add-cal', `add-cal-${variant}`]}>
   <summary class="add-cal-btn">
     <Fragment set:html={calIcon} />
-    Add to Calendar
+    {label}
   </summary>
   <div class="cal-menu">
     <a href={CHURCH_CALENDAR.apple} class="cal-option" data-cal="apple">Apple Calendar (iPhone, Mac)</a>
@@ -138,6 +142,33 @@ const calIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" 
   .add-cal-block .add-cal-btn :global(svg) {
     width: 18px;
     height: 18px;
+  }
+
+  /* Top of the events feeds: a plain text link, centered */
+  .add-cal-link {
+    display: inline-block;
+  }
+
+  .add-cal-link .add-cal-btn {
+    min-height: 0;
+    padding: 0.25rem 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 0.95rem;
+    color: var(--color-teal-dark);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .add-cal-link .add-cal-btn:hover,
+  .add-cal-link[open] > .add-cal-btn {
+    color: var(--color-navy);
+  }
+
+  .add-cal-link .cal-menu {
+    left: 50%;
+    transform: translateX(-50%);
   }
 
   .cal-menu {

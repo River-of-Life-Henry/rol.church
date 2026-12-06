@@ -20,6 +20,7 @@
  *   emptyText - message when there are no events; null renders nothing instead
  */
 import EventList from './EventList.astro';
+import AddToCalendar from './AddToCalendar.astro';
 import { filterEventsForDisplay, groupEventsByMonth } from '../../utils/eventFilters';
 import { eventMatchesGroup, getEventGroupsForDisplay, type GroupRef } from '../../utils/eventGroups';
 import groupsJson from '../../data/groups.json';
@@ -74,6 +75,10 @@ const MonthHeading = title ? 'h3' : 'h2';
 {(events.length > 0 || !hideWhenEmpty) && (
   <div class="events-feed" data-hide-when-empty={hideWhenEmpty ? '' : undefined}>
     {title && <h2 class="events-feed-title">{title}</h2>}
+
+    <div class="feed-subscribe">
+      <AddToCalendar variant="link" label="Subscribe to the River of Life calendar" />
+    </div>
 
     {events.length > 0 && filters && (
       <div class="events-intro">
@@ -142,6 +147,15 @@ const MonthHeading = title ? 'h3' : 'h2';
   .month-group[hidden],
   .no-events[hidden] {
     display: none;
+  }
+
+  .feed-subscribe {
+    text-align: center;
+    margin: 0 0 1.5rem;
+  }
+
+  .events-feed-title + .feed-subscribe {
+    margin-top: -0.75rem;
   }
 
   .events-feed-title {

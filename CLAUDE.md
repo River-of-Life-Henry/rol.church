@@ -130,6 +130,8 @@ Contains:
   (`<EventsFeed group={group} title="Upcoming Events" emptyText={null} />`), so an event
   looks the same and follows the same rules on both. **Don't render events any other way**;
   add a prop to EventsFeed instead.
+- Every feed starts with "Subscribe to the River of Life calendar": the same
+  `AddToCalendar` widget (`variant="link"`) as the cards' Add to Calendar button
 - All times displayed in Chicago timezone (`America/Chicago`)
 
 ### `src/pages/events/index.astro`
