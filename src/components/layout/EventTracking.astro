@@ -11,23 +11,7 @@
 ---
 
 <script>
-  // Universal event tracker - sends to all platforms
-  function trackEvent(eventName: string, params: Record<string, any> = {}) {
-    // Google Analytics 4
-    if (typeof (window as any).gtag !== 'undefined') {
-      (window as any).gtag('event', eventName, params);
-    }
-
-    // Microsoft Clarity (custom tags)
-    if (typeof (window as any).clarity !== 'undefined') {
-      (window as any).clarity('set', eventName, params.event_label || params.category || eventName);
-    }
-
-    // Meta Pixel
-    if (typeof (window as any).fbq !== 'undefined') {
-      (window as any).fbq('trackCustom', eventName, params);
-    }
-  }
+  import { track } from '../../utils/analytics';
 
   // Track all button/CTA clicks
   document.querySelectorAll('.btn, .btn-large, .btn-primary, .btn-secondary, .hero-card').forEach(btn => {
@@ -35,7 +19,7 @@
       const label = this.textContent?.trim() || this.getAttribute('aria-label') || 'Button';
       const href = this.getAttribute('href') || '';
 
-      trackEvent('cta_click', {
+      track('cta_click', {
         event_category: 'engagement',
         event_label: label,
         link_url: href
@@ -71,7 +55,7 @@
         formName = 'Contact Us';
       }
 
-      trackEvent('form_open', {
+      track('form_open', {
         event_category: 'conversion',
         event_label: formName,
         form_type: formType,
@@ -112,7 +96,7 @@
       else if (href.includes('maps.google.com')) linkType = 'directions';
       else if (href.includes('churchcenter.com')) linkType = 'church_center';
 
-      trackEvent('outbound_click', {
+      track('outbound_click', {
         event_category: 'outbound',
         event_label: label,
         link_type: linkType,
@@ -124,7 +108,7 @@
   // Track phone calls
   document.querySelectorAll('a[href^="tel:"]').forEach(link => {
     link.addEventListener('click', function(this: HTMLElement) {
-      trackEvent('phone_call', {
+      track('phone_call', {
         event_category: 'contact',
         event_label: this.getAttribute('href')
       });
@@ -138,7 +122,7 @@
   // Track email clicks
   document.querySelectorAll('a[href^="mailto:"]').forEach(link => {
     link.addEventListener('click', function(this: HTMLElement) {
-      trackEvent('email_click', {
+      track('email_click', {
         event_category: 'contact',
         event_label: this.getAttribute('href')
       });
@@ -152,7 +136,7 @@
   // Track navigation clicks
   document.querySelectorAll('.nav-menu a').forEach(link => {
     link.addEventListener('click', function(this: HTMLElement) {
-      trackEvent('navigation_click', {
+      track('navigation_click', {
         event_category: 'navigation',
         event_label: this.textContent?.trim(),
         link_url: this.getAttribute('href')
@@ -163,7 +147,7 @@
   // Track event → group clicks on the events page
   document.querySelectorAll('.group-link').forEach(link => {
     link.addEventListener('click', function(this: HTMLElement) {
-      trackEvent('event_group_click', {
+      track('event_group_click', {
         event_category: 'events',
         event_label: this.textContent?.trim(),
         link_url: this.getAttribute('href') || this.getAttribute('data-location-url')
@@ -175,7 +159,7 @@
   document.querySelectorAll('.social-links a').forEach(link => {
     link.addEventListener('click', function(this: HTMLElement) {
       const platform = this.getAttribute('aria-label') || 'social';
-      trackEvent('social_click', {
+      track('social_click', {
         event_category: 'social',
         event_label: platform,
         link_url: this.getAttribute('href')
@@ -193,7 +177,7 @@
     scrollDepths.forEach(depth => {
       if (scrollPercent >= depth && !trackedDepths.includes(depth)) {
         trackedDepths.push(depth);
-        trackEvent('scroll_depth', {
+        track('scroll_depth', {
           event_category: 'engagement',
           event_label: `${depth}%`,
           percent_scrolled: depth
@@ -206,7 +190,7 @@
   let timeIntervals = [30, 60, 120, 300];
   timeIntervals.forEach(seconds => {
     setTimeout(() => {
-      trackEvent('time_on_page', {
+      track('time_on_page', {
         event_category: 'engagement',
         event_label: `${seconds}s`,
         time_seconds: seconds

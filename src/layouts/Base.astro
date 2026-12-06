@@ -25,6 +25,8 @@ import HelloBar from '../components/layout/HelloBar.astro';
 import LivePopup from '../components/layout/LivePopup.astro';
 import Analytics from '../components/layout/Analytics.astro';
 import EventTracking from '../components/layout/EventTracking.astro';
+import { CHURCH, SOCIAL, SITE_URL } from '../config/church';
+import { postalAddress } from '../utils/locations';
 
 interface Props {
   title?: string;
@@ -44,7 +46,7 @@ const {
 } = Astro.props;
 
 // Per-page canonical URL (one canonical per page, never the home page for everything)
-const canonicalUrl = new URL(Astro.url.pathname, "https://rol.church").href;
+const canonicalUrl = new URL(Astro.url.pathname, SITE_URL).href;
 const pageSchemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 
 // Load featured event for hello bar
@@ -67,7 +69,7 @@ try {
   console.log('Featured event data not yet generated');
 }
 
-const siteUrl = "https://rol.church";
+const siteUrl = SITE_URL;
 const fullTitle = title === "River of Life"
   ? "River of Life | Pentecostal Church in Henry, IL"
   : `${title} | River of Life, Henry IL`;
@@ -87,16 +89,9 @@ const churchSchema = {
   "url": siteUrl,
   "logo": `${siteUrl}/logo.png`,
   "image": `${siteUrl}/logo-full.jpg`,
-  "telephone": "+1-309-364-3165",
-  "email": "info@rol.church",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "425 University Ave",
-    "addressLocality": "Henry",
-    "addressRegion": "IL",
-    "postalCode": "61537",
-    "addressCountry": "US"
-  },
+  "telephone": CHURCH.phoneIntl,
+  "email": CHURCH.email,
+  "address": postalAddress(CHURCH.location),
   "geo": {
     "@type": "GeoCoordinates",
     "latitude": "41.1114",
@@ -117,9 +112,9 @@ const churchSchema = {
     }
   ],
   "sameAs": [
-    "https://www.facebook.com/rolhenry",
-    "https://www.youtube.com/@rol-henry",
-    "https://rolhenry.churchcenter.com"
+    SOCIAL.facebook,
+    SOCIAL.youtube,
+    SOCIAL.churchCenter
   ]
 };
 ---

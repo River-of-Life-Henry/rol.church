@@ -10,6 +10,7 @@ import { PAGE_HERO } from '../../utils/pagePhotos';
 import { HENRY } from '../../utils/locations';
 import PageHero from '../../components/shared/PageHero.astro';
 import Icon from '../../components/ui/Icon.astro';
+import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS, formUrl } from '../../config/church';
 ---
 
 <Base title="Contact" description="Contact River of Life, a Pentecostal church at 425 University Ave in Henry, IL. Call (309) 364-3165, send us a message, or stop by after a service.">
@@ -39,15 +40,12 @@ import Icon from '../../components/ui/Icon.astro';
       </div>
       <h2>Service Times</h2>
       <div class="times-grid">
-        <div class="time-block">
-          <h3>Sunday</h3>
-          <p><span class="time">10 AM</span> Christian Education</p>
-          <p><span class="time">11 AM</span> Worship Service</p>
-        </div>
-        <div class="time-block">
-          <h3>Wednesday</h3>
-          <p><span class="time">7 PM</span> Bible Study</p>
-        </div>
+        {SERVICE_TIMES.map(d => (
+          <div class="time-block">
+            <h3>{d.day}</h3>
+            {d.services.map(s => <p><span class="time">{s.time}</span> {s.name}</p>)}
+          </div>
+        ))}
       </div>
       <a href="/next-steps/visit" class="btn-outline">
         <Icon name="calendarNote" size={18} />
@@ -63,7 +61,7 @@ import Icon from '../../components/ui/Icon.astro';
         <Icon name="phone" size={32} />
       </div>
       <h2>Call Us</h2>
-      <a href="tel:+13093643165" class="phone-number">(309) 364-3165</a>
+      <a href={CHURCH.phoneHref} class="phone-number">{CHURCH.phone}</a>
     </div>
   </section>
 
@@ -75,11 +73,7 @@ import Icon from '../../components/ui/Icon.astro';
       </div>
       <h2>Send a Message</h2>
       <p class="section-desc">Have a question or want to learn more? We'd love to hear from you!</p>
-      <a
-        href="https://rolhenry.churchcenter.com/people/forms/1102449"
-        data-open-in-church-center-modal="true"
-        class="btn-primary"
-      >
+      <a href={formUrl('contact')} data-open-in-church-center-modal="true" class="btn-primary">
         Contact Us
       </a>
     </div>
@@ -93,18 +87,12 @@ import Icon from '../../components/ui/Icon.astro';
       </div>
       <h2>Connect With Us</h2>
       <div class="social-links">
-        <a href="https://www.facebook.com/rolhenry" target="_blank" class="social-link">
-          <Icon name="facebook" size={24} />
-          Facebook
-        </a>
-        <a href="https://www.youtube.com/@rol-henry" target="_blank" class="social-link">
-          <Icon name="youtube" size={24} />
-          YouTube
-        </a>
-        <a href="https://rolhenry.churchcenter.com" target="_blank" class="social-link">
-          <Icon name="churchCenter" size={24} />
-          Church Center
-        </a>
+        {SOCIAL_LINKS.map(link => (
+          <a href={link.url} target="_blank" class="social-link">
+            <Icon name={link.icon} size={24} />
+            {link.label}
+          </a>
+        ))}
       </div>
     </div>
   </section>

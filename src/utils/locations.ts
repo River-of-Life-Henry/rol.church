@@ -14,7 +14,11 @@ export interface ChurchLocation {
   /** Name used when giving directions, e.g. on events: "River of Life - Henry" */
   label: string;
   city: string;
+  /** Two-letter state, e.g. "IL" */
+  state: string;
+  zip: string;
   street: string;
+  /** "Henry, IL 61537" */
   cityStateZip: string;
   full: string;
   directionsUrl: string;
@@ -23,11 +27,13 @@ export interface ChurchLocation {
   comingSoon: boolean;
 }
 
-function build(loc: Omit<ChurchLocation, 'full' | 'mapsUrl' | 'mapEmbedUrl'>): ChurchLocation {
-  const full = `${loc.street}, ${loc.cityStateZip}`;
+function build(loc: Omit<ChurchLocation, 'cityStateZip' | 'full' | 'mapsUrl' | 'mapEmbedUrl'>): ChurchLocation {
+  const cityStateZip = `${loc.city}, ${loc.state} ${loc.zip}`;
+  const full = `${loc.street}, ${cityStateZip}`;
   const q = encodeURIComponent(full);
   return {
     ...loc,
+    cityStateZip,
     full,
     mapsUrl: `https://www.google.com/maps/search/?api=1&query=${q}`,
     mapEmbedUrl: `https://www.google.com/maps?q=${q}&output=embed`,
@@ -38,13 +44,26 @@ export const HENRY = build({
   key: 'henry',
   label: 'River of Life - Henry',
   city: 'Henry',
+  state: 'IL',
+  zip: '61537',
   street: '425 University Ave',
-  cityStateZip: 'Henry, IL 61537',
   directionsUrl: '/directions#henry',
   comingSoon: false,
 });
 
 export const LOCATIONS = [HENRY];
+
+/** A campus address as schema.org PostalAddress (for JSON-LD). */
+export function postalAddress(loc: ChurchLocation) {
+  return {
+    '@type': 'PostalAddress',
+    streetAddress: loc.street,
+    addressLocality: loc.city,
+    addressRegion: loc.state,
+    postalCode: loc.zip,
+    addressCountry: 'US',
+  };
+}
 
 export interface EventLocationDisplay {
   /** Short name shown on cards, e.g. "River of Life - Henry" or "Swanee's" */

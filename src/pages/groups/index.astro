@@ -9,6 +9,7 @@ import Base from '../../layouts/Base.astro';
 import { PAGE_HERO } from '../../utils/pagePhotos';
 import PageHero from '../../components/shared/PageHero.astro';
 import GroupCard from '../../components/shared/GroupCard.astro';
+import SectionIntro from '../../components/ui/SectionIntro.astro';
 
 // Load groups data
 let groups = [];
@@ -27,10 +28,7 @@ try {
 
   <section class="groups-content">
     <div class="groups-container">
-      <div class="intro">
-        <h2>Find Your Community</h2>
-        <p>At River of Life, we believe that real growth happens in community. Our groups provide opportunities to connect with others, grow in your faith, and serve together.</p>
-      </div>
+      <SectionIntro title="Find Your Community" class="groups-intro">At River of Life, we believe that real growth happens in community. Our groups provide opportunities to connect with others, grow in your faith, and serve together.</SectionIntro>
 
       {groups.length === 0 && (
         <p class="no-groups">Groups information coming soon.</p>
@@ -55,21 +53,7 @@ try {
     margin: 0 auto;
   }
 
-  .intro {
-    text-align: center;
-    margin-bottom: 3rem;
-  }
-
-  .intro h2 {
-    color: var(--color-navy);
-    font-size: 2rem;
-    margin-bottom: 1rem;
-  }
-
-  .intro p {
-    color: var(--color-text-light);
-    font-size: 1.1rem;
-    line-height: 1.8;
+  .groups-intro :global(p) {
     max-width: 700px;
     margin: 0 auto;
   }
@@ -92,15 +76,15 @@ try {
       padding: 2rem 1rem;
     }
 
-    .intro {
+    .groups-intro {
       margin-bottom: 2rem;
     }
 
-    .intro h2 {
+    .groups-intro :global(h2) {
       font-size: 1.5rem;
     }
 
-    .intro p {
+    .groups-intro :global(p) {
       font-size: 1rem;
     }
 

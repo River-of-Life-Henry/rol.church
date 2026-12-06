@@ -48,12 +48,7 @@ const { events, title, showGroup = false } = Astro.props;
 )}
 
 <script>
-  function track(name: string, params: Record<string, any>) {
-    const w = window as any;
-    if (w.gtag) w.gtag('event', name, params);
-    if (w.clarity) w.clarity('set', name, params.event_label || name);
-    if (w.fbq) w.fbq('trackCustom', name, params);
-  }
+  import { track } from '../../utils/analytics';
 
   // Register clicks (Add to Calendar tracks itself in AddToCalendar.astro)
   document.querySelectorAll<HTMLElement>('.event-card .register-link').forEach(el => {

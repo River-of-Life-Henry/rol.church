@@ -29,6 +29,7 @@ import Icon from '../ui/Icon.astro';
 </dialog>
 
 <script>
+  import { track } from '../../utils/analytics';
   import { currentServiceKey } from '../../utils/liveSchedule';
 
   const DISMISS_KEY = 'rol-live-popup-dismissed';
@@ -36,13 +37,8 @@ import Icon from '../ui/Icon.astro';
   const onLivePage = () => location.pathname.replace(/\/+$/, '') === '/live';
   const watchingLive = () => document.documentElement.dataset.watchingLive === 'true';
 
-  function track(name: string, label: string) {
-    const w = window as any;
-    const params = { event_category: 'live_stream', event_label: label, page: location.pathname };
-    if (w.gtag) w.gtag('event', name, params);
-    if (w.clarity) w.clarity('set', name, label);
-    if (w.fbq) w.fbq('trackCustom', name, params);
-  }
+  const trackLive = (name: string, label: string) =>
+    track(name, { event_category: 'live_stream', event_label: label, page: location.pathname });
 
   function dismissed(key: string): boolean {
     try { return localStorage.getItem(DISMISS_KEY) === key; } catch { return false; }
@@ -53,13 +49,13 @@ import Icon from '../ui/Icon.astro';
     if (key) {
       try { localStorage.setItem(DISMISS_KEY, key); } catch { /* private mode */ }
     }
-    track('live_popup_dismiss', how);
+    trackLive('live_popup_dismiss', how);
   }
 
   function show() {
     if (!popup || popup.open) return;
     if (typeof popup.showModal === 'function') popup.showModal(); else popup.setAttribute('open', '');
-    track('live_popup_shown', 'We are live');
+    trackLive('live_popup_shown', 'We are live');
   }
 
   function close() {
@@ -68,7 +64,7 @@ import Icon from '../ui/Icon.astro';
   }
 
   popup?.querySelector('.live-popup-watch')?.addEventListener('click', (e) => {
-    track('live_popup_watch', 'Watch Live');
+    trackLive('live_popup_watch', 'Watch Live');
     if (onLivePage()) {
       e.preventDefault();
       close();

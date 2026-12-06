@@ -10,6 +10,7 @@ import { PAGE_HERO } from '../../utils/pagePhotos';
 import { HENRY } from '../../utils/locations';
 import PageHero from '../../components/shared/PageHero.astro';
 import Icon from '../../components/ui/Icon.astro';
+import { CHURCH, SERVICE_TIMES, longTime } from '../../config/church';
 ---
 
 <Base title="About" description="River of Life is a Pentecostal church in Henry, IL. Where life begins - a loving community dedicated to serving people on their spiritual journey.">
@@ -30,25 +31,19 @@ import Icon from '../../components/ui/Icon.astro';
     <div class="section">
       <h2>Service Times</h2>
       <div class="service-times-list">
-        <div class="service-item slant-box slant-box-sm">
-          <span class="service-time">10:00 AM</span>
-          <span class="service-name">Sunday Christian Education</span>
-        </div>
-        <div class="service-item slant-box slant-box-sm">
-          <span class="service-time">11:00 AM</span>
-          <span class="service-name">Sunday Worship Service</span>
-        </div>
-        <div class="service-item slant-box slant-box-sm">
-          <span class="service-time">7:00 PM</span>
-          <span class="service-name">Wednesday Bible Study</span>
-        </div>
+        {SERVICE_TIMES.flatMap(d => d.services.map(s => (
+          <div class="service-item slant-box slant-box-sm">
+            <span class="service-time">{longTime(s.time)}</span>
+            <span class="service-name">{d.day} {s.name}</span>
+          </div>
+        )))}
       </div>
     </div>
 
     <div class="section">
       <h2>Location</h2>
       <p><a href={HENRY.directionsUrl}><strong>{HENRY.label}</strong><br />{HENRY.street}<br />{HENRY.cityStateZip}</a></p>
-      <p><a href="tel:+13093643165">(309) 364-3165</a></p>
+      <p><a href={CHURCH.phoneHref}>{CHURCH.phone}</a></p>
       <a href="/directions" class="btn">
         <Icon name="pin" size={18} />
         Get Directions

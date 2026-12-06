@@ -4,6 +4,7 @@ import { PAGE_HERO } from '../utils/pagePhotos';
 import PageHero from '../components/shared/PageHero.astro';
 import { LOCATIONS } from '../utils/locations';
 import Icon from '../components/ui/Icon.astro';
+import Button from '../components/ui/Button.astro';
 ---
 
 <Base title="Directions" description="Get directions to River of Life, a Pentecostal church at 425 University Ave, Henry, IL 61537.">
@@ -42,10 +43,7 @@ import Icon from '../components/ui/Icon.astro';
           </div>
 
           <div class="directions-link">
-            <a href={loc.mapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-large">
-              <Icon name="pin" size={20} />
-              Open {loc.city} in Google Maps
-            </a>
+            <Button href={loc.mapsUrl} external size="cta" icon="pin">Open {loc.city} in Google Maps</Button>
           </div>
         </article>
       ))}
@@ -154,30 +152,6 @@ import Icon from '../components/ui/Icon.astro';
 
   .directions-link {
     text-align: center;
-  }
-
-  .btn-large {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: var(--color-teal);
-    color: white !important;
-    padding: 1rem 2.5rem;
-    font-size: 1.1rem;
-    font-weight: 600;
-    border-radius: 0.5rem;
-    text-decoration: none;
-    transition: background 0.2s, transform 0.2s;
-  }
-
-  .btn-large:hover {
-    background: var(--color-teal-dark);
-    transform: translateY(-2px);
-  }
-
-  .btn-large :global(svg) {
-    width: 1.25em;
-    height: 1.25em;
   }
 
   @media (max-width: 768px) {

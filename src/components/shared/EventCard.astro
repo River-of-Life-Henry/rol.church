@@ -25,6 +25,7 @@
 import { resolveEventLocation } from '../../utils/locations';
 import AddToCalendar from './AddToCalendar.astro';
 import Icon from '../ui/Icon.astro';
+import Photo from '../ui/Photo.astro';
 
 interface Props {
   event: {
@@ -86,8 +87,6 @@ const cleanDescription = fullDescription.length > 150 ? fullDescription.substrin
 // Photo panel: the event's header image, else (showGroup) the first connected group with a header image
 const groupPhoto = showGroup ? (displayGroups.find(g => g.image)?.image || null) : null;
 const photo = event.imageUrl || groupPhoto;
-// Local group photos have a .webp twin; PCO event images are served as-is
-const photoWebp = !event.imageUrl && groupPhoto ? groupPhoto.replace(/\.jpe?g$/i, '.webp') : null;
 const groupKeys = displayGroups.map(g => g.key).filter(Boolean).join(' ');
 
 const eventEndTime = event.endsAt || event.startsAt;
@@ -102,10 +101,7 @@ const eventEndTime = event.endsAt || event.startsAt;
 >
   {photo && (
     <div class="event-photo" aria-hidden="true">
-      <picture>
-        {photoWebp && <source srcset={photoWebp} type="image/webp" />}
-        <img src={photo} alt="" loading="lazy" decoding="async" />
-      </picture>
+      <Photo src={photo} alt="" />
     </div>
   )}
 

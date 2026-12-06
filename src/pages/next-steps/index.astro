@@ -13,6 +13,7 @@ import Section from '../../components/ui/Section.astro';
 import SectionIntro from '../../components/ui/SectionIntro.astro';
 import ActionCard from '../../components/ui/ActionCard.astro';
 import type { IconName } from '../../utils/icons';
+import { SITE_URL } from '../../config/church';
 
 const steps: { title: string; href: string; cta: string; text: string; icon: IconName }[] = [
   {
@@ -67,7 +68,7 @@ const listSchema = {
     "@type": "ListItem",
     "position": i + 1,
     "name": s.title,
-    "url": new URL(s.href, "https://rol.church").href,
+    "url": new URL(s.href, SITE_URL).href,
   })),
 };
 ---

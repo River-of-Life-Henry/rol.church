@@ -1,4 +1,5 @@
 ---
+import Photo from '../ui/Photo.astro';
 /**
  * PhotoPair Component
  *
@@ -25,16 +26,12 @@ interface Props {
 }
 
 const { photos } = Astro.props;
-const webp = (p: string) => p.replace(/\.jpe?g$/i, '.webp');
 ---
 
 <div class="photo-pair">
   {photos.map(p => (
     <figure class="photo slant-box">
-      <picture>
-        <source srcset={webp(p.src)} type="image/webp" />
-        <img src={p.src} alt={p.alt} loading="lazy" decoding="async" />
-      </picture>
+      <Photo src={p.src} alt={p.alt} />
       {p.caption && <figcaption>{p.caption}</figcaption>}
     </figure>
   ))}

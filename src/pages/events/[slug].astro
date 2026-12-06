@@ -1,9 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { PAGE_HERO } from '../../utils/pagePhotos';
-import { resolveEventLocation } from '../../utils/locations';
+import { resolveEventLocation, HENRY, postalAddress } from '../../utils/locations';
 import AddToCalendar from '../../components/shared/AddToCalendar.astro';
 import Icon from '../../components/ui/Icon.astro';
+import { CHURCH, SITE_URL } from '../../config/church';
 
 // Load events data
 let events = [];
@@ -82,7 +83,7 @@ const description = eventText.length >= 80
   : `${eventText ? eventText + ' ' : ''}Join us for ${event.name} on ${eventDate} at River of Life, a Pentecostal church in Henry, IL.`.substring(0, 160);
 
 // Site URL for absolute paths
-const siteUrl = 'https://rol.church';
+const siteUrl = SITE_URL;
 
 // Build ReligiousEvent schema for SEO/AI
 const eventSchema = {
@@ -100,25 +101,12 @@ const eventSchema = {
     // Structured address: church campus from our locations; otherwise the PCO location as text
     const campus = resolvedLocation?.campus;
     if (campus) {
-      const [locality] = campus.cityStateZip.split(',');
-      const zip = campus.cityStateZip.split(' ').pop();
-      return {
-        "@type": "Place",
-        "name": campus.label,
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": campus.street,
-          "addressLocality": locality.trim(),
-          "addressRegion": "IL",
-          "postalCode": zip,
-          "addressCountry": "US"
-        }
-      };
+      return { "@type": "Place", "name": campus.label, "address": postalAddress(campus) };
     }
     return {
       "@type": "Place",
-      "name": resolvedLocation?.name || "River of Life - Henry",
-      "address": resolvedLocation?.address || "425 University Ave, Henry, IL 61537"
+      "name": resolvedLocation?.name || HENRY.label,
+      "address": resolvedLocation?.address || HENRY.full
     };
   })(),
   "organizer": {
@@ -172,7 +160,7 @@ const eventSchema = {
                 Join us for {event.name}{resolvedLocation ? ` at ${resolvedLocation.name}` : ''}.
                 Everyone is welcome, so bring a friend!
               </p>
-              <p>Questions? Call us at <a href="tel:+13093643165">(309) 364-3165</a> or <a href="/about/contact">send us a message</a>.</p>
+              <p>Questions? Call us at <a href={CHURCH.phoneHref}>{CHURCH.phone}</a> or <a href="/about/contact">send us a message</a>.</p>
             </div>
           )}
 
@@ -249,11 +237,7 @@ const eventSchema = {
 </Base>
 
 <script>
-  const track = (name: string, params: Record<string, any>) => {
-    const w = window as any;
-    if (w.gtag) w.gtag('event', name, params);
-    if (w.fbq) w.fbq('trackCustom', name, params);
-  };
+  import { track } from '../../utils/analytics';
   const title = document.querySelector('h1')?.textContent?.trim() || 'Event';
 
   // Invite a friend: native share sheet on phones, copy link elsewhere

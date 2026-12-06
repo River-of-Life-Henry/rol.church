@@ -5,6 +5,8 @@ import PhotoPair from '../../components/shared/PhotoPair.astro';
 import { HENRY } from '../../utils/locations';
 import PageHero from '../../components/shared/PageHero.astro';
 import Icon from '../../components/ui/Icon.astro';
+import { SERVICE_TIMES } from '../../config/church';
+import Button from '../../components/ui/Button.astro';
 
 // Plain-text Q&A for search engines and AI assistants (mirrors the page copy below)
 const faqs = [
@@ -46,15 +48,12 @@ const faqSchema = {
             <Icon name="schedule" size={32} />
           </div>
           <h3>Service Times</h3>
-          <div class="service-day">
-            <p class="day-label">Sunday</p>
-            <p class="service-line"><span class="time-main">10 AM</span> Christian Education</p>
-            <p class="service-line"><span class="time-main">11 AM</span> Worship Service</p>
-          </div>
-          <div class="service-day">
-            <p class="day-label">Wednesday</p>
-            <p class="service-line"><span class="time-main">7 PM</span> Bible Study</p>
-          </div>
+          {SERVICE_TIMES.map(d => (
+            <div class="service-day">
+              <p class="day-label">{d.day}</p>
+              {d.services.map(s => <p class="service-line"><span class="time-main">{s.time}</span> {s.name}</p>)}
+            </div>
+          ))}
         </div>
         <div class="info-card slant-box">
           <div class="info-icon">
@@ -143,18 +142,11 @@ const faqSchema = {
       </div>
 
       <!-- CTA Section -->
-      <div class="signup-section">
+      <div class="visit-cta">
         <div class="signup-card slant-box">
           <h2>Ready to Visit?</h2>
           <p>Let us know you're coming and we'll have someone ready to welcome you personally. We'll save you a seat!</p>
-          <a
-            href="https://rolhenry.churchcenter.com/people/forms/1102408"
-            data-open-in-church-center-modal="true"
-            class="btn btn-large"
-          >
-            <Icon name="contactCard" size={20} />
-            Plan My Visit
-          </a>
+          <Button form="visit" size="cta" color="gold" icon="contactCard">Plan My Visit</Button>
           <div class="pro-tip">
             <span class="pro-tip-label">Pro tip:</span> Pre-register your children using the form above for faster check-in when you arrive!
           </div>
@@ -418,7 +410,7 @@ const faqSchema = {
   }
 
   /* CTA Section */
-  .signup-section {
+  .visit-cta {
     margin-bottom: 3rem;
   }
 
@@ -443,25 +435,6 @@ const faqSchema = {
     max-width: 500px;
     margin-left: auto;
     margin-right: auto;
-  }
-
-  .btn-large {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: var(--color-gold);
-    color: var(--color-navy) !important;
-    padding: 1rem 2.5rem;
-    font-size: 1.1rem;
-    font-weight: 700;
-    border-radius: 0.5rem;
-    text-decoration: none;
-    transition: background 0.2s, transform 0.2s;
-  }
-
-  .btn-large:hover {
-    background: #e0a420;
-    transform: translateY(-2px);
   }
 
   .pro-tip {

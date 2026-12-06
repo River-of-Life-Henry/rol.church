@@ -44,12 +44,7 @@ const { variant = 'pill', link, label = 'Add to Calendar' } = Astro.props;
 </details>
 
 <script>
-  function track(name: string, params: Record<string, any>) {
-    const w = window as any;
-    if (w.gtag) w.gtag('event', name, params);
-    if (w.clarity) w.clarity('set', name, params.method || name);
-    if (w.fbq) w.fbq('trackCustom', name, params);
-  }
+  import { track } from '../../utils/analytics';
 
   const menus = Array.from(document.querySelectorAll<HTMLDetailsElement>('details.add-cal'));
 

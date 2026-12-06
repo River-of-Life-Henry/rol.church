@@ -129,6 +129,7 @@ const MonthHeading = title ? 'h3' : 'h2';
 )}
 
 <script>
+  import { track } from '../../utils/analytics';
   // Old ?group=<slug> filter links now go to that group's page
   const wanted = new URLSearchParams(location.search).get('group');
   const target = wanted && document.querySelector<HTMLAnchorElement>(`.events-feed .chip[data-group="${CSS.escape(wanted)}"]`);
@@ -157,10 +158,7 @@ const MonthHeading = title ? 'h3' : 'h2';
   });
 
   document.querySelectorAll<HTMLAnchorElement>('.events-feed .chip[data-group]').forEach(c => c.addEventListener('click', () => {
-    const w = window as any;
-    if (w.gtag) w.gtag('event', 'event_group_link', { event_category: 'events', event_label: c.dataset.group });
-    if (w.clarity) w.clarity('set', 'event_group_link', c.dataset.group || '');
-    if (w.fbq) w.fbq('trackCustom', 'event_group_link', { event_label: c.dataset.group });
+    track('event_group_link', { event_category: 'events', event_label: c.dataset.group });
   }));
 </script>
 

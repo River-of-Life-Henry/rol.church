@@ -13,6 +13,7 @@
 // Load reviews from JSON
 import reviewsData from '../../data/reviews.json';
 import Icon from '../ui/Icon.astro';
+import { SOCIAL } from '../../config/church';
 
 // Get featured reviews (those with text content and 5-star ratings only)
 const allReviews = reviewsData.reviews.filter(r =>
@@ -21,7 +22,7 @@ const allReviews = reviewsData.reviews.filter(r =>
 
 // Default Facebook profile icon (SVG data URI)
 const defaultFbIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect fill='%231877F2' width='48' height='48' rx='4'/%3E%3Cpath fill='white' d='M29.62 27.25l.79-5.15h-4.94v-3.34c0-1.41.69-2.79 2.91-2.79h2.25v-4.39s-2.04-.35-4-.35c-4.08 0-6.75 2.47-6.75 6.95v3.92h-4.54v5.15h4.54v12.45h5.59V27.25h4.15z'/%3E%3C/svg%3E";
-const fbReviewsUrl = reviewsData.summary?.facebook?.reviews_url || "https://www.facebook.com/rolhenry";
+const fbReviewsUrl = reviewsData.summary?.facebook?.reviews_url || SOCIAL.facebook;
 
 // Split reviews into 3 columns for the carousel
 const columns = [
@@ -102,7 +103,7 @@ function getStarCount(rating: number): number {
       <a href={googleSummary?.reviews_url || "https://www.google.com/maps/place/River+of+Life+-+Henry/@41.1077425,-89.3698345,1774m/data=!3m1!1e3!4m8!3m7!1s0x880bcd7f0f9c7c13:0x7cda490fc2394ad2!8m2!3d41.1059214!4d-89.3740112!9m1!1b1!16s%2Fg%2F1tdb0872?entry=ttu"} target="_blank" rel="noopener noreferrer" class="reviews-link">
         Google Reviews &rarr;
       </a>
-      <a href={facebookSummary?.reviews_url || "https://www.facebook.com/rolhenry"} target="_blank" rel="noopener noreferrer" class="reviews-link">
+      <a href={facebookSummary?.reviews_url || SOCIAL.facebook} target="_blank" rel="noopener noreferrer" class="reviews-link">
         Facebook Reviews &rarr;
       </a>
     </div>

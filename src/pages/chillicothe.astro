@@ -14,6 +14,7 @@ import Base from '../layouts/Base.astro';
 import { PHOTOS } from '../utils/pagePhotos';
 import Icon from '../components/ui/Icon.astro';
 import Button from '../components/ui/Button.astro';
+import Photo from '../components/ui/Photo.astro';
 
 const SEATS = 100;
 const SEATS_SPONSORED = 0; // ← update with the real count of $25/week givers
@@ -152,10 +153,7 @@ const timeline = [
       </div>
       <div class="why-side">
         <figure class="family-photo">
-          <picture>
-            <source srcset={PHOTOS.familyGroup.replace(/\.jpg$/, '.webp')} type="image/webp" />
-            <img src={PHOTOS.familyGroup} alt="Smiling River of Life church family gathered outdoors" loading="lazy" decoding="async" />
-          </picture>
+          <Photo src={PHOTOS.familyGroup} alt="Smiling River of Life church family gathered outdoors" />
           <figcaption>The River of Life family</figcaption>
         </figure>
         <blockquote class="verse slant-box">

@@ -1,5 +1,6 @@
 ---
 import heroData from '../../data/hero_images.json';
+import { webp } from '../../utils/images';
 
 // Use 5 most recent images for home slider (per user request)
 // These are sorted newest first in hero_images.json
@@ -36,7 +37,7 @@ const transformOrigins = [
 <div class="hero-slider" style={`--total-duration: ${totalDuration}s`}>
   <div class="slides">
     {images.map((src, i) => {
-      const webpSrc = src.replace(/\.jpg$/, '.webp');
+      const webpSrc = webp(src);
       return (
         <div
           class="slide"

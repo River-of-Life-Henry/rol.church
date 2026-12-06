@@ -12,6 +12,7 @@
 import PrayerRequestButton from './PrayerRequestButton.astro';
 import { HENRY } from '../../utils/locations';
 import Icon from '../ui/Icon.astro';
+import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS } from '../../config/church';
 ---
 
 <footer>
@@ -19,15 +20,14 @@ import Icon from '../ui/Icon.astro';
     <div class="footer-section service-times">
       <h4>Service Times</h4>
       <div class="times">
-        <div class="time-block">
-          <span class="day">Sunday</span>
-          <span class="service"><span class="time">10 AM</span> Christian Education</span>
-          <span class="service"><span class="time">11 AM</span> Worship Service</span>
-        </div>
-        <div class="time-block">
-          <span class="day">Wednesday</span>
-          <span class="service"><span class="time">7 PM</span> Bible Study</span>
-        </div>
+        {SERVICE_TIMES.map(d => (
+          <div class="time-block">
+            <span class="day">{d.day}</span>
+            {d.services.map(s => (
+              <span class="service"><span class="time">{s.time}</span> {s.name}</span>
+            ))}
+          </div>
+        ))}
       </div>
     </div>
     <div class="footer-section">
@@ -46,9 +46,9 @@ import Icon from '../ui/Icon.astro';
     <div class="footer-section">
       <h4>Contact</h4>
       <div class="contact-links">
-        <a href="tel:+13093643165" class="contact-item">
+        <a href={CHURCH.phoneHref} class="contact-item">
           <Icon name="phone" size={18} />
-          (309) 364-3165
+          {CHURCH.phone}
         </a>
         <a href="/about/contact" class="contact-item">
           <Icon name="email" size={18} />
@@ -63,22 +63,16 @@ import Icon from '../ui/Icon.astro';
     <div class="footer-section">
       <h4>Connect</h4>
       <div class="connect-links">
-        <a href="https://www.facebook.com/rolhenry" target="_blank" rel="noopener noreferrer" class="connect-item">
-          <Icon name="facebook" size={18} />
-          Facebook
-        </a>
-        <a href="https://www.youtube.com/@rol-henry" target="_blank" rel="noopener noreferrer" class="connect-item">
-          <Icon name="youtube" size={18} />
-          YouTube
-        </a>
-        <a href="https://rolhenry.churchcenter.com" target="_blank" rel="noopener noreferrer" class="connect-item">
-          <Icon name="churchCenter" size={18} />
-          Church Center
-        </a>
+        {SOCIAL_LINKS.map(link => (
+          <a href={link.url} target="_blank" rel="noopener noreferrer" class="connect-item">
+            <Icon name={link.icon} size={18} />
+            {link.label}
+          </a>
+        ))}
       </div>
     </div>
   </div>
-    <p class="tagline">Where life begins</p>
+  <p class="tagline">Where life begins</p>
   <p class="copyright">&copy; {new Date().getFullYear()} River of Life, Henry, IL</p>
 </footer>
 

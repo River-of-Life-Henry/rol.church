@@ -7,6 +7,7 @@
  * utils/liveSchedule.ts.
  */
 import { HENRY } from '../utils/locations';
+import type { IconName } from '../utils/icons';
 
 export const SITE_URL = 'https://rol.church';
 export const CHURCH_CENTER_URL = 'https://rolhenry.churchcenter.com';
@@ -19,6 +20,7 @@ export const CHURCH = {
   phoneHref: 'tel:+13093643165',
   /** schema.org format */
   phoneIntl: '+1-309-364-3165',
+  email: 'info@rol.church',
   location: HENRY,
 } as const;
 
@@ -28,6 +30,13 @@ export const SOCIAL = {
   youtubeVideos: 'https://www.youtube.com/@rol-henry/videos',
   churchCenter: CHURCH_CENTER_URL,
 } as const;
+
+/** The social/app links listed together (footer, contact page), in order. */
+export const SOCIAL_LINKS = [
+  { label: 'Facebook', url: SOCIAL.facebook, icon: 'facebook' },
+  { label: 'YouTube', url: SOCIAL.youtube, icon: 'youtube' },
+  { label: 'Church Center', url: SOCIAL.churchCenter, icon: 'churchCenter' },
+] as const satisfies readonly { label: string; url: string; icon: IconName }[];
 
 export const GIVING_URL = `${CHURCH_CENTER_URL}/giving`;
 
@@ -72,6 +81,11 @@ export const SERVICE_TIMES: ServiceDay[] = [
     services: [{ time: '7 PM', name: 'Bible Study' }],
   },
 ];
+
+/** A time with minutes, e.g. "10 AM" → "10:00 AM". */
+export function longTime(time: string): string {
+  return time.includes(':') ? time : time.replace(/^(\d+)/, '$1:00');
+}
 
 /** A day's times joined for one line, e.g. "10 AM & 11 AM". */
 export function dayTimes(day: ServiceDay['day']): string {

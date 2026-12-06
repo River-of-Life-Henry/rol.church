@@ -2,26 +2,27 @@
 /**
  * ServiceInfoBar Component
  *
- * Navy bar displaying service times and location, used on home page.
+ * Navy bar displaying service times (config/church.ts SERVICE_TIMES) and location,
+ * used on home page.
  *
  * Usage:
  *   <ServiceInfoBar />
  */
 import { HENRY } from '../../utils/locations';
+import { SERVICE_TIMES, dayTimes } from '../../config/church';
 ---
 
 <section class="service-info">
   <div class="container">
-    <div class="service-block">
-      <span class="label">Sunday</span>
-      <span class="time">10 AM & 11 AM</span>
-    </div>
-    <div class="divider"></div>
-    <div class="service-block">
-      <span class="label">Wednesday</span>
-      <span class="time">7:00 PM</span>
-    </div>
-    <div class="divider"></div>
+    {SERVICE_TIMES.map(d => (
+      <Fragment>
+        <div class="service-block">
+          <span class="label">{d.day}</span>
+          <span class="time">{dayTimes(d.day)}</span>
+        </div>
+        <div class="divider"></div>
+      </Fragment>
+    ))}
     <div class="service-block">
       <span class="label">Location</span>
       <a href={HENRY.directionsUrl} class="location">{HENRY.street}, {HENRY.city}, IL</a>
