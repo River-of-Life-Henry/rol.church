@@ -281,7 +281,9 @@ const eventSchema = {
     background-position: center;
     display: flex;
     align-items: flex-end;
-    padding: 3rem 2rem;
+    padding: 3rem 2rem calc(3rem + var(--hero-slant));
+    /* Slanted bottom edge into the page (not square): high on the right */
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--hero-slant)), 0 100%);
   }
 
   .hero-overlay {
@@ -528,7 +530,7 @@ const eventSchema = {
   @media (max-width: 768px) {
     .event-hero {
       height: 300px;
-      padding: 2rem 1.5rem;
+      padding: 2rem 1.5rem calc(2rem + var(--hero-slant));
     }
 
     .hero-content h1 {

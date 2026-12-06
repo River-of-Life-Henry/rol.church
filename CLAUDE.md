@@ -439,3 +439,10 @@ Bugsnag is integrated across all components of the system.
 - WebP generation requires `cwebp` (preferred) or ImageMagick
 - Hero images must have both .jpg and .webp versions (HeroSlider expects both)
 - `image_utils.rb` auto-generates webp when optimizing images
+
+## Page header shape
+
+Page headers are never square at the bottom (the pastor's preference): PageHero,
+the group and event detail heroes and the home page's service bar all end in the
+same slant, `clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--hero-slant)), 0 100%)`,
+with `--hero-slant` set in Base.astro. New headers should use it too.

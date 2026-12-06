@@ -134,6 +134,8 @@ const metaDescription = groupText.length >= 80
     display: flex;
     align-items: center;
     justify-content: center;
+    /* Slanted bottom edge into the page (not square): high on the right */
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--hero-slant)), 0 100%);
   }
 
   .group-hero .hero-overlay {

@@ -33,7 +33,9 @@ import { HENRY } from '../../utils/locations';
   .service-info {
     background: var(--color-navy);
     color: white;
-    padding: 1.5rem 2rem;
+    padding: 1.5rem 2rem calc(1.5rem + var(--hero-slant));
+    /* Same slanted bottom edge as the page headers (PageHero) */
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--hero-slant)), 0 100%);
   }
 
   .service-info .container {
