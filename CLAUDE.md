@@ -126,16 +126,19 @@ Contains:
 ### `src/components/shared/EventsFeed.astro` (the one events widget)
 - Loads `events.json`, applies `filterEventsForDisplay` (6 weeks; featured 12),
   attaches groups (`eventGroups.ts`), groups by month, renders `EventList`/`EventCard`
-- Used by `/events` (`<EventsFeed filters />`) and every group page
+- Used by `/events` (`<EventsFeed filters spotlight />`) and every group page
   (`<EventsFeed group={group} title="Upcoming Events" emptyText={null} />`), so an event
   looks the same and follows the same rules on both. **Don't render events any other way**;
   add a prop to EventsFeed instead.
+- `spotlight` (events page): featured events first as big navy/gold cards
+  (`EventCard spotlight`); they stay in their month too, where featured cards
+  get a heavier gold frame and larger title
 - Every feed starts with "Subscribe to the River of Life calendar": the same
   `AddToCalendar` widget (`variant="link"`) as the cards' Add to Calendar button
 - All times displayed in Chicago timezone (`America/Chicago`)
 
 ### `src/pages/events/index.astro`
-- Page wrapper around `<EventsFeed filters />` (month groups + chips linking to each group page, where that group's events are listed; `?group=<slug>` redirects there)
+- Page wrapper around `<EventsFeed filters spotlight />` (month groups + chips linking to each group page, where that group's events are listed; `?group=<slug>` redirects there)
 
 ### `src/pages/pastor.astro`
 - Static page showing pastor info (hardcoded, not synced)

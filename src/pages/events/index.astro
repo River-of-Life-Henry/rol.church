@@ -2,7 +2,7 @@
 /**
  * Events Page
  *
- * Lists all upcoming events grouped by month, with chips linking to each group page.
+ * Featured events first (spotlight), then all upcoming events grouped by month, with chips linking to each group page.
  * The list itself is EventsFeed, the same widget the group pages use.
  */
 
@@ -17,7 +17,7 @@ import EventsFeed from '../../components/shared/EventsFeed.astro';
 
   <section class="events-content">
     <div class="container">
-      <EventsFeed filters />
+      <EventsFeed filters spotlight />
     </div>
   </section>
 </Base>

@@ -9,18 +9,21 @@
  * an event looks the same and appears under the same rules on both.
  *
  * Usage:
- *   <EventsFeed filters />                                   (events page)
+ *   <EventsFeed filters spotlight />                         (events page)
  *   <EventsFeed group={group} title="Upcoming Events" emptyText={null} />  (group page)
  *
  * Props:
  *   group     - only events connected to this group (eventMatchesGroup)
  *   filters   - show a chip per group linking to its group page (the group
  *               page lists that group's events); old ?group=<slug> links redirect
+ *   spotlight - featured events first, as big spotlight cards (they also stay
+ *               in their month, where featured cards stand out)
  *   title     - heading above the feed
  *   emptyText - message when there are no events; null renders nothing instead
  */
 import EventList from './EventList.astro';
 import AddToCalendar from './AddToCalendar.astro';
+import EventCard from './EventCard.astro';
 import { filterEventsForDisplay, groupEventsByMonth } from '../../utils/eventFilters';
 import { eventMatchesGroup, getEventGroupsForDisplay, type GroupRef } from '../../utils/eventGroups';
 import groupsJson from '../../data/groups.json';
@@ -28,6 +31,7 @@ import groupsJson from '../../data/groups.json';
 interface Props {
   group?: GroupRef;
   filters?: boolean;
+  spotlight?: boolean;
   title?: string;
   emptyText?: string | null;
 }
@@ -35,6 +39,7 @@ interface Props {
 const {
   group,
   filters = false,
+  spotlight = false,
   title,
   emptyText = 'No upcoming events at this time. Check back soon!',
 } = Astro.props;
@@ -59,6 +64,7 @@ const groups: GroupRef[] = (groupsJson.groups || []).map(g => ({
 events = events.map(event => ({ ...event, displayGroups: getEventGroupsForDisplay(event, groups) }));
 
 const groupedEvents = groupEventsByMonth(events);
+const spotlightEvents = spotlight ? events.filter(e => e.featured) : [];
 
 // Group chips: every group with an upcoming event and a page on the site (links there)
 const chipMap = new Map<string, { name: string; url: string }>();
@@ -75,6 +81,12 @@ const MonthHeading = title ? 'h3' : 'h2';
 {(events.length > 0 || !hideWhenEmpty) && (
   <div class="events-feed" data-hide-when-empty={hideWhenEmpty ? '' : undefined}>
     {title && <h2 class="events-feed-title">{title}</h2>}
+
+    {spotlightEvents.length > 0 && (
+      <section class="feed-spotlight" aria-label="Featured events">
+        {spotlightEvents.map(event => <EventCard event={event} showGroup spotlight />)}
+      </section>
+    )}
 
     <div class="feed-subscribe">
       <AddToCalendar variant="link" label="Subscribe to the River of Life calendar" />
@@ -126,6 +138,8 @@ const MonthHeading = title ? 'h3' : 'h2';
         m.hidden = !visible;
         if (visible) anyNotEnded = true;
       });
+      const spot = feed.querySelector<HTMLElement>('.feed-spotlight');
+      if (spot) spot.hidden = !spot.querySelector('.event-card:not(.is-ended)');
       if (feed.hasAttribute('data-hide-when-empty')) feed.hidden = !anyNotEnded;
       if (feedEmpty) feedEmpty.hidden = anyNotEnded;
     }
@@ -143,7 +157,15 @@ const MonthHeading = title ? 'h3' : 'h2';
 </script>
 
 <style>
+  .feed-spotlight {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+
   .events-feed[hidden],
+  .feed-spotlight[hidden],
   .month-group[hidden],
   .no-events[hidden] {
     display: none;
