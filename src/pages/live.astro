@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { PHOTOS } from '../utils/pagePhotos';
 import videoData from '../data/cloudflare_video.json';
 
 // Cloudflare Stream configuration
@@ -75,6 +76,21 @@ const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@rol-henry/videos';
         <div class="info-card">
           <h3>Can't Watch Live?</h3>
           <p>All our services are recorded and available on our <a href={YOUTUBE_CHANNEL_URL} target="_blank">YouTube channel</a>. Watch anytime!</p>
+        </div>
+      </div>
+
+      <div class="in-person">
+        <picture>
+          <source srcset={PHOTOS.familyGroup.replace(/\.jpg$/, '.webp')} type="image/webp" />
+          <img src={PHOTOS.familyGroup} alt="Smiling River of Life church family gathered outdoors" loading="lazy" decoding="async" />
+        </picture>
+        <div class="in-person-text">
+          <h3>Watching from home? We'd love to meet you.</h3>
+          <p>Join us in person Sundays at 11 AM and Wednesdays at 7 PM in Henry. Everyone is welcome.</p>
+          <a href="/next-steps/visit" class="btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            Plan Your Visit
+          </a>
         </div>
       </div>
 
@@ -743,6 +759,61 @@ const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@rol-henry/videos';
   .btn-secondary:hover {
     background: var(--color-navy);
     color: white !important;
+  }
+
+  .in-person {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    margin: 2rem 0 3rem;
+    background: var(--color-bg-alt);
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(26, 58, 74, 0.1);
+  }
+
+  .in-person picture {
+    display: block;
+  }
+
+  .in-person img {
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+    object-position: center 30%;
+    display: block;
+  }
+
+  .in-person-text {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .in-person-text h3 {
+    color: var(--color-navy);
+    font-size: 1.4rem;
+    margin: 0 0 0.5rem;
+  }
+
+  .in-person-text p {
+    color: var(--color-text-light);
+    margin: 0 0 1.25rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 700px) {
+    .in-person {
+      grid-template-columns: 1fr;
+    }
+    .in-person img {
+      height: 220px;
+    }
+    .in-person-text {
+      padding: 1.5rem;
+    }
   }
 
   .info-grid {
