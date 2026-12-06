@@ -124,21 +124,17 @@ const eventEndTime = event.endsAt || event.startsAt;
             {getEventLocation(event.location || '')}
           </span>
         )}
-        {showGroup && (
-          <span class="event-location event-group">
-            <Fragment set:html={groupIcon} />
-            {displayGroups.length === 0 ? 'TBD' : displayGroups.map((g, i) => (
-              <>
-                {i > 0 && ', '}
-                {g.url ? (
-                  <span class="location-link group-link" data-location-url={g.url} data-external="false">{g.name}</span>
-                ) : (
-                  <span>{g.name}</span>
-                )}
-              </>
-            ))}
-          </span>
-        )}
+        {showGroup && (displayGroups.length === 0 ? (
+          <span class="event-location event-group"><Fragment set:html={groupIcon} />TBD</span>
+        ) : displayGroups.map((g) => g.url ? (
+            <span class="event-location event-group location-link group-link" data-location-url={g.url} data-external="false">
+              <Fragment set:html={groupIcon} />
+              {g.name}
+            </span>
+          ) : (
+            <span class="event-location event-group"><Fragment set:html={groupIcon} />{g.name}</span>
+          )
+        ))}
       </div>
       {cleanDescription && (
         <p class="event-desc">{cleanDescription}{(event.description?.length || 0) > 150 ? '...' : ''}</p>
@@ -183,21 +179,17 @@ const eventEndTime = event.endsAt || event.startsAt;
             {getEventLocation(event.location || '')}
           </span>
         )}
-        {showGroup && (
-          <span class="event-location event-group">
-            <Fragment set:html={groupIcon} />
-            {displayGroups.length === 0 ? 'TBD' : displayGroups.map((g, i) => (
-              <>
-                {i > 0 && ', '}
-                {g.url ? (
-                  <span class="location-link group-link" data-location-url={g.url} data-external="false">{g.name}</span>
-                ) : (
-                  <span>{g.name}</span>
-                )}
-              </>
-            ))}
-          </span>
-        )}
+        {showGroup && (displayGroups.length === 0 ? (
+          <span class="event-location event-group"><Fragment set:html={groupIcon} />TBD</span>
+        ) : displayGroups.map((g) => g.url ? (
+            <span class="event-location event-group location-link group-link" data-location-url={g.url} data-external="false">
+              <Fragment set:html={groupIcon} />
+              {g.name}
+            </span>
+          ) : (
+            <span class="event-location event-group"><Fragment set:html={groupIcon} />{g.name}</span>
+          )
+        ))}
       </div>
       {cleanDescription && (
         <p class="event-desc">{cleanDescription}{(event.description?.length || 0) > 150 ? '...' : ''}</p>
@@ -235,21 +227,17 @@ const eventEndTime = event.endsAt || event.startsAt;
             {getEventLocation(event.location || '')}
           </span>
         )}
-        {showGroup && (
-          <span class="event-location event-group">
-            <Fragment set:html={groupIcon} />
-            {displayGroups.length === 0 ? 'TBD' : displayGroups.map((g, i) => (
-              <>
-                {i > 0 && ', '}
-                {g.url ? (
-                  <a href={g.url} class="location-link group-link">{g.name}</a>
-                ) : (
-                  <span>{g.name}</span>
-                )}
-              </>
-            ))}
-          </span>
-        )}
+        {showGroup && (displayGroups.length === 0 ? (
+          <span class="event-location event-group"><Fragment set:html={groupIcon} />TBD</span>
+        ) : displayGroups.map((g) => g.url ? (
+            <a href={g.url} class="event-location event-group location-link group-link">
+              <Fragment set:html={groupIcon} />
+              {g.name}
+            </a>
+          ) : (
+            <span class="event-location event-group"><Fragment set:html={groupIcon} />{g.name}</span>
+          )
+        ))}
       </div>
       {cleanDescription && (
         <p class="event-desc">{cleanDescription}{(event.description?.length || 0) > 150 ? '...' : ''}</p>
@@ -415,15 +403,6 @@ const eventEndTime = event.endsAt || event.startsAt;
   a.location-link:hover {
     color: var(--color-teal);
     text-decoration: underline;
-  }
-
-  /* Group links sit inside .event-location: inherit its color so they match the location */
-  .event-group a.location-link {
-    color: inherit;
-  }
-
-  .event-group a.location-link:hover {
-    color: var(--color-teal);
   }
 
   span.location-link {

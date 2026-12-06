@@ -376,7 +376,7 @@ Bugsnag is integrated across all components of the system.
 
 ### Event Groups
 - An event's groups come from Planning Center Calendar → Event → Connections → **Connected groups**
-  (synced as `groups` in `events.json`). Multiple groups are shown comma-separated.
+  (synced as `groups` in `events.json`). Each group gets its own group icon + name (no commas).
 - "All Church Events" is displayed as **Whole Church** with no link; other groups link to `/groups/[slug]`.
 - No connected group → "TBD". Logic: `src/utils/eventGroups.ts` (shared with group pages).
 

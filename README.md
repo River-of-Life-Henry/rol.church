@@ -53,7 +53,7 @@ Content is managed through **Planning Center** and synced to the website automat
 - Add a header image and description for best results
 
 **Event Groups:**
-- Each event on `/events` shows its group(s) with a people icon, comma-separated if more than one
+- Each event on `/events` shows its group(s), each with its own people icon (e.g. 👥 Kids 👥 Youth)
 - Groups come from the event's **Connections → Connected groups** in Planning Center Calendar
 - "All Church Events" shows as **Whole Church** (no link); other groups link to `/groups/[slug]`; no connected group shows "TBD"
 - The same connections decide which events appear on each group page's "Upcoming Events"
