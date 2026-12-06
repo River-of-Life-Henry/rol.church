@@ -133,7 +133,7 @@ Contains:
 - All times displayed in Chicago timezone (`America/Chicago`)
 
 ### `src/pages/events/index.astro`
-- Page wrapper around `<EventsFeed filters />` (month groups + group filter chips)
+- Page wrapper around `<EventsFeed filters />` (month groups + chips linking to each group page, where that group's events are listed; `?group=<slug>` redirects there)
 
 ### `src/pages/pastor.astro`
 - Static page showing pastor info (hardcoded, not synced)

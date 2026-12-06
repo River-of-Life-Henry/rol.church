@@ -14,7 +14,8 @@
  *
  * Props:
  *   group     - only events connected to this group (eventMatchesGroup)
- *   filters   - show the group filter chips (?group=<key> deep links work)
+ *   filters   - show a chip per group linking to its group page (the group
+ *               page lists that group's events); old ?group=<slug> links redirect
  *   title     - heading above the feed
  *   emptyText - message when there are no events; null renders nothing instead
  */
@@ -58,13 +59,11 @@ events = events.map(event => ({ ...event, displayGroups: getEventGroupsForDispla
 
 const groupedEvents = groupEventsByMonth(events);
 
-// Filter chips: every group that has at least one upcoming event (Whole Church first)
-const chipMap = new Map<string, string>();
-for (const ev of events) for (const g of ev.displayGroups || []) chipMap.set(g.key, g.name);
-const filterChips = filters
-  ? [...chipMap.entries()]
-      .map(([key, name]) => ({ key, name }))
-      .sort((a, b) => (a.key === 'whole-church' ? -1 : b.key === 'whole-church' ? 1 : a.name.localeCompare(b.name)))
+// Group chips: every group with an upcoming event and a page on the site (links there)
+const chipMap = new Map<string, { name: string; url: string }>();
+for (const ev of events) for (const g of ev.displayGroups || []) if (g.url) chipMap.set(g.key, { name: g.name, url: g.url });
+const groupChips = filters
+  ? [...chipMap.entries()].map(([key, c]) => ({ key, ...c })).sort((a, b) => a.name.localeCompare(b.name))
   : [];
 
 const hideWhenEmpty = emptyText === null;
@@ -79,13 +78,12 @@ const MonthHeading = title ? 'h3' : 'h2';
     {events.length > 0 && filters && (
       <div class="events-intro">
         <p class="events-lead">Everyone is welcome at every event. Bring a friend!</p>
-        {filterChips.length > 1 && (
-          <div class="filter-chips" role="group" aria-label="Filter events by group">
-            <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">All events</button>
-            {filterChips.map(c => (
-              <button type="button" class="chip" data-filter={c.key} aria-pressed="false">{c.name}</button>
+        {groupChips.length > 0 && (
+          <nav class="filter-chips" aria-label="Events by group">
+            {groupChips.map(c => (
+              <a href={c.url} class="chip" data-group={c.key}>{c.name}</a>
             ))}
-          </div>
+          </nav>
         )}
       </div>
     )}
@@ -93,12 +91,6 @@ const MonthHeading = title ? 'h3' : 'h2';
     {!hideWhenEmpty && (
       <p class="no-events feed-empty" hidden={events.length > 0}>
         {emptyText}
-      </p>
-    )}
-
-    {filters && (
-      <p class="no-events filter-empty" hidden>
-        Nothing coming up for this group right now. <button type="button" class="link-btn" data-filter="all">See all events</button>
       </p>
     )}
 
@@ -112,57 +104,37 @@ const MonthHeading = title ? 'h3' : 'h2';
 )}
 
 <script>
-  // Per feed: group filter chips (?group=kids deep-links work too), hide months
-  // whose events have all ended or been filtered out, and handle an empty feed.
-  document.querySelectorAll<HTMLElement>('.events-feed').forEach(feed => {
-    const chips = Array.from(feed.querySelectorAll<HTMLButtonElement>('[data-filter]'));
-    const filterEmpty = feed.querySelector<HTMLElement>('.filter-empty');
-    const feedEmpty = feed.querySelector<HTMLElement>('.feed-empty');
-    const hasChips = chips.some(c => c.classList.contains('chip'));
-    let current = hasChips ? new URLSearchParams(location.search).get('group') || 'all' : 'all';
+  // Old ?group=<slug> filter links now go to that group's page
+  const wanted = new URLSearchParams(location.search).get('group');
+  const target = wanted && document.querySelector<HTMLAnchorElement>(`.events-feed .chip[data-group="${CSS.escape(wanted)}"]`);
+  if (target) location.replace(target.href);
 
-    function apply(key: string, push = false) {
-      if (key !== 'all' && !chips.some(c => c.dataset.filter === key && c.classList.contains('chip'))) key = 'all';
-      current = key;
-      chips.forEach(c => {
-        if (!c.classList.contains('chip')) return;
-        const on = c.dataset.filter === key;
-        c.classList.toggle('is-active', on);
-        c.setAttribute('aria-pressed', String(on));
-      });
-      feed.querySelectorAll<HTMLElement>('.event-card[data-groups]').forEach(card => {
-        const groups = (card.dataset.groups || '').split(' ');
-        card.classList.toggle('is-filtered-out', key !== 'all' && !groups.includes(key));
-      });
-      let anyVisible = false;
+  // Per feed: hide months whose events have all ended (static builds can be
+  // hours old) and handle a feed that is now empty.
+  document.querySelectorAll<HTMLElement>('.events-feed').forEach(feed => {
+    const feedEmpty = feed.querySelector<HTMLElement>('.feed-empty');
+
+    function apply() {
       let anyNotEnded = false;
       feed.querySelectorAll<HTMLElement>('.month-group').forEach(m => {
-        const visible = m.querySelector('.event-card:not(.is-filtered-out):not(.is-ended)');
+        const visible = m.querySelector('.event-card:not(.is-ended)');
         m.hidden = !visible;
-        if (visible) anyVisible = true;
-        if (m.querySelector('.event-card:not(.is-ended)')) anyNotEnded = true;
+        if (visible) anyNotEnded = true;
       });
-      // Static builds can be hours old: every event may have ended since the build
       if (feed.hasAttribute('data-hide-when-empty')) feed.hidden = !anyNotEnded;
       if (feedEmpty) feedEmpty.hidden = anyNotEnded;
-      if (filterEmpty) filterEmpty.hidden = anyVisible || !anyNotEnded;
-      if (push) {
-        const url = new URL(location.href);
-        if (key === 'all') url.searchParams.delete('group'); else url.searchParams.set('group', key);
-        history.replaceState(null, '', url);
-      }
     }
 
-    chips.forEach(c => c.addEventListener('click', () => {
-      apply(c.dataset.filter || 'all', true);
-      const w = window as any;
-      if (w.gtag) w.gtag('event', 'event_filter', { event_category: 'events', event_label: c.dataset.filter });
-      if (w.clarity) w.clarity('set', 'event_filter', c.dataset.filter || 'all');
-      if (w.fbq) w.fbq('trackCustom', 'event_filter', { event_label: c.dataset.filter });
-    }));
-    document.addEventListener('events:updated', () => apply(current));
-    apply(current);
+    document.addEventListener('events:updated', apply);
+    apply();
   });
+
+  document.querySelectorAll<HTMLAnchorElement>('.events-feed .chip[data-group]').forEach(c => c.addEventListener('click', () => {
+    const w = window as any;
+    if (w.gtag) w.gtag('event', 'event_group_link', { event_category: 'events', event_label: c.dataset.group });
+    if (w.clarity) w.clarity('set', 'event_group_link', c.dataset.group || '');
+    if (w.fbq) w.fbq('trackCustom', 'event_group_link', { event_label: c.dataset.group });
+  }));
 </script>
 
 <style>
@@ -209,6 +181,9 @@ const MonthHeading = title ? 'h3' : 'h2';
   }
 
   .chip {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
     min-height: 40px;
     padding: 0.45rem 1rem;
     border-radius: 999px;
@@ -224,24 +199,9 @@ const MonthHeading = title ? 'h3' : 'h2';
 
   .chip:hover {
     border-color: var(--color-teal);
-  }
-
-  .chip.is-active {
-    background: var(--color-navy);
-    border-color: var(--color-navy);
-    color: white;
-  }
-
-  .link-btn {
-    background: none;
-    border: 0;
-    padding: 0;
-    font: inherit;
     color: var(--color-teal-dark);
-    font-weight: 600;
-    text-decoration: underline;
-    cursor: pointer;
   }
+
 
   .month-header {
     color: var(--color-navy);
