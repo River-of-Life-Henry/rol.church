@@ -388,16 +388,17 @@ class FacebookPhotoSync
       safe_id = m[2]
       photo_id = safe_id[/_p(\d+)\z/, 1]
       photo_id ||= cover_photo_id_for_post(safe_id)
-      unless photo_id
-        puts "WARN: No Facebook photo ID for #{base}, keeping as-is"
-        next
-      end
-
-      url = best_image_url({ "photo_id" => photo_id, "image_url" => nil })
       temp_path = File.join(TEMP_DIR, "recrop_#{safe_id}.jpg")
-      unless url && download_image(url, temp_path)
-        puts "WARN: Could not download full-size #{base}, keeping as-is"
-        next
+
+      if photo_id
+        url = best_image_url({ "photo_id" => photo_id, "image_url" => nil })
+        unless url && download_image(url, temp_path)
+          puts "WARN: Could not download full-size #{base}, cropping the local copy"
+          FileUtils.cp(jpg_path, temp_path)
+        end
+      else
+        # Album cover (or unknown): crop the photo we already have
+        FileUtils.cp(jpg_path, temp_path)
       end
 
       result = analyze_with_rekognition(temp_path)
@@ -434,13 +435,15 @@ class FacebookPhotoSync
     post_id = safe_post_id # page-id_post-id, already in Graph API form
     uri = URI("https://graph.facebook.com/v18.0/#{post_id}")
     uri.query = URI.encode_www_form(
-      "fields" => "attachments{target,subattachments.limit(1){target}}",
+      "fields" => "attachments{target,subattachments.limit(2){target}}",
       "access_token" => @page_token
     )
     body = make_request(uri, quiet: true)
     return nil unless body
     att = (JSON.parse(body).dig("attachments", "data") || []).first || {}
-    att.dig("subattachments", "data", 0, "target", "id") || att.dig("target", "id")
+    # Album post: we can't tell which album photo is the cover, so don't guess
+    return nil if (att.dig("subattachments", "data") || []).any?
+    att.dig("target", "id")
   rescue => e
     puts "WARN: Could not look up post #{safe_post_id}: #{e.message}"
     nil
@@ -563,7 +566,10 @@ class FacebookPhotoSync
         # First/cover photo keeps the post ID (compatible with earlier syncs)
         attachments = post.dig("attachments", "data") || []
         subs = attachments.flat_map { |a| a.dig("subattachments", "data") || [] }
-        cover_photo_id = subs.first&.dig("target", "id") || attachments.first&.dig("target", "id")
+        # Single-photo posts: the attachment target is the photo, so we can fetch it full
+        # size. Album posts: the cover (full_picture) isn't reliably the first album
+        # photo, so keep using full_picture for it.
+        cover_photo_id = subs.empty? ? attachments.first&.dig("target", "id") : nil
         photos << {
           "id" => post["id"],
           "photo_id" => cover_photo_id,
