@@ -59,6 +59,20 @@ export function filterPastEvents(events: Event[], now: Date = new Date()): Event
 }
 
 /**
+ * Words that keep an event off the website entirely (name, location or tag,
+ * case-insensitive). Chillicothe is only mentioned on /chillicothe for now
+ * (Dec 2026), so its events stay in Planning Center and the calendar feed but
+ * are not listed here. Remove a word to list those events again.
+ */
+export const OFF_SITE_WORDS = ['chillicothe'];
+
+/** Whether an event may appear anywhere on the website (lists, detail pages, hello bar). */
+export function isListedOnWebsite(event: Pick<Event, 'name'> & { location?: string | null; tags?: string[] }): boolean {
+  const text = [event.name, event.location || '', ...(event.tags || [])].join(' ').toLowerCase();
+  return !OFF_SITE_WORDS.some(word => text.includes(word));
+}
+
+/**
  * Filter events for the main events page.
  * - Regular events: within 6 weeks
  * - Featured events: within 12 weeks
@@ -69,6 +83,8 @@ export function filterEventsForDisplay(events: Event[], now: Date = new Date()):
   const twelveWeeksFromNow = new Date(now.getTime() + (12 * 7 * 24 * 60 * 60 * 1000));
 
   return events.filter(event => {
+    if (!isListedOnWebsite(event)) return false;
+
     // Filter out ended events
     if (hasEventEnded(event, now)) return false;
 

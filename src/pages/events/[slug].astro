@@ -12,6 +12,7 @@ import { resolveEventLocation, HENRY, postalAddress } from '../../utils/location
 import AddToCalendar from '../../components/shared/AddToCalendar.astro';
 import Icon from '../../components/ui/Icon.astro';
 import { CHURCH, SITE_URL } from '../../config/church';
+import { isListedOnWebsite } from '../../utils/eventFilters';
 
 // Load events data
 let events = [];
@@ -33,7 +34,7 @@ export async function getStaticPaths() {
   }
 
   // Only create pages for featured events
-  const featuredEvents = events.filter(e => e.featured);
+  const featuredEvents = events.filter(e => e.featured && isListedOnWebsite(e));
 
   return featuredEvents.map(event => ({
     params: { slug: event.slug },

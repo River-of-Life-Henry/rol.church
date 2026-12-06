@@ -85,7 +85,7 @@ the home page.
 | `/give` | `pages/give.astro` | Section, SectionIntro, giving card (opens the giving modal on load) |
 | `/directions` | `pages/directions.astro` | Map + Google Maps Button per location |
 | `/about`, `/about/pastor`, `/about/contact` | `pages/about/*.astro` | About, pastor bio, contact (service times, socials from config) |
-| `/chillicothe` | `pages/chillicothe.astro` | Campus sponsorship page (not in the menu; the only page that mentions Chillicothe) |
+| `/chillicothe` | `pages/chillicothe.astro` | Campus sponsorship page: live by direct link only (not in the menu or sitemap); the only page that mentions Chillicothe |
 
 ## Data flow
 

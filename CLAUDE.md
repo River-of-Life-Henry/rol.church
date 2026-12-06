@@ -130,8 +130,10 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
    a church address appears it MUST link to `/directions`.
    - **One location for now: River of Life - Henry** (425 University Ave, Henry, IL 61537). Always call it
      "River of Life - Henry" when naming the location (events, footer, Directions, Visit, About, Contact).
-   - **Do not list Chillicothe as a location** (removed Dec 2026 at David's request). The `/chillicothe`
-     campus page and its header link are separate and stay.
+   - **Chillicothe is mentioned only on `/chillicothe`** (Dec 2026, David's request): not a listed
+     location, not in the menu, not in the sitemap, and events whose name/location/tags mention it
+     are kept off the site (`OFF_SITE_WORDS` / `isListedOnWebsite()` in `utils/eventFilters.ts`;
+     they stay in Planning Center and the calendar feed). The page itself stays live by direct link.
    - Event locations: `resolveEventLocation()` shows the church as "River of Life - Henry".
 
 9. **Smiling faces on every page:** Every page should show real, smiling River of Life people.

@@ -27,6 +27,7 @@ import Analytics from '../components/layout/Analytics.astro';
 import EventTracking from '../components/layout/EventTracking.astro';
 import { CHURCH, SOCIAL, SITE_URL } from '../config/church';
 import { postalAddress } from '../utils/locations';
+import { isListedOnWebsite } from '../utils/eventFilters';
 
 interface Props {
   title?: string;
@@ -53,7 +54,8 @@ const pageSchemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 let featuredEvent = null;
 try {
   const featuredData = await import('../data/featured_event.json');
-  const event = featuredData.event || null;
+  const synced = featuredData.event || null;
+  const event = synced && isListedOnWebsite(synced) ? synced : null;
 
   // Only show the hello bar if the event hasn't ended yet
   if (event && event.endsAt) {
