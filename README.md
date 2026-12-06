@@ -52,6 +52,14 @@ Content is managed through **Planning Center** and synced to the website automat
 - Featured events also get their own page at `/events/[slug]`
 - Add a header image and description for best results
 
+**Events page features:**
+- Group photo panel on each card (the connected group's header image from Planning Center Groups; fades into the card so text never sits on the photo; becomes a top banner on phones)
+- Group filter chips (`/events?group=kids` deep-links), "Today / Tomorrow / This week / Happening now" badges (client-side, Chicago time)
+- Add to Calendar on every card and detail page (Google Calendar link + Apple/Outlook .ics) — `src/utils/calendar.ts`
+- Register button when the event has a registration link; "Invite a Friend" share button on detail pages
+- Tracked: `add_to_calendar`, `event_register_click`, `event_filter`, `share`
+- Tip: upload real photos as group header images in Planning Center Groups — they show on every event for that group
+
 **Event Groups:**
 - Each event on `/events` shows its group(s), each with its own people icon (e.g. 👥 Kids 👥 Youth)
 - Groups come from the event's **Connections → Connected groups** in Planning Center Calendar

@@ -16,6 +16,8 @@ export interface GroupRef {
   id?: string;
   name: string;
   slug: string;
+  /** Header image path from groups.json (e.g. /groups/kids_header.jpg) */
+  image?: string | null;
 }
 
 export interface ConnectedGroup {
@@ -36,6 +38,10 @@ const WHOLE_CHURCH_GROUP = 'all church events';
 export interface EventGroupDisplay {
   name: string;
   url: string | null;
+  /** Group header image, if the group has one */
+  image: string | null;
+  /** Stable key for filtering, e.g. "kids", "whole-church" */
+  key: string;
 }
 
 function escapeRegExp(s: string): string {
@@ -102,10 +108,16 @@ export function findEventGroup<G extends GroupRef>(event: EventLike, groups: G[]
  * Empty array = no group (shown as "TBD").
  */
 export function getEventGroupsForDisplay(event: EventLike, groups: GroupRef[]): EventGroupDisplay[] {
+  const toKey = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const toDisplay = (name: string, group: GroupRef | null): EventGroupDisplay =>
     name.toLowerCase().trim() === WHOLE_CHURCH_GROUP
-      ? { name: WHOLE_CHURCH_LABEL, url: null }
-      : { name: group?.name || name, url: group ? `/groups/${group.slug}` : null };
+      ? { name: WHOLE_CHURCH_LABEL, url: null, image: group?.image || null, key: 'whole-church' }
+      : {
+          name: group?.name || name,
+          url: group ? `/groups/${group.slug}` : null,
+          image: group?.image || null,
+          key: group?.slug || toKey(name),
+        };
 
   let items: EventGroupDisplay[];
   if (hasConnections(event)) {

@@ -26,7 +26,7 @@ interface Props {
     featured?: boolean;
     imageUrl?: string;
     registrationUrl?: string;
-    displayGroups?: Array<{ name: string; url: string | null }>;
+    displayGroups?: Array<{ name: string; url: string | null; image?: string | null; key?: string }>;
   }>;
   title?: string;
   /** Show each event's group link ("TBD" when no group) */
@@ -48,68 +48,96 @@ const { events, title, showGroup = false } = Astro.props;
 )}
 
 <script>
-  // Handle location clicks for clickable event cards (can't nest <a> tags)
-  document.querySelectorAll('span.location-link[data-location-url]').forEach(el => {
-    el.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const url = el.getAttribute('data-location-url');
-      const isExternal = el.getAttribute('data-external') === 'true';
-      if (url) {
-        if (isExternal) {
-          window.open(url, '_blank', 'noopener,noreferrer');
-        } else {
-          window.location.href = url;
-        }
-      }
+  function track(name: string, params: Record<string, any>) {
+    const w = window as any;
+    if (w.gtag) w.gtag('event', name, params);
+    if (w.clarity) w.clarity('set', name, params.event_label || name);
+    if (w.fbq) w.fbq('trackCustom', name, params);
+  }
+
+  // Add to Calendar: .ics download (Apple / Outlook) from the build-time data-ics text
+  document.querySelectorAll<HTMLButtonElement>('button.ics-download[data-ics]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const blob = new Blob([btn.dataset.ics || ''], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = btn.dataset.icsName || 'event.ics';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      btn.closest('details')?.removeAttribute('open');
     });
   });
 
-  // Handle register clicks for featured events (can't nest <a> tags)
-  document.querySelectorAll('span.register-link[data-register-url]').forEach(el => {
-    el.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const url = el.getAttribute('data-register-url');
-      if (url) {
-        window.open(url, '_blank', 'noopener,noreferrer');
-      }
+  // Track calendar / register clicks
+  document.querySelectorAll<HTMLElement>('.event-card [data-cal], .event-card .register-link').forEach(el => {
+    el.addEventListener('click', () => {
+      const card = el.closest('.event-card');
+      const name = card?.querySelector('.event-name')?.textContent?.trim();
+      track(el.dataset.cal ? 'add_to_calendar' : 'event_register_click', {
+        event_category: 'events',
+        event_label: name,
+        method: el.dataset.cal || 'register',
+      });
     });
   });
 
-  // Client-side filtering: Hide events that have ended
-  // This runs on page load and every minute to catch events as they end
-  function hideEndedEvents() {
+  // Only one calendar menu open at a time; close on outside click / Escape
+  const menus = Array.from(document.querySelectorAll<HTMLDetailsElement>('details.add-cal'));
+  menus.forEach(d => d.addEventListener('toggle', () => {
+    if (d.open) menus.forEach(o => { if (o !== d) o.open = false; });
+  }));
+  document.addEventListener('click', (e) => {
+    menus.forEach(d => { if (d.open && !d.contains(e.target as Node)) d.open = false; });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') menus.forEach(d => { d.open = false; });
+  });
+
+  // "Happening now" / "Today" / "Tomorrow" / "This week" badges (Chicago time)
+  const chicagoDay = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+  const dayDiff = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+
+  function updateWhenBadges() {
     const now = new Date();
-    document.querySelectorAll('.event-card[data-event-end]').forEach(card => {
-      const endTime = card.getAttribute('data-event-end');
-      if (endTime) {
-        const eventEnd = new Date(endTime);
-        if (eventEnd < now) {
-          // Hide the event card with a fade out
-          (card as HTMLElement).style.transition = 'opacity 0.3s, height 0.3s, margin 0.3s, padding 0.3s';
-          (card as HTMLElement).style.opacity = '0';
-          setTimeout(() => {
-            (card as HTMLElement).style.display = 'none';
-            // Check if parent container is now empty
-            const container = card.closest('.event-list-container');
-            if (container) {
-              const visibleCards = container.querySelectorAll('.event-card:not([style*="display: none"])');
-              if (visibleCards.length === 0) {
-                (container as HTMLElement).style.display = 'none';
-              }
-            }
-          }, 300);
-        }
-      }
+    const today = chicagoDay(now);
+    document.querySelectorAll<HTMLElement>('.event-card[data-event-start]').forEach(card => {
+      const badge = card.querySelector<HTMLElement>('.when-badge');
+      if (!badge) return;
+      const start = new Date(card.dataset.eventStart!);
+      const end = new Date(card.dataset.eventEnd || card.dataset.eventStart!);
+      const diff = dayDiff(today, chicagoDay(start));
+      let label = '';
+      badge.classList.remove('is-now');
+      if (start <= now && now < end) { label = 'Happening now'; badge.classList.add('is-now'); }
+      else if (diff === 0) label = 'Today';
+      else if (diff === 1) label = 'Tomorrow';
+      else if (diff > 1 && diff < 7) label = 'This week';
+      badge.textContent = label;
+      badge.hidden = !label;
     });
   }
 
-  // Run immediately on page load
-  hideEndedEvents();
+  // Hide events that have ended (the static build can be hours old)
+  function hideEndedEvents() {
+    const now = new Date();
+    document.querySelectorAll<HTMLElement>('.event-card[data-event-end]').forEach(card => {
+      if (new Date(card.dataset.eventEnd!) < now) {
+        card.classList.add('is-ended');
+      }
+    });
+    document.querySelectorAll<HTMLElement>('.event-list-container').forEach(container => {
+      const any = container.querySelector('.event-card:not(.is-ended)');
+      container.classList.toggle('is-empty', !any);
+    });
+    document.dispatchEvent(new CustomEvent('events:updated'));
+  }
 
-  // Check every minute for ended events
-  setInterval(hideEndedEvents, 60000);
+  updateWhenBadges();
+  hideEndedEvents();
+  setInterval(() => { updateWhenBadges(); hideEndedEvents(); }, 60000);
 </script>
 
 <style>
@@ -128,5 +156,11 @@ const { events, title, showGroup = false } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: 1rem;
+  }
+
+  .events-list :global(.event-card.is-ended),
+  .events-list :global(.event-card.is-filtered-out),
+  .event-list-container.is-empty {
+    display: none;
   }
 </style>

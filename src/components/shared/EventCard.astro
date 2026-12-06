@@ -2,14 +2,21 @@
 /**
  * EventCard Component
  *
- * Reusable event card component for displaying events consistently across the site.
- * Supports featured events, registration links, and clickable locations.
+ * Event card used on /events and group pages.
+ *
+ * - Every link is a real <a> (the card itself is not a link), so time, location,
+ *   group, Register, View Details and Add to Calendar can all live on one card.
+ * - `showGroup` (events page): shows the event's group(s) and a group photo panel on
+ *   the right that fades into the card. Text never sits on top of the photo.
+ * - "Today / Tomorrow / This week / Happening now" badges are filled in client-side
+ *   (EventList.astro) because the static build can be hours old.
  *
  * Usage:
  *   <EventCard event={event} />
+ *   <EventCard event={event} showGroup />
  */
-
 import { resolveEventLocation } from '../../utils/locations';
+import { googleCalendarUrl, buildIcs } from '../../utils/calendar';
 
 interface Props {
   event: {
@@ -25,242 +32,228 @@ interface Props {
     featured?: boolean;
     imageUrl?: string;
     registrationUrl?: string;
-    displayGroups?: Array<{ name: string; url: string | null }>;
+    displayGroups?: Array<{ name: string; url: string | null; image?: string | null; key?: string }>;
   };
-  /** Show the event's group (links to /groups/<slug>, or "TBD" if none) */
+  /** Show the event's group(s) + group photo (events page) */
   showGroup?: boolean;
 }
 
 const { event, showGroup = false } = Astro.props;
 const displayGroups = event.displayGroups || [];
-const groupIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`;
 
-// Format time for display
+const groupIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`;
+const clockIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/></svg>`;
+const pinIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>`;
+const calIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm-7-8h5v5h-5z"/></svg>`;
+const regIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>`;
+const arrowIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>`;
+
 function formatEventTime(dateStr: string, allDay: boolean): string {
   if (allDay) return 'TBD';
-  const date = new Date(dateStr);
-  return date.toLocaleTimeString('en-US', {
+  return new Date(dateStr).toLocaleTimeString('en-US', {
     hour: 'numeric',
     minute: '2-digit',
     timeZone: 'America/Chicago'
   });
 }
 
-// Location display: church campuses show "River of Life - Henry"/"- Chillicothe" and link to /directions
-const resolvedLocation = resolveEventLocation(event.location);
-function getEventLocation(_location: string): string {
-  return resolvedLocation ? resolvedLocation.name : 'TBD';
-}
-function getLocationUrl(_location: string): string {
-  return resolvedLocation ? resolvedLocation.url : '';
-}
-function isExternalLocation(_location: string): boolean {
-  return resolvedLocation ? resolvedLocation.external : false;
-}
-function hasValidLocation(_location: string): boolean {
-  return !!resolvedLocation;
-}
+// Location: church campuses show "River of Life - Henry"/"- Chillicothe" and link to /directions
+const loc = resolveEventLocation(event.location);
 
-// Strip HTML tags from description
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, '');
-}
-
-// Parse date for display
 const eventDate = new Date(event.startsAt);
 const dayNum = eventDate.toLocaleDateString('en-US', { day: 'numeric', timeZone: 'America/Chicago' });
 const dayName = eventDate.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Chicago' });
 
-// Determine card type
-const isFeatured = event.featured;
+const isFeatured = !!event.featured;
 const hasRegistration = !!event.registrationUrl;
-const fullDescription = event.description ? stripHtml(event.description).replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim() : '';
-const cleanDescription = fullDescription.substring(0, 150);
+const detailUrl = isFeatured && event.slug ? `/events/${event.slug}` : null;
+const titleUrl = detailUrl || event.registrationUrl || null;
 
-// Get end time for client-side filtering (use endsAt or startsAt as fallback)
+const fullDescription = event.description
+  ? event.description.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
+  : '';
+const cleanDescription = fullDescription.length > 150 ? fullDescription.substring(0, 150).trim() + '…' : fullDescription;
+
+// Group photo panel (first connected group that has a header image)
+const photo = showGroup ? (displayGroups.find(g => g.image)?.image || null) : null;
+const photoWebp = photo ? photo.replace(/\.jpe?g$/i, '.webp') : null;
+const groupKeys = displayGroups.map(g => g.key).filter(Boolean).join(' ');
+
+// Add to calendar
+const calDetailsUrl = event.registrationUrl || undefined;
+const googleUrl = googleCalendarUrl(event, calDetailsUrl);
+const ics = buildIcs(event, calDetailsUrl);
+const icsName = `${event.slug || 'event'}.ics`;
+
 const eventEndTime = event.endsAt || event.startsAt;
 ---
 
-{isFeatured ? (
-  <!-- Featured Event Card - links to detail page -->
-  <a href={`/events/${event.slug}`} class="event-card featured" data-event-end={eventEndTime}>
-    <div class="event-date-badge">
-      <span class="event-day-num">{dayNum}</span>
-      <span class="event-day-name">{dayName}</span>
+<article
+  class:list={['event-card', { featured: isFeatured, 'has-registration': hasRegistration, 'has-photo': !!photo }]}
+  data-event-start={event.startsAt}
+  data-event-end={eventEndTime}
+  data-groups={showGroup ? (groupKeys || 'tbd') : undefined}
+>
+  {photo && (
+    <div class="event-photo" aria-hidden="true">
+      <picture>
+        {photoWebp && <source srcset={photoWebp} type="image/webp" />}
+        <img src={photo} alt="" loading="lazy" decoding="async" />
+      </picture>
     </div>
-    <div class="event-details">
-      <h3 class="event-name">
-        <svg class="featured-star" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
-        {event.name}
-      </h3>
-      <div class="event-meta">
-        <span class="event-time">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/></svg>
-          {formatEventTime(event.startsAt, event.allDay || false)}
+  )}
+
+  <div class="event-date-badge" aria-hidden="true">
+    <span class="event-day-num">{dayNum}</span>
+    <span class="event-day-name">{dayName}</span>
+  </div>
+
+  <div class="event-details">
+    <div class="event-flags">
+      <span class="when-badge" hidden></span>
+      {isFeatured && (
+        <span class="flag flag-featured">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          Featured
         </span>
-        {hasValidLocation(event.location || '') ? (
-          <span
-            class="event-location location-link"
-            data-location-url={getLocationUrl(event.location || '')}
-            data-external={isExternalLocation(event.location || '') ? "true" : "false"}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-            {getEventLocation(event.location || '')}
-          </span>
-        ) : (
-          <span class="event-location">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-            {getEventLocation(event.location || '')}
-          </span>
-        )}
-        {showGroup && (displayGroups.length === 0 ? (
-          <span class="event-location event-group"><Fragment set:html={groupIcon} />TBD</span>
-        ) : displayGroups.map((g) => g.url ? (
-            <span class="event-location event-group location-link group-link" data-location-url={g.url} data-external="false">
-              <Fragment set:html={groupIcon} />
-              {g.name}
-            </span>
-          ) : (
-            <span class="event-location event-group"><Fragment set:html={groupIcon} />{g.name}</span>
-          )
-        ))}
-      </div>
-      {cleanDescription && (
-        <p class="event-desc">{cleanDescription}{fullDescription.length > 150 ? '...' : ''}</p>
       )}
-      <div class="event-links">
-        <span class="event-link">View Details →</span>
-        {hasRegistration && (
-          <span
-            class="event-link register-link"
-            data-register-url={event.registrationUrl}
-          >Register Now →</span>
-        )}
-      </div>
     </div>
-  </a>
-) : hasRegistration ? (
-  <!-- Registration Event Card - links to registration -->
-  <a href={event.registrationUrl} target="_blank" rel="noopener noreferrer" class="event-card has-registration" data-event-end={eventEndTime}>
-    <div class="event-date-badge">
-      <span class="event-day-num">{dayNum}</span>
-      <span class="event-day-name">{dayName}</span>
-    </div>
-    <div class="event-details">
-      <h3 class="event-name">{event.name}</h3>
-      <div class="event-meta">
-        <span class="event-time">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/></svg>
-          {formatEventTime(event.startsAt, event.allDay || false)}
-        </span>
-        {hasValidLocation(event.location || '') ? (
-          <span
-            class="event-location location-link"
-            data-location-url={getLocationUrl(event.location || '')}
-            data-external={isExternalLocation(event.location || '') ? "true" : "false"}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-            {getEventLocation(event.location || '')}
-          </span>
-        ) : (
-          <span class="event-location">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-            {getEventLocation(event.location || '')}
-          </span>
-        )}
-        {showGroup && (displayGroups.length === 0 ? (
-          <span class="event-location event-group"><Fragment set:html={groupIcon} />TBD</span>
-        ) : displayGroups.map((g) => g.url ? (
-            <span class="event-location event-group location-link group-link" data-location-url={g.url} data-external="false">
-              <Fragment set:html={groupIcon} />
-              {g.name}
-            </span>
-          ) : (
-            <span class="event-location event-group"><Fragment set:html={groupIcon} />{g.name}</span>
-          )
-        ))}
-      </div>
-      {cleanDescription && (
-        <p class="event-desc">{cleanDescription}{fullDescription.length > 150 ? '...' : ''}</p>
+
+    <h3 class="event-name">
+      {titleUrl ? (
+        <a
+          href={titleUrl}
+          class="event-title-link"
+          target={detailUrl ? undefined : '_blank'}
+          rel={detailUrl ? undefined : 'noopener noreferrer'}
+        >{event.name}</a>
+      ) : event.name}
+    </h3>
+
+    <div class="event-meta">
+      <span class="event-time">
+        <Fragment set:html={clockIcon} />
+        {formatEventTime(event.startsAt, event.allDay || false)}
+      </span>
+
+      {loc ? (
+        <a
+          href={loc.url}
+          class="event-location location-link"
+          target={loc.external ? '_blank' : undefined}
+          rel={loc.external ? 'noopener noreferrer' : undefined}
+        >
+          <Fragment set:html={pinIcon} />
+          {loc.name}
+        </a>
+      ) : (
+        <span class="event-location"><Fragment set:html={pinIcon} />TBD</span>
       )}
-      <span class="event-link register-link">Register Now →</span>
-    </div>
-  </a>
-) : (
-  <!-- Standard Event Card - no link wrapper -->
-  <div class="event-card" data-event-end={eventEndTime}>
-    <div class="event-date-badge">
-      <span class="event-day-num">{dayNum}</span>
-      <span class="event-day-name">{dayName}</span>
-    </div>
-    <div class="event-details">
-      <h3 class="event-name">{event.name}</h3>
-      <div class="event-meta">
-        <span class="event-time">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/></svg>
-          {formatEventTime(event.startsAt, event.allDay || false)}
-        </span>
-        {hasValidLocation(event.location || '') ? (
-          <a
-            href={getLocationUrl(event.location || '')}
-            class="event-location location-link"
-            target={isExternalLocation(event.location || '') ? "_blank" : undefined}
-            rel={isExternalLocation(event.location || '') ? "noopener noreferrer" : undefined}
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-            {getEventLocation(event.location || '')}
+
+      {showGroup && (displayGroups.length === 0 ? (
+        <span class="event-location event-group"><Fragment set:html={groupIcon} />TBD</span>
+      ) : displayGroups.map((g) => g.url ? (
+          <a href={g.url} class="event-location event-group location-link group-link">
+            <Fragment set:html={groupIcon} />
+            {g.name}
           </a>
         ) : (
-          <span class="event-location">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-            {getEventLocation(event.location || '')}
-          </span>
-        )}
-        {showGroup && (displayGroups.length === 0 ? (
-          <span class="event-location event-group"><Fragment set:html={groupIcon} />TBD</span>
-        ) : displayGroups.map((g) => g.url ? (
-            <a href={g.url} class="event-location event-group location-link group-link">
-              <Fragment set:html={groupIcon} />
-              {g.name}
-            </a>
-          ) : (
-            <span class="event-location event-group"><Fragment set:html={groupIcon} />{g.name}</span>
-          )
-        ))}
-      </div>
-      {cleanDescription && (
-        <p class="event-desc">{cleanDescription}{fullDescription.length > 150 ? '...' : ''}</p>
+          <span class="event-location event-group"><Fragment set:html={groupIcon} />{g.name}</span>
+        )
+      ))}
+    </div>
+
+    {cleanDescription && <p class="event-desc">{cleanDescription}</p>}
+
+    <div class="event-actions">
+      {hasRegistration && (
+        <a href={event.registrationUrl} target="_blank" rel="noopener noreferrer" class="action-btn action-primary register-link">
+          <Fragment set:html={regIcon} />
+          Register
+        </a>
       )}
+      {detailUrl && (
+        <a href={detailUrl} class:list={['action-btn', { 'action-primary': !hasRegistration }]}>
+          <Fragment set:html={arrowIcon} />
+          View Details
+        </a>
+      )}
+      <details class="add-cal">
+        <summary class="action-btn">
+          <Fragment set:html={calIcon} />
+          Add to Calendar
+        </summary>
+        <div class="cal-menu">
+          <a href={googleUrl} target="_blank" rel="noopener noreferrer" class="cal-option" data-cal="google">Google Calendar</a>
+          <button type="button" class="cal-option ics-download" data-cal="ics" data-ics={ics} data-ics-name={icsName}>Apple / Outlook (.ics)</button>
+        </div>
+      </details>
     </div>
   </div>
-)}
+</article>
 
 <style>
   .event-card {
+    position: relative;
     display: flex;
     gap: 1.5rem;
     padding: 1.5rem;
     background: var(--color-bg-alt);
+    border: 1px solid rgba(26, 58, 74, 0.06);
     border-radius: 0.75rem;
     transition: box-shadow 0.2s, transform 0.2s;
-    text-decoration: none;
     color: inherit;
   }
 
   .event-card:hover {
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    box-shadow: 0 6px 20px rgba(26, 58, 74, 0.12);
+    transform: translateY(-2px);
   }
 
-  /* Featured event styles */
+  /* An open calendar menu must sit above the next card */
+  .event-card:has(.add-cal[open]) {
+    z-index: 5;
+  }
+
+  /* ---------- Group photo panel (right side, fades into the card) ---------- */
+  .event-photo {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 34%;
+    border-radius: 0 0.75rem 0.75rem 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .event-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 35%, #000 70%);
+    mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 35%, #000 70%);
+    transition: transform 0.4s ease;
+  }
+
+  .event-card:hover .event-photo img {
+    transform: scale(1.04);
+  }
+
+  /* Keep all text clear of the photo */
+  .event-card.has-photo .event-details {
+    margin-right: 30%;
+  }
+
+  /* ---------- Featured / registration accents ---------- */
   .event-card.featured {
     background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
     border: 2px solid var(--color-gold);
-    position: relative;
   }
 
   .event-card.featured:hover {
     box-shadow: 0 6px 20px rgba(245, 197, 66, 0.3);
-    transform: translateY(-2px);
   }
 
   .event-card.featured .event-date-badge {
@@ -268,65 +261,18 @@ const eventEndTime = event.endsAt || event.startsAt;
     color: var(--color-navy);
   }
 
-  .featured-star {
-    color: var(--color-gold);
-    margin-right: 0.25rem;
-    vertical-align: middle;
-  }
-
-  .event-links {
-    display: flex;
-    gap: 1.5rem;
-    margin-top: 0.75rem;
-  }
-
-  .event-link {
-    display: inline-block;
-    color: var(--color-teal);
-    font-weight: 600;
-    font-size: 0.9rem;
-  }
-
-  .event-links .event-link {
-    margin-top: 0;
-  }
-
-  .event-details > .event-link {
-    margin-top: 0.75rem;
-  }
-
-  .register-link {
-    cursor: pointer;
-  }
-
-  .event-card.featured:hover .event-link {
-    color: var(--color-teal-dark);
-  }
-
-  /* Registration event styles */
-  .event-card.has-registration {
+  .event-card.has-registration:not(.featured) {
     border: 2px solid var(--color-teal);
-    cursor: pointer;
   }
 
-  .event-card.has-registration:hover {
-    box-shadow: 0 6px 20px rgba(45, 156, 202, 0.2);
-    transform: translateY(-2px);
+  .event-card.has-registration:not(.featured) .event-date-badge {
+    background: var(--color-teal-dark);
   }
 
-  .event-card.has-registration .event-date-badge {
-    background: var(--color-teal);
-  }
-
-  .event-card.has-registration .event-link {
-    color: var(--color-teal);
-  }
-
-  .event-card.has-registration:hover .event-link {
-    color: var(--color-teal-dark);
-  }
-
+  /* ---------- Date badge ---------- */
   .event-date-badge {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -349,23 +295,81 @@ const eventEndTime = event.endsAt || event.startsAt;
     font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    opacity: 0.8;
+    opacity: 0.85;
   }
 
+  /* ---------- Text ---------- */
   .event-details {
+    position: relative;
+    z-index: 1;
     flex: 1;
+    min-width: 0;
+  }
+
+  .event-flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .event-flags:has(.flag),
+  .event-flags:has(.when-badge:not([hidden])) {
+    margin-bottom: 0.4rem;
+  }
+
+  .flag,
+  .when-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1.5;
+  }
+
+  .when-badge[hidden] {
+    display: none;
+  }
+
+  .flag-featured {
+    background: var(--color-gold);
+    color: var(--color-navy);
+  }
+
+  .when-badge {
+    background: var(--color-navy);
+    color: white;
+  }
+
+  .when-badge.is-now {
+    background: #b3261e;
   }
 
   .event-name {
     color: var(--color-navy);
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     margin: 0 0 0.5rem;
+    line-height: 1.3;
+  }
+
+  .event-title-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .event-title-link:hover {
+    color: var(--color-teal-dark);
+    text-decoration: underline;
   }
 
   .event-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem;
+    gap: 0.4rem 1.5rem;
     margin-bottom: 0.5rem;
   }
 
@@ -390,27 +394,123 @@ const eventEndTime = event.endsAt || event.startsAt;
   }
 
   a.location-link:hover {
-    color: var(--color-teal);
-    text-decoration: underline;
-  }
-
-  span.location-link {
-    cursor: pointer;
-    transition: color 0.2s;
-  }
-
-  span.location-link:hover {
-    color: var(--color-teal);
+    color: var(--color-teal-dark);
     text-decoration: underline;
   }
 
   .event-desc {
     color: var(--color-text);
     font-size: 0.9rem;
-    margin: 0;
+    margin: 0 0 0.25rem;
     line-height: 1.6;
   }
 
+  /* ---------- Actions ---------- */
+  .event-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+  }
+
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1.5px solid rgba(26, 58, 74, 0.18);
+    background: white;
+    color: var(--color-navy);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    list-style: none;
+    user-select: none;
+  }
+
+  .action-btn::-webkit-details-marker {
+    display: none;
+  }
+
+  .action-btn :global(svg) {
+    color: var(--color-teal);
+  }
+
+  .action-btn:hover {
+    border-color: var(--color-teal);
+    color: var(--color-teal-dark);
+  }
+
+  .action-primary {
+    background: var(--color-teal-dark);
+    border-color: var(--color-teal-dark);
+    color: white;
+  }
+
+  .action-primary :global(svg) {
+    color: white;
+  }
+
+  .action-primary:hover {
+    background: var(--color-navy);
+    border-color: var(--color-navy);
+    color: white;
+  }
+
+  .event-card.featured .action-primary {
+    background: var(--color-navy);
+    border-color: var(--color-navy);
+  }
+
+  .add-cal {
+    position: relative;
+  }
+
+  .add-cal[open] > .action-btn {
+    border-color: var(--color-teal);
+  }
+
+  .cal-menu {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 210px;
+    background: white;
+    border-radius: 0.6rem;
+    box-shadow: 0 10px 30px rgba(26, 58, 74, 0.2);
+    padding: 0.35rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cal-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.65rem 0.8rem;
+    border: 0;
+    background: none;
+    border-radius: 0.4rem;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--color-navy);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .cal-option:hover {
+    background: var(--color-bg-alt);
+    color: var(--color-teal-dark);
+  }
+
+  /* ---------- Responsive ---------- */
   @media (max-width: 768px) {
     .event-card {
       gap: 1rem;
@@ -431,31 +531,43 @@ const eventEndTime = event.endsAt || event.startsAt;
     }
 
     .event-name {
-      font-size: 1rem;
-      margin-bottom: 0.25rem;
+      font-size: 1.05rem;
+      margin-bottom: 0.35rem;
     }
 
     .event-meta {
-      gap: 0.75rem;
+      gap: 0.35rem 0.9rem;
     }
 
     .event-time,
     .event-location {
-      font-size: 0.8rem;
+      font-size: 0.85rem;
     }
 
     .event-desc {
       font-size: 0.85rem;
-      display: none; /* Hide description on mobile to save space */
     }
 
-    .event-links {
-      margin-top: 0.5rem;
-      gap: 1rem;
+    /* Photo becomes a banner across the top; content starts below it */
+    .event-card.has-photo {
+      padding-top: calc(88px + 0.75rem);
     }
 
-    .event-link {
-      font-size: 0.85rem;
+    .event-photo {
+      width: auto;
+      left: 0;
+      bottom: auto;
+      height: 88px;
+      border-radius: 0.75rem 0.75rem 0 0;
+    }
+
+    .event-photo img {
+      -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+    }
+
+    .event-card.has-photo .event-details {
+      margin-right: 0;
     }
   }
 
@@ -463,6 +575,10 @@ const eventEndTime = event.endsAt || event.startsAt;
     .event-card {
       gap: 0.75rem;
       padding: 0.875rem;
+    }
+
+    .event-card.has-photo {
+      padding-top: calc(88px + 0.75rem);
     }
 
     .event-date-badge {
@@ -476,7 +592,12 @@ const eventEndTime = event.endsAt || event.startsAt;
 
     .event-meta {
       flex-direction: column;
-      gap: 0.25rem;
+      gap: 0.3rem;
+    }
+
+    .action-btn {
+      font-size: 0.8rem;
+      padding: 0.4rem 0.75rem;
     }
   }
 </style>
