@@ -7,8 +7,10 @@
  * - Every link is a real <a> (the card itself is not a link), so time, location,
  *   group, Register, View Details and Add to Calendar (AddToCalendar.astro: subscribes
  *   to the whole River of Life calendar) can all live on one card.
- * - `showGroup` (events page): shows the event's group(s) and a group photo panel on
- *   the right that fades into the card. Text never sits on top of the photo.
+ * - Photo panel on the right that fades into the card (text never sits on top of it):
+ *   the event's own header image from Planning Center; only if it has none, and
+ *   `showGroup` is on, the connected group's header image.
+ * - `showGroup`: shows the event's group(s).
  * - "Today / Tomorrow / This week / Happening now" badges are filled in client-side
  *   (EventList.astro) because the static build can be hours old.
  *
@@ -35,7 +37,7 @@ interface Props {
     registrationUrl?: string;
     displayGroups?: Array<{ name: string; url: string | null; image?: string | null; key?: string }>;
   };
-  /** Show the event's group(s) + group photo (events page) */
+  /** Show the event's group(s), and the group photo when the event has no header image */
   showGroup?: boolean;
 }
 
@@ -74,9 +76,11 @@ const fullDescription = event.description
   : '';
 const cleanDescription = fullDescription.length > 150 ? fullDescription.substring(0, 150).trim() + '…' : fullDescription;
 
-// Group photo panel (first connected group that has a header image)
-const photo = showGroup ? (displayGroups.find(g => g.image)?.image || null) : null;
-const photoWebp = photo ? photo.replace(/\.jpe?g$/i, '.webp') : null;
+// Photo panel: the event's header image, else (showGroup) the first connected group with a header image
+const groupPhoto = showGroup ? (displayGroups.find(g => g.image)?.image || null) : null;
+const photo = event.imageUrl || groupPhoto;
+// Local group photos have a .webp twin; PCO event images are served as-is
+const photoWebp = !event.imageUrl && groupPhoto ? groupPhoto.replace(/\.jpe?g$/i, '.webp') : null;
 const groupKeys = displayGroups.map(g => g.key).filter(Boolean).join(' ');
 
 const eventEndTime = event.endsAt || event.startsAt;

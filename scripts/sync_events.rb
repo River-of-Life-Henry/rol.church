@@ -244,10 +244,11 @@ def sync_events
         # Get registration URL for ALL events (not just featured)
         registration_url = event_attrs["registration_url"]
 
-        if is_featured
-          event_image_url = event_attrs["image_url"]
-          summary = event_attrs["summary"]
-        end
+        # Header image for every event: cards show it, and fall back to the group photo without one
+        event_image_url = event_attrs["image_url"].to_s.strip
+        event_image_url = nil if event_image_url.empty?
+
+        summary = event_attrs["summary"] if is_featured
 
         included = event_response["included"] || []
         tags = included.select { |i| i["type"] == "Tag" }.map { |t| t.dig("attributes", "name") }.compact
