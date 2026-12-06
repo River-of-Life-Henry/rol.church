@@ -1,14 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { PAGE_HERO } from '../../utils/pagePhotos';
-import ComingSoon from '../../components/shared/ComingSoon.astro';
-import { HENRY, CHILLICOTHE } from '../../utils/locations';
+import { HENRY } from '../../utils/locations';
 import PageHero from '../../components/shared/PageHero.astro';
 
 // Plain-text Q&A for search engines and AI assistants (mirrors the page copy below)
 const faqs = [
   { q: "What time are services at River of Life in Henry, IL?", a: "Sunday Christian Education is at 10 AM and the Sunday worship service is at 11 AM. Wednesday Bible Study is at 7 PM." },
-  { q: "Where is River of Life?", a: "River of Life - Henry is at 425 University Ave, Henry, IL 61537. Free parking is in the lot behind the building; enter through the main doors. Coming soon: River of Life - Chillicothe at 422 W Truitt Ave, Chillicothe, IL 61523 (the former Chillicothe Assembly of God building)." },
+  { q: "Where is River of Life?", a: "River of Life - Henry is at 425 University Ave, Henry, IL 61537. Free parking is in the lot behind the building; enter through the main doors." },
   { q: "What kind of church is River of Life?", a: "River of Life is a Pentecostal church. Worship is lively and heartfelt, with energetic music, singing, clapping, raised hands and prayer. Guests are welcome to join in or simply take it all in." },
   { q: "What should I wear?", a: "Wear whatever makes you comfortable. You'll see everything from jeans and t-shirts to dresses and button-ups." },
   { q: "How long is the service?", a: "The Sunday worship service lasts about 90 minutes: worship followed by a practical message from God's Word." },
@@ -56,12 +55,9 @@ const faqSchema = {
           </div>
           <h3>Location</h3>
           <a href={HENRY.directionsUrl} class="address-link">
-            <p class="time-main">{HENRY.street}</p>
+            <p class="time-main">{HENRY.label}</p>
+            <p class="time-detail">{HENRY.street}</p>
             <p class="time-detail">{HENRY.cityStateZip}</p>
-          </a>
-          <a href={CHILLICOTHE.directionsUrl} class="address-link campus-secondary">
-            <p class="time-detail"><strong>{CHILLICOTHE.street}</strong><ComingSoon /></p>
-            <p class="time-detail">{CHILLICOTHE.cityStateZip}</p>
           </a>
         </div>
         <div class="info-card">

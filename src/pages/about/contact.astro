@@ -7,8 +7,7 @@
 
 import Base from '../../layouts/Base.astro';
 import { PAGE_HERO } from '../../utils/pagePhotos';
-import ComingSoon from '../../components/shared/ComingSoon.astro';
-import { HENRY, CHILLICOTHE } from '../../utils/locations';
+import { HENRY } from '../../utils/locations';
 import PageHero from '../../components/shared/PageHero.astro';
 ---
 
@@ -29,13 +28,6 @@ import PageHero from '../../components/shared/PageHero.astro';
         {HENRY.street}<br />
         {HENRY.cityStateZip}
       </a>
-      <p class="campus-secondary">
-        <a href={CHILLICOTHE.directionsUrl} class="section-link">
-          <strong>{CHILLICOTHE.label}</strong><ComingSoon /><br />
-          {CHILLICOTHE.street}<br />
-          {CHILLICOTHE.cityStateZip}
-        </a>
-      </p>
       <a href="/directions" class="btn-outline">Get Directions</a>
     </div>
   </section>

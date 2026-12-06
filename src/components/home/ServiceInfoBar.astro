@@ -7,8 +7,7 @@
  * Usage:
  *   <ServiceInfoBar />
  */
-import ComingSoon from '../shared/ComingSoon.astro';
-import { HENRY, CHILLICOTHE } from '../../utils/locations';
+import { HENRY } from '../../utils/locations';
 ---
 
 <section class="service-info">
@@ -24,9 +23,8 @@ import { HENRY, CHILLICOTHE } from '../../utils/locations';
     </div>
     <div class="divider"></div>
     <div class="service-block">
-      <span class="label">Locations</span>
+      <span class="label">Location</span>
       <a href={HENRY.directionsUrl} class="location">{HENRY.street}, {HENRY.city}, IL</a>
-      <a href={CHILLICOTHE.directionsUrl} class="location location-secondary">{CHILLICOTHE.street}, {CHILLICOTHE.city}, IL<ComingSoon /></a>
     </div>
   </div>
 </section>

@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { PAGE_HERO } from '../../utils/pagePhotos';
 import { resolveEventLocation } from '../../utils/locations';
-import { googleCalendarUrl, buildIcs } from '../../utils/calendar';
+import AddToCalendar from '../../components/shared/AddToCalendar.astro';
 
 // Load events data
 let events = [];
@@ -56,7 +56,7 @@ function formatEventTime(dateStr: string, allDay: boolean): string {
   });
 }
 
-// Location display: church campuses show "River of Life - Henry"/"- Chillicothe" and link to /directions
+// Location display: the church shows as "River of Life - Henry" and links to /directions
 const resolvedLocation = resolveEventLocation(event.location);
 function getEventLocation(_location: string): string {
   return resolvedLocation ? resolvedLocation.name : '';
@@ -71,10 +71,6 @@ function isExternalLocation(_location: string): boolean {
   return resolvedLocation ? resolvedLocation.external : false;
 }
 
-// Add to calendar + share
-const calDetailsUrl = event.registrationUrl || undefined;
-const googleUrl = googleCalendarUrl(event, calDetailsUrl);
-const ics = buildIcs(event, calDetailsUrl);
 
 // Use event image or fallback to a hero image
 const heroImage = event.imageUrl || PAGE_HERO.eventFallback;
@@ -234,14 +230,7 @@ const eventSchema = {
           </div>
 
           <div class="event-share">
-            <a href={googleUrl} target="_blank" rel="noopener noreferrer" class="share-btn" data-cal="google">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm-7-8h5v5h-5z"/></svg>
-              Google Calendar
-            </a>
-            <button type="button" class="share-btn ics-download" data-cal="ics" data-ics={ics} data-ics-name={`${event.slug}.ics`}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm-7-8h5v5h-5z"/></svg>
-              Apple / Outlook
-            </button>
+            <AddToCalendar variant="block" />
             <button type="button" class="share-btn share-event" data-title={event.name}>
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
               <span class="share-label">Invite a Friend</span>
@@ -265,17 +254,6 @@ const eventSchema = {
     if (w.fbq) w.fbq('trackCustom', name, params);
   };
   const title = document.querySelector('h1')?.textContent?.trim() || 'Event';
-
-  document.querySelectorAll<HTMLButtonElement>('.ics-download[data-ics]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const url = URL.createObjectURL(new Blob([btn.dataset.ics || ''], { type: 'text/calendar;charset=utf-8' }));
-      const a = Object.assign(document.createElement('a'), { href: url, download: btn.dataset.icsName || 'event.ics' });
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
-  });
-  document.querySelectorAll<HTMLElement>('[data-cal]').forEach(el =>
-    el.addEventListener('click', () => track('add_to_calendar', { event_category: 'events', event_label: title, method: el.dataset.cal })));
 
   // Invite a friend: native share sheet on phones, copy link elsewhere
   document.querySelectorAll<HTMLButtonElement>('.share-event').forEach(btn => {

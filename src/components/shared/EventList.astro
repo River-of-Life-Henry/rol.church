@@ -2,8 +2,8 @@
 /**
  * EventList Component
  *
- * Reusable container for displaying a list of events with proper spacing
- * and click handlers for location/registration links.
+ * Reusable container for displaying a list of events with proper spacing,
+ * registration click tracking and the client-side date badges.
  *
  * Usage:
  *   <EventList events={events} />
@@ -55,45 +55,13 @@ const { events, title, showGroup = false } = Astro.props;
     if (w.fbq) w.fbq('trackCustom', name, params);
   }
 
-  // Add to Calendar: .ics download (Apple / Outlook) from the build-time data-ics text
-  document.querySelectorAll<HTMLButtonElement>('button.ics-download[data-ics]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const blob = new Blob([btn.dataset.ics || ''], { type: 'text/calendar;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = btn.dataset.icsName || 'event.ics';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      btn.closest('details')?.removeAttribute('open');
-    });
-  });
-
-  // Track calendar / register clicks
-  document.querySelectorAll<HTMLElement>('.event-card [data-cal], .event-card .register-link').forEach(el => {
+  // Register clicks (Add to Calendar tracks itself in AddToCalendar.astro)
+  document.querySelectorAll<HTMLElement>('.event-card .register-link').forEach(el => {
     el.addEventListener('click', () => {
       const card = el.closest('.event-card');
       const name = card?.querySelector('.event-name')?.textContent?.trim();
-      track(el.dataset.cal ? 'add_to_calendar' : 'event_register_click', {
-        event_category: 'events',
-        event_label: name,
-        method: el.dataset.cal || 'register',
-      });
+      track('event_register_click', { event_category: 'events', event_label: name, method: 'register' });
     });
-  });
-
-  // Only one calendar menu open at a time; close on outside click / Escape
-  const menus = Array.from(document.querySelectorAll<HTMLDetailsElement>('details.add-cal'));
-  menus.forEach(d => d.addEventListener('toggle', () => {
-    if (d.open) menus.forEach(o => { if (o !== d) o.open = false; });
-  }));
-  document.addEventListener('click', (e) => {
-    menus.forEach(d => { if (d.open && !d.contains(e.target as Node)) d.open = false; });
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') menus.forEach(d => { d.open = false; });
   });
 
   // "Happening now" / "Today" / "Tomorrow" / "This week" badges (Chicago time)

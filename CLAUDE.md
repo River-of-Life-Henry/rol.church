@@ -41,6 +41,7 @@ src/
 │   ├── shared/             # Reusable components
 │   │   ├── PageHero.astro
 │   │   ├── EventsFeed.astro  # THE events widget (events page + group pages)
+│   │   ├── AddToCalendar.astro # THE Add to Calendar button (subscribes to the PCO iCal feed)
 │   │   ├── EventList.astro
 │   │   ├── EventCard.astro
 │   │   └── GroupCard.astro
@@ -232,14 +233,13 @@ Requires environment variables:
    - Home page has a visually-hidden H1 with full church name for SEO
    - Use `.sr-only` class for SEO-important but visually hidden content
 
-8. **Address Linking & Campuses:** Addresses live in `src/utils/locations.ts` (never hardcode). Every time
-   a church address appears it MUST link to `/directions` (`#henry` / `#chillicothe`).
-   - Two campuses: **River of Life - Henry** (425 University Ave, Henry, IL 61537) and
-     **River of Life - Chillicothe** (422 W Truitt Ave, Chillicothe, IL 61523 — the former Chillicothe AOG building).
-   - Wherever the Henry address appears, show Chillicothe too, with the `<ComingSoon />` badge
-     (`src/components/shared/ComingSoon.astro`) until it opens (`comingSoon: false` in locations.ts).
-   - Exceptions: mailing address (Give → By Mail) and Church JSON-LD stay Henry-only until Chillicothe opens.
-   - Event locations: use "River of Life - Henry"/"River of Life - Chillicothe" (`resolveEventLocation()`).
+8. **Address Linking & Location:** Addresses live in `src/utils/locations.ts` (never hardcode). Every time
+   a church address appears it MUST link to `/directions`.
+   - **One location for now: River of Life - Henry** (425 University Ave, Henry, IL 61537). Always call it
+     "River of Life - Henry" when naming the location (events, footer, Directions, Visit, About, Contact).
+   - **Do not list Chillicothe as a location** (removed Dec 2026 at David's request). The `/chillicothe`
+     campus page and its header link are separate and stay.
+   - Event locations: `resolveEventLocation()` shows the church as "River of Life - Henry".
 
 9. **Smiling faces on every page:** Every page should show real, smiling River of Life people.
    - Page hero/banner photos are hand-picked in `src/utils/pagePhotos.ts` (`PAGE_HERO`, plus
@@ -256,8 +256,8 @@ Requires environment variables:
 
 - **Name:** River of Life (ROL)
 - **Denomination:** Pentecostal (say "Pentecostal church" — never "Apostolic")
-- **Locations:** River of Life - Henry, 425 University Ave, Henry, IL 61537;
-  River of Life - Chillicothe (coming soon, fall 2027), 422 W Truitt Ave, Chillicothe, IL 61523
+- **Location:** River of Life - Henry, 425 University Ave, Henry, IL 61537 (only location listed on the site;
+  see `/chillicothe` for the campus project)
 - **Tagline:** "Where life begins"
 - **Pastor:** Andrew & Chelsea Coffield
 - **Service Times:**
@@ -404,6 +404,13 @@ Bugsnag is integrated across all components of the system.
   (synced as `groups` in `events.json`). Each group gets its own group icon + name (no commas).
 - "All Church Events" is displayed as **Whole Church** with no link; other groups link to `/groups/[slug]`.
 - No connected group → "TBD". Logic: `src/utils/eventGroups.ts`, used only through `EventsFeed`.
+
+### Add to Calendar (Dec 2026)
+- Every Add to Calendar button is `AddToCalendar.astro` and **subscribes to the whole River of Life
+  calendar** (no single-event add). Links: `CHURCH_CALENDAR` in `src/utils/calendar.ts`.
+- The feed is a Planning Center Calendar iCal feed ("River of Life Church Calendar"), hosted and served
+  by PCO: River of Life calendar, "Listed on the calendar page" (published, not link-only), public times
+  only, no notes/rooms. Manage/revoke it on PCO Calendar's iCal feeds page; if recreated, update `FEED_PATH`.
 
 ### Event Filtering
 - Events are filtered by end time, not start time (prevents showing past events)

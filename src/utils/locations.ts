@@ -1,15 +1,16 @@
 /**
  * Church locations — single source of truth for addresses shown on the site.
  *
- * Henry is the current campus. Chillicothe (the former Chillicothe Assembly of God
- * building) is "Coming Soon" — show the ComingSoon badge next to it everywhere.
- * When it opens, set comingSoon: false.
+ * Henry is the only location listed for now; it is always called
+ * "River of Life - Henry". (A Chillicothe location was listed alongside it and
+ * removed in Dec 2026; the /chillicothe campus page is separate and stays.
+ * To list another campus again, add it to LOCATIONS and to resolveEventLocation.)
  *
  * Every on-site address links to /directions (with an anchor per campus).
  */
 
 export interface ChurchLocation {
-  key: 'henry' | 'chillicothe';
+  key: 'henry';
   /** Name used when giving directions, e.g. on events: "River of Life - Henry" */
   label: string;
   city: string;
@@ -43,17 +44,7 @@ export const HENRY = build({
   comingSoon: false,
 });
 
-export const CHILLICOTHE = build({
-  key: 'chillicothe',
-  label: 'River of Life - Chillicothe',
-  city: 'Chillicothe',
-  street: '422 W Truitt Ave',
-  cityStateZip: 'Chillicothe, IL 61523',
-  directionsUrl: '/directions#chillicothe',
-  comingSoon: true,
-});
-
-export const LOCATIONS = [HENRY, CHILLICOTHE];
+export const LOCATIONS = [HENRY];
 
 export interface EventLocationDisplay {
   /** Short name shown on cards, e.g. "River of Life - Henry" or "Swanee's" */
@@ -68,8 +59,8 @@ export interface EventLocationDisplay {
 /**
  * Resolve a Planning Center location string ("Name - Address" or
  * "River of Life - Henry - 425 University Ave, ...") for display.
- * Church campuses always show "River of Life - Henry"/"- Chillicothe" and link
- * to that campus on /directions; anything else links to Google Maps.
+ * The church always shows as "River of Life - Henry" and links to /directions;
+ * anything else links to Google Maps.
  */
 export function resolveEventLocation(location: string | null | undefined): EventLocationDisplay | null {
   const raw = (location || '').trim();
@@ -77,9 +68,7 @@ export function resolveEventLocation(location: string | null | undefined): Event
   const lower = raw.toLowerCase();
 
   let campus: ChurchLocation | null = null;
-  if (lower.includes('chillicothe') && (lower.includes('river of life') || lower.includes('truitt'))) {
-    campus = CHILLICOTHE;
-  } else if (lower.includes('river of life') || lower.includes('425 university')) {
+  if (lower.includes('425 university') || (lower.includes('river of life') && !lower.includes('chillicothe'))) {
     campus = HENRY;
   }
   if (campus) {

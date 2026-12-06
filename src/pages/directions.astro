@@ -2,43 +2,29 @@
 import Base from '../layouts/Base.astro';
 import { PAGE_HERO } from '../utils/pagePhotos';
 import PageHero from '../components/shared/PageHero.astro';
-import ComingSoon from '../components/shared/ComingSoon.astro';
 import { LOCATIONS } from '../utils/locations';
 ---
 
-<Base title="Directions" description="Get directions to River of Life, a Pentecostal church at 425 University Ave, Henry, IL 61537. Coming soon: River of Life - Chillicothe at 422 W Truitt Ave, Chillicothe, IL 61523.">
+<Base title="Directions" description="Get directions to River of Life, a Pentecostal church at 425 University Ave, Henry, IL 61537.">
   <PageHero title="Directions" image={PAGE_HERO.directions} />
 
   <section class="directions-content">
     <div class="container">
-      <nav class="campus-jump" aria-label="Campuses">
-        <a href="#henry">River of Life - Henry</a>
-        <a href="#chillicothe">River of Life - Chillicothe <ComingSoon /></a>
-      </nav>
-
       {LOCATIONS.map((loc) => (
         <article id={loc.key} class="campus">
           <div class="building-photo">
             <img
-              src={loc.key === 'henry' ? '/building.jpg' : '/chillicothe/building-street.jpg'}
-              alt={loc.key === 'henry'
-                ? 'River of Life church building at 425 University Ave, Henry, IL'
-                : 'The former Chillicothe Assembly of God building at 422 W Truitt Ave, future home of River of Life - Chillicothe'}
-              loading={loc.key === 'henry' ? 'eager' : 'lazy'}
+              src="/building.jpg"
+              alt={`${loc.label} church building at ${loc.full}`}
+              loading="eager"
             />
           </div>
 
           <div class="address">
-            <h2>{loc.label}{loc.comingSoon && <ComingSoon />}</h2>
+            <h2>{loc.label}</h2>
             <p class="street">{loc.street}</p>
             <p>{loc.cityStateZip}</p>
-            {loc.key === 'henry' && <p class="note">Free parking in the lot behind the building. Enter through the main doors.</p>}
-            {loc.comingSoon && (
-              <p class="note">
-                Our Chillicothe campus, in the former Chillicothe Assembly of God building, is coming soon.
-                Services aren't held here yet. <a href="/chillicothe">Learn about the Chillicothe campus</a>.
-              </p>
-            )}
+            <p class="note">Free parking in the lot behind the building. Enter through the main doors.</p>
           </div>
 
           <div class="map-embed">
