@@ -16,8 +16,8 @@
  *   group     - only events connected to this group (eventMatchesGroup)
  *   filters   - show a chip per group linking to its group page (the group
  *               page lists that group's events); old ?group=<slug> links redirect
- *   spotlight - featured events first, as big spotlight cards (they also stay
- *               in their month, where featured cards stand out)
+ *   spotlight - featured events pinned first (the same navy-and-gold featured
+ *               EventCard they get in their month, too)
  *   title     - heading above the feed
  *   emptyText - message when there are no events; null renders nothing instead
  */
@@ -86,7 +86,7 @@ const MonthHeading = title ? 'h3' : 'h2';
 
     {spotlightEvents.length > 0 && (
       <section class="feed-spotlight" aria-label="Featured events">
-        {spotlightEvents.map(event => <EventCard event={event} showGroup spotlight />)}
+        {spotlightEvents.map(event => <EventCard event={event} showGroup pinned />)}
       </section>
     )}
 

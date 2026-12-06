@@ -130,9 +130,9 @@ Contains:
   (`<EventsFeed group={group} title="Upcoming Events" emptyText={null} />`), so an event
   looks the same and follows the same rules on both. **Don't render events any other way**;
   add a prop to EventsFeed instead.
-- `spotlight` (events page): featured events first as big navy/gold cards
-  (`EventCard spotlight`); they stay in their month too, where featured cards
-  get a heavier gold frame and larger title
+- `spotlight` (events page): featured events pinned first. A featured event is
+  always the same navy-and-gold `EventCard` (pinned at the top, in its month,
+  on group pages); `pinned` only drops the duplicate anchor id
 - Every feed starts with a big subscribe button, the same `AddToCalendar` widget
   (`variant="subscribe"`) as the cards' Add to Calendar button: "Subscribe to the
   River of Life Calendar" on /events, "Subscribe to <Group> Events Calendar" on a

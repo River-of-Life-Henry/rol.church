@@ -11,16 +11,16 @@
  *   the event's own header image from Planning Center; only if it has none, and
  *   `showGroup` is on, the connected group's header image.
  * - `showGroup`: shows the event's group(s).
- * - `spotlight`: the big navy-and-gold version for the top of /events
- *   (EventsFeed `spotlight`); featured cards in the month list get a gold
- *   frame, a thicker accent and a larger title so they stand out there too.
+ * - Featured events always get the big navy-and-gold card, wherever they show
+ *   (top of /events, the month list, group pages). `pinned`: the copy pinned to
+ *   the top of /events (EventsFeed `spotlight`), which skips the card anchor id.
  * - "Today / Tomorrow / This week / Happening now" badges are filled in client-side
  *   (EventList.astro) because the static build can be hours old.
  *
  * Usage:
  *   <EventCard event={event} />
  *   <EventCard event={event} showGroup />
- *   <EventCard event={event} showGroup spotlight />
+ *   <EventCard event={event} showGroup pinned />
  */
 import { resolveEventLocation } from '../../utils/locations';
 import AddToCalendar from './AddToCalendar.astro';
@@ -43,11 +43,11 @@ interface Props {
   };
   /** Show the event's group(s), and the group photo when the event has no header image */
   showGroup?: boolean;
-  /** The large featured version (top of /events) */
-  spotlight?: boolean;
+  /** The copy of a featured event pinned to the top of /events (no anchor id) */
+  pinned?: boolean;
 }
 
-const { event, showGroup = false, spotlight = false } = Astro.props;
+const { event, showGroup = false, pinned = false } = Astro.props;
 const displayGroups = event.displayGroups || [];
 
 const groupIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>`;
@@ -98,8 +98,8 @@ const eventEndTime = event.endsAt || event.startsAt;
 ---
 
 <article
-  id={spotlight ? undefined : cardAnchor}
-  class:list={['event-card', 'slant-box', { spotlight, featured: isFeatured, 'has-registration': hasRegistration, 'has-photo': !!photo }]}
+  id={pinned ? undefined : cardAnchor}
+  class:list={['event-card', 'slant-box', { featured: isFeatured, 'has-registration': hasRegistration, 'has-photo': !!photo }]}
   data-event-start={event.startsAt}
   data-event-end={eventEndTime}
   data-groups={showGroup ? (groupKeys || 'tbd') : undefined}
@@ -114,7 +114,7 @@ const eventEndTime = event.endsAt || event.startsAt;
   )}
 
   <div class="event-date-badge" aria-hidden="true">
-    {spotlight && <span class="event-month">{monthName}</span>}
+    {isFeatured && <span class="event-month">{monthName}</span>}
     <span class="event-day-num">{dayNum}</span>
     <span class="event-day-name">{dayName}</span>
   </div>
@@ -125,12 +125,12 @@ const eventEndTime = event.endsAt || event.startsAt;
       {isFeatured && (
         <span class="flag flag-featured">
           <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
-          {spotlight ? 'Featured Event' : 'Featured'}
+          Featured Event
         </span>
       )}
     </div>
 
-    <h3 class:list={['event-name', { 'event-name-lg': spotlight }]}>
+    <h3 class="event-name">
       {titleUrl ? (
         <a
           href={titleUrl}
@@ -253,38 +253,9 @@ const eventEndTime = event.endsAt || event.startsAt;
   }
 
   /* ---------- Featured / registration accents ---------- */
-  /* Accents are left stripes: a full frame would be cut by the slant (slant-box) */
+  /* Registration accent is a left stripe: a full frame would be cut by the slant */
+  /* ---------- Featured: navy and gold, the same card everywhere ---------- */
   .event-card.featured {
-    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-    border-left: 6px solid var(--color-gold);
-  }
-
-  .event-card.featured:hover {
-    box-shadow: 0 6px 20px rgba(245, 197, 66, 0.3);
-  }
-
-  .event-card.featured .event-date-badge {
-    background: var(--color-gold);
-    color: var(--color-navy);
-  }
-
-  /* Featured in the month list: stand out from the regular cards */
-  .event-card.featured:not(.spotlight) {
-    padding: 1.75rem 1.5rem;
-    box-shadow: 0 6px 18px rgba(245, 197, 66, 0.28);
-  }
-
-  .event-card.featured:not(.spotlight) .event-name {
-    font-size: 1.4rem;
-  }
-
-  .event-card.featured:not(.spotlight) .event-date-badge {
-    min-width: 68px;
-    height: 68px;
-  }
-
-  /* ---------- Spotlight (top of /events) ---------- */
-  .event-card.spotlight {
     padding: 2.25rem;
     gap: 2rem;
     border: 0;
@@ -293,15 +264,15 @@ const eventEndTime = event.endsAt || event.startsAt;
     color: white;
   }
 
-  .event-card.spotlight:hover {
+  .event-card.featured:hover {
     box-shadow: 0 22px 50px rgba(26, 58, 74, 0.34);
   }
 
-  .event-card.spotlight.is-ended {
+  .event-card.featured.is-ended {
     display: none;
   }
 
-  .event-card.spotlight .event-date-badge {
+  .event-card.featured .event-date-badge {
     min-width: 88px;
     height: 96px;
     background: var(--color-gold);
@@ -316,46 +287,46 @@ const eventEndTime = event.endsAt || event.startsAt;
     margin-bottom: 0.15rem;
   }
 
-  .event-card.spotlight .event-day-num {
+  .event-card.featured .event-day-num {
     font-size: 2.1rem;
   }
 
-  .event-card.spotlight .flag {
+  .event-card.featured .flag {
     font-size: 0.75rem;
   }
 
-  .event-card.spotlight .event-name {
+  .event-card.featured .event-name {
     font-size: 2rem;
     color: white;
     margin-bottom: 0.75rem;
   }
 
-  .event-card.spotlight .event-title-link:hover {
+  .event-card.featured .event-title-link:hover {
     color: var(--color-gold);
   }
 
-  .event-card.spotlight .event-time,
-  .event-card.spotlight .event-location {
+  .event-card.featured .event-time,
+  .event-card.featured .event-location {
     color: rgba(255, 255, 255, 0.85);
     font-size: 1rem;
   }
 
-  .event-card.spotlight .event-time :global(svg),
-  .event-card.spotlight .event-location :global(svg) {
+  .event-card.featured .event-time :global(svg),
+  .event-card.featured .event-location :global(svg) {
     color: var(--color-gold);
   }
 
-  .event-card.spotlight a.location-link:hover {
+  .event-card.featured a.location-link:hover {
     color: white;
   }
 
-  .event-card.spotlight .event-desc {
+  .event-card.featured .event-desc {
     color: rgba(255, 255, 255, 0.9);
     font-size: 1rem;
   }
 
-  .event-card.spotlight .action-btn,
-  .event-card.spotlight :global(.add-cal-btn) {
+  .event-card.featured .action-btn,
+  .event-card.featured :global(.add-cal-btn) {
     min-height: 44px;
     padding: 0.55rem 1.1rem;
     font-size: 0.95rem;
@@ -364,28 +335,28 @@ const eventEndTime = event.endsAt || event.startsAt;
     color: white;
   }
 
-  .event-card.spotlight .action-btn :global(svg),
-  .event-card.spotlight :global(.add-cal-btn svg) {
+  .event-card.featured .action-btn :global(svg),
+  .event-card.featured :global(.add-cal-btn svg) {
     color: var(--color-gold);
   }
 
-  .event-card.spotlight .action-btn:hover,
-  .event-card.spotlight :global(.add-cal-btn:hover) {
+  .event-card.featured .action-btn:hover,
+  .event-card.featured :global(.add-cal-btn:hover) {
     border-color: white;
     color: white;
   }
 
-  .event-card.featured.spotlight .action-primary {
+  .event-card.featured .action-primary {
     background: var(--color-gold);
     border-color: var(--color-gold);
     color: var(--color-navy);
   }
 
-  .event-card.spotlight .action-primary :global(svg) {
+  .event-card.featured .action-primary :global(svg) {
     color: var(--color-navy);
   }
 
-  .event-card.featured.spotlight .action-primary:hover {
+  .event-card.featured .action-primary:hover {
     background: white;
     border-color: white;
     color: var(--color-navy);
@@ -592,11 +563,6 @@ const eventEndTime = event.endsAt || event.startsAt;
     color: white;
   }
 
-  .event-card.featured .action-primary {
-    background: var(--color-navy);
-    border-color: var(--color-navy);
-  }
-
   /* ---------- Responsive ---------- */
   @media (max-width: 768px) {
     .event-card {
@@ -604,21 +570,21 @@ const eventEndTime = event.endsAt || event.startsAt;
       padding: 1rem;
     }
 
-    .event-card.spotlight {
+    .event-card.featured {
       padding: 1.5rem 1.25rem;
       gap: 1rem;
     }
 
-    .event-card.spotlight .event-date-badge {
+    .event-card.featured .event-date-badge {
       min-width: 64px;
       height: 72px;
     }
 
-    .event-card.spotlight .event-day-num {
+    .event-card.featured .event-day-num {
       font-size: 1.6rem;
     }
 
-    .event-card.spotlight .event-name {
+    .event-card.featured .event-name {
       font-size: 1.5rem;
     }
 
