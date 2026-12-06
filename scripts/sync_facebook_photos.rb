@@ -983,9 +983,19 @@ class FacebookPhotoSync
     current_ratio = width.to_f / height
 
     if face_boxes.empty?
-      # No faces detected, just optimize without smart crop
+      # No faces detected: plain 16:9 crop (centered horizontally, upper third vertically)
       puts "INFO: No face data for smart crop, using center crop"
-      ImageUtils.optimize_image(input_path, output_path, ImageUtils::HERO_MAX_WIDTH, ImageUtils::HERO_MAX_HEIGHT)
+      if current_ratio > target_ratio
+        cw, ch = (height * target_ratio).to_i, height
+        cx, cy = (width - cw) / 2, 0
+      else
+        cw, ch = width, (width / target_ratio).to_i
+        cx, cy = 0, ((height - ch) / 3.0).to_i
+      end
+      temp_cropped = input_path.sub(/\.jpg$/, '_cropped.jpg')
+      source = ImageUtils.crop(input_path, temp_cropped, cw, ch, cx, cy) ? temp_cropped : input_path
+      ImageUtils.optimize_image(source, output_path, ImageUtils::HERO_MAX_WIDTH, ImageUtils::HERO_MAX_HEIGHT)
+      FileUtils.rm_f(temp_cropped)
       return
     end
 
