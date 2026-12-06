@@ -84,7 +84,6 @@ function formatFeaturedDate(dateStr: string): string {
     z-index: 200;
     /* Slanted bottom edge (not square): the extra --hello-slant overlaps the
        top of the header and is clipped to a slant, high on the right */
-    --hello-slant: 10px;
     height: calc(var(--hello-bar-height) + var(--hello-slant));
     padding-bottom: calc(0.5rem + var(--hello-slant));
     clip-path: polygon(0 0, 100% 0, 100% var(--hello-bar-height), 0 100%);
@@ -100,9 +99,15 @@ function formatFeaturedDate(dateStr: string): string {
     color: var(--color-navy);
   }
 
-  /* Push header down when hello bar is present */
+  /* Push header down when hello bar is present; its slant overlaps the top of
+     the header, so the header gets that much extra top padding */
   .has-hello-bar header {
     top: var(--hello-bar-height);
+    padding-top: calc(1.5rem + var(--hello-slant));
+  }
+
+  .has-hello-bar header.scrolled {
+    padding-top: calc(1rem + var(--hello-slant));
   }
 
   /* Reserve space for hello bar */
@@ -134,7 +139,6 @@ function formatFeaturedDate(dateStr: string): string {
 
   @media (max-width: 768px) {
     .hello-bar {
-      --hello-slant: 6px;
       height: calc(var(--hello-bar-height) + var(--hello-slant));
       padding: 0.35rem 0.5rem calc(0.35rem + var(--hello-slant));
     }
@@ -156,10 +160,12 @@ function formatFeaturedDate(dateStr: string): string {
       font-weight: 600;
     }
 
-    .has-hello-bar header {
+    .has-hello-bar header,
+    .has-hello-bar header.scrolled {
       position: fixed;
       top: var(--hello-bar-height);
       background: var(--color-navy);
+      padding-top: calc(0.5rem + var(--hello-slant));
     }
 
     .has-hello-bar {

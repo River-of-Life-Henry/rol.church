@@ -16,6 +16,8 @@
   /* How far the page headers' bottom edge rises from left to right */
   --hero-slant: clamp(28px, 5vw, 72px);
   --hello-bar-height: 40px;
+  /* How far the hello bar's slanted bottom reaches down over the header */
+  --hello-slant: 10px;
   /* Boxes and full-width sections are slanted top and bottom, never square */
   --box-slant: 16px;
   --section-slant: clamp(20px, 3vw, 44px);
@@ -24,5 +26,6 @@
 @media (max-width: 768px) {
   :root {
     --hello-bar-height: 28px;
+    --hello-slant: 6px;
   }
 }
