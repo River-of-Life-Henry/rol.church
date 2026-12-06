@@ -215,6 +215,7 @@ class FacebookPhotoSync
     @uploaded_post_ids ||= Set.new
     @deleted_post_ids ||= Set.new
     @newly_uploaded_ids = []
+    @pco_media_filenames_mutex = Mutex.new
     last_sync = load_state
 
     # Load existing hero images to avoid duplicates
@@ -968,12 +969,41 @@ class FacebookPhotoSync
   def upload_to_pco_media(file_path, filename)
     return unless PCO_MEDIA_ID
 
+    # Never upload the same file twice (e.g. a re-run after a failed push)
+    if pco_media_filenames.include?(filename)
+      puts "  - Already in PCO Media, skipping upload: #{filename}"
+      return
+    end
+
     # Step 1: Upload file to PCO's file upload endpoint to get a UUID
     file_uuid = upload_file_to_pco(file_path, filename)
     return unless file_uuid
 
     # Step 2: Create attachment in Services Media using the UUID
     create_media_attachment(file_uuid, filename)
+  end
+
+  # Filenames already attached to the PCO hero Media item (fetched once, all pages)
+  def pco_media_filenames
+    @pco_media_filenames_mutex.synchronize do
+      @pco_media_filenames ||= begin
+        names = Set.new
+        api = PCO::Client.api
+        offset = 0
+        loop do
+          resp = api.services.v2.media[PCO_MEDIA_ID].attachments.get(per_page: 100, offset: offset)
+          data = resp["data"] || []
+          data.each { |att| names << att.dig("attributes", "filename").to_s }
+          break if data.length < 100
+          offset += 100
+        end
+        puts "INFO: #{names.length} files already in PCO Media"
+        names
+      rescue => e
+        puts "WARN: Could not list PCO Media attachments (#{e.message}); uploads won't be de-duplicated"
+        Set.new
+      end
+    end
   end
 
   def upload_file_to_pco(file_path, filename)
