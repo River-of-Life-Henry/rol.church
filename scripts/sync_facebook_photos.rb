@@ -116,6 +116,14 @@ MAX_TEXT_DETECTIONS = 10  # Reject photos with more than this many text elements
 # Lookback period for initial sync (2 years)
 LOOKBACK_YEARS = 2
 
+# One-off backfill: set FB_BACKFILL_YEARS=8 (workflow_dispatch input fb_backfill_years) to
+# re-scan the page's posts from that many years back, ignoring last_sync. Already-synced
+# photos are still skipped, so this only adds photos that weren't picked up before.
+BACKFILL_YEARS = ENV["FB_BACKFILL_YEARS"].to_i
+
+# Smile scores for every saved photo (used to pick the best photos for page heroes)
+SCORES_FILE = File.join(__dir__, "..", "src", "data", "facebook_photo_scores.json")
+
 # Parallel processing threads
 PARALLEL_THREADS = 4
 
@@ -216,6 +224,10 @@ class FacebookPhotoSync
     puts "INFO: Tracking #{@deleted_post_ids.length} deleted post IDs (will not re-sync)" if @deleted_post_ids.length > 0
 
     # Fetch photos from Facebook posts
+    if BACKFILL_YEARS > 0
+      puts "INFO: Backfill mode - scanning posts from the last #{BACKFILL_YEARS} years"
+      last_sync = Time.now - (BACKFILL_YEARS * 365 * 24 * 60 * 60)
+    end
     photos = fetch_facebook_photos(last_sync)
     puts "INFO: Found #{photos.length} photos to analyze"
 
@@ -295,6 +307,7 @@ class FacebookPhotoSync
     # Update hero_images.json
     if new_images.any?
       update_hero_images_json(new_images)
+      save_scores(results.select { |r| r[:result] })
     end
 
     # Save sync state
@@ -341,6 +354,24 @@ class FacebookPhotoSync
       uploaded_post_ids: all_uploaded.to_a,
       deleted_post_ids: (@deleted_post_ids || Set.new).to_a
     }))
+  end
+
+  def save_scores(saved)
+    scores = File.exist?(SCORES_FILE) ? (JSON.parse(File.read(SCORES_FILE)) rescue {}) : {}
+    scores["photos"] ||= {}
+    saved.each do |r|
+      analysis = r[:photo][:analysis] || {}
+      scores["photos"][r[:result][:path]] = {
+        "post_id" => r[:photo]["id"],
+        "date" => r[:photo]["created_time"],
+        "people" => analysis[:total_people],
+        "smiling" => analysis[:smiling_count]
+      }
+    end
+    scores["updated_at"] = Time.now.iso8601
+    File.write(SCORES_FILE, JSON.pretty_generate(scores))
+  rescue => e
+    puts "WARN: Could not save photo scores: #{e.message}"
   end
 
   def detect_deleted_photos
@@ -408,7 +439,7 @@ class FacebookPhotoSync
         uri = URI(next_url)
       else
         params = {
-          "fields" => "id,created_time,full_picture,message",
+          "fields" => "id,created_time,full_picture,message,attachments{media,subattachments.limit(50){media,target}}",
           "since" => since_timestamp.to_s,
           "limit" => "100",
           "access_token" => @page_token
@@ -439,12 +470,27 @@ class FacebookPhotoSync
       posts.each do |post|
         next unless post["full_picture"]
 
+        # First/cover photo keeps the post ID (compatible with earlier syncs)
         photos << {
           "id" => post["id"],
           "created_time" => post["created_time"],
           "image_url" => post["full_picture"],
           "message" => post["message"]
         }
+
+        # Every other photo in a multi-photo post (album) gets its own ID
+        subs = (post.dig("attachments", "data") || []).flat_map { |a| a.dig("subattachments", "data") || [] }
+        subs.drop(1).each_with_index do |sub, i|
+          src = sub.dig("media", "image", "src")
+          next unless src
+          target_id = sub.dig("target", "id") || (i + 2).to_s
+          photos << {
+            "id" => "#{post["id"]}_p#{target_id}",
+            "created_time" => post["created_time"],
+            "image_url" => src,
+            "message" => post["message"]
+          }
+        end
       end
 
       puts "DEBUG: Fetched #{posts.length} posts, #{photos.length} with photos so far"

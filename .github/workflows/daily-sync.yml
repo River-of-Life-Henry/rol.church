@@ -15,6 +15,10 @@ on:
         description: 'Source to sync (all, pco, cloudflare)'
         required: false
         default: 'all'
+      fb_backfill_years:
+        description: 'One-off: re-scan Facebook photos from this many years back (0 = normal incremental sync)'
+        required: false
+        default: '0'
 
 # Concurrency control: Only one sync can run at a time.
 # - cancel-in-progress: true means if a new run is triggered while one is QUEUED (pending),
@@ -79,6 +83,7 @@ jobs:
           BUGSNAG_API_KEY: ${{ secrets.BUGSNAG_API_KEY }}
           SYNC_SOURCE: ${{ inputs.sync_source || 'all' }}
           TRIGGERED_BY: ${{ inputs.triggered_by || 'schedule' }}
+          FB_BACKFILL_YEARS: ${{ inputs.fb_backfill_years || '0' }}
         run: |
           cd scripts
           echo "Sync triggered by: $TRIGGERED_BY"
@@ -125,6 +130,7 @@ jobs:
           CHANGELOG_EMAIL: david.plappert@rol.church
           BUGSNAG_API_KEY: ${{ secrets.BUGSNAG_API_KEY }}
           SYNC_SOURCE: ${{ inputs.sync_source || 'all' }}
+          FB_BACKFILL_YEARS: ${{ inputs.fb_backfill_years || '0' }}
         run: |
           set -e  # Exit on error
 
