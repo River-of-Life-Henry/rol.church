@@ -222,6 +222,11 @@ const churchSchema = {
     --box-slant: 8px;
   }
 
+  /* Nothing overlaps a page header: a slanted section right after one starts below it */
+  :is(.page-hero, .group-hero, .event-hero) + .slant-section {
+    margin-top: 0;
+  }
+
   /* A menu open inside a box must not be clipped */
   .slant-box:has(.add-cal[open]) {
     clip-path: none;

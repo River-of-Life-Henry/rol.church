@@ -189,9 +189,12 @@ const calIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" 
     min-width: 240px;
     max-width: min(300px, 90vw);
     background: white;
-    border-radius: 0.6rem;
+    /* Slanted top and bottom with rounded corners, like the event cards */
+    --box-slant: 8px;
+    border-radius: 0.75rem;
+    clip-path: polygon(0 var(--box-slant), 100% 0, 100% calc(100% - var(--box-slant)), 0 100%);
     box-shadow: 0 10px 30px rgba(26, 58, 74, 0.2);
-    padding: 0.35rem;
+    padding: calc(0.35rem + var(--box-slant)) 0.35rem;
     display: flex;
     flex-direction: column;
   }

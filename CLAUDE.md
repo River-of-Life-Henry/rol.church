@@ -131,8 +131,8 @@ Contains:
   looks the same and follows the same rules on both. **Don't render events any other way**;
   add a prop to EventsFeed instead.
 - Events page top, in order: header photo (real church family, last 3 years) with
-  "Everyone is welcome at every event. Bring a friend!"; featured event(s) pulled up
-  over the header's slanted edge; one toolbar (group links | subscribe button); months.
+  "Everyone is welcome at every event. Bring a friend!"; featured event(s) below the
+  header (never overlapping it); one toolbar (group links | subscribe button); months.
 - `spotlight` (events page): featured events pinned first. A featured event is
   always the same navy-and-gold `EventCard` (pinned at the top, in its month,
   on group pages); `pinned` only drops the duplicate anchor id
@@ -465,3 +465,5 @@ Plan a Visit, Baptism, Foundations and Volunteer use it.
 Nothing is square: boxes (cards, panels) carry `slant-box` (`slant-box-sm` for
 small ones) and full-width colored sections `slant-section`; both are global in
 Base.astro (`--box-slant`, `--section-slant`). Add the class to any new box.
+Menus (header dropdowns, mobile menu, Add to Calendar) are slanted with rounded
+corners too. Nothing may overlap a page header (hero).

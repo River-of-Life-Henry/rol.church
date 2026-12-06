@@ -202,12 +202,6 @@ const MonthHeading = title ? 'h3' : 'h2';
     margin-bottom: 3rem;
   }
 
-  /* Featured events: pulled up over the page header's slanted edge (events page) */
-  .feed-spotlight {
-    position: relative;
-    z-index: 2;
-    margin-top: -6.5rem;
-  }
 
   /* One row under the featured event: group links + subscribe (events page) */
   .feed-toolbar {
@@ -253,10 +247,6 @@ const MonthHeading = title ? 'h3' : 'h2';
   }
 
   @media (max-width: 768px) {
-    .feed-spotlight {
-      margin-top: -4rem;
-    }
-
     .feed-toolbar {
       grid-template-columns: 1fr;
       text-align: center;

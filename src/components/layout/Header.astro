@@ -327,9 +327,12 @@ try {
     left: 50%;
     transform: translateX(-50%);
     background: white;
-    border-radius: 0.5rem;
+    /* Slanted top and bottom with rounded corners, like the event cards */
+    --box-slant: 10px;
+    border-radius: 0.75rem;
+    clip-path: polygon(0 var(--box-slant), 100% 0, 100% calc(100% - var(--box-slant)), 0 100%);
     box-shadow: 0 10px 40px rgba(0,0,0,0.15);
-    padding: 0.75rem 0;
+    padding: calc(0.5rem + var(--box-slant)) 0;
     min-width: 180px;
     opacity: 0;
     visibility: hidden;
@@ -413,6 +416,10 @@ try {
       gap: 0;
       transition: right 0.3s ease;
       box-shadow: -5px 0 30px rgba(0,0,0,0.3);
+      /* Slanted left edge with a rounded corner (the panel is full height) */
+      border-radius: 1rem 0 0 1rem;
+      clip-path: polygon(40px 0, 100% 0, 100% 100%, 0 100%);
+      padding-left: calc(2rem + 40px);
     }
 
     .nav-menu.active {
@@ -462,7 +469,9 @@ try {
       transform: none;
       background: rgba(0,0,0,0.2);
       box-shadow: none;
-      border-radius: 0.5rem;
+      --box-slant: 8px;
+      border-radius: 0.75rem;
+      clip-path: polygon(0 var(--box-slant), 100% 0, 100% calc(100% - var(--box-slant)), 0 100%);
       padding: 0;
       margin: 0 0 0.5rem 0;
       opacity: 1;
