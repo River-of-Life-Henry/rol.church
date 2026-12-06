@@ -227,6 +227,7 @@ def sync_events
       event_image_url = nil
       registration_url = nil
       summary = nil
+      description = ""
 
       if event_id && event_details[event_id]
         event_response = event_details[event_id]
@@ -234,6 +235,9 @@ def sync_events
         visible_in_church_center = event_attrs["visible_in_church_center"] != false
 
         is_featured = event_attrs["featured"] == true
+
+        # Description lives on the Event, not the EventInstance (instances have no description field)
+        description = event_attrs["description"] || ""
 
         # Get registration URL for ALL events (not just featured)
         registration_url = event_attrs["registration_url"]
@@ -265,7 +269,7 @@ def sync_events
         id: instance["id"],
         name: event_name,
         slug: slug,
-        description: attrs["description"] || "",
+        description: description,
         summary: summary,
         startsAt: to_chicago_time(starts_at),
         endsAt: to_chicago_time(ends_at),
