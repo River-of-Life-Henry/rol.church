@@ -24,6 +24,7 @@
 import EventList from './EventList.astro';
 import AddToCalendar from './AddToCalendar.astro';
 import EventCard from './EventCard.astro';
+import { PHOTOS } from '../../utils/pagePhotos';
 import { filterEventsForDisplay, groupEventsByMonth } from '../../utils/eventFilters';
 import { eventMatchesGroup, getEventGroupsForDisplay, type GroupRef } from '../../utils/eventGroups';
 import groupsJson from '../../data/groups.json';
@@ -95,8 +96,14 @@ const MonthHeading = title ? 'h3' : 'h2';
     </div>
 
     {events.length > 0 && filters && (
-      <div class="events-intro">
-        <p class="events-lead">Everyone is welcome at every event. Bring a friend!</p>
+      <section class="events-intro slant-box" aria-labelledby="events-welcome">
+        <picture class="welcome-photo">
+          <source srcset={PHOTOS.bigGroup.replace(/\.jpg$/, '.webp')} type="image/webp" />
+          <img src={PHOTOS.bigGroup} alt="A big group of smiling River of Life members, kids to grandparents, at the front of the church" loading="lazy" decoding="async" />
+        </picture>
+        <div class="welcome-body">
+          <h2 id="events-welcome" class="welcome-title">Everyone is welcome at every event.</h2>
+          <p class="welcome-sub">Bring a friend!</p>
         {groupChips.length > 0 && (
           <nav class="filter-chips" aria-label="Events by group">
             {groupChips.map(c => (
@@ -104,7 +111,8 @@ const MonthHeading = title ? 'h3' : 'h2';
             ))}
           </nav>
         )}
-      </div>
+        </div>
+      </section>
     )}
 
     {!hideWhenEmpty && (
@@ -196,15 +204,61 @@ const MonthHeading = title ? 'h3' : 'h2';
     margin-bottom: 3rem;
   }
 
+  /* "Everyone is welcome": big group photo over a navy panel with the group chips */
   .events-intro {
+    margin-bottom: 3rem;
+    background: var(--color-navy);
+    color: white;
     text-align: center;
-    margin-bottom: 2.5rem;
+    overflow: hidden;
   }
 
-  .events-lead {
-    color: var(--color-text-light);
-    font-size: 1.05rem;
+  .welcome-photo img {
+    display: block;
+    width: 100%;
+    height: 380px;
+    object-fit: cover;
+    object-position: center 40%;
+  }
+
+  .welcome-body {
+    padding: 1.75rem 1.5rem calc(2rem + var(--box-slant));
+  }
+
+  .welcome-title {
+    color: white;
+    font-size: 1.9rem;
+    margin: 0 0 0.25rem;
+  }
+
+  .welcome-sub {
+    font-family: var(--font-script);
+    font-size: 1.9rem;
+    color: var(--color-gold);
     margin: 0 0 1.25rem;
+  }
+
+  .events-intro .chip {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.45);
+    color: white;
+  }
+
+  .events-intro .chip:hover {
+    background: white;
+    border-color: white;
+    color: var(--color-navy);
+  }
+
+  @media (max-width: 768px) {
+    .welcome-photo img {
+      height: 220px;
+    }
+
+    .welcome-title,
+    .welcome-sub {
+      font-size: 1.4rem;
+    }
   }
 
   .filter-chips {
