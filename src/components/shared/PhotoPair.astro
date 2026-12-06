@@ -30,7 +30,7 @@ const webp = (p: string) => p.replace(/\.jpe?g$/i, '.webp');
 
 <div class="photo-pair">
   {photos.map(p => (
-    <figure class="photo">
+    <figure class="photo slant-box">
       <picture>
         <source srcset={webp(p.src)} type="image/webp" />
         <img src={p.src} alt={p.alt} loading="lazy" decoding="async" />

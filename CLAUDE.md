@@ -133,8 +133,11 @@ Contains:
 - `spotlight` (events page): featured events first as big navy/gold cards
   (`EventCard spotlight`); they stay in their month too, where featured cards
   get a heavier gold frame and larger title
-- Every feed starts with "Subscribe to the River of Life calendar": the same
-  `AddToCalendar` widget (`variant="link"`) as the cards' Add to Calendar button
+- Every feed starts with a big subscribe button, the same `AddToCalendar` widget
+  (`variant="subscribe"`) as the cards' Add to Calendar button: "Subscribe to the
+  River of Life Calendar" on /events, "Subscribe to <Group> Events Calendar" on a
+  group page. **Every one subscribes to the whole River of Life calendar**; only the
+  wording changes
 - All times displayed in Chicago timezone (`America/Chicago`)
 
 ### `src/pages/events/index.astro`
@@ -452,3 +455,9 @@ with `--hero-slant` set in Base.astro. New headers should use it too.
 Next Steps pages show real, smiling people in the body with `PhotoPair`
 (`src/components/shared/PhotoPair.astro`: two captioned photos, first wider),
 using `PHOTOS` from `utils/pagePhotos.ts`. Baptism, Foundations and Volunteer use it.
+
+## Slanted boxes and sections
+
+Nothing is square: boxes (cards, panels) carry `slant-box` (`slant-box-sm` for
+small ones) and full-width colored sections `slant-section`; both are global in
+Base.astro (`--box-slant`, `--section-slant`). Add the class to any new box.

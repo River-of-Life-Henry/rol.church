@@ -82,7 +82,12 @@ function formatFeaturedDate(dateStr: string): string {
     left: 0;
     right: 0;
     z-index: 200;
-    height: var(--hello-bar-height);
+    /* Slanted bottom edge (not square): the extra --hello-slant overlaps the
+       top of the header and is clipped to a slant, high on the right */
+    --hello-slant: 10px;
+    height: calc(var(--hello-bar-height) + var(--hello-slant));
+    padding-bottom: calc(0.5rem + var(--hello-slant));
+    clip-path: polygon(0 0, 100% 0, 100% var(--hello-bar-height), 0 100%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -129,8 +134,9 @@ function formatFeaturedDate(dateStr: string): string {
 
   @media (max-width: 768px) {
     .hello-bar {
-      height: var(--hello-bar-height);
-      padding: 0.35rem 0.5rem;
+      --hello-slant: 6px;
+      height: calc(var(--hello-bar-height) + var(--hello-slant));
+      padding: 0.35rem 0.5rem calc(0.35rem + var(--hello-slant));
     }
 
     .hello-bar-content {

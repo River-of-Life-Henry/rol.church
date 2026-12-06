@@ -10,13 +10,15 @@
  * Usage:
  *   <AddToCalendar link={url} />                  (pill button, event cards)
  *   <AddToCalendar link={url} variant="block" />  (full-width button, event detail page)
- *   <AddToCalendar variant="link" label="Subscribe to the River of Life calendar" />
- *                                                 (text link, top of every EventsFeed)
+ *   <AddToCalendar variant="subscribe" label="Subscribe to Kids Events Calendar" />
+ *                                                 (big button, top of every EventsFeed)
+ *
+ * Every variant and label subscribes to the same whole River of Life calendar.
  */
 import { CHURCH_CALENDAR } from '../../utils/calendar';
 
 interface Props {
-  variant?: 'pill' | 'block' | 'link';
+  variant?: 'pill' | 'block' | 'subscribe';
   /** Button text (default "Add to Calendar") */
   label?: string;
   /** The event's link (path or URL) for "Copy event link" */
@@ -144,29 +146,36 @@ const calIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" 
     height: 18px;
   }
 
-  /* Top of the events feeds: a plain text link, centered */
-  .add-cal-link {
+  /* Top of the events feeds: a big filled button, centered */
+  .add-cal-subscribe {
     display: inline-block;
   }
 
-  .add-cal-link .add-cal-btn {
-    min-height: 0;
-    padding: 0.25rem 0;
+  .add-cal-subscribe .add-cal-btn {
+    min-height: 48px;
+    padding: 0.8rem 1.75rem;
+    gap: 0.6rem;
     border: 0;
-    border-radius: 0;
-    background: none;
-    font-size: 0.95rem;
-    color: var(--color-teal-dark);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    background: var(--color-teal-dark);
+    color: white;
+    font-size: 1rem;
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(26, 123, 168, 0.25);
   }
 
-  .add-cal-link .add-cal-btn:hover,
-  .add-cal-link[open] > .add-cal-btn {
-    color: var(--color-navy);
+  .add-cal-subscribe .add-cal-btn :global(svg) {
+    color: white;
+    width: 18px;
+    height: 18px;
   }
 
-  .add-cal-link .cal-menu {
+  .add-cal-subscribe .add-cal-btn:hover,
+  .add-cal-subscribe[open] > .add-cal-btn {
+    background: var(--color-navy);
+    color: white;
+  }
+
+  .add-cal-subscribe .cal-menu {
     left: 50%;
     transform: translateX(-50%);
   }

@@ -43,8 +43,10 @@
   .hero-card {
     background: rgba(45, 156, 202, 0.65);
     backdrop-filter: blur(10px);
-    border-radius: 1rem;
-    padding: 2.5rem;
+    /* Slanted top and bottom, parallel to the page headers' slant (not square) */
+    --card-slant: 28px;
+    clip-path: polygon(0 var(--card-slant), 100% 0, 100% calc(100% - var(--card-slant)), 0 100%);
+    padding: calc(2.5rem + var(--card-slant)) 2.5rem;
     text-decoration: none;
     color: white;
     display: flex;
@@ -138,7 +140,8 @@
     }
     .hero-card {
       min-height: auto;
-      padding: 1rem 1.25rem;
+      --card-slant: 14px;
+      padding: calc(1rem + var(--card-slant)) 1.25rem;
     }
     .hero-card h2 {
       font-size: 0.9rem;

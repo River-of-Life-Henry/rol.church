@@ -99,7 +99,7 @@ const eventEndTime = event.endsAt || event.startsAt;
 
 <article
   id={spotlight ? undefined : cardAnchor}
-  class:list={['event-card', { spotlight, featured: isFeatured, 'has-registration': hasRegistration, 'has-photo': !!photo }]}
+  class:list={['event-card', 'slant-box', { spotlight, featured: isFeatured, 'has-registration': hasRegistration, 'has-photo': !!photo }]}
   data-event-start={event.startsAt}
   data-event-end={eventEndTime}
   data-groups={showGroup ? (groupKeys || 'tbd') : undefined}
@@ -205,7 +205,7 @@ const eventEndTime = event.endsAt || event.startsAt;
     gap: 1.5rem;
     padding: 1.5rem;
     background: var(--color-bg-alt);
-    border: 1px solid rgba(26, 58, 74, 0.06);
+    border: 0;
     border-radius: 0.75rem;
     transition: box-shadow 0.2s, transform 0.2s;
     color: inherit;
@@ -253,9 +253,10 @@ const eventEndTime = event.endsAt || event.startsAt;
   }
 
   /* ---------- Featured / registration accents ---------- */
+  /* Accents are left stripes: a full frame would be cut by the slant (slant-box) */
   .event-card.featured {
     background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-    border: 2px solid var(--color-gold);
+    border-left: 6px solid var(--color-gold);
   }
 
   .event-card.featured:hover {
@@ -269,7 +270,6 @@ const eventEndTime = event.endsAt || event.startsAt;
 
   /* Featured in the month list: stand out from the regular cards */
   .event-card.featured:not(.spotlight) {
-    border-width: 2px 2px 2px 6px;
     padding: 1.75rem 1.5rem;
     box-shadow: 0 6px 18px rgba(245, 197, 66, 0.28);
   }
@@ -392,7 +392,7 @@ const eventEndTime = event.endsAt || event.startsAt;
   }
 
   .event-card.has-registration:not(.featured) {
-    border: 2px solid var(--color-teal);
+    border-left: 6px solid var(--color-teal);
   }
 
   .event-card.has-registration:not(.featured) .event-date-badge {

@@ -27,7 +27,7 @@ interface Props {
 const { leader, cacheVersion = '' } = Astro.props;
 ---
 
-<div class="leader-card">
+<div class="leader-card slant-box">
   {leader.hasPhoto ? (
     <img src={`${leader.image}${cacheVersion}`} alt={leader.name} class="leader-photo" />
   ) : (

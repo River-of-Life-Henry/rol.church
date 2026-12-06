@@ -74,6 +74,8 @@ const groupChips = filters
   : [];
 
 const hideWhenEmpty = emptyText === null;
+// Same whole River of Life calendar either way; only the wording follows the group
+const subscribeLabel = group ? `Subscribe to ${group.name} Events Calendar` : 'Subscribe to the River of Life Calendar';
 // Month headings sit under the title when there is one
 const MonthHeading = title ? 'h3' : 'h2';
 ---
@@ -89,7 +91,7 @@ const MonthHeading = title ? 'h3' : 'h2';
     )}
 
     <div class="feed-subscribe">
-      <AddToCalendar variant="link" label="Subscribe to the River of Life calendar" />
+      <AddToCalendar variant="subscribe" label={subscribeLabel} />
     </div>
 
     {events.length > 0 && filters && (
@@ -173,11 +175,7 @@ const MonthHeading = title ? 'h3' : 'h2';
 
   .feed-subscribe {
     text-align: center;
-    margin: 0 0 1.5rem;
-  }
-
-  .events-feed-title + .feed-subscribe {
-    margin-top: -0.75rem;
+    margin: 0.5rem 0 2.5rem;
   }
 
   .events-feed-title {

@@ -87,8 +87,10 @@ import { HENRY } from '../../utils/locations';
   footer {
     background: var(--color-navy);
     color: white;
-    padding: 3rem 2rem 1rem;
+    padding: calc(3rem + var(--hero-slant)) 2rem 1rem;
     margin-top: auto;
+    /* Slanted top edge, parallel to the page headers' slant (not square) */
+    clip-path: polygon(0 var(--hero-slant), 100% 0, 100% 100%, 0 100%);
   }
 
   .footer-content {

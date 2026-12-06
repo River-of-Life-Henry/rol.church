@@ -34,7 +34,7 @@ const instructorBio = instructor?.bio || '';
         { src: PHOTOS.foursomeSmiling, alt: 'Four smiling River of Life friends together after church', caption: 'You belong here' },
       ]} />
 
-      <div class={`instructor ${instructorBio ? 'has-bio' : ''}`}>
+      <div class={`instructor slant-box ${instructorBio ? "has-bio" : ""}`}>
         <img src={instructorImage} alt={instructorName} class="instructor-photo" />
         <div class="instructor-info">
           <span class="label">Taught by</span>
@@ -45,7 +45,7 @@ const instructorBio = instructor?.bio || '';
         </div>
       </div>
 
-      <div class="class-details">
+      <div class="class-details slant-box">
         <div class="detail">
           <span class="label">When</span>
           <span class="value">Sundays at 10:00 AM</span>
@@ -56,7 +56,7 @@ const instructorBio = instructor?.bio || '';
         </div>
       </div>
 
-      <div class="what-youll-learn">
+      <div class="what-youll-learn slant-box">
         <h3>What You'll Learn</h3>
         <ul>
           <li>Our core beliefs and values</li>

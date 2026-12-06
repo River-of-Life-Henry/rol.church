@@ -63,7 +63,7 @@ const options = [
 
       <div class="options">
         {options.map((o) => (
-          <div class="option">
+          <div class="option slant-box">
             <h3>{o.title}</h3>
             <p>{o.text}</p>
             <a href={o.href} class="btn" {...(o.modal ? { 'data-open-in-church-center-modal': 'true' } : {})}>
