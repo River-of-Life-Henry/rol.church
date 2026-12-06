@@ -1,23 +1,41 @@
 /**
  * Event ↔ Group Matching
  *
- * Planning Center Calendar events don't carry a group reference, so events are
- * matched to groups (from groups.json) by name and tags. Used by both the events
- * page (to show each event's group) and group pages (to list a group's events),
- * so the two always agree.
+ * Primary source: the groups connected to an event in Planning Center Calendar
+ * (Event → Connections → Connected groups), synced into events.json as
+ * `event.groups` by scripts/sync_events.rb.
  *
- * Matching uses whole words so "Men" matches "Men's Breakfast" but not
- * "Women's Brunch".
+ * Fallback (only when `event.groups` is missing, i.e. the connections couldn't be
+ * synced): match by tags and whole words in the event name, so "Men" matches
+ * "Men's Breakfast" but not "Women's Brunch".
+ *
+ * Used by both the events page and group pages, so the two always agree.
  */
 
 export interface GroupRef {
+  id?: string;
   name: string;
   slug: string;
+}
+
+export interface ConnectedGroup {
+  id: string;
+  name: string;
 }
 
 interface EventLike {
   name?: string;
   tags?: string[];
+  groups?: ConnectedGroup[] | null;
+}
+
+/** Shown in place of the "All Church Events" group, without a link. */
+export const WHOLE_CHURCH_LABEL = 'Whole Church';
+const WHOLE_CHURCH_GROUP = 'all church events';
+
+export interface EventGroupDisplay {
+  name: string;
+  url: string | null;
 }
 
 function escapeRegExp(s: string): string {
@@ -50,7 +68,17 @@ export function eventGroupScore(event: EventLike, group: GroupRef): number {
   return 0;
 }
 
+function hasConnections(event: EventLike): event is EventLike & { groups: ConnectedGroup[] } {
+  return Array.isArray(event.groups);
+}
+
+function sameGroup(connected: ConnectedGroup, group: GroupRef): boolean {
+  if (group.id && connected.id) return String(group.id) === String(connected.id);
+  return connected.name?.toLowerCase().trim() === group.name.toLowerCase().trim();
+}
+
 export function eventMatchesGroup(event: EventLike, group: GroupRef): boolean {
+  if (hasConnections(event)) return event.groups.some(c => sameGroup(c, group));
   return eventGroupScore(event, group) > 0;
 }
 
@@ -66,4 +94,28 @@ export function findEventGroup<G extends GroupRef>(event: EventLike, groups: G[]
     }
   }
   return best;
+}
+
+/**
+ * Groups to display for an event: "Whole Church" (no link) for All Church Events,
+ * a link to /groups/<slug> for groups on the site, or the plain name otherwise.
+ * Empty array = no group (shown as "TBD").
+ */
+export function getEventGroupsForDisplay(event: EventLike, groups: GroupRef[]): EventGroupDisplay[] {
+  const toDisplay = (name: string, group: GroupRef | null): EventGroupDisplay =>
+    name.toLowerCase().trim() === WHOLE_CHURCH_GROUP
+      ? { name: WHOLE_CHURCH_LABEL, url: null }
+      : { name: group?.name || name, url: group ? `/groups/${group.slug}` : null };
+
+  let items: EventGroupDisplay[];
+  if (hasConnections(event)) {
+    items = event.groups
+      .filter(c => c && c.name)
+      .map(c => toDisplay(c.name, groups.find(g => sameGroup(c, g)) || null));
+  } else {
+    const match = findEventGroup(event, groups);
+    items = match ? [toDisplay(match.name, match)] : [];
+  }
+  // De-dupe by name
+  return items.filter((item, i) => items.findIndex(o => o.name === item.name) === i);
 }

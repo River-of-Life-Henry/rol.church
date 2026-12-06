@@ -186,13 +186,22 @@ def sync_events
 
     # Step 3: Fetch event details in parallel
     event_details = {}
+    event_connections = {}
     mutex = Mutex.new
 
     Parallel.each(event_ids, in_threads: PARALLEL_THREADS) do |event_id|
       begin
         event_response = api.calendar.v2.events[event_id].get(include: "tags")
+        # Groups connected to the event (Calendar → Event → Connections → Connected groups)
+        connections = begin
+          api.calendar.v2.events[event_id].event_connections.get["data"] || []
+        rescue => conn_err
+          mutex.synchronize { errors << "Fetching connections for event #{event_id}: #{conn_err.message}" }
+          nil
+        end
         mutex.synchronize do
           event_details[event_id] = event_response
+          event_connections[event_id] = connections
         end
       rescue => e
         mutex.synchronize do
@@ -238,6 +247,13 @@ def sync_events
         tags = included.select { |i| i["type"] == "Tag" }.map { |t| t.dig("attributes", "name") }.compact
       end
 
+      # Connected Planning Center groups (nil = couldn't fetch, so the site falls back to name matching)
+      connected_groups = event_connections[event_id]&.filter_map do |conn|
+        c = conn["attributes"] || {}
+        next unless c["product_name"].to_s.downcase == "groups" || c["connected_to_type"].to_s.downcase == "group"
+        { id: c["connected_to_id"].to_s, name: c["connected_to_name"] }
+      end
+
       # Skip events not visible in Church Center or with Hidden tag
       next unless visible_in_church_center
       next if tags.any? { |t| t.downcase.include?("hidden") }
@@ -256,6 +272,7 @@ def sync_events
         location: attrs["location"] || "",
         allDay: all_day,
         tags: tags,
+        groups: connected_groups,
         featured: is_featured,
         imageUrl: event_image_url,
         registrationUrl: registration_url

@@ -10,7 +10,7 @@ import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/shared/PageHero.astro';
 import EventList from '../../components/shared/EventList.astro';
 import { filterEventsForDisplay, groupEventsByMonth } from '../../utils/eventFilters';
-import { findEventGroup } from '../../utils/eventGroups';
+import { getEventGroupsForDisplay } from '../../utils/eventGroups';
 import groupsJson from '../../data/groups.json';
 
 // Load events data and filter
@@ -23,9 +23,9 @@ try {
   console.log('Events data not yet generated');
 }
 
-// Attach each event's group (null → shown as "TBD")
-const groups = (groupsJson.groups || []).map(g => ({ name: g.name, slug: g.slug }));
-events = events.map(event => ({ ...event, group: findEventGroup(event, groups) }));
+// Attach each event's group(s) for display (empty → shown as "TBD")
+const groups = (groupsJson.groups || []).map(g => ({ id: g.id, name: g.name, slug: g.slug }));
+events = events.map(event => ({ ...event, displayGroups: getEventGroupsForDisplay(event, groups) }));
 
 const groupedEvents = groupEventsByMonth(events);
 ---

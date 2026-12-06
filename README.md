@@ -53,10 +53,11 @@ Content is managed through **Planning Center** and synced to the website automat
 - Add a header image and description for best results
 
 **Event Groups:**
-- Each event on `/events` shows its group (people icon) linking to `/groups/[slug]`, or "TBD" if no group matches
-- An event is matched to a group by a Calendar tag with the group's name (strongest), the group name appearing in the event name (e.g. "Men's Breakfast" → Men), or the event's first word being in the group name
-- To assign a group explicitly, tag the event with the group's exact name (e.g. `Kids`)
-- Matching logic lives in `src/utils/eventGroups.ts` and is shared with the group pages' "Upcoming Events"
+- Each event on `/events` shows its group(s) with a people icon, comma-separated if more than one
+- Groups come from the event's **Connections → Connected groups** in Planning Center Calendar
+- "All Church Events" shows as **Whole Church** (no link); other groups link to `/groups/[slug]`; no connected group shows "TBD"
+- The same connections decide which events appear on each group page's "Upcoming Events"
+- Logic: `src/utils/eventGroups.ts` (falls back to name/tag matching only if connections couldn't be synced)
 
 ### Groups/Ministries
 

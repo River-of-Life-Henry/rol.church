@@ -166,7 +166,7 @@
       trackEvent('event_group_click', {
         event_category: 'events',
         event_label: this.textContent?.trim(),
-        link_url: this.getAttribute('href') || this.getAttribute('data-group-url')
+        link_url: this.getAttribute('href') || this.getAttribute('data-location-url')
       });
     });
   });

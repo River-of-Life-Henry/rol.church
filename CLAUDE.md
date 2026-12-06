@@ -184,6 +184,12 @@ Requires environment variables:
 
 ## Important Conventions
 
+0. **Auto-deploy every change (RULE):** After every prompt/change, build (`npm run build`), commit,
+   and push to `main` — don't wait to be asked. The push triggers `deploy.yml`, which publishes
+   to https://dev.rol.church. Watch the run (`gh run watch`) and confirm the change is live.
+   If the change touches `scripts/` sync logic, also run `gh workflow run daily-sync.yml` so the
+   data in `src/data/` is regenerated (that workflow commits and redeploys).
+
 1. **Timezone:** All event times use Chicago timezone (`America/Chicago`)
    - Ruby scripts: `ENV['TZ'] = 'America/Chicago'` at top
    - Frontend: `timeZone: 'America/Chicago'` in toLocaleTimeString
@@ -367,6 +373,12 @@ Bugsnag is integrated across all components of the system.
 - All times should use `America/Chicago` timezone
 - Use `include:` parameter to reduce API calls
 - Pagination: fetch all pages with offset/per_page
+
+### Event Groups
+- An event's groups come from Planning Center Calendar → Event → Connections → **Connected groups**
+  (synced as `groups` in `events.json`). Multiple groups are shown comma-separated.
+- "All Church Events" is displayed as **Whole Church** with no link; other groups link to `/groups/[slug]`.
+- No connected group → "TBD". Logic: `src/utils/eventGroups.ts` (shared with group pages).
 
 ### Event Filtering
 - Events are filtered by end time, not start time (prevents showing past events)
