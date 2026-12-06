@@ -237,7 +237,9 @@ def sync_events
         is_featured = event_attrs["featured"] == true
 
         # Description lives on the Event, not the EventInstance (instances have no description field)
-        description = event_attrs["description"] || ""
+        description = event_attrs["description"].to_s.strip
+        # PCO returns "<div>   </div>" for blank descriptions — treat HTML with no text as empty
+        description = "" if description.gsub(/<[^>]*>/, "").gsub("&nbsp;", " ").strip.empty?
 
         # Get registration URL for ALL events (not just featured)
         registration_url = event_attrs["registration_url"]

@@ -86,7 +86,8 @@ const dayName = eventDate.toLocaleDateString('en-US', { weekday: 'short', timeZo
 // Determine card type
 const isFeatured = event.featured;
 const hasRegistration = !!event.registrationUrl;
-const cleanDescription = event.description ? stripHtml(event.description).substring(0, 150) : '';
+const fullDescription = event.description ? stripHtml(event.description).replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim() : '';
+const cleanDescription = fullDescription.substring(0, 150);
 
 // Get end time for client-side filtering (use endsAt or startsAt as fallback)
 const eventEndTime = event.endsAt || event.startsAt;
@@ -137,7 +138,7 @@ const eventEndTime = event.endsAt || event.startsAt;
         ))}
       </div>
       {cleanDescription && (
-        <p class="event-desc">{cleanDescription}{(event.description?.length || 0) > 150 ? '...' : ''}</p>
+        <p class="event-desc">{cleanDescription}{fullDescription.length > 150 ? '...' : ''}</p>
       )}
       <div class="event-links">
         <span class="event-link">View Details →</span>
@@ -192,7 +193,7 @@ const eventEndTime = event.endsAt || event.startsAt;
         ))}
       </div>
       {cleanDescription && (
-        <p class="event-desc">{cleanDescription}{(event.description?.length || 0) > 150 ? '...' : ''}</p>
+        <p class="event-desc">{cleanDescription}{fullDescription.length > 150 ? '...' : ''}</p>
       )}
       <span class="event-link register-link">Register Now →</span>
     </div>
@@ -240,7 +241,7 @@ const eventEndTime = event.endsAt || event.startsAt;
         ))}
       </div>
       {cleanDescription && (
-        <p class="event-desc">{cleanDescription}{(event.description?.length || 0) > 150 ? '...' : ''}</p>
+        <p class="event-desc">{cleanDescription}{fullDescription.length > 150 ? '...' : ''}</p>
       )}
     </div>
   </div>
