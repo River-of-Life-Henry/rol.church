@@ -140,22 +140,20 @@ const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@rol-henry/videos';
 <!-- Cloudflare Stream SDK - loaded inline to avoid CORS issues -->
 <script is:inline src="https://embed.cloudflarestream.com/embed/sdk.latest.js"></script>
 
-<script is:inline>
+<script>
+  import { SERVICES, getChicagoTime, isDuringService } from '../utils/liveSchedule';
+
   // Cloudflare Stream configuration
   const CLOUDFLARE_CUSTOMER_CODE = 'ysn6m98an1n31qj6';
   const CLOUDFLARE_LIVE_INPUT_ID = '7b2cc63f97205c30dfa1b6c1ed7c8a93';
   const CLOUDFLARE_LATEST_VIDEO_ID = '2ddd7301abba33217e6d6336eda03965';
   const SERIES_POSTER_URL = document.getElementById('stream-container')?.getAttribute('data-poster-url') || null;
 
-  // Service schedule in Chicago timezone (Central Time)
-  const SERVICES = [
-    { day: 0, startHour: 9, startMinute: 55, endHour: 12, endMinute: 30 }, // Sunday
-    { day: 3, startHour: 18, startMinute: 55, endHour: 20, endMinute: 0 }   // Wednesday
-  ];
-
   // State
   let isLive = false;
   let playerLoaded = false;
+  // What the player is showing: 'live' | 'recorded' | null (not loaded yet)
+  let playerMode = null;
   let hasTrackedPageView = false;
   let hasTrackedLiveView = false;
 
@@ -227,32 +225,6 @@ const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@rol-henry/videos';
     }
   }
 
-  // Get current time in Chicago timezone
-  function getChicagoTime() {
-    return new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' }));
-  }
-
-  // Check if we're currently within service hours
-  function isDuringService() {
-    const now = getChicagoTime();
-    const day = now.getDay();
-    const hour = now.getHours();
-    const minute = now.getMinutes();
-    const currentMinutes = hour * 60 + minute;
-
-    for (const service of SERVICES) {
-      if (day === service.day) {
-        const startMinutes = service.startHour * 60 + service.startMinute;
-        const endMinutes = service.endHour * 60 + service.endMinute;
-        if (currentMinutes >= startMinutes && currentMinutes <= endMinutes) {
-          return true;
-        }
-      }
-    }
-    return false;
-  }
-
-  // Get the next scheduled service time
   function getNextService() {
     const now = getChicagoTime();
     const currentDay = now.getDay();
@@ -311,8 +283,10 @@ const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@rol-henry/videos';
     const timer = document.getElementById('countdown-timer');
     if (!timer) return;
 
-    // Don't show countdown if live or during service
+    // Don't show countdown if live or during service. The moment a service starts
+    // (this runs every second), flip the LIVE badge on.
     if (isLive || isDuringService()) {
+      if (!isLive) checkLiveStatus();
       countdownBanner.style.display = 'none';
       return;
     }
@@ -356,11 +330,9 @@ const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@rol-henry/videos';
     }
 
     streamPlayer.src = embedUrl;
+    playerMode = useLiveInput ? 'live' : 'recorded';
+    document.documentElement.dataset.watchingLive = String(useLiveInput);
     showPlayer();
-
-    if (useLiveInput) {
-      setLiveState(true);
-    }
 
     // Initialize video event tracking
     initializeVideoTracking(useLiveInput);
@@ -370,6 +342,8 @@ const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@rol-henry/videos';
       streamPlayer.onerror = () => {
         const fallbackUrl = `https://customer-${CLOUDFLARE_CUSTOMER_CODE}.cloudflarestream.com/${CLOUDFLARE_LATEST_VIDEO_ID}/iframe?autoplay=true`;
         streamPlayer.src = fallbackUrl;
+        playerMode = 'recorded';
+        document.documentElement.dataset.watchingLive = 'false';
         setLiveState(false);
         initializeVideoTracking(false);
       };
@@ -487,39 +461,43 @@ const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@rol-henry/videos';
     }
   }
 
-  // Check if stream is live
+  // Check the schedule: show the LIVE badge. If a service starts while the visitor is
+  // watching a recording, the site-wide LivePopup asks whether to switch; its
+  // "Watch Live" sends rol:watch-live, handled below.
   function checkLiveStatus() {
-    const duringService = isDuringService();
-    setLiveState(duringService);
-
-    // Reload player if we transition to live
-    if (duringService && !isLive && streamPlayer) {
-      loadStreamPlayer();
-    }
+    const live = isDuringService();
+    setLiveState(live);
+    updateCountdown();
+    if (live && playerMode === null) loadStreamPlayer(true);
+    return live;
   }
+
+  function switchToLive() {
+    loadStreamPlayer(true);
+    document.querySelector('.theater-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  document.addEventListener('rol:watch-live', switchToLive);
 
   // Initialize
   function init() {
     showLoading();
 
-    // Load the stream player
-    loadStreamPlayer();
-
-    // Initial state check
-    checkLiveStatus();
+    // Start on the live stream during a service, otherwise the latest service
+    const live = isDuringService();
+    loadStreamPlayer(live);
+    setLiveState(live);
     updateCountdown();
 
     // Update countdown every second
     setInterval(updateCountdown, 1000);
 
-    // Check live status every minute
-    setInterval(checkLiveStatus, 60 * 1000);
+    // Check the schedule every 20 seconds (catches the service starting while you wait)
+    setInterval(checkLiveStatus, 20 * 1000);
 
-    // Also check on visibility change
+    // Also check when the tab comes back into view
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         checkLiveStatus();
-        updateCountdown();
       }
     });
   }

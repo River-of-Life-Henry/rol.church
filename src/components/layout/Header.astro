@@ -82,6 +82,7 @@ try {
 </header>
 
 <script>
+  import { isDuringService } from '../../utils/liveSchedule';
   // Hamburger menu toggle
   const hamburger = document.querySelector('.hamburger');
   const navMenu = document.querySelector('.nav-menu');
@@ -102,26 +103,9 @@ try {
     });
   });
 
-  // Check if currently live streaming (based on service schedule)
+  // Live dot: on during a service window (shared schedule in utils/liveSchedule.ts)
   function checkLiveStatus() {
-    const SERVICES = [
-      { day: 0, startHour: 9, startMinute: 55, endHour: 12, endMinute: 30 }, // Sunday
-      { day: 3, startHour: 18, startMinute: 55, endHour: 20, endMinute: 0 }   // Wednesday
-    ];
-
-    const now = new Date();
-    const chicagoTime = new Date(now.toLocaleString('en-US', { timeZone: 'America/Chicago' }));
-    const currentDay = chicagoTime.getDay();
-    const currentHour = chicagoTime.getHours();
-    const currentMinute = chicagoTime.getMinutes();
-    const currentMinutes = currentHour * 60 + currentMinute;
-
-    const isLive = SERVICES.some(service => {
-      if (service.day !== currentDay) return false;
-      const startMinutes = service.startHour * 60 + service.startMinute;
-      const endMinutes = service.endHour * 60 + service.endMinute;
-      return currentMinutes >= startMinutes && currentMinutes <= endMinutes;
-    });
+    const isLive = isDuringService();
 
     // Update nav dot visibility
     const navDot = document.querySelector('.nav-live-dot');

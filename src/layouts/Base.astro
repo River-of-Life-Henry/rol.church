@@ -20,6 +20,7 @@
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import HelloBar from '../components/layout/HelloBar.astro';
+import LivePopup from '../components/layout/LivePopup.astro';
 import Analytics from '../components/layout/Analytics.astro';
 import EventTracking from '../components/layout/EventTracking.astro';
 
@@ -177,6 +178,7 @@ const churchSchema = {
   </head>
   <body class={featuredEvent ? 'has-hello-bar' : ''}>
     <HelloBar event={featuredEvent} />
+    <LivePopup />
     <Header scrolled={headerScrolled} />
 
     <main>

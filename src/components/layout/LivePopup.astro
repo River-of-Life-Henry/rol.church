@@ -1,0 +1,174 @@
+---
+/**
+ * LivePopup Component (site-wide, in Base.astro)
+ *
+ * When a service starts (by the schedule in utils/liveSchedule.ts; no polling of
+ * the real stream) while someone is on any page of the site, ask whether they
+ * want to watch live.
+ *
+ * - Only asks on the switch to live while the page is open: landing on a page
+ *   mid-service doesn't pop up (the header's red dot shows it's live).
+ * - "Not now" (or Escape) holds for that service, across pages and tabs.
+ * - On /live, "Watch Live" switches the player in place (rol:watch-live event);
+ *   if the player already shows the live stream, it doesn't ask at all.
+ */
+---
+
+<dialog id="live-popup" class="live-popup" aria-labelledby="live-popup-title">
+  <div class="live-popup-badge"><span class="live-popup-dot"></span> LIVE NOW</div>
+  <h2 id="live-popup-title">We're live!</h2>
+  <p>River of Life is starting now. Want to watch the service live?</p>
+  <div class="live-popup-actions">
+    <a href="/live" class="btn live-popup-watch">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      Watch Live
+    </a>
+    <button type="button" class="live-popup-dismiss">Not now</button>
+  </div>
+</dialog>
+
+<script>
+  import { currentServiceKey } from '../../utils/liveSchedule';
+
+  const DISMISS_KEY = 'rol-live-popup-dismissed';
+  const popup = document.getElementById('live-popup') as HTMLDialogElement | null;
+  const onLivePage = () => location.pathname.replace(/\/+$/, '') === '/live';
+  const watchingLive = () => document.documentElement.dataset.watchingLive === 'true';
+
+  function track(name: string, label: string) {
+    const w = window as any;
+    const params = { event_category: 'live_stream', event_label: label, page: location.pathname };
+    if (w.gtag) w.gtag('event', name, params);
+    if (w.clarity) w.clarity('set', name, label);
+    if (w.fbq) w.fbq('trackCustom', name, params);
+  }
+
+  function dismissed(key: string): boolean {
+    try { return localStorage.getItem(DISMISS_KEY) === key; } catch { return false; }
+  }
+
+  function dismiss(how: string) {
+    const key = currentServiceKey();
+    if (key) {
+      try { localStorage.setItem(DISMISS_KEY, key); } catch { /* private mode */ }
+    }
+    track('live_popup_dismiss', how);
+  }
+
+  function show() {
+    if (!popup || popup.open) return;
+    if (typeof popup.showModal === 'function') popup.showModal(); else popup.setAttribute('open', '');
+    track('live_popup_shown', 'We are live');
+  }
+
+  function close() {
+    if (!popup) return;
+    if (typeof popup.close === 'function') popup.close(); else popup.removeAttribute('open');
+  }
+
+  popup?.querySelector('.live-popup-watch')?.addEventListener('click', (e) => {
+    track('live_popup_watch', 'Watch Live');
+    if (onLivePage()) {
+      e.preventDefault();
+      close();
+      document.dispatchEvent(new CustomEvent('rol:watch-live'));
+    }
+  });
+  popup?.querySelector('.live-popup-dismiss')?.addEventListener('click', () => {
+    dismiss('Not now');
+    close();
+  });
+  popup?.addEventListener('cancel', () => dismiss('Escape'));
+
+  // Ask only on the switch to live while this page is open
+  let wasLive = currentServiceKey() !== null;
+
+  function check() {
+    const key = currentServiceKey();
+    const live = key !== null;
+    if (live && !wasLive && !dismissed(key) && !(onLivePage() && watchingLive())) show();
+    if (!live) close();
+    wasLive = live;
+  }
+
+  // Every second, so the question comes the moment the service starts
+  setInterval(check, 1000);
+</script>
+
+<style>
+  .live-popup {
+    /* The global reset zeroes margins; auto margins center a modal <dialog> */
+    margin: auto;
+    border: 0;
+    border-radius: 1rem;
+    padding: 2rem 2rem 1.75rem;
+    width: min(420px, calc(100vw - 2rem));
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    color: var(--color-navy);
+  }
+
+  .live-popup::backdrop {
+    background: rgba(10, 25, 35, 0.6);
+  }
+
+  .live-popup-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    background: #e53935;
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .live-popup-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: white;
+    animation: live-popup-pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes live-popup-pulse {
+    50% { opacity: 0.3; }
+  }
+
+  .live-popup h2 {
+    margin: 1rem 0 0.5rem;
+    font-size: 1.75rem;
+    color: var(--color-navy);
+  }
+
+  .live-popup p {
+    margin: 0 0 1.5rem;
+    color: var(--color-text-light);
+  }
+
+  .live-popup-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .live-popup-watch {
+    justify-content: center;
+  }
+
+  .live-popup-dismiss {
+    background: none;
+    border: 0;
+    padding: 0.6rem;
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-text-light);
+    cursor: pointer;
+  }
+
+  .live-popup-dismiss:hover {
+    color: var(--color-navy);
+  }
+</style>

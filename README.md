@@ -117,9 +117,15 @@ To update a photo, update it in Planning Center People → person's profile → 
 
 The live page uses **Cloudflare Stream** for live streaming and recorded services.
 
-- Live stream auto-detects when broadcasting
-- Latest Sunday service recording displays when not live
+- "Live" follows the **service schedule** (no polling of the stream): Sunday 9:55 AM–12:30 PM and
+  Wednesday 6:55–8:00 PM Central — one source, `src/utils/liveSchedule.ts` (header dot, /live, popup)
+- During a service the player shows the live input; otherwise the latest service recording
 - Countdown timer shows before next service
+- **"We're live!" popup on every page** (`src/components/layout/LivePopup.astro`, in `Base.astro`): when a
+  service starts while someone is on the site, it asks if they want to watch live (Watch Live → `/live`; on
+  `/live` it switches the player in place). It only asks at the moment the service starts, not on every page
+  load during a service, and "Not now" holds for that service. Tracked: `live_popup_shown`,
+  `live_popup_watch`, `live_popup_dismiss`
 
 **Video sync runs:**
 - Daily at 6 AM CT
@@ -327,7 +333,7 @@ All event times are displayed in **Chicago time (Central Time)**.
 | Item | How It Works | Frequency |
 |------|--------------|-----------|
 | Hero Slider Photos | AI selects good group photos from Facebook (3+ people, smiling) | Daily 6 AM CT |
-| Live Stream | Cloudflare detects when streaming | Real-time |
+| Live Stream | Service schedule (`src/utils/liveSchedule.ts`) | Real-time |
 | Latest Service Recording | Syncs from Cloudflare Stream | Daily + After Sunday service |
 | Service Countdown Timer | Calculated automatically | Real-time |
 | Profile Photos | Synced from Planning Center People profiles | Daily 6 AM CT |

@@ -63,7 +63,8 @@ src/
 │   │   ├── pastor.astro    # Pastor page
 │   │   └── contact.astro   # Contact page
 │   ├── next-steps/         # Visitor journey pages
-│   └── live.astro          # Live stream page
+│   └── live.astro          # Live stream page (schedule: src/utils/liveSchedule.ts; site-wide
+│                           #   "We're live!" popup: components/layout/LivePopup.astro)
 └── data/                   # JSON data (auto-generated - DO NOT EDIT)
     ├── events.json         # From Planning Center Calendar
     ├── featured_event.json # Featured event for hello bar
