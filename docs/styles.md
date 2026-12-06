@@ -44,6 +44,7 @@ Use the variable, never the hex value.
 | `--font-script` | Dancing Script | Subtitles, scripture, "Bring a friend!", taglines (`.script-font`) |
 | `--header-height` | `110px` | Space reserved for the fixed header (hero top padding) |
 | `--hello-bar-height` | `40px` (28px ≤768px) | The gold announcement bar |
+| `--hello-slant` | `10px` (6px ≤768px) | How far the hello bar's slanted bottom reaches over the header (the header adds it to its top padding) |
 | `--hero-slant` | `clamp(28px, 5vw, 72px)` | How far a page header's bottom edge rises |
 | `--box-slant` | `16px` (8px with `.slant-box-sm`) | Box/card slant |
 | `--section-slant` | `clamp(20px, 3vw, 44px)` | Full-width section slant |
@@ -118,6 +119,10 @@ Using them:
   border. Use a fill, or a left stripe (`border-left: 6px solid var(--color-gold)`).
 - `clip-path` also clips `box-shadow` and anything that overflows the box.
   Popups inside a box must be exempted like `.add-cal[open]`.
+- Need a shadow that follows the slant (e.g. a white menu over a white page)?
+  Put the background on a clipped `::before` (`position:absolute; inset:0;
+  z-index:-1; clip-path:…`) and give the element `filter: drop-shadow(…)`, as
+  the header dropdowns do.
 - Components with their own slant amounts (`PageHero`, `HeroCards`
   `--card-slant`, `HelloBar` `--hello-slant`, the footer, header menus) use the
   same polygon shape: `polygon(0 S, 100% 0, 100% calc(100% - S), 0 100%)` for top and
