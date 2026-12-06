@@ -1,0 +1,24 @@
+---
+/**
+ * Section — a page's body section: white, padded, with a centered container
+ * (global .page-content in styles/layout.css).
+ *
+ *   <Section width={800}> ... </Section>
+ *   <Section compactOnMobile> ... </Section>
+ */
+interface Props {
+  /** Max content width in px (default 900) */
+  width?: number;
+  /** Less side padding on phones */
+  compactOnMobile?: boolean;
+  class?: string;
+}
+
+const { width, compactOnMobile = false, class: className } = Astro.props;
+---
+
+<section class:list={['page-content', { 'compact-mobile': compactOnMobile }, className]}>
+  <div class="container" style={width ? `--content-width: ${width}px` : undefined}>
+    <slot />
+  </div>
+</section>

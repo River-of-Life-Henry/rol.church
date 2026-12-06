@@ -1,0 +1,30 @@
+---
+/**
+ * SignupSection — the closing "ready? sign up" block of the Next Steps pages:
+ * heading, one line and a big button that opens the Planning Center form
+ * (global .signup-section in styles/layout.css).
+ *
+ *   <SignupSection title="Ready to Be Baptized?" form="baptism" icon="water" button="Sign Up for Baptism">
+ *     Take the next step…
+ *   </SignupSection>
+ */
+import Button from './Button.astro';
+import type { FormKey } from '../../config/church';
+import type { IconName } from '../../utils/icons';
+
+interface Props {
+  title: string;
+  form: FormKey;
+  button: string;
+  icon: IconName;
+  class?: string;
+}
+
+const { title, form, button, icon, class: className } = Astro.props;
+---
+
+<div class:list={['signup-section', className]}>
+  <h2>{title}</h2>
+  <p><slot /></p>
+  <Button form={form} size="cta" icon={icon}>{button}</Button>
+</div>

@@ -3,49 +3,48 @@
  * Connect (/connect)
  *
  * Digital connect card: the page a service QR code / short link points to.
- * One tap to the existing Church Center forms (they open in the Church Center
- * modal; opens are tracked as form_open by EventTracking).
+ * One tap to the existing Church Center forms (FORMS in config/church.ts; they open
+ * in the Church Center modal; opens are tracked as form_open by EventTracking).
  */
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/shared/PageHero.astro';
 import { PAGE_HERO } from '../utils/pagePhotos';
-
-const FORMS = "https://rolhenry.churchcenter.com/people/forms";
+import Section from '../components/ui/Section.astro';
+import SectionIntro from '../components/ui/SectionIntro.astro';
+import ActionCard from '../components/ui/ActionCard.astro';
+import type { FormKey } from '../config/church';
+import type { IconName } from '../utils/icons';
 
 const options = [
   {
     title: "I'm New Here",
     text: "First time at River of Life, in person or online? Let us know you were here so we can say hello.",
-    href: `${FORMS}/1102408`,
-    modal: true,
+    form: 'visit',
     cta: "Let Us Know",
-    icon: '<path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>',
+    icon: 'person',
   },
   {
     title: "Prayer Request",
     text: "How can we pray for you? We would be honored to pray with you.",
-    href: `${FORMS}/1112381`,
-    modal: true,
+    form: 'prayer',
     cta: "Share a Request",
-    icon: '<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>',
+    icon: 'heart',
   },
   {
     title: "Take a Next Step",
     text: "Foundations class, baptism, groups, or serving. See where to go from here.",
     href: "/next-steps",
-    modal: false,
     cta: "See Next Steps",
-    icon: '<path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/>',
+    icon: 'arrowRight',
   },
   {
     title: "Ask a Question",
     text: "Curious about something? We'd love to talk. Send us a note and we'll get back to you.",
-    href: `${FORMS}/1102449`,
-    modal: true,
+    form: 'contact',
     cta: "Contact Us",
-    icon: '<path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>',
+    icon: 'email',
   },
-];
+] satisfies { title: string; text: string; cta: string; icon: IconName; href?: string; form?: FormKey }[];
 ---
 
 <Base
@@ -54,61 +53,20 @@ const options = [
 >
   <PageHero title="Connect With Us" image={PAGE_HERO.connect} />
 
-  <section class="page-content">
-    <div class="container">
-      <div class="intro">
-        <h2>We're Glad You're Here!</h2>
-        <p>Whether this is your first Sunday or your hundredth, we'd love to hear from you. Pick what fits and it only takes a minute.</p>
-      </div>
+  <Section compactOnMobile>
+    <SectionIntro title="We're Glad You're Here!">Whether this is your first Sunday or your hundredth, we'd love to hear from you. Pick what fits and it only takes a minute.</SectionIntro>
 
-      <div class="options">
-        {options.map((o) => (
-          <div class="option slant-box">
-            <h3>{o.title}</h3>
-            <p>{o.text}</p>
-            <a href={o.href} class="btn" {...(o.modal ? { 'data-open-in-church-center-modal': 'true' } : {})}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" set:html={o.icon} />
-              {o.cta}
-            </a>
-          </div>
-        ))}
-      </div>
-
-      <p class="welcome-note">Prefer to talk in person? Just come say hi after any service. We'd love to meet you.</p>
+    <div class="options">
+      {options.map((o) => (
+        <ActionCard title={o.title} href={o.href} form={o.form} cta={o.cta} icon={o.icon}>{o.text}</ActionCard>
+      ))}
     </div>
-  </section>
+
+    <p class="lead welcome-note">Prefer to talk in person? Just come say hi after any service. We'd love to meet you.</p>
+  </Section>
 </Base>
 
-<script src="https://js.churchcenter.com/modal/v1"></script>
-
 <style>
-  .page-content {
-    padding: 4rem 2rem;
-  }
-
-  .page-content .container {
-    max-width: 900px;
-    margin: 0 auto;
-  }
-
-  .intro {
-    text-align: center;
-    margin-bottom: 3rem;
-  }
-
-  .intro h2 {
-    color: var(--color-navy);
-    font-size: 2rem;
-    margin-bottom: 1rem;
-  }
-
-  .intro p,
-  .welcome-note {
-    color: var(--color-text-light);
-    font-size: 1.1rem;
-    line-height: 1.8;
-  }
-
   .options {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -116,45 +74,11 @@ const options = [
     margin-bottom: 2.5rem;
   }
 
-  .option {
-    background: #f8fafb;
-    border-radius: 12px;
-    padding: 1.75rem;
-    border-top: 4px solid var(--color-teal);
-    display: flex;
-    flex-direction: column;
-  }
-
-  .option h3 {
-    color: var(--color-navy);
-    font-size: 1.35rem;
-    margin: 0 0 0.5rem;
-  }
-
-  .option p {
-    color: var(--color-text-light);
-    line-height: 1.7;
-    margin: 0 0 1.25rem;
-    flex: 1;
-  }
-
-  .option .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    align-self: flex-start;
-  }
-
   .welcome-note {
     text-align: center;
   }
 
   @media (max-width: 700px) {
-    .page-content {
-      padding: 3rem 1.25rem;
-    }
-
     .options {
       grid-template-columns: 1fr;
     }

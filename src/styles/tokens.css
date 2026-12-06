@@ -1,0 +1,28 @@
+/* Design tokens: colors, fonts, sizes and slant amounts. Everything else reads these. */
+
+:root {
+  --color-teal: #2d9cca;
+  --color-teal-dark: #1a7ba8;
+  --color-gold: #f5c542;
+  --color-navy: #1a3a4a;
+  --color-navy-light: #2a4a5a;
+  --color-text: #1a3a4a;
+  --color-text-light: #4a6a7a;
+  --color-bg: #ffffff;
+  --color-bg-alt: #f0f7fa;
+  --font-sans: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-script: 'Dancing Script', cursive;
+  --header-height: 110px;
+  /* How far the page headers' bottom edge rises from left to right */
+  --hero-slant: clamp(28px, 5vw, 72px);
+  --hello-bar-height: 40px;
+  /* Boxes and full-width sections are slanted top and bottom, never square */
+  --box-slant: 16px;
+  --section-slant: clamp(20px, 3vw, 44px);
+}
+
+@media (max-width: 768px) {
+  :root {
+    --hello-bar-height: 28px;
+  }
+}

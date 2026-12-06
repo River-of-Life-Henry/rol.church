@@ -1,0 +1,61 @@
+---
+/**
+ * Button — the one link-button for the site (global .btn styles in
+ * styles/buttons.css).
+ *
+ *   <Button href="/directions" icon="pin">Get Directions</Button>
+ *   <Button form="baptism" size="cta" icon="water">Sign Up for Baptism</Button>
+ *   <Button href={GIVING_URL} churchCenter size="cta" icon="heart">Give Online</Button>
+ *
+ * Props:
+ *   href         - link target (or use `form`)
+ *   form         - a Planning Center form key (config/church.ts FORMS); opens in
+ *                  the Church Center modal
+ *   churchCenter - open `href` in the Church Center modal
+ *   size         - 'md' (default) | 'large' | 'cta'
+ *   color        - 'teal' (default) | 'gold'
+ *   icon         - icon name (utils/icons.ts), shown before the text
+ *   external     - open in a new tab
+ */
+import Icon from './Icon.astro';
+import { formUrl, type FormKey } from '../../config/church';
+import type { IconName } from '../../utils/icons';
+
+interface Props {
+  href?: string;
+  form?: FormKey;
+  churchCenter?: boolean;
+  size?: 'md' | 'large' | 'cta';
+  color?: 'teal' | 'gold';
+  icon?: IconName;
+  iconSize?: number;
+  external?: boolean;
+  class?: string;
+}
+
+const {
+  href,
+  form,
+  churchCenter = false,
+  size = 'md',
+  color = 'teal',
+  icon,
+  iconSize = 20,
+  external = false,
+  class: className,
+} = Astro.props;
+
+const url = form ? formUrl(form) : href;
+const inModal = !!form || churchCenter;
+---
+
+<a
+  href={url}
+  class:list={['btn', { 'btn-large': size !== 'md', 'btn-cta': size === 'cta', 'btn-gold': color === 'gold' }, className]}
+  data-open-in-church-center-modal={inModal ? 'true' : undefined}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+>
+  {icon && <Icon name={icon} size={iconSize} />}
+  <slot />
+</a>

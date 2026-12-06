@@ -1,0 +1,19 @@
+---
+/**
+ * SectionIntro — the centered heading + lead paragraph that opens a section
+ * (global .intro in styles/layout.css).
+ *
+ *   <SectionIntro title="Serve With Us">At River of Life, we believe…</SectionIntro>
+ */
+interface Props {
+  title: string;
+  class?: string;
+}
+
+const { title, class: className } = Astro.props;
+---
+
+<div class:list={['intro', className]}>
+  <h2>{title}</h2>
+  {Astro.slots.has('default') && <p><slot /></p>}
+</div>

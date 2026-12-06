@@ -3,155 +3,32 @@ import Base from '../../layouts/Base.astro';
 import { PHOTOS, PAGE_HERO } from '../../utils/pagePhotos';
 import PageHero from '../../components/shared/PageHero.astro';
 import PhotoPair from '../../components/shared/PhotoPair.astro';
+import Section from '../../components/ui/Section.astro';
+import SectionIntro from '../../components/ui/SectionIntro.astro';
+import SignupSection from '../../components/ui/SignupSection.astro';
+import CardGrid from '../../components/ui/CardGrid.astro';
 ---
 
 <Base title="Volunteer" description="Use your gifts to serve others at River of Life. Find a team that fits your passions.">
   <PageHero title="Volunteer" image={PAGE_HERO.volunteer} />
 
-  <section class="page-content">
-    <div class="container">
-      <div class="intro">
-        <h2>Serve With Us</h2>
-        <p>At River of Life, we believe everyone has gifts and talents that can be used to serve others and build God's kingdom. When you volunteer, you're not just filling a role - you're making a real impact in people's lives.</p>
-      </div>
+  <Section>
+    <SectionIntro title="Serve With Us">At River of Life, we believe everyone has gifts and talents that can be used to serve others and build God's kingdom. When you volunteer, you're not just filling a role - you're making a real impact in people's lives.</SectionIntro>
 
-      <PhotoPair photos={[
-        { src: PHOTOS.paradeTeam, alt: 'River of Life volunteers in matching shirts by the church parade float', caption: 'Serving our community together' },
-        { src: PHOTOS.kidsBasketballs, alt: 'Smiling kids in a pile of basketballs at a River of Life kids event', caption: 'Kids Ministry' },
-      ]} />
+    <PhotoPair photos={[
+      { src: PHOTOS.paradeTeam, alt: 'River of Life volunteers in matching shirts by the church parade float', caption: 'Serving our community together' },
+      { src: PHOTOS.kidsBasketballs, alt: 'Smiling kids in a pile of basketballs at a River of Life kids event', caption: 'Kids Ministry' },
+    ]} />
 
-      <div class="teams-section">
-        <h3>Serving Opportunities</h3>
-        <div class="teams-grid">
-          <div class="team slant-box">
-            <h4>Welcome Team</h4>
-            <p>Be the first friendly face people see when they walk through our doors.</p>
-          </div>
-          <div class="team slant-box">
-            <h4>Hosting Team</h4>
-            <p>Help make and serve food, setup, run, and clean up from events.</p>
-          </div>
-          <div class="team slant-box">
-            <h4>Kids Ministry</h4>
-            <p>Help the next generation discover and grow in their faith.</p>
-          </div>
-          <div class="team slant-box">
-            <h4>AVL Team</h4>
-            <p>Run sound, lights, and media to create an engaging worship experience.</p>
-          </div>
-        </div>
-      </div>
+    <CardGrid title="Serving Opportunities" accent items={[
+      { title: "Welcome Team", text: "Be the first friendly face people see when they walk through our doors." },
+      { title: "Hosting Team", text: "Help make and serve food, setup, run, and clean up from events." },
+      { title: "Kids Ministry", text: "Help the next generation discover and grow in their faith." },
+      { title: "AVL Team", text: "Run sound, lights, and media to create an engaging worship experience." },
+    ]} />
 
-      <div class="signup-section">
-        <h2>Get Started</h2>
-        <p>Ready to serve? Sign up and we'll help you find the perfect fit.</p>
-        <a
-          href="https://rolhenry.churchcenter.com/people/forms/1102447"
-          data-open-in-church-center-modal="true"
-          class="btn btn-large"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-          Sign Up to Volunteer
-        </a>
-      </div>
-    </div>
-  </section>
+    <SignupSection title="Get Started" form="volunteer" icon="heart" button="Sign Up to Volunteer">
+      Ready to serve? Sign up and we'll help you find the perfect fit.
+    </SignupSection>
+  </Section>
 </Base>
-
-<script src="https://js.churchcenter.com/modal/v1"></script>
-
-<style>
-  .page-content {
-    padding: 4rem 2rem;
-  }
-
-  .page-content .container {
-    max-width: 900px;
-    margin: 0 auto;
-  }
-
-  .intro {
-    text-align: center;
-    margin-bottom: 3rem;
-  }
-
-  .intro h2 {
-    color: var(--color-navy);
-    font-size: 2rem;
-    margin-bottom: 1rem;
-  }
-
-  .intro p {
-    color: var(--color-text-light);
-    font-size: 1.1rem;
-    line-height: 1.8;
-  }
-
-  .teams-section {
-    margin-bottom: 3rem;
-  }
-
-  .teams-section h3 {
-    color: var(--color-navy);
-    text-align: center;
-    margin-bottom: 1.5rem;
-  }
-
-  .teams-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1.5rem;
-  }
-
-  .team {
-    background: var(--color-bg-alt);
-    padding: 1.5rem;
-    border-radius: 0.5rem;
-    border-left: 4px solid var(--color-gold);
-  }
-
-  .team h4 {
-    color: var(--color-teal);
-    margin-bottom: 0.5rem;
-  }
-
-  .team p {
-    color: var(--color-text);
-    font-size: 0.95rem;
-    line-height: 1.5;
-  }
-
-  .signup-section {
-    text-align: center;
-  }
-
-  .signup-section h2 {
-    color: var(--color-navy);
-    font-size: 2rem;
-    margin-bottom: 1rem;
-  }
-
-  .signup-section > p {
-    color: var(--color-text-light);
-    margin-bottom: 2rem;
-  }
-
-  .btn-large {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: var(--color-teal);
-    color: white !important;
-    padding: 1rem 2.5rem;
-    font-size: 1.1rem;
-    font-weight: 600;
-    border-radius: 0.5rem;
-    text-decoration: none;
-    transition: background 0.2s, transform 0.2s;
-  }
-
-  .btn-large:hover {
-    background: var(--color-teal-dark);
-    transform: translateY(-2px);
-  }
-</style>

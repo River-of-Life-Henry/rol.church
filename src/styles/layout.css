@@ -1,0 +1,53 @@
+/* Layout: the page body section, its intro and the sign-up block every Next
+   Steps page ends with. Rendered by components/ui/Section, SectionIntro and
+   SignupSection. */
+
+.page-content {
+  padding: 4rem 2rem;
+}
+
+.page-content > .container {
+  max-width: var(--content-width, 900px);
+  margin: 0 auto;
+}
+
+.intro {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.intro h2 {
+  color: var(--color-navy);
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+
+/* Lead text: the intro paragraph and any closing note in the same voice */
+.intro p,
+.lead {
+  color: var(--color-text-light);
+  font-size: 1.1rem;
+  line-height: 1.8;
+}
+
+.signup-section {
+  text-align: center;
+}
+
+.signup-section h2 {
+  color: var(--color-navy);
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+
+.signup-section > p {
+  color: var(--color-text-light);
+  margin-bottom: 2rem;
+}
+
+/* Section compactOnMobile: less side padding on phones */
+@media (max-width: 700px) {
+  .page-content.compact-mobile {
+    padding: 3rem 1.25rem;
+  }
+}

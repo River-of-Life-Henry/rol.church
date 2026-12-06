@@ -1,0 +1,32 @@
+---
+/**
+ * Icon — renders a named icon from utils/icons.ts.
+ *
+ *   <Icon name="pin" size={18} />
+ *   <Icon name="star" class="filled" />           (no size: sized by CSS)
+ *
+ * Icons inherit color (fill="currentColor") and are hidden from screen readers;
+ * put the meaning in the text next to them.
+ */
+import { ICONS, type IconName } from '../../utils/icons';
+
+interface Props {
+  name: IconName;
+  /** Width and height in px; omit to size with CSS */
+  size?: number;
+  class?: string;
+}
+
+const { name, size, class: className } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="currentColor"
+  aria-hidden="true"
+  class={className}
+  set:html={ICONS[name]}
+/>

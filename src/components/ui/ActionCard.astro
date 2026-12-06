@@ -1,0 +1,118 @@
+---
+/**
+ * ActionCard — a card that leads somewhere: title, a line of text and a
+ * button. Used for Connect's options and the numbered Start Here steps.
+ *
+ *   <ActionCard title="Prayer Request" form="prayer" cta="Share a Request" icon="heart">…</ActionCard>
+ *   <ActionCard number={1} title="Plan Your Visit" href="/next-steps/visit" cta="Plan My Visit" icon="calendarEvent">…</ActionCard>
+ *
+ * Props:
+ *   href / form - where the button goes (form = Planning Center form key, opens in the modal)
+ *   number      - a numbered step: number badge on the left, teal stripe on the left edge
+ *                 (without it: teal stripe along the top)
+ */
+import Button from './Button.astro';
+import type { FormKey } from '../../config/church';
+import type { IconName } from '../../utils/icons';
+
+interface Props {
+  title: string;
+  cta: string;
+  icon: IconName;
+  href?: string;
+  form?: FormKey;
+  number?: number;
+  /** Render as a list item (inside an <ol>) */
+  as?: 'div' | 'li';
+}
+
+const { title, cta, icon, href, form, number, as: Tag = 'div' } = Astro.props;
+const numbered = number !== undefined;
+---
+
+<Tag class:list={['action-card', 'slant-box', numbered ? 'numbered' : 'top-accent']}>
+  {numbered && <div class="action-number" aria-hidden="true">{number}</div>}
+  <div class="action-body">
+    <h3>{title}</h3>
+    <p><slot /></p>
+    <Button href={href} form={form} icon={icon} iconSize={18}>{cta}</Button>
+  </div>
+</Tag>
+
+<style>
+  .action-card {
+    background: #f8fafb;
+    border-radius: 12px;
+    padding: 1.75rem;
+  }
+
+  .top-accent {
+    border-top: 4px solid var(--color-teal);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .top-accent .action-body {
+    display: contents;
+  }
+
+  .numbered {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    border-left: 4px solid var(--color-teal);
+  }
+
+  .action-number {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--color-teal);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .action-card h3 {
+    color: var(--color-navy);
+    font-size: 1.35rem;
+    margin: 0 0 0.5rem;
+  }
+
+  .action-card p {
+    color: var(--color-text-light);
+    line-height: 1.7;
+  }
+
+  .top-accent p {
+    margin: 0 0 1.25rem;
+    flex: 1;
+  }
+
+  .numbered p {
+    margin: 0 0 1rem;
+  }
+
+  .action-card :global(.btn) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .top-accent :global(.btn) {
+    justify-content: center;
+    align-self: flex-start;
+  }
+
+  @media (max-width: 600px) {
+    .numbered {
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1.5rem;
+    }
+  }
+</style>

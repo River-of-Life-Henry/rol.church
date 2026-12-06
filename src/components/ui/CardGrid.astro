@@ -1,0 +1,80 @@
+---
+/**
+ * CardGrid — a heading over a responsive grid of simple text cards
+ * (title + one line), e.g. Baptism's "Why Get Baptized?" and Volunteer's
+ * "Serving Opportunities".
+ *
+ *   <CardGrid title="Why Get Baptized?" centered items={[{ title, text }, …]} />
+ *   <CardGrid title="Serving Opportunities" accent items={…} />
+ *
+ * Props:
+ *   centered - center the card text
+ *   accent   - gold stripe down each card's left edge
+ */
+interface Props {
+  title: string;
+  items: { title: string; text: string }[];
+  centered?: boolean;
+  accent?: boolean;
+}
+
+const { title, items, centered = false, accent = false } = Astro.props;
+---
+
+<div class="card-grid-section">
+  <h3>{title}</h3>
+  <div class="card-grid">
+    {items.map(item => (
+      <div class:list={['grid-card', 'slant-box', { centered, accent }]}>
+        <h4>{item.title}</h4>
+        <p>{item.text}</p>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .card-grid-section {
+    margin-bottom: 3rem;
+  }
+
+  .card-grid-section h3 {
+    color: var(--color-navy);
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .grid-card {
+    background: var(--color-bg-alt);
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+  }
+
+  .grid-card.centered {
+    text-align: center;
+  }
+
+  .grid-card.accent {
+    border-left: 4px solid var(--color-gold);
+  }
+
+  .grid-card h4 {
+    color: var(--color-teal);
+    margin-bottom: 0.5rem;
+  }
+
+  .grid-card p {
+    color: var(--color-text);
+    font-size: 0.95rem;
+  }
+
+  .grid-card.accent p {
+    line-height: 1.5;
+  }
+</style>

@@ -1,0 +1,34 @@
+/* Slants: nothing is square. .slant-box for boxes/cards, .slant-section for full-width colored sections. */
+
+/* A box (card, panel): top and bottom edges rise left to right, parallel to the
+   page headers' slant. Keep at least --box-slant of padding top and bottom. */
+.slant-box {
+  clip-path: polygon(0 var(--box-slant), 100% 0, 100% calc(100% - var(--box-slant)), 0 100%);
+}
+
+.slant-box-sm {
+  --box-slant: 8px;
+}
+
+/* Nothing overlaps a page header: a slanted section right after one starts below it */
+:is(.page-hero, .group-hero, .event-hero) + .slant-section {
+  margin-top: 0;
+}
+
+/* A menu open inside a box must not be clipped */
+.slant-box:has(.add-cal[open]) {
+  clip-path: none;
+}
+
+/* A full-width colored section: slanted top and bottom that overlap the
+   sections above and below (transparent borders keep its content in place) */
+.slant-section {
+  position: relative;
+  z-index: 1;
+  border-top: var(--section-slant) solid transparent;
+  border-bottom: var(--section-slant) solid transparent;
+  margin-top: calc(-1 * var(--section-slant));
+  margin-bottom: calc(-1 * var(--section-slant));
+  clip-path: polygon(0 var(--section-slant), 100% 0, 100% calc(100% - var(--section-slant)), 0 100%);
+}
+

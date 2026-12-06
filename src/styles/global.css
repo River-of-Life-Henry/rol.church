@@ -1,0 +1,9 @@
+/*
+ * Global styles, imported once by layouts/Base.astro. Components keep their own
+ * scoped styles; anything two components or pages share lives here.
+ */
+@import './tokens.css';
+@import './base.css';
+@import './layout.css';
+@import './buttons.css';
+@import './slant.css';

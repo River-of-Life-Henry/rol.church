@@ -1,0 +1,64 @@
+/* Buttons: .btn plus size (.btn-large, .btn-cta) and color (.btn-gold, .btn-outline) modifiers. Rendered by components/ui/Button.astro. */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--color-teal);
+  color: white !important;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.btn:hover {
+  background: var(--color-teal-dark);
+  transform: translateY(-1px);
+}
+
+.btn svg {
+  width: 1.125em;
+  height: 1.125em;
+  flex-shrink: 0;
+}
+
+.btn-large {
+  padding: 0.875rem 1.75rem;
+  font-size: 1rem;
+}
+
+.btn-large svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+
+/* Call-to-action size: the big sign-up / give / directions buttons */
+.btn-cta {
+  padding: 1rem 2.5rem;
+  font-size: 1.1rem;
+  border-radius: 0.5rem;
+}
+
+.btn-cta:hover {
+  transform: translateY(-2px);
+}
+
+.btn-cta svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+/* Gold (Plan Your Visit) */
+.btn-gold {
+  background: var(--color-gold);
+  color: var(--color-navy) !important;
+  font-weight: 700;
+}
+
+.btn-gold:hover {
+  background: #e0a420;
+}
