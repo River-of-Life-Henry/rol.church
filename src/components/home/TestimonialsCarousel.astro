@@ -12,6 +12,7 @@
 
 // Load reviews from JSON
 import reviewsData from '../../data/reviews.json';
+import Icon from '../ui/Icon.astro';
 
 // Get featured reviews (those with text content and 5-star ratings only)
 const allReviews = reviewsData.reviews.filter(r =>
@@ -55,9 +56,7 @@ function getStarCount(rating: number): number {
       <div class="google-rating">
         <div class="stars">
           {Array(5).fill(0).map((_, i) => (
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class={i < getStarCount(googleSummary?.rating) ? 'filled' : 'empty'}>
-              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
-            </svg>
+            <Icon name="star" class={i < getStarCount(googleSummary?.rating) ? 'filled' : 'empty'} />
           ))}
         </div>
         <span class="rating-text">{ratingText || '4.7 on Google • 100% recommend on Facebook'}</span>
@@ -86,9 +85,7 @@ function getStarCount(rating: number): number {
                   {review.rating && (
                     <div class="review-stars">
                       {Array(5).fill(0).map((_, i) => (
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class={i < review.rating ? 'filled' : 'empty'}>
-                          <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
-                        </svg>
+                        <Icon name="star" class={i < review.rating ? 'filled' : 'empty'} />
                       ))}
                     </div>
                   )}
@@ -178,16 +175,16 @@ function getStarCount(rating: number): number {
     gap: 0.15rem;
   }
 
-  .google-rating .stars svg {
+  .google-rating .stars :global(svg) {
     width: 20px;
     height: 20px;
   }
 
-  .google-rating .stars svg.filled {
+  .google-rating .stars :global(svg.filled) {
     color: #FBBC04;
   }
 
-  .google-rating .stars svg.empty {
+  .google-rating .stars :global(svg.empty) {
     color: #e0e0e0;
   }
 
@@ -284,16 +281,16 @@ function getStarCount(rating: number): number {
     margin-bottom: 0.5rem;
   }
 
-  .review-stars svg {
+  .review-stars :global(svg) {
     width: 14px;
     height: 14px;
   }
 
-  .review-stars svg.filled {
+  .review-stars :global(svg.filled) {
     color: #FBBC04;
   }
 
-  .review-stars svg.empty {
+  .review-stars :global(svg.empty) {
     color: #e0e0e0;
   }
 
@@ -351,7 +348,7 @@ function getStarCount(rating: number): number {
     .testimonials-header h2 {
       font-size: 1.1rem;
     }
-    .google-rating .stars svg {
+    .google-rating .stars :global(svg) {
       width: 16px;
       height: 16px;
     }

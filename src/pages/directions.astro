@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { PAGE_HERO } from '../utils/pagePhotos';
 import PageHero from '../components/shared/PageHero.astro';
 import { LOCATIONS } from '../utils/locations';
+import Icon from '../components/ui/Icon.astro';
 ---
 
 <Base title="Directions" description="Get directions to River of Life, a Pentecostal church at 425 University Ave, Henry, IL 61537.">
@@ -42,7 +43,7 @@ import { LOCATIONS } from '../utils/locations';
 
           <div class="directions-link">
             <a href={loc.mapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-large">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+              <Icon name="pin" size={20} />
               Open {loc.city} in Google Maps
             </a>
           </div>
@@ -174,7 +175,7 @@ import { LOCATIONS } from '../utils/locations';
     transform: translateY(-2px);
   }
 
-  .btn-large svg {
+  .btn-large :global(svg) {
     width: 1.25em;
     height: 1.25em;
   }

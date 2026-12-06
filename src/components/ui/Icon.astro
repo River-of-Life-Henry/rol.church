@@ -15,9 +15,11 @@ interface Props {
   /** Width and height in px; omit to size with CSS */
   size?: number;
   class?: string;
+  /** Other attributes, including the caller's style scope */
+  [attr: string]: unknown;
 }
 
-const { name, size, class: className } = Astro.props;
+const { name, size, class: className, ...attrs } = Astro.props;
 ---
 
 <svg
@@ -28,5 +30,6 @@ const { name, size, class: className } = Astro.props;
   fill="currentColor"
   aria-hidden="true"
   class={className}
+  {...attrs}
   set:html={ICONS[name]}
 />

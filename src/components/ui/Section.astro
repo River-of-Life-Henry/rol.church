@@ -12,12 +12,14 @@ interface Props {
   /** Less side padding on phones */
   compactOnMobile?: boolean;
   class?: string;
+  /** Other attributes, including the caller's style scope */
+  [attr: string]: unknown;
 }
 
-const { width, compactOnMobile = false, class: className } = Astro.props;
+const { width, compactOnMobile = false, class: className, ...attrs } = Astro.props;
 ---
 
-<section class:list={['page-content', { 'compact-mobile': compactOnMobile }, className]}>
+<section class:list={['page-content', { 'compact-mobile': compactOnMobile }, className]} {...attrs}>
   <div class="container" style={width ? `--content-width: ${width}px` : undefined}>
     <slot />
   </div>

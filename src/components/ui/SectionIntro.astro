@@ -8,12 +8,14 @@
 interface Props {
   title: string;
   class?: string;
+  /** Other attributes, including the caller's style scope */
+  [attr: string]: unknown;
 }
 
-const { title, class: className } = Astro.props;
+const { title, class: className, ...attrs } = Astro.props;
 ---
 
-<div class:list={['intro', className]}>
+<div class:list={['intro', className]} {...attrs}>
   <h2>{title}</h2>
   {Astro.slots.has('default') && <p><slot /></p>}
 </div>

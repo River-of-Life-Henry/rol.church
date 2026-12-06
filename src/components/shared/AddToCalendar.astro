@@ -16,6 +16,7 @@
  * Every variant and label subscribes to the same whole River of Life calendar.
  */
 import { CHURCH_CALENDAR } from '../../utils/calendar';
+import Icon from '../ui/Icon.astro';
 
 interface Props {
   variant?: 'pill' | 'block' | 'subscribe';
@@ -27,12 +28,11 @@ interface Props {
 
 const { variant = 'pill', link, label = 'Add to Calendar' } = Astro.props;
 
-const calIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm-7-8h5v5h-5z"/></svg>`;
 ---
 
 <details class:list={['add-cal', `add-cal-${variant}`]}>
   <summary class="add-cal-btn">
-    <Fragment set:html={calIcon} />
+    <Icon name="calendar" size={16} />
     {label}
   </summary>
   <div class="cal-menu">

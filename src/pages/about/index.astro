@@ -9,6 +9,7 @@ import Base from '../../layouts/Base.astro';
 import { PAGE_HERO } from '../../utils/pagePhotos';
 import { HENRY } from '../../utils/locations';
 import PageHero from '../../components/shared/PageHero.astro';
+import Icon from '../../components/ui/Icon.astro';
 ---
 
 <Base title="About" description="River of Life is a Pentecostal church in Henry, IL. Where life begins - a loving community dedicated to serving people on their spiritual journey.">
@@ -49,7 +50,7 @@ import PageHero from '../../components/shared/PageHero.astro';
       <p><a href={HENRY.directionsUrl}><strong>{HENRY.label}</strong><br />{HENRY.street}<br />{HENRY.cityStateZip}</a></p>
       <p><a href="tel:+13093643165">(309) 364-3165</a></p>
       <a href="/directions" class="btn">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        <Icon name="pin" size={18} />
         Get Directions
       </a>
     </div>
@@ -58,7 +59,7 @@ import PageHero from '../../components/shared/PageHero.astro';
       <h2>Meet Our Pastor</h2>
       <p>Get to know the pastor who leads River of Life.</p>
       <a href="/about/pastor" class="btn">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        <Icon name="person" size={18} />
         Meet Pastor Coffield
       </a>
     </div>

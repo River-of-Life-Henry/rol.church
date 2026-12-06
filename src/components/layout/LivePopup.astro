@@ -1,4 +1,5 @@
 ---
+import Icon from '../ui/Icon.astro';
 /**
  * LivePopup Component (site-wide, in Base.astro)
  *
@@ -20,7 +21,7 @@
   <p>River of Life is starting now. Want to watch the service live?</p>
   <div class="live-popup-actions">
     <a href="/live" class="btn live-popup-watch">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      <Icon name="play" size={18} />
       Watch Live
     </a>
     <button type="button" class="live-popup-dismiss">Not now</button>

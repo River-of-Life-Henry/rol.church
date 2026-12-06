@@ -52,13 +52,26 @@
   height: 1.25em;
 }
 
-/* Gold (Plan Your Visit) */
+/* Gold (Plan Your Visit, Chillicothe sponsor buttons) */
 .btn-gold {
   background: var(--color-gold);
   color: var(--color-navy) !important;
-  font-weight: 700;
 }
 
 .btn-gold:hover {
   background: #e0a420;
+}
+
+.btn-cta.btn-gold {
+  font-weight: 700;
+}
+
+/* Ghost: outlined, for dark backgrounds */
+.btn-ghost {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6);
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
 }

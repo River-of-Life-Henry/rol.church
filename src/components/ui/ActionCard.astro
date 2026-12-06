@@ -24,13 +24,15 @@ interface Props {
   number?: number;
   /** Render as a list item (inside an <ol>) */
   as?: 'div' | 'li';
+  /** Other attributes, including the caller's style scope */
+  [attr: string]: unknown;
 }
 
-const { title, cta, icon, href, form, number, as: Tag = 'div' } = Astro.props;
+const { title, cta, icon, href, form, number, as: Tag = 'div', ...attrs } = Astro.props;
 const numbered = number !== undefined;
 ---
 
-<Tag class:list={['action-card', 'slant-box', numbered ? 'numbered' : 'top-accent']}>
+<Tag class:list={['action-card', 'slant-box', numbered ? 'numbered' : 'top-accent']} {...attrs}>
   {numbered && <div class="action-number" aria-hidden="true">{number}</div>}
   <div class="action-body">
     <h3>{title}</h3>

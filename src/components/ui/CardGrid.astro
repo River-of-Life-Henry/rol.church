@@ -16,12 +16,14 @@ interface Props {
   items: { title: string; text: string }[];
   centered?: boolean;
   accent?: boolean;
+  /** Other attributes, including the caller's style scope */
+  [attr: string]: unknown;
 }
 
-const { title, items, centered = false, accent = false } = Astro.props;
+const { title, items, centered = false, accent = false, ...attrs } = Astro.props;
 ---
 
-<div class="card-grid-section">
+<div class="card-grid-section" {...attrs}>
   <h3>{title}</h3>
   <div class="card-grid">
     {items.map(item => (

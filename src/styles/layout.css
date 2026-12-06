@@ -24,7 +24,7 @@
 
 /* Lead text: the intro paragraph and any closing note in the same voice */
 .intro p,
-.lead {
+.lead-text {
   color: var(--color-text-light);
   font-size: 1.1rem;
   line-height: 1.8;

@@ -13,7 +13,7 @@
  *                  the Church Center modal
  *   churchCenter - open `href` in the Church Center modal
  *   size         - 'md' (default) | 'large' | 'cta'
- *   color        - 'teal' (default) | 'gold'
+ *   color        - 'teal' (default) | 'gold' | 'ghost' (outlined, for dark backgrounds)
  *   icon         - icon name (utils/icons.ts), shown before the text
  *   external     - open in a new tab
  */
@@ -26,11 +26,13 @@ interface Props {
   form?: FormKey;
   churchCenter?: boolean;
   size?: 'md' | 'large' | 'cta';
-  color?: 'teal' | 'gold';
+  color?: 'teal' | 'gold' | 'ghost';
   icon?: IconName;
   iconSize?: number;
   external?: boolean;
   class?: string;
+  /** Any other attribute (aria-label, data-*, and the caller's style scope) */
+  [attr: string]: unknown;
 }
 
 const {
@@ -43,6 +45,7 @@ const {
   iconSize = 20,
   external = false,
   class: className,
+  ...attrs
 } = Astro.props;
 
 const url = form ? formUrl(form) : href;
@@ -51,10 +54,11 @@ const inModal = !!form || churchCenter;
 
 <a
   href={url}
-  class:list={['btn', { 'btn-large': size !== 'md', 'btn-cta': size === 'cta', 'btn-gold': color === 'gold' }, className]}
+  class:list={['btn', { 'btn-large': size !== 'md', 'btn-cta': size === 'cta', 'btn-gold': color === 'gold', 'btn-ghost': color === 'ghost' }, className]}
   data-open-in-church-center-modal={inModal ? 'true' : undefined}
   target={external ? '_blank' : undefined}
   rel={external ? 'noopener noreferrer' : undefined}
+  {...attrs}
 >
   {icon && <Icon name={icon} size={iconSize} />}
   <slot />

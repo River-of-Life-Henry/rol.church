@@ -1,4 +1,5 @@
 ---
+import { formUrl } from '../../config/church';
 /**
  * PrayerRequestButton Component
  *
@@ -20,12 +21,12 @@ try {
   // Use fallback image
 }
 
-const formUrl = "https://rolhenry.churchcenter.com/people/forms/1112381";
+const prayerFormUrl = formUrl('prayer');
 ---
 
 <div class="prayer-request-container">
   <a
-    href={formUrl}
+    href={prayerFormUrl}
     class="prayer-request-btn"
     data-open-in-church-center-modal="true"
     aria-label="Submit a prayer request"
@@ -38,8 +39,6 @@ const formUrl = "https://rolhenry.churchcenter.com/people/forms/1112381";
   </a>
 </div>
 
-<!-- Church Center Modal Script -->
-<script src="https://js.churchcenter.com/modal/v1" is:inline></script>
 
 <style>
   .prayer-request-container {

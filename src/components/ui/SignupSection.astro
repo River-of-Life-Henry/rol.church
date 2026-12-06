@@ -18,12 +18,14 @@ interface Props {
   button: string;
   icon: IconName;
   class?: string;
+  /** Other attributes, including the caller's style scope */
+  [attr: string]: unknown;
 }
 
-const { title, form, button, icon, class: className } = Astro.props;
+const { title, form, button, icon, class: className, ...attrs } = Astro.props;
 ---
 
-<div class:list={['signup-section', className]}>
+<div class:list={['signup-section', className]} {...attrs}>
   <h2>{title}</h2>
   <p><slot /></p>
   <Button form={form} size="cta" icon={icon}>{button}</Button>
