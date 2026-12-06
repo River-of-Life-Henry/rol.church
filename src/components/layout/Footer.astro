@@ -73,6 +73,9 @@ import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS } from '../../config/church';
     </div>
   </div>
   <p class="tagline">Where life begins</p>
+  <p class="fellowship">
+    A member church of the <a href={CHURCH.fellowship.url} target="_blank" rel="noopener noreferrer" class="tap-target">{CHURCH.fellowship.name} ({CHURCH.fellowship.short})</a>
+  </p>
   <p class="copyright">&copy; {new Date().getFullYear()} River of Life, Henry, IL</p>
 </footer>
 
@@ -236,6 +239,19 @@ import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS } from '../../config/church';
   .connect-item :global(svg) {
     flex-shrink: 0;
     opacity: 0.7;
+  }
+
+  .fellowship {
+    text-align: center;
+    margin-top: 0.25rem;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.875rem;
+  }
+
+  .fellowship a {
+    color: rgba(255, 255, 255, 0.95) !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .tagline {

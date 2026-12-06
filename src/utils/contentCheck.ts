@@ -1,0 +1,234 @@
+/**
+ * Content check — finds Planning Center content the website shows that is
+ * missing, too short, too long or doesn't look like real text, and says where
+ * in Planning Center to fix it.
+ *
+ * Used two ways:
+ *   1. <MissingContent> (components/ui) shows a red helper right where the
+ *      content belongs on the page (dev site only; see SHOW_CONTENT_HELPERS).
+ *   2. collectContentIssues() lists everything for /content-check/ and
+ *      /content-check.txt (the admin "stuff to update" list).
+ *
+ * Add a new content spot to SPOTS, then call checkText()/the helpers where it renders.
+ */
+import eventsJson from '../data/events.json';
+import groupsJson from '../data/groups.json';
+import teamJson from '../data/team.json';
+import { filterEventsForDisplay } from './eventFilters';
+import { PHOTOS } from './pagePhotos';
+import { photoDate, PHOTO_MAX_AGE_YEARS } from './images';
+
+/**
+ * Show the red helpers on pages. On by default (dev.rol.church); set
+ * PUBLIC_CONTENT_HELPERS=false in the build environment to hide them on a
+ * public production build. The /content-check/ list always works.
+ */
+export const SHOW_CONTENT_HELPERS = import.meta.env.PUBLIC_CONTENT_HELPERS !== 'false';
+
+export type Problem = 'missing' | 'too short' | 'too long' | 'looks like placeholder text' | 'turns 3 years old soon';
+
+export interface Spot {
+  /** What the content is, e.g. "Event description" */
+  label: string;
+  /** Where to fix it in Planning Center */
+  where: string;
+  /** Text rules (omit for yes/no spots like images) */
+  min?: number;
+  max?: number;
+}
+
+/** Every piece of Planning Center content the site shows, and where it is edited. */
+export const SPOTS = {
+  eventDescription: {
+    label: 'Event description',
+    where: 'Planning Center Calendar → Events → open the event → Edit → Description',
+    min: 20,
+    max: 1500,
+  },
+  eventImage: {
+    label: 'Featured event image',
+    where: 'Planning Center Calendar → Events → open the event → Edit → Image (header image, 16:9, at least 1920×1080)',
+  },
+  eventTime: {
+    label: 'Start time',
+    where: 'Planning Center Calendar → Events → open the event → Edit → Times → turn off "All day" and set a start and end time',
+  },
+  eventLocation: {
+    label: 'Event location',
+    where: 'Planning Center Calendar → Events → open the event → Edit → Location (each date can have its own)',
+  },
+  eventGroup: {
+    label: 'Group that owns the event',
+    where: 'Planning Center Calendar → Events → open the event → Connections → connect a group',
+  },
+  groupDescription: {
+    label: 'Group description',
+    where: 'Planning Center Groups → open the group → Settings → Description',
+    min: 40,
+    max: 1500,
+  },
+  groupSchedule: {
+    label: 'Group meeting schedule',
+    where: 'Planning Center Groups → open the group → Settings → Schedule (e.g. "Meets weekly on Sundays from 10–10:45 AM")',
+    min: 5,
+    max: 200,
+  },
+  groupImage: {
+    label: 'Group header image',
+    where: 'Planning Center Groups → open the group → Settings → Header image',
+  },
+  leaderBio: {
+    label: 'Leader bio',
+    where: 'Planning Center People → open the person → "Website - ROL.Church" tab → Bio',
+    min: 20,
+    max: 800,
+  },
+  leaderPhoto: {
+    label: 'Leader photo',
+    where: 'Planning Center People → open the person → profile photo',
+  },
+  photoAging: {
+    label: 'Photo',
+    where: 'src/utils/pagePhotos.ts in the website code: swap in a photo from the last 3 years (docs/recipes.md → Add a photo)',
+  },
+  teamBio: {
+    label: 'Bio',
+    where: 'Planning Center People → open the person → "Website - ROL.Church" tab → Bio',
+    min: 40,
+    max: 3000,
+  },
+} satisfies Record<string, Spot>;
+
+export type SpotKey = keyof typeof SPOTS;
+
+/** HTML stripped, entities decoded, whitespace collapsed. */
+export function plainText(value: string | null | undefined): string {
+  return (value || '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Text that isn't real content: keyboard mashing ("afjakfjdaksfj"), the same
+ * letter 4+ times ("SWEEEEET"), or no letters at all.
+ */
+export function looksLikePlaceholder(text: string): boolean {
+  if (!/[a-z]/i.test(text)) return true;
+  if (/([a-z])\1{3,}/i.test(text)) return true;
+  if (/^(test|testing|tbd|todo|lorem ipsum|asdf|n\/a|none|na|x+)\b/i.test(text)) return true;
+  return text.split(/\s+/).some(word => {
+    const w = word.toLowerCase().replace(/[^a-z]/g, '');
+    if (w.length < 10) return false;
+    const runs = w.match(/[^aeiouy]{4,}/g) || [];
+    const vowels = (w.match(/[aeiouy]/g) || []).length / w.length;
+    return runs.length >= 2 || vowels < 0.2;
+  });
+}
+
+/** The problem with a piece of text for a spot, or null if it's fine. */
+export function checkText(value: string | null | undefined, spot: SpotKey): Problem | null {
+  const rule = SPOTS[spot] as Spot;
+  const text = plainText(value);
+  if (text.length < 3) return 'missing';
+  if (looksLikePlaceholder(text)) return 'looks like placeholder text';
+  if (rule.min && text.length < rule.min) return 'too short';
+  if (rule.max && text.length > rule.max) return 'too long';
+  return null;
+}
+
+export interface ContentIssue {
+  /** Page area, e.g. "Events", "Groups → Kids" */
+  area: string;
+  /** What it belongs to, e.g. the event or person name */
+  item: string;
+  spot: SpotKey;
+  problem: Problem;
+  /** The current text (trimmed), when there is some */
+  current?: string;
+  /** Page on the site where it shows */
+  url: string;
+}
+
+/** The event fields the checks read (events.json records or EventCard props). */
+export interface EventFields {
+  description?: string | null;
+  allDay?: boolean;
+  location?: string | null;
+  groups?: unknown[] | null;
+  featured?: boolean;
+  imageUrl?: string | null;
+}
+
+/** An event's problems (description, time, location, group; image if featured). */
+export function eventIssues(event: EventFields): { spot: SpotKey; problem: Problem }[] {
+  const out: { spot: SpotKey; problem: Problem }[] = [];
+  const desc = checkText(event.description, 'eventDescription');
+  if (desc) out.push({ spot: 'eventDescription', problem: desc });
+  if (event.allDay) out.push({ spot: 'eventTime', problem: 'missing' });
+  if (plainText(event.location).length < 3) out.push({ spot: 'eventLocation', problem: 'missing' });
+  if (!event.groups || event.groups.length === 0) out.push({ spot: 'eventGroup', problem: 'missing' });
+  if (event.featured && !event.imageUrl) out.push({ spot: 'eventImage', problem: 'missing' });
+  return out;
+}
+
+/** Everything that needs updating, for the admin list. */
+export function collectContentIssues(): ContentIssue[] {
+  const issues: ContentIssue[] = [];
+  const clip = (s: string) => (s.length > 80 ? s.slice(0, 77) + '…' : s);
+
+  // The events the site actually shows (same window as the events page)
+  for (const event of filterEventsForDisplay(eventsJson.events)) {
+    const date = new Date(event.startsAt).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric' });
+    for (const { spot, problem } of eventIssues(event)) {
+      issues.push({
+        area: 'Events',
+        item: `${event.name} (${date})`,
+        spot,
+        problem,
+        current: spot === 'eventDescription' && plainText(event.description) ? clip(plainText(event.description)) : undefined,
+        url: event.featured ? `/events/${event.slug}/` : '/events/',
+      });
+    }
+  }
+
+  for (const group of groupsJson.groups) {
+    const area = `Groups → ${group.name}`;
+    const url = `/groups/${group.slug}/`;
+    const d = checkText(group.description, 'groupDescription');
+    if (d) issues.push({ area, item: group.name, spot: 'groupDescription', problem: d, current: clip(plainText(group.description)) || undefined, url });
+    const s = checkText(group.schedule, 'groupSchedule');
+    if (s) issues.push({ area, item: group.name, spot: 'groupSchedule', problem: s, current: clip(plainText(group.schedule)) || undefined, url });
+    if (!group.hasHeaderImage) issues.push({ area, item: group.name, spot: 'groupImage', problem: 'missing', url });
+    for (const leader of group.leaders) {
+      const b = checkText(leader.bio, 'leaderBio');
+      if (b) issues.push({ area, item: leader.name, spot: 'leaderBio', problem: b, current: clip(plainText(leader.bio)) || undefined, url });
+      if (!leader.hasPhoto) issues.push({ area, item: leader.name, spot: 'leaderPhoto', problem: 'missing', url });
+    }
+  }
+
+  const teamPages: Record<string, string> = { andrew_coffield: '/about/pastor/', christopher_huff: '/next-steps/foundations/' };
+  for (const member of teamJson.team) {
+    const url = teamPages[member.slug];
+    if (!url) continue;
+    const b = checkText(member.bio, 'teamBio');
+    if (b) issues.push({ area: 'Team', item: member.displayName, spot: 'teamBio', problem: b, current: clip(plainText(member.bio)) || undefined, url });
+  }
+
+  // Site photos that will break the 3-year rule within 90 days
+  const soon = new Date();
+  soon.setDate(soon.getDate() + 90);
+  soon.setFullYear(soon.getFullYear() - PHOTO_MAX_AGE_YEARS);
+  for (const [name, path] of Object.entries(PHOTOS)) {
+    const date = photoDate(path);
+    if (date && date < soon) {
+      issues.push({ area: 'Photos', item: `${name} (${date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })})`, spot: 'photoAging', problem: 'turns 3 years old soon', url: '/' });
+    }
+  }
+
+  return issues;
+}

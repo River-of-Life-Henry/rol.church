@@ -14,6 +14,8 @@ import Icon from '../../components/ui/Icon.astro';
 import PageHero from '../../components/shared/PageHero.astro';
 import { UNLISTED_GROUPS } from '../../config/church';
 import { metaDescription } from '../../utils/seo';
+import MissingContent from '../../components/ui/MissingContent.astro';
+import { checkText } from '../../utils/contentCheck';
 
 // Cache buster version (use updated_at timestamp)
 const cacheVersion = groupsJson.updated_at ? `?v=${new Date(groupsJson.updated_at).getTime()}` : '';
@@ -67,6 +69,9 @@ const unlisted = UNLISTED_GROUPS.includes(group.slug);
           <Fragment set:html={group.description} />
         </div>
       )}
+      <MissingContent spot="groupDescription" problem={checkText(group.description, 'groupDescription')} />
+      <MissingContent spot="groupImage" problem={group.hasHeaderImage ? null : 'missing'} />
+      <MissingContent spot="groupSchedule" problem={checkText(group.schedule, 'groupSchedule')} />
 
       <!-- Schedule Section -->
       {group.schedule && (

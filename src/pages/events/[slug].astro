@@ -14,6 +14,8 @@ import Icon from '../../components/ui/Icon.astro';
 import { CHURCH } from '../../config/church';
 import { isListedOnWebsite } from '../../utils/eventFilters';
 import { absoluteUrl, ids, metaDescription } from '../../utils/seo';
+import MissingContent from '../../components/ui/MissingContent.astro';
+import { checkText } from '../../utils/contentCheck';
 
 // Load events data
 let events = [];
@@ -147,6 +149,8 @@ const eventSchema = {
     <div class="container">
       <div class="event-details-grid">
         <div class="event-main">
+          <MissingContent spot="eventDescription" problem={checkText(event.description, 'eventDescription')} />
+          <MissingContent spot="eventImage" problem={event.imageUrl ? null : 'missing'} />
           {(event.summary || event.description) ? (
             <div class="event-description">
               <h2>About This Event</h2>

@@ -13,6 +13,8 @@ import PhotoPair from '../../components/shared/PhotoPair.astro';
 import Section from '../../components/ui/Section.astro';
 import SectionIntro from '../../components/ui/SectionIntro.astro';
 import SignupSection from '../../components/ui/SignupSection.astro';
+import MissingContent from '../../components/ui/MissingContent.astro';
+import { checkText } from '../../utils/contentCheck';
 
 // Load team data from Planning Center sync
 let instructor = null;
@@ -36,8 +38,8 @@ const instructorBio = instructor?.bio || '';
     <SectionIntro title="Build a Strong Foundation">Foundations is designed to help you learn about what we believe, how River of Life operates, and how you can get connected and grow in your faith journey.</SectionIntro>
 
     <PhotoPair photos={[
-      { src: PHOTOS.certificates, alt: 'A big group of smiling River of Life members holding their class certificates at the front of the church', caption: 'Growing together in God\'s Word' },
-      { src: PHOTOS.foursomeSmiling, alt: 'Four smiling River of Life friends together after church', caption: 'You belong here' },
+      { src: PHOTOS.celebrationFour, alt: 'Four smiling River of Life members dressed up at a church celebration', caption: 'Growing together in God\'s Word' },
+      { src: PHOTOS.signTrio, alt: 'Three smiling River of Life members in front of the River of Life sign', caption: 'You belong here' },
     ]} />
 
     <div class={`instructor slant-box ${instructorBio ? "has-bio" : ""}`}>
@@ -48,6 +50,7 @@ const instructorBio = instructor?.bio || '';
         {instructorBio && (
           <p class="instructor-bio">{instructorBio}</p>
         )}
+        <MissingContent spot="teamBio" problem={checkText(instructorBio, 'teamBio')} />
       </div>
     </div>
 

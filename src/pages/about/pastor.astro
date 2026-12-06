@@ -7,6 +7,8 @@
 
 import Base from '../../layouts/Base.astro';
 import { absoluteUrl, ids } from '../../utils/seo';
+import MissingContent from '../../components/ui/MissingContent.astro';
+import { checkText } from '../../utils/contentCheck';
 
 // Load team data from Planning Center sync
 let pastor = null;
@@ -51,6 +53,7 @@ const pastorSchema = {
   <section class="pastor-letter">
     <div class="pastor-letter-content">
       <div class="letter-text">
+        <MissingContent spot="teamBio" problem={checkText(pastorBio, 'teamBio')} />
         {bioParagraphs.length > 0 ? (
           bioParagraphs.map(paragraph => (
             <p>{paragraph}</p>

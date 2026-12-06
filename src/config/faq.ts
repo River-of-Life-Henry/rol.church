@@ -4,7 +4,7 @@
  * and /llms.txt. Times and the address come from the central facts, so the
  * answers can't drift from the rest of the site.
  */
-import { CHURCH, SERVICE_TIMES } from './church';
+import { CHURCH, SERVICE_TIMES, YOUTH_TIME } from './church';
 
 const sunday = SERVICE_TIMES.find(d => d.day === 'Sunday')!;
 const wednesday = SERVICE_TIMES.find(d => d.day === 'Wednesday')!;
@@ -26,7 +26,7 @@ export const VISIT_FAQ: Faq[] = [
   },
   {
     q: 'What kind of church is River of Life?',
-    a: 'River of Life is a Pentecostal church. Worship is lively and heartfelt, with energetic music, singing, clapping, raised hands and prayer. Guests are welcome to join in or simply take it all in.',
+    a: `River of Life is a Pentecostal church, part of the ${CHURCH.fellowship.name} (${CHURCH.fellowship.short}). Worship is lively and heartfelt, with energetic music, singing, clapping, raised hands and prayer. Guests are welcome to join in or simply take it all in.`,
   },
   {
     q: 'What should I wear?',
@@ -38,7 +38,7 @@ export const VISIT_FAQ: Faq[] = [
   },
   {
     q: 'Is there something for kids?',
-    a: `Yes. Sunday School for children through age 11 meets at ${at(sunday, 'Christian Education')} every Sunday, and youth ages 12-18 meet Wednesdays at ${at(wednesday, 'Bible Study')}.`,
+    a: `Yes. Sunday School for children through age 11 meets at ${at(sunday, 'Christian Education')} every Sunday, and youth ages 12-18 meet ${YOUTH_TIME}.`,
   },
   {
     q: 'Will I be singled out as a visitor?',

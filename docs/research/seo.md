@@ -51,27 +51,21 @@ marked; vendor posts marked as opinion).
 
 ## Needs a decision or facts from the church
 
-1. **Denomination and affiliation.** The site says "Pentecostal" (never
-   "Apostolic", per church rule). If River of Life is affiliated with a
-   fellowship (e.g. UPCI), adding `memberOf` to the Organization and a line on
-   About would help "UPCI church near Peoria"-type questions. Not added
-   without confirmation.
-2. **What We Believe page** (`/about/beliefs/`): the biggest content gap for
-   AI answers (one God revealed in Jesus Christ, repentance, baptism in Jesus'
-   name by immersion, receiving the Holy Ghost, Scripture), written in Q&A
-   form. Needs the pastor's wording.
+1. **Affiliation: done.** River of Life is a UPCI church: footer, schema
+   `memberOf`, FAQ and llms.txt say so (`CHURCH.fellowship`).
+2. **What We Believe page: decided against** (Dec 2026). The church prefers
+   people contact them with questions.
 3. **Directions page content:** only ~30 words. Add honest "coming from
    Lacon / Peoria / Princeton / Wyoming" directions with drive times the church
    confirms, parking/entrance/accessibility notes. One page, no per-town
    doorway pages.
-4. **Fact conflicts to settle:** youth meets "Wednesdays at 7 PM" (Plan a
-   Visit FAQ) vs "7:15–8 PM" (Youth group description in Planning Center);
+4. **Fact conflicts:** youth time settled as Wednesdays 7:15–8:15 PM
+   (`YOUTH_TIME`); the Youth group's Planning Center schedule/description still
+   says 7:15–8 PM and should be updated there;
    "Christian Education" vs "Sunday School" naming. Pick one and update
    `SERVICE_TIMES` / Planning Center.
 5. **Pastor bio facts** (pastor since, background) for the pastor page.
-6. **/chillicothe indexing:** it's unlisted (no menu, no sitemap) but still
-   indexable via its canonical. Add `noindex` (`<Base noindex>`) if it
-   shouldn't appear in search at all.
+6. **/chillicothe: hidden from search** (`noindex`, Dec 2026); still live by direct link.
 7. **Planning Center event hygiene** (the daily calendar alert flags these):
    real start times instead of all-day, a description and a header image on
    featured events.

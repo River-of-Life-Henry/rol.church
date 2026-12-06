@@ -25,24 +25,24 @@ export const PHOTOS = {
   youngAdultsSign: fb('fb_20261108_147553505345372_1409048868056705_p1409046671390258'), // young adults smiling in front of the River of Life sign
   christmasFamily: fb('fb_20241221_147553505345372_874907168137547_p874905468137717'), // church family in Christmas sweaters by the River of Life sign
   ladiesSign: fb('fb_20250803_147553505345372_1034749692153293_p1034748855486710'),      // ladies smiling in front of the River of Life sign
-  ladiesGroup: fb('fb_20230423_147553505345372_527192059575728'),     // ladies' group gathering
-  banquet: fb('fb_20230214_147553505345372_490397226588545_p490397196588548'),         // big dressed-up church group
   foursomeSign: fb('fb_20251204_147553505345372_1132033455758249_p1132026775758917'), // four smiling in front of the River of Life sign
   baptismPrayer: fb('fb_20261108_147553505345372_1409048868056705'), // praying in the baptism tank
-  certificates: fb('fb_20200202_147553505345372_2236438423123526'),  // big group holding class certificates up front
-  foursomeSmiling: fb('fb_20190520_147553505345372_1790496504384389_p1790495534384486'), // four smiling in the foyer
-  paradeTeam: fb('fb_20190704_147553505345372_1860348064065899_p1860343404066365'), // serving team in matching shirts at the parade float
   kidsBasketballs: fb('fb_20260315_147553505345372_1208179184810342_p1208178558143738'), // kids grinning in a pile of basketballs
+  celebrationFour: fb('fb_20250623_147553505345372_1003430335285229_p1003427668618829'), // four smiling, dressed up, at a church celebration
+  signTrio: fb('fb_20250309_147553505345372_927633952864868_p927632362865027'), // three smiling in front of the River of Life sign
+  servingKids: fb('fb_20260706_147553505345372_1299624472332479_p1299624202332506'), // volunteers serving kids at a church event
+  picnicFamilies: fb('fb_20260525_147553505345372_1264905272471066_p1264904715804455'), // families together at a church picnic
+  parkFriends: fb('fb_20250527_147553505345372_983535903941339_p983535190608077'), // three friends smiling outdoors at a church picnic
 } as const;
 
 /** Hero photo per page (path → photo) */
 export const PAGE_HERO: Record<string, string> = {
   about: PHOTOS.familyGroup,
-  directions: PHOTOS.banquet,
+  directions: PHOTOS.parkFriends,
   give: PHOTOS.kidsHayride,
   contact: PHOTOS.ladiesSign,
   visit: PHOTOS.christmasFamily,
-  groups: PHOTOS.ladiesGroup,
+  groups: PHOTOS.picnicFamilies,
   events: PHOTOS.christmasFamily,
   foundations: PHOTOS.foursomeSign,
   volunteer: PHOTOS.science,

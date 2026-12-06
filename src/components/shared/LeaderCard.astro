@@ -1,4 +1,6 @@
 ---
+import MissingContent from '../ui/MissingContent.astro';
+import { checkText } from '../../utils/contentCheck';
 /**
  * LeaderCard Component
  *
@@ -39,6 +41,8 @@ const { leader, cacheVersion = '' } = Astro.props;
   {leader.bio && (
     <p class="leader-bio">{leader.bio}</p>
   )}
+  <MissingContent spot="leaderPhoto" problem={leader.hasPhoto ? null : 'missing'} />
+  <MissingContent spot="leaderBio" problem={checkText(leader.bio, 'leaderBio')} />
 </div>
 
 <style>

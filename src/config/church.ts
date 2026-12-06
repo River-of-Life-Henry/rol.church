@@ -21,6 +21,8 @@ export const CHURCH = {
     'River of Life is a Pentecostal church in Henry, Illinois. Everyone is welcome: Sunday Christian Education at 10 AM, Sunday worship at 11 AM and Wednesday Bible Study at 7 PM.',
   slogan: 'Where life begins',
   pastors: 'Andrew and Chelsea Coffield',
+  /** Fellowship River of Life belongs to (footer, schema memberOf, llms.txt) */
+  fellowship: { name: 'United Pentecostal Church International', short: 'UPCI', url: 'https://www.upci.org/' },
   /** Google Maps listing (Google Business Profile place) */
   mapsPlaceUrl: 'https://www.google.com/maps/place/?q=place_id:ChIJE3ycD3_NC4gR0ko5wg9J2nw',
   /** Building coordinates */
@@ -61,7 +63,7 @@ export const GIVING_URL = `${CHURCH_CENTER_URL}/giving`;
 export const UNLISTED_GROUPS = ['all-church-events', 'leadership', 'maintenance'];
 
 /** Pages that stay live by direct link but are left out of the sitemap. */
-export const UNLISTED_PAGES = ['/chillicothe/', ...UNLISTED_GROUPS.map(slug => `/groups/${slug}/`)];
+export const UNLISTED_PAGES = ['/chillicothe/', '/content-check/', ...UNLISTED_GROUPS.map(slug => `/groups/${slug}/`)];
 
 /** Planning Center People forms (open in the Church Center modal). */
 export const FORMS = {
@@ -84,6 +86,9 @@ export interface Service {
   time: string;
   name: string;
 }
+
+/** Youth (ages 12-18) meet during Wednesday Bible Study (Youth group page; FAQ). */
+export const YOUTH_TIME = 'Wednesdays 7:15–8:15 PM';
 
 export interface ServiceDay {
   day: 'Sunday' | 'Wednesday';

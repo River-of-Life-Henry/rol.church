@@ -1,0 +1,121 @@
+---
+/**
+ * Content to update (/content-check/) — admin list of every piece of Planning
+ * Center content the site shows that is missing, too short, too long or looks
+ * like placeholder text, with where to fix it. Built from
+ * collectContentIssues() (utils/contentCheck.ts), the same checks that show the
+ * red helpers on pages. Unlisted and noindex. Plain-text version: /content-check.txt
+ * (for pasting into a message or an AI chat).
+ */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/shared/PageHero.astro';
+import Section from '../components/ui/Section.astro';
+import SectionIntro from '../components/ui/SectionIntro.astro';
+import { collectContentIssues, SPOTS } from '../utils/contentCheck';
+
+const issues = collectContentIssues();
+const areas = [...new Set(issues.map(i => i.area))];
+const built = new Date().toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'medium', timeStyle: 'short' });
+---
+
+<Base title="Content to Update" description="Admin list of website content that is missing or needs a second look in Planning Center." noindex>
+  <PageHero title="Content to Update" image={null} />
+  <Section width={1100}>
+    <SectionIntro title={`${issues.length} things to update in Planning Center`}>
+      Everything the website shows that is missing, too short, too long or looks like placeholder text.
+      Fix it in Planning Center; the site picks it up on the next sync (every 6 hours). Checked {built} (Central).
+      Plain text: <a href="/content-check.txt">/content-check.txt</a>.
+    </SectionIntro>
+
+    {areas.map(area => (
+      <section class="area">
+        <h2>{area}</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Item</th><th>What</th><th>Problem</th><th>Now says</th><th>Fix it in</th></tr>
+            </thead>
+            <tbody>
+              {issues.filter(i => i.area === area).map(i => (
+                <tr>
+                  <td><a href={i.url}>{i.item}</a></td>
+                  <td>{SPOTS[i.spot].label}</td>
+                  <td><span class="problem">{i.problem}</span></td>
+                  <td class="current">{i.current ? `“${i.current}”` : '—'}</td>
+                  <td class="where">{SPOTS[i.spot].where}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))}
+
+    {issues.length === 0 && <p class="lead-text all-good">Nothing to update. Everything the site shows has content.</p>}
+  </Section>
+</Base>
+
+<style>
+  .area {
+    margin-bottom: 2.5rem;
+  }
+
+  .area h2 {
+    color: var(--color-navy);
+    font-size: 1.4rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  th,
+  td {
+    text-align: left;
+    padding: 0.6rem 0.7rem;
+    border-bottom: 1px solid rgba(26, 58, 74, 0.12);
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--color-bg-alt);
+    color: var(--color-navy);
+    font-weight: 700;
+  }
+
+  td a {
+    font-weight: 600;
+  }
+
+  .problem {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: #b3261e;
+    color: #fff;
+    font-style: italic;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .current {
+    color: var(--color-text-light);
+    font-style: italic;
+  }
+
+  .where {
+    color: var(--color-text-light);
+    min-width: 260px;
+  }
+
+  .all-good {
+    text-align: center;
+  }
+</style>

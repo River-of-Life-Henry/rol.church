@@ -8,7 +8,7 @@
  *   <HeroSlider><HeroCards /></HeroSlider>
  */
 import heroData from '../../data/hero_images.json';
-import { webp } from '../../utils/images';
+import { webp, isCurrentPhoto } from '../../utils/images';
 
 // Use 5 most recent images for home slider (per user request)
 // These are sorted newest first in hero_images.json
@@ -17,7 +17,8 @@ const allImages = heroData.images || [
   '/hero/2.jpg',
   '/hero/3.jpg',
 ];
-const images = allImages.slice(0, 5);
+// Only photos from the last 3 years (isCurrentPhoto)
+const images = allImages.filter(src => isCurrentPhoto(src)).slice(0, 5);
 
 // Calculate animation timing based on number of images
 const slideTime = 6; // seconds per slide

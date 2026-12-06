@@ -79,7 +79,10 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
 - **Nothing is square:** `slant-box` / `slant-section`, slanted page headers, hello bar, footer,
   home cards and menus; keep rounded corners; no full outlines on slanted boxes; nothing
   overlaps a page header.
-- **Photos:** real, smiling River of Life people from the last 3 years.
+- **Photos (standing rule):** no photo of people older than 3 years anywhere (logos/branding exempt);
+  enforced by `scripts/check-photos.mjs` in the build. Real, smiling River of Life people.
+- **Missing content:** red `<MissingContent>` helpers say where in Planning Center to fix it;
+  admin list at /content-check/ and /content-check.txt (`utils/contentCheck.ts`).
 - **Verify refactors** with `tools/visual-diff` (pixel-identical unless intended) and check the
   console for script errors.
 
@@ -152,7 +155,10 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
 ## Church Identity
 
 - **Name:** River of Life (ROL)
-- **Denomination:** Pentecostal (say "Pentecostal church" — never "Apostolic")
+- **Denomination:** Pentecostal (say "Pentecostal church" — never "Apostolic"); a member church of the
+  United Pentecostal Church International (UPCI) (`CHURCH.fellowship`, shown in the footer)
+- **Youth:** Wednesdays 7:15–8:15 PM (`YOUTH_TIME`)
+- **No "What We Believe" page** (David's decision): people should contact us with questions
 - **Location:** River of Life - Henry, 425 University Ave, Henry, IL 61537 (only location listed on the site;
   see `/chillicothe` for the campus project)
 - **Tagline:** "Where life begins"

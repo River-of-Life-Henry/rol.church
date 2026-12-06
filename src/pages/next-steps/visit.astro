@@ -12,7 +12,7 @@ import PhotoPair from '../../components/shared/PhotoPair.astro';
 import { HENRY } from '../../utils/locations';
 import PageHero from '../../components/shared/PageHero.astro';
 import Icon from '../../components/ui/Icon.astro';
-import { SERVICE_TIMES } from '../../config/church';
+import { SERVICE_TIMES, YOUTH_TIME } from '../../config/church';
 import Button from '../../components/ui/Button.astro';
 import { VISIT_FAQ, faqSchema } from '../../config/faq';
 
@@ -131,7 +131,7 @@ const visitFaqSchema = faqSchema(VISIT_FAQ);
           <div class="kids-text">
             <h2>Bringing the Kids?</h2>
             <p>We love kids! Sunday School for children through age 11 meets at <strong>10 AM</strong> every Sunday. Our caring volunteers provide age-appropriate lessons in a safe, fun environment. Just look for our welcome team—they'll help you get checked in and show your kids where to go.</p>
-            <p class="kids-note">Youth ages 12-18 meet every Wednesday at 7 PM for their own special gathering!</p>
+            <p class="kids-note">Youth ages 12-18 meet {YOUTH_TIME} for their own special gathering!</p>
           </div>
         </div>
       </div>

@@ -85,7 +85,8 @@ the home page.
 | `/give` | `pages/give.astro` | Section, SectionIntro, giving card (opens the giving modal on load) |
 | `/directions` | `pages/directions.astro` | Map + Google Maps Button per location |
 | `/about`, `/about/pastor`, `/about/contact` | `pages/about/*.astro` | About, pastor bio, contact (service times, socials from config) |
-| `/chillicothe` | `pages/chillicothe.astro` | Campus sponsorship page: live by direct link only (not in the menu or sitemap); the only page that mentions Chillicothe |
+| `/chillicothe` | `pages/chillicothe.astro` | Campus sponsorship page: live by direct link only (not in the menu or sitemap, `noindex`); the only page that mentions Chillicothe |
+| `/content-check` | `pages/content-check.astro` (+ `content-check.txt.ts`) | Admin: everything to update in Planning Center (unlisted, `noindex`) |
 
 ## Data flow
 
@@ -148,7 +149,8 @@ button), the Church Center modal script and click/scroll tracking.
   page, share image or schema image references a missing local file) +
   `scripts/check-seo.mjs` (fails on SEO rule breaks: h1/title/description/
   canonical/og:image, duplicates, invalid JSON-LD, Chillicothe outside its
-  page, "Apostolic").
+  page, "Apostolic") + `scripts/check-photos.mjs` (fails if a page uses a photo
+  older than 3 years).
 - Generated files besides pages: `/sitemap-index.xml` (+ `sitemap-0.xml`,
   minus `UNLISTED_PAGES`) and `/llms.txt` (`src/pages/llms.txt.ts`).
 - `deploy.yml`: on push to `main` (except `webhooks/**`), builds and publishes

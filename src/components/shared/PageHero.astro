@@ -13,6 +13,7 @@
  */
 import heroData from '../../data/hero_images.json';
 import { PHOTO_FOCUS } from '../../utils/pagePhotos';
+import { isCurrentPhoto } from '../../utils/images';
 
 interface Props {
   title: string;
@@ -46,7 +47,7 @@ function getHeroImage(): string | null {
   // They should always pass an explicit image prop
   if (path.startsWith('/groups/')) {
     // Fallback for groups without images - use page background pool
-    const allImages = heroData.images || ['/hero/1.jpg'];
+    const allImages = (heroData.images || ['/hero/1.jpg']).filter(src => isCurrentPhoto(src));
     const pageBackgrounds = allImages.slice(5); // Skip first 5 (used by home slider)
     if (pageBackgrounds.length === 0) {
       return allImages[0] || '/hero/1.jpg';
@@ -64,13 +65,13 @@ function getHeroImage(): string | null {
 
   // Check if we have a header image for this page
   const headers = heroData.headers || {};
-  if (headers[headerKey]) {
+  if (headers[headerKey] && isCurrentPhoto(headers[headerKey])) {
     return headers[headerKey];
   }
 
   // Page backgrounds: Use images after the first 5 (which are reserved for home slider)
   // Each page gets a deterministic but unique background based on its path
-  const allImages = heroData.images || ['/hero/1.jpg'];
+  const allImages = (heroData.images || ['/hero/1.jpg']).filter(src => isCurrentPhoto(src));
   const pageBackgrounds = allImages.slice(5); // Skip first 5 (used by home slider)
 
   // If not enough images, fall back to all images

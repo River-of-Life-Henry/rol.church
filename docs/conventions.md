@@ -70,8 +70,12 @@ See [styles.md → Slants](styles.md#slants).
 
 ## 4. Real people, recent photos
 
-Every page shows real, smiling River of Life people, from the last 3 years
-(photo filenames start with the date: `fb_YYYYMMDD_…`). No stock photos, no
+**Standing rule: no photo of people older than 3 years anywhere on the site**
+(logos and branding exempt). Synced photo filenames start with the date
+(`fb_YYYYMMDD_…`); `npm run build` fails if a page uses an older one
+(`scripts/check-photos.mjs`), the slider and fallback headers skip them
+(`isCurrentPhoto()` in `utils/images.ts`), and /content-check/ lists photos
+turning 3 within 90 days. Every page shows real, smiling River of Life people. No stock photos, no
 backs of heads, no slides. Pick from `src/utils/pagePhotos.ts`; to add one see
 [recipes.md → Add a photo](recipes.md#add-a-photo).
 
@@ -83,6 +87,13 @@ backs of heads, no slides. Pick from `src/utils/pagePhotos.ts`; to add one see
   the site (`isListedOnWebsite()` in `utils/eventFilters.ts`).
 - Every subscribe/Add to Calendar button subscribes to the **whole** River of
   Life calendar, whatever its label says.
+
+## 5b. Missing content is called out
+
+When Planning Center content is missing or not right, the page shows a red,
+italic helper saying where in Planning Center to fix it (`<MissingContent>`),
+and /content-check/ lists everything. Add new content spots to `SPOTS` in
+`utils/contentCheck.ts`. Never paper over missing content with made-up text.
 
 ## 6. Thumb-friendly
 

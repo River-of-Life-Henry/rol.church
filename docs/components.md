@@ -25,6 +25,22 @@ Import paths below are from a page in `src/pages/`; adjust `../` for depth.
 Generic shapes. They don't know about events or groups; they read church facts
 only through `config/church.ts` types (e.g. a form key).
 
+### MissingContent
+
+`components/ui/MissingContent.astro`, the red "fill this in" helper. Renders
+nothing when there's no problem or helpers are off (`PUBLIC_CONTENT_HELPERS=false`).
+
+| Prop | Type | |
+|---|---|---|
+| `spot` | `SpotKey` | Which content (`SPOTS` in `utils/contentCheck.ts`): label and where to fix it |
+| `problem` | `Problem \| null` | Usually `checkText(value, spot)`; `'missing'` for images |
+| `inline` | `boolean` | Inline instead of block |
+
+```astro
+<MissingContent spot="groupDescription" problem={checkText(group.description, 'groupDescription')} />
+<MissingContent spot="groupImage" problem={group.hasHeaderImage ? null : 'missing'} />
+```
+
 ### Icon
 
 `components/ui/Icon.astro` renders a named icon from `utils/icons.ts`

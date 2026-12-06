@@ -90,6 +90,7 @@ export function siteGraph() {
         telephone: CHURCH.phoneIntl,
         address,
         location: { '@id': ids.church },
+        memberOf: { '@type': 'Organization', name: CHURCH.fellowship.name, alternateName: CHURCH.fellowship.short, url: CHURCH.fellowship.url },
         employee: [{ '@id': ids.pastor }],
         sameAs: [SOCIAL.facebook, SOCIAL.youtube, CHURCH.mapsPlaceUrl],
       },

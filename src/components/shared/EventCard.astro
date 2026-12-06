@@ -26,6 +26,8 @@ import { resolveEventLocation } from '../../utils/locations';
 import AddToCalendar from './AddToCalendar.astro';
 import Icon from '../ui/Icon.astro';
 import Photo from '../ui/Photo.astro';
+import MissingContent from '../ui/MissingContent.astro';
+import { eventIssues } from '../../utils/contentCheck';
 
 interface Props {
   event: {
@@ -82,6 +84,8 @@ const eventLink = titleUrl || `/events/#${cardAnchor}`;
 const fullDescription = event.description
   ? event.description.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
   : '';
+// Missing/odd Planning Center content, shown as red helpers on the dev site
+const contentIssues = eventIssues(event);
 const cleanDescription = fullDescription.length > 150 ? fullDescription.substring(0, 150).trim() + '…' : fullDescription;
 
 // Photo panel: the event's header image, else (showGroup) the first connected group with a header image
@@ -167,6 +171,8 @@ const eventEndTime = event.endsAt || event.startsAt;
     </div>
 
     {cleanDescription && <p class="event-desc">{cleanDescription}</p>}
+
+    {contentIssues.map(issue => <MissingContent spot={issue.spot} problem={issue.problem} />)}
 
     <div class="event-actions">
       {hasRegistration && (
