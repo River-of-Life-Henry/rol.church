@@ -3,8 +3,8 @@
 **Current state (Nov 2026):** `rol.church` is no longer served by the Astro site in this repo.
 Every request to `rol.church` / `www.rol.church` gets an HTTP **301** to the church's
 Planning Center Church Center site: **https://rolhenry.churchcenter.com**.
-The Astro code, sync scripts and GitHub Actions are kept for reference/rollback
-(workflows are disabled; `dev.rol.church` still serves the old build from GitHub Pages).
+The Astro code, sync scripts and GitHub Actions remain active (all workflows re-enabled Dec 2026):
+pushes to `main` build and deploy to `dev.rol.church` (GitHub Pages), and data syncs run on schedule.
 
 ## Architecture
 
