@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-06T06:16:45-06:00",
+  "updated_at": "2026-12-06T06:19:34-06:00",
   "event": {
     "id": "242679599",
     "name": "Christmas Program",
     "slug": "christmas-program",
-    "description": "",
+    "description": "<div>\n  \n</div>\n",
     "summary": null,
     "startsAt": "2026-12-20T00:00:00-06:00",
     "endsAt": "2026-12-20T23:59:59-06:00",
@@ -15,8 +15,8 @@
     ],
     "groups": [
       {
-        "id": "2421710",
-        "name": "Kids"
+        "id": "2895651",
+        "name": "All Church Events"
       }
     ],
     "featured": true,
