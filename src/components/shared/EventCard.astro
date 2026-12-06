@@ -70,6 +70,10 @@ const isFeatured = !!event.featured;
 const hasRegistration = !!event.registrationUrl;
 const detailUrl = isFeatured && event.slug ? `/events/${event.slug}` : null;
 const titleUrl = detailUrl || event.registrationUrl || null;
+// "Copy event link": the detail page, else registration, else this card on /events
+// (date in the anchor: a repeating event has one card per date)
+const cardAnchor = `event-${event.slug || event.id}-${eventDate.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' })}`;
+const eventLink = titleUrl || `/events/#${cardAnchor}`;
 
 const fullDescription = event.description
   ? event.description.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
@@ -87,6 +91,7 @@ const eventEndTime = event.endsAt || event.startsAt;
 ---
 
 <article
+  id={cardAnchor}
   class:list={['event-card', { featured: isFeatured, 'has-registration': hasRegistration, 'has-photo': !!photo }]}
   data-event-start={event.startsAt}
   data-event-end={eventEndTime}
@@ -176,12 +181,16 @@ const eventEndTime = event.endsAt || event.startsAt;
           View Details
         </a>
       )}
-      <AddToCalendar />
+      <AddToCalendar link={eventLink} />
     </div>
   </div>
 </article>
 
 <style>
+  .event-card {
+    scroll-margin-top: 110px;
+  }
+
   .event-card {
     position: relative;
     display: flex;

@@ -5,19 +5,21 @@
  * The one "Add to Calendar" button for the site. It subscribes to the whole
  * River of Life calendar (the Planning Center iCal feed in utils/calendar.ts),
  * so new and changed events show up in the person's calendar automatically.
- * There is no single-event add.
+ * There is no single-event add. "Copy event link" copies the event's own link.
  *
  * Usage:
- *   <AddToCalendar />                  (pill button, event cards)
- *   <AddToCalendar variant="block" />  (full-width button, event detail page)
+ *   <AddToCalendar link={url} />                  (pill button, event cards)
+ *   <AddToCalendar link={url} variant="block" />  (full-width button, event detail page)
  */
 import { CHURCH_CALENDAR } from '../../utils/calendar';
 
 interface Props {
   variant?: 'pill' | 'block';
+  /** The event's link (path or URL) for "Copy event link" */
+  link?: string | null;
 }
 
-const { variant = 'pill' } = Astro.props;
+const { variant = 'pill', link } = Astro.props;
 
 const calIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm-7-8h5v5h-5z"/></svg>`;
 ---
@@ -28,11 +30,10 @@ const calIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" 
     Add to Calendar
   </summary>
   <div class="cal-menu">
-    <p class="cal-menu-note">Subscribe to the whole River of Life calendar. New events show up automatically.</p>
     <a href={CHURCH_CALENDAR.apple} class="cal-option" data-cal="apple">Apple Calendar (iPhone, Mac)</a>
     <a href={CHURCH_CALENDAR.google} target="_blank" rel="noopener noreferrer" class="cal-option" data-cal="google">Google Calendar</a>
     <a href={CHURCH_CALENDAR.outlook} target="_blank" rel="noopener noreferrer" class="cal-option" data-cal="outlook">Outlook</a>
-    <button type="button" class="cal-option cal-copy" data-cal="copy" data-url={CHURCH_CALENDAR.https}>Copy calendar link</button>
+    {link && <button type="button" class="cal-option cal-copy" data-cal="copy" data-url={link}>Copy event link</button>}
   </div>
 </details>
 
@@ -61,11 +62,12 @@ const calIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" 
 
         if (el.dataset.cal === 'copy') {
           const original = el.textContent;
+          const url = new URL(el.dataset.url || '', location.origin).href;
           try {
-            await navigator.clipboard.writeText(el.dataset.url || '');
-            el.textContent = 'Copied! Paste it into your calendar app';
+            await navigator.clipboard.writeText(url);
+            el.textContent = 'Link copied!';
           } catch {
-            el.textContent = el.dataset.url || '';
+            el.textContent = url;
           }
           setTimeout(() => { el.textContent = original; }, 3000);
           return;
