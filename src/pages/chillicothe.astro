@@ -15,6 +15,7 @@ import { PHOTOS } from '../utils/pagePhotos';
 import Icon from '../components/ui/Icon.astro';
 import Button from '../components/ui/Button.astro';
 import Photo from '../components/ui/Photo.astro';
+import { givingUrl } from '../config/church';
 
 const SEATS = 100;
 const SEATS_SPONSORED = 0; // ← update with the real count of $25/week givers
@@ -22,7 +23,7 @@ const WEEKLY = 25;
 
 // Prefilled Church Center link: Chillicothe Campus fund, $25, recurring (defaults to Weekly).
 // Params per https://help.planningcenter.com/en/144372-link-to-your-donation-form-on-your-website.html
-const GIVE_URL = `https://rolhenry.churchcenter.com/giving/to/chillicothe-campus?default_amount=${WEEKLY}&recurring=true`;
+const GIVE_URL = givingUrl({ fund: 'chillicothe-campus', amount: WEEKLY, frequency: 'weekly' });
 const MAP_URL = 'https://www.google.com/maps/search/?api=1&query=422+W+Truitt+Ave+Chillicothe+IL+61523';
 
 const perDay = (WEEKLY / 7).toFixed(2);

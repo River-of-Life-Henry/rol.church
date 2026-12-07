@@ -44,6 +44,13 @@ export const CHURCH = {
   /** schema.org format */
   phoneIntl: '+1-309-364-3165',
   email: 'info@rol.church',
+  /**
+   * Where checks are mailed (Give → By Mail). null = not confirmed yet: the
+   * By Mail card shows a red "fill this in" helper on dev and is hidden on the
+   * live site. Not the street address (David: mail goes to a PO Box). Set it
+   * to the PO Box once confirmed, e.g. 'PO Box 123, Henry, IL 61537'.
+   */
+  mailingAddress: null as string | null,
   location: HENRY,
 } as const;
 
@@ -61,7 +68,35 @@ export const SOCIAL_LINKS = [
   { label: 'Church Center', url: SOCIAL.churchCenter, icon: 'churchCenter' },
 ] as const satisfies readonly { label: string; url: string; icon: IconName }[];
 
-export const GIVING_URL = `${CHURCH_CENTER_URL}/giving`;
+/**
+ * A Church Center giving link, prefilled. Every Give button on the site uses
+ * GIVING_URL (Offering (General) fund, Monthly); /chillicothe uses its own fund.
+ *
+ *   givingUrl()                                                   → Offering (General), Monthly
+ *   givingUrl({ fund: 'chillicothe-campus', amount: 25, frequency: 'weekly' })
+ *
+ * Church Center link rules, checked on rolhenry.churchcenter.com (Dec 2026):
+ *   /giving/to/<fund-slug>   picks the fund (slug = the fund's name in Giving,
+ *                            e.g. "Offering (General)" → offering-general)
+ *   ?default_amount=25       fills in the amount
+ *   ?recurring=monthly       selects Monthly
+ *   ?recurring=true          selects Weekly (Church Center's recurring default)
+ */
+export function givingUrl({ fund = 'offering-general', frequency = 'monthly', amount }: {
+  fund?: string;
+  frequency?: 'once' | 'weekly' | 'monthly';
+  amount?: number;
+} = {}): string {
+  const params = new URLSearchParams();
+  if (amount) params.set('default_amount', String(amount));
+  if (frequency === 'monthly') params.set('recurring', 'monthly');
+  if (frequency === 'weekly') params.set('recurring', 'true');
+  const query = params.toString();
+  return `${CHURCH_CENTER_URL}/giving/to/${fund}${query ? `?${query}` : ''}`;
+}
+
+/** The site's Give link: Offering (General) fund, Monthly (David, Dec 2026). */
+export const GIVING_URL = givingUrl();
 
 /**
  * Planning Center groups that are internal teams or catch-alls: not in the
@@ -92,7 +127,20 @@ export const FEATURES = {
  */
 export const INTERNAL_PATHS = ['/content-check/', '/content-check.txt', '/presentation.html', '/preview/'];
 
-export const UNLISTED_PAGES = ['/chillicothe/', '/content-check/', ...UNLISTED_GROUPS.map(slug => `/groups/${slug}/`)];
+/**
+ * Short, easy-to-say links for announcements, printed cards, QR codes and texts
+ * ("rol.church/visit"). Each builds a tiny page (pages/[short].astro) that
+ * forwards to the real one at once, with that page's title, description and
+ * share card, so a shared short link still shows a proper preview. noindex,
+ * not in the sitemap.
+ */
+export const SHORT_LINKS: Record<string, string> = {
+  visit: '/next-steps/visit/',
+  new: '/next-steps/visit/',
+  'im-new': '/next-steps/visit/',
+};
+
+export const UNLISTED_PAGES = ['/chillicothe/', '/content-check/', ...UNLISTED_GROUPS.map(slug => `/groups/${slug}/`), ...Object.keys(SHORT_LINKS).map(s => `/${s}/`)];
 
 /** Planning Center People forms (open in the Church Center modal). */
 export const FORMS = {

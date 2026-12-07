@@ -6,7 +6,10 @@
  * page loads, with a "Give Now" button and the other ways to give underneath.
  */
 import Base from '../layouts/Base.astro';
-import { PAGE_HERO } from '../utils/pagePhotos';
+import { PAGE_HERO, PHOTOS } from '../utils/pagePhotos';
+import PhotoPair from '../components/shared/PhotoPair.astro';
+import MissingContent from '../components/ui/MissingContent.astro';
+import { SHOW_CONTENT_HELPERS } from '../utils/contentCheck';
 import PageHero from '../components/shared/PageHero.astro';
 import Section from '../components/ui/Section.astro';
 import SectionIntro from '../components/ui/SectionIntro.astro';
@@ -20,6 +23,11 @@ import { CHURCH, GIVING_URL } from '../config/church';
 
   <Section width={800}>
     <SectionIntro title="Support Our Mission" class="give-intro">Thank you for your generosity! Your giving supports our mission to serve people on their spiritual journey and make a lasting impact in our community.</SectionIntro>
+
+    <PhotoPair photos={[
+      { src: PHOTOS.servingKids, alt: 'River of Life volunteers serving kids at a church event', caption: 'Your giving at work' },
+      { src: PHOTOS.picnicFamilies, alt: 'River of Life families together at a church picnic', caption: 'Building a church family in Henry' },
+    ]} />
 
     <div class="give-card slant-box">
       <div class="give-card-icon">
@@ -36,7 +44,7 @@ import { CHURCH, GIVING_URL } from '../config/church';
           <Icon name="cash" size={32} />
         </div>
         <h4>In-Person</h4>
-        <p>Give during our Sunday service offering</p>
+        <p>Give at any of our services: drop it in the black envelope box at the back of the sanctuary, between the double doors.</p>
       </div>
       <div class="give-option slant-box">
         <div class="option-icon">
@@ -45,16 +53,19 @@ import { CHURCH, GIVING_URL } from '../config/church';
         <h4>Recurring</h4>
         <p>Set up automatic recurring donations</p>
       </div>
-      <div class="give-option slant-box">
-        <div class="option-icon">
-          <Icon name="email" size={32} />
+      {(CHURCH.mailingAddress || SHOW_CONTENT_HELPERS) && (
+        <div class="give-option slant-box">
+          <div class="option-icon">
+            <Icon name="email" size={32} />
+          </div>
+          <h4>By Mail</h4>
+          {CHURCH.mailingAddress
+            ? <p>{CHURCH.mailingAddress}</p>
+            : <MissingContent spot="mailingAddress" problem="missing" />}
         </div>
-        <h4>By Mail</h4>
-        <p>{CHURCH.location.full}</p>
-      </div>
+      )}
     </div>
 
-    <p class="give-verse">"Each of you should give what you have decided in your heart to give, not reluctantly or under compulsion, for God loves a cheerful giver." — 2 Corinthians 9:7</p>
   </Section>
 </Base>
 
@@ -127,13 +138,4 @@ import { CHURCH, GIVING_URL } from '../config/church';
     margin: 0;
   }
 
-  .give-verse {
-    text-align: center;
-    font-style: italic;
-    color: var(--color-text-light);
-    font-size: 1rem;
-    max-width: 500px;
-    margin: 0 auto;
-    line-height: 1.7;
-  }
 </style>
