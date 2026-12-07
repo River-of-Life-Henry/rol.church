@@ -9,11 +9,14 @@
  * Props:
  *   image - photo path. Omit to pick one by URL (hero_images.json); pass null
  *           for no photo (plain navy, e.g. a group without a header image)
- *   focus - CSS background-position (default: PHOTO_FOCUS for the photo, else "center 30%")
+ *   focus - CSS background-position (default: the photo's faces, kept in frame
+ *           below the header and above the slant by FaceFrame.astro; else
+ *           PHOTO_FOCUS for the photo, else "center 30%")
  */
 import heroData from '../../data/hero_images.json';
 import { PHOTO_FOCUS } from '../../utils/pagePhotos';
 import { isCurrentPhoto } from '../../utils/images';
+import { faceAttrs } from '../../utils/faceData';
 
 interface Props {
   title: string;
@@ -85,13 +88,15 @@ function getHeroImage(): string | null {
 }
 
 const heroImage = getHeroImage();
+// Faces in frame unless the caller picked a focus (FaceFrame.astro)
+const { style: facePosition, ...face } = focus ? {} : faceAttrs(heroImage, { background: true });
 const position = focus || (heroImage && PHOTO_FOCUS[heroImage]);
 const heroStyle = heroImage
-  ? `background-image: url('${heroImage}');${position ? ` background-position: ${position};` : ''}`
+  ? `background-image: url('${heroImage}');${facePosition ? ` ${facePosition};` : position ? ` background-position: ${position};` : ''}`
   : undefined;
 ---
 
-<section class="page-hero slant-bottom" style={heroStyle}>
+<section class="page-hero slant-bottom" style={heroStyle} {...face}>
   <div class="overlay"></div>
   <div class="content">
     <h1>{title}</h1>
@@ -106,6 +111,10 @@ const heroStyle = heroImage
     background-size: cover;
     /* Synced photos put faces ~1/3 from the top; anchor there so heads are not cropped */
     background-position: center 30%;
+    /* Faces below the fixed header and above the slanted bottom (FaceFrame.astro) */
+    --face-safe-top: var(--header-offset);
+    --face-safe-bottom: var(--slant-size);
+    --face-max-zoom: 1.5;
     color: white;
     padding: calc(var(--header-offset) + 5rem) 2rem 5rem;
     --slant-pad-bottom: 5rem;

@@ -368,7 +368,8 @@ const timeline = [
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 30%;
+    object-position: center 30%; /* photos without face data */
+    --face-safe-bottom: 3rem; /* caption (FaceFrame.astro) */
     display: block;
   }
   .family-photo figcaption {

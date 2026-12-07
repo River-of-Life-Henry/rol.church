@@ -15,6 +15,7 @@ import SectionIntro from '../../components/ui/SectionIntro.astro';
 import SignupSection from '../../components/ui/SignupSection.astro';
 import MissingContent from '../../components/ui/MissingContent.astro';
 import { checkText } from '../../utils/contentCheck';
+import { faceAttrs } from '../../utils/faceData';
 
 // Load team data from Planning Center sync
 let instructor = null;
@@ -43,7 +44,7 @@ const instructorBio = instructor?.bio || '';
     ]} />
 
     <div class={`instructor slant-box ${instructorBio ? "has-bio" : ""}`}>
-      <img src={instructorImage} alt={instructorName} class="instructor-photo" />
+      <img src={instructorImage} alt={instructorName} class="instructor-photo" {...faceAttrs(instructorImage)} />
       <div class="instructor-info">
         <span class="label">Taught by</span>
         <span class="name">{instructorName}</span>
@@ -96,6 +97,11 @@ const instructorBio = instructor?.bio || '';
     height: 100px;
     border-radius: 50%;
     object-fit: cover;
+    /* Face centered in the circle, clear of its rounded edge (FaceFrame.astro) */
+    --face-safe-top: 8%;
+    --face-safe-right: 8%;
+    --face-safe-bottom: 8%;
+    --face-safe-left: 8%;
   }
 
   .instructor-info {

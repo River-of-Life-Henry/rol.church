@@ -33,3 +33,4 @@ scripts/rekognition_data/
 .fb_temp/
 .fb_analyze_temp/
 .fb_rekog_temp/
+dist-*/

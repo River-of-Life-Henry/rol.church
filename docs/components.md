@@ -153,6 +153,43 @@ import { PHOTOS } from '../utils/pagePhotos';
 The caller's style scope is applied to both `<picture>` and `<img>`, so a
 parent's scoped `.in-person img { … }` keeps working.
 
+**Faces in frame.** A photo with face data (`src/data/photo_faces.json`) gets
+`data-face` and a fallback `object-position` (`utils/faceData.ts`), and
+`FaceFrame` moves it inside its box so every face is visible. The caller only
+says, on the `<img>`, what must stay clear of faces (any length, or a % of the
+box):
+
+```css
+.card img { object-fit: cover; --face-safe-top: var(--box-slant); --face-safe-bottom: 2.75rem; }
+```
+
+`faces={false}` leaves the position to the caller's CSS. A raw `<img>` or a
+background photo gets the same with `{...faceAttrs(src)}` /
+`faceAttrs(src, { background: true })` (merge its `style` into yours).
+
+### FaceFrame
+
+`components/ui/FaceFrame.astro`, included once in `layouts/Base.astro`. For
+every `[data-face]` element (an `<img>` with `object-fit: cover`, or an element
+with `background-size: cover`) it sets `object-position` / `background-position`
+in px so every main face (with headroom) is inside the box minus its
+`--face-safe-top/right/bottom/left`, and recomputes when the box resizes. Sets
+`--face-x` / `--face-y` (the faces' center in the box; the home slider zooms
+toward it). Math: `utils/faceFraming.mjs` `coverFrame`. Insets in use:
+
+| Where | Insets |
+|---|---|
+| `PhotoPair` | top `--box-slant`, bottom 2.75rem (caption) |
+| `PageHero`, event page hero, `HeroSlider` | top `--header-offset` (fixed header), bottom `--slant-size` |
+| `EventCard` photo | left 35% (the fade) |
+| round avatars (leaders, prayer button, Foundations teacher) | 8% each side |
+| `GroupCard` header | bottom 3.5rem (group name) |
+| pastor page photo | left 8% (slant); phones: bottom 8% |
+| Chillicothe family photo | bottom 3rem (caption) |
+
+Checked by `scripts/check-faces.mjs` (build) and
+`tools/visual-diff/face-audit.js` (every face at every size).
+
 ### Section
 
 `components/ui/Section.astro`, a page body section: `<section class="page-content">`

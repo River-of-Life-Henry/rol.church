@@ -88,6 +88,10 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
 - **Nothing clipped or covered:** `tools/visual-diff/clip-audit.js` must print "Nothing clipped or
   covered." One-edge slants use `.slant-bottom` / `.slant-top` with `--slant-pad-*`; slant boxes pad
   `calc(var(--box-slant) + …)`.
+- **Faces in frame:** every photo goes through `<Photo>` or spreads `faceAttrs(src)` (utils/faceData.ts)
+  and declares what must stay clear (`--face-safe-top/right/bottom/left`); `FaceFrame.astro` positions it.
+  New photos need face data: `python3 scripts/update-photo-faces.py` (`check-faces.mjs` fails the build
+  otherwise). `tools/visual-diff/face-audit.js` checks every face at every size.
 - **No white streaks:** colored slanted blocks that meet share one slant (see slant.css SEAMS);
   `tools/visual-diff/seam-audit.js` must print "No white streaks between colored sections."
 - **Touch sizes:** tap-size rules use `@media (max-width: 768px), (pointer: coarse)` so iPads get

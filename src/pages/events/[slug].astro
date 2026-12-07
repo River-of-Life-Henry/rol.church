@@ -13,6 +13,7 @@ import AddToCalendar from '../../components/shared/AddToCalendar.astro';
 import Icon from '../../components/ui/Icon.astro';
 import { CHURCH } from '../../config/church';
 import { isListedOnWebsite } from '../../utils/eventFilters';
+import { faceAttrs } from '../../utils/faceData';
 import { absoluteUrl, ids, metaDescription } from '../../utils/seo';
 import MissingContent from '../../components/ui/MissingContent.astro';
 import { checkText } from '../../utils/contentCheck';
@@ -131,10 +132,12 @@ const eventSchema = {
   } : undefined,
   "isAccessibleForFree": true
 };
+// Faces in frame below the header, above the slant (FaceFrame.astro)
+const { style: heroFacePosition, ...heroFace } = faceAttrs(heroImage, { background: true });
 ---
 
 <Base title={`${event.name}, ${shortDate}`} description={description} schema={eventSchema}>
-  <section class="event-hero slant-bottom" style={`background-image: url('${heroImage}')`}>
+  <section class="event-hero slant-bottom" style={`background-image: url('${heroImage}');${heroFacePosition ? ` ${heroFacePosition};` : ''}`} {...heroFace}>
     <div class="hero-overlay"></div>
     <div class="hero-content">
       <span class="featured-badge">
@@ -269,6 +272,10 @@ const eventSchema = {
     height: calc(400px + var(--top-bar));
     background-size: cover;
     background-position: center;
+    /* Faces below the fixed header and above the slanted bottom (FaceFrame.astro) */
+    --face-safe-top: var(--header-offset);
+    --face-safe-bottom: var(--slant-size);
+    --face-max-zoom: 1.5;
     display: flex;
     align-items: flex-end;
     padding: 3rem 2rem;

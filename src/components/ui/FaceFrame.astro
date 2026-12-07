@@ -1,0 +1,71 @@
+---
+/**
+ * FaceFrame — keeps the people in every photo in frame (included once, in
+ * layouts/Base.astro). Finds every element with a data-face attribute
+ * (utils/faceData.ts faceAttrs: <Photo> adds it by itself; raw <img>s and
+ * background photos spread faceAttrs(src)), and positions the photo inside its
+ * "cover" box so every main face, with headroom, is fully visible:
+ *
+ *   - an <img> with object-fit: cover → object-position in px
+ *   - an element with background-size: cover → background-position in px
+ *   - insets kept clear: --face-safe-top / -right / -bottom / -left on that
+ *     element (registered lengths in styles/base.css), e.g. a slanted top
+ *     (var(--box-slant)), a caption, or the fixed header over a page hero
+ *   - --face-max-zoom (a number, backgrounds only, e.g. 1.4 on page heroes):
+ *     may zoom in past "cover" when that keeps more faces whole
+ *   - --face-x / --face-y are set to the faces' center in the box (px), e.g.
+ *     the home slider zooms toward the faces (transform-origin)
+ *
+ * Recomputes when a box changes size (ResizeObserver), so it is right at every
+ * screen width, not just the breakpoints. Math: utils/faceFraming.mjs
+ * coverFrame. Without JavaScript the faceAttrs fallback (faces' center as a
+ * percentage) still applies. Checked by tools/visual-diff/face-audit.js.
+ */
+---
+
+<script>
+  import { coverFrame } from '../../utils/faceFraming.mjs';
+
+  const SIDES = ['top', 'right', 'bottom', 'left'] as const;
+
+  function frame(el: HTMLElement) {
+    const cs = getComputedStyle(el);
+    const isImg = el.tagName === 'IMG';
+    // An <img> draws in its content box, a background in its padding box
+    const pad = (a: string, b: string) => (isImg ? (parseFloat(cs[a as any]) || 0) + (parseFloat(cs[b as any]) || 0) : 0);
+    const w = el.clientWidth - pad('paddingLeft', 'paddingRight'), h = el.clientHeight - pad('paddingTop', 'paddingBottom');
+    if (w <= 0 || h <= 0) return;
+    if (isImg ? cs.objectFit !== 'cover' : cs.backgroundSize !== 'cover') return;
+    let data: [number, number, number[][]];
+    try { data = JSON.parse(el.dataset.face || ''); } catch { return; }
+    // px, or a percentage of the box (top/bottom: height, left/right: width)
+    const inset = (s: typeof SIDES[number]) => {
+      const v = cs.getPropertyValue(`--face-safe-${s}`).trim();
+      const n = parseFloat(v) || 0;
+      return v.endsWith('%') ? n / 100 * (s === 'top' || s === 'bottom' ? h : w) : n;
+    };
+    const safe = Object.fromEntries(SIDES.map(s => [s, inset(s)]));
+    // Background photos may zoom in a little to get faces clear of the header
+    // or a slant (background-size in px); an <img> stays at "cover"
+    const maxZoom = isImg ? 1 : parseFloat(cs.getPropertyValue('--face-max-zoom')) || 1;
+    const f = coverFrame({ w: data[0], h: data[1], faces: data[2] }, { w, h }, safe, { maxZoom });
+    const pos = `${f.x}px ${f.y}px`;
+    if (isImg) el.style.objectPosition = pos;
+    else {
+      el.style.backgroundPosition = pos;
+      el.style.backgroundSize = f.zoom > 1 ? `${Math.ceil(f.width)}px ${Math.ceil(f.height)}px` : '';
+    }
+    el.style.setProperty('--face-x', `${f.cx}px`);
+    el.style.setProperty('--face-y', `${f.cy}px`);
+  }
+
+  const observer = new ResizeObserver(entries => entries.forEach(e => frame(e.target as HTMLElement)));
+  function init() {
+    document.querySelectorAll<HTMLElement>('[data-face]').forEach(el => {
+      frame(el);
+      observer.observe(el);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+</script>

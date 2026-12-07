@@ -127,6 +127,8 @@ RECROP = ENV["FB_RECROP"] == "1"
 
 # Smile scores for every saved photo (used to pick the best photos for page heroes)
 SCORES_FILE = File.join(__dir__, "..", "src", "data", "facebook_photo_scores.json")
+# Face boxes of every site photo (Apple Vision, design/church-center/faces.swift)
+PHOTO_FACES_FILE = File.join(__dir__, "..", "src", "data", "photo_faces.json")
 
 # Parallel processing threads
 PARALLEL_THREADS = 4
@@ -367,15 +369,39 @@ class FacebookPhotoSync
     }))
   end
 
+  # Whether a photo file itself may cut off a person: a main face (with a
+  # little forehead room) runs past the edge of the file, or Rekognition found
+  # more people in the full-size original than Vision finds in the file (the
+  # old average-face crop cut the tallest heads off: fb_20261029_…_1398537739107818
+  # had 5 people in the original, 4 faces in the file, dad's head above it).
+  #
+  # @param data [Hash, nil] {"w","h","faces"=>[[x,y,w,h],…]} from photo_faces.json
+  # @param score [Hash, nil] the photo's facebook_photo_scores.json entry ("people")
+  # @return [Boolean]
+  def faces_cut_by_file?(data, score)
+    return false unless data && data["faces"].is_a?(Array)
+    return true if score && score["people"].to_i > data["faces"].length
+    return false if data["faces"].empty?
+    biggest = data["faces"].map { |f| f[3] }.max
+    data["faces"].select { |f| f[3] >= biggest * 0.4 }.any? do |x, y, w, h|
+      y - h * 0.25 < 0 || y + h > data["h"] || x < 0 || x + w > data["w"]
+    end
+  end
+
   # Re-download existing photos at full size and smart-crop them to 16:9 in place
   def recrop_existing_photos
     scores = File.exist?(SCORES_FILE) ? (JSON.parse(File.read(SCORES_FILE)) rescue {}) : {}
     scores["photos"] ||= {}
     files = Dir.glob(File.join(HERO_DIR, "fb_*.jpg")).sort
-    # Skip only photos that really are 16:9 already (a "recropped" flag alone isn't proof)
-    todo = files.reject do |f|
+    # Re-crop photos that aren't 16:9 yet (a "recropped" flag alone isn't proof),
+    # and photos whose file cuts off a main face at its edge (face boxes from
+    # src/data/photo_faces.json, Apple Vision; see faces_cut_by_file?)
+    face_data = File.exist?(PHOTO_FACES_FILE) ? (JSON.parse(File.read(PHOTO_FACES_FILE)) rescue {}) : {}
+    todo = files.select do |f|
       w, h = ImageUtils.dimensions(f)
-      h > 0 && (w.to_f / h - 16.0 / 9.0).abs < 0.02
+      not_16x9 = h.zero? || (w.to_f / h - 16.0 / 9.0).abs >= 0.02
+      key = "/hero/#{File.basename(f)}"
+      not_16x9 || faces_cut_by_file?(face_data[key], scores["photos"][key])
     end
     puts "INFO: Re-crop mode: #{todo.length} of #{files.length} photos to re-crop"
     mutex = Mutex.new
@@ -954,16 +980,16 @@ class FacebookPhotoSync
     puts "WARN: Could not save Rekognition data for #{photo['id']}: #{e.message}"
   end
 
-  # Smart crop image to position faces at 1/3 from top (2/3 from bottom)
-  # This follows the photographic "rule of thirds" for more pleasing composition.
-  # Target aspect ratio is 16:9 for hero slider images.
+  # Smart crop to 16:9 that keeps every main face (with headroom) in frame.
   #
   # Algorithm:
-  #   1. Calculate average face center position from Rekognition bounding boxes
-  #   2. Determine crop dimensions to achieve 16:9 aspect ratio
-  #   3. If image is wider than 16:9: crop width, center on faces horizontally
-  #   4. If image is taller than 16:9: crop height, position faces at 1/3 from top
-  #   5. Clamp crop bounds to stay within image dimensions
+  #   1. Main faces = Rekognition boxes at least 40% of the biggest face's
+  #      height (background people ignored), grown for hair and chin
+  #   2. Wider than 16:9: crop the width, faces centered across;
+  #      taller than 16:9: crop the height, faces a bit above the middle
+  #   3. If the group can't all fit, the window that keeps the most faces whole
+  #      (crop_window); clamped to the image
+  #   The website then frames the photo again for each box (FaceFrame.astro).
   #
   # @param input_path [String] Path to original image
   # @param output_path [String] Path for cropped/optimized output
@@ -999,50 +1025,36 @@ class FacebookPhotoSync
       return
     end
 
-    # Calculate average face center (Rekognition returns normalized 0-1 coordinates)
-    avg_face_top = face_boxes.map { |b| b.top }.sum / face_boxes.length
-    avg_face_height = face_boxes.map { |b| b.height }.sum / face_boxes.length
-    avg_face_center_y = avg_face_top + (avg_face_height / 2)
-
-    # We want faces at 1/3 from top of final image
-    target_face_position = 1.0 / 3.0
+    # Keep EVERY main face in the crop, with room for the hair and chin (the
+    # same rules as the website's framing, src/utils/faceFraming.mjs
+    # MAIN_FACE_SHARE / HEADROOM). The old crop put the AVERAGE face center a
+    # third from the top, which cut off the tallest person's head in standing
+    # family photos (fb_20261029_…_1398537739107818: dad above the frame).
+    main = main_face_boxes(face_boxes)
+    # Face boxes in px with headroom: [x0, y0, x1, y1]
+    boxes = main.map do |b|
+      x, y, w, h = b.left * width, b.top * height, b.width * width, b.height * height
+      [x - w * 0.2, y - h * 0.6, x + w * 1.2, y + h * 1.15]
+    end
 
     if current_ratio > target_ratio
-      # Image is wider than 16:9, crop width (keep full height)
-      new_width = (height * target_ratio).to_i
-
-      # Calculate x offset to keep faces horizontally centered
-      avg_face_left = face_boxes.map { |b| b.left }.sum / face_boxes.length
-      avg_face_width = face_boxes.map { |b| b.width }.sum / face_boxes.length
-      avg_face_center_x = avg_face_left + (avg_face_width / 2)
-
-      # Center crop on faces horizontally
-      ideal_x = (avg_face_center_x * width) - (new_width / 2)
-      crop_x = [[ideal_x, 0].max, width - new_width].min.to_i
-      crop_y = 0
-      crop_width = new_width
+      # Wider than 16:9: crop the width (keep full height), faces centered across
+      crop_width = (height * target_ratio).to_i
       crop_height = height
+      gx = (boxes.map(&:first).min + boxes.map { |b| b[2] }.max) / 2.0
+      crop_x = crop_window(width, crop_width, boxes.map { |b| [b[0], b[2]] }, gx - crop_width / 2.0)
+      crop_y = 0
     else
-      # Image is taller than 16:9, crop height (keep full width)
-      new_height = (width / target_ratio).to_i
-
-      # Calculate y offset to position faces at 1/3 from top
-      # Face center in pixels
-      face_center_px = avg_face_center_y * height
-
-      # Where we want the face center to be in the cropped image
-      target_center_px = new_height * target_face_position
-
-      # Calculate crop offset
-      ideal_y = face_center_px - target_center_px
-      crop_y = [[ideal_y, 0].max, height - new_height].min.to_i
-      crop_x = 0
+      # Taller than 16:9: crop the height (keep full width), faces a bit above the middle
       crop_width = width
-      crop_height = new_height
+      crop_height = (width / target_ratio).to_i
+      gy = (boxes.map { |b| b[1] }.min + boxes.map { |b| b[3] }.max) / 2.0
+      crop_x = 0
+      crop_y = crop_window(height, crop_height, boxes.map { |b| [b[1], b[3]] }, gy - crop_height * 0.42)
     end
 
     puts "INFO: Smart crop: #{width}x#{height} -> #{crop_width}x#{crop_height} @ (#{crop_x},#{crop_y})"
-    puts "INFO: Face center at #{(avg_face_center_y * 100).round}% from top, targeting #{(target_face_position * 100).round}%"
+    puts "INFO: #{main.length} main faces kept in frame"
 
     temp_cropped = input_path.sub(/\.jpg$/, '_cropped.jpg')
 
@@ -1054,6 +1066,33 @@ class FacebookPhotoSync
       puts "WARNING: Crop failed, using standard optimize"
       ImageUtils.optimize_image(input_path, output_path, ImageUtils::HERO_MAX_WIDTH, ImageUtils::HERO_MAX_HEIGHT)
     end
+  end
+
+  # Faces that matter for framing: drop small background faces (under 40% of
+  # the biggest face's height), like MAIN_FACE_SHARE in src/utils/faceFraming.mjs.
+  #
+  # @param face_boxes [Array] Rekognition bounding boxes (normalized 0-1)
+  # @return [Array]
+  def main_face_boxes(face_boxes)
+    biggest = face_boxes.map(&:height).max
+    face_boxes.select { |b| b.height >= biggest * 0.4 }
+  end
+
+  # Start of a crop window of length `win` on an axis of length `len` that
+  # holds the most items [a, b] whole; on a tie, the one that keeps the first
+  # item (the top-most face: a cut-off head looks worse than a cut-off chin),
+  # then the one closest to `pref`. Same rule as bestOffset in
+  # src/utils/faceFraming.mjs.
+  #
+  # @return [Integer]
+  def crop_window(len, win, items, pref)
+    hi = [len - win, 0].max
+    clamp = ->(c) { c.clamp(0, hi) }
+    inside = ->(c, (a, b)) { a >= c - 0.5 && b <= c + win + 0.5 }
+    first = items.min_by(&:first)
+    rank = ->(c) { [items.count { |it| inside.(c, it) }, inside.(c, first) ? 1 : 0, -(c - pref).abs] }
+    candidates = [clamp.(pref), 0, hi] + items.flat_map { |a, b| [clamp.(a), clamp.(b - win)] }
+    candidates.max_by(&rank).round
   end
 
   def save_photo(photo)

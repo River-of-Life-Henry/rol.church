@@ -1,5 +1,6 @@
 ---
 import { formUrl } from '../../config/church';
+import { faceAttrs } from '../../utils/faceData';
 /**
  * PrayerRequestButton Component
  *
@@ -31,7 +32,7 @@ const prayerFormUrl = formUrl('prayer');
     data-open-in-church-center-modal="true"
     aria-label="Submit a prayer request"
   >
-    <img src={pastorImage} alt="Pastor Andrew Coffield" class="pastor-photo" />
+    <img src={pastorImage} alt="Pastor Andrew Coffield" class="pastor-photo" {...faceAttrs(pastorImage)} />
     <span class="btn-content">
       <span class="prayer-prompt">How can I pray for you?</span>
       <span class="pastor-info">Senior Pastor, Andrew Coffield</span>
@@ -71,6 +72,11 @@ const prayerFormUrl = formUrl('prayer');
     height: 52px;
     border-radius: 50%;
     object-fit: cover;
+    /* Face centered in the circle, clear of its rounded edge (FaceFrame.astro) */
+    --face-safe-top: 8%;
+    --face-safe-right: 8%;
+    --face-safe-bottom: 8%;
+    --face-safe-left: 8%;
     border: 2.5px solid var(--color-teal);
     flex-shrink: 0;
   }

@@ -97,12 +97,16 @@ modal behavior are props ([components.md → Button](components.md#button)).
    saying what it shows.
 3. Use it: `PAGE_HERO.<page>`, `<PhotoPair photos={[…]} />` or
    `<Photo src={PHOTOS.name} alt="…" />`. Write a real `alt`.
-4. If faces are cut off in a header, add a `PHOTO_FOCUS` entry.
-5. Update the face data (macOS; share cards and social graphics frame photos on
-   their faces): `swift design/church-center/faces.swift public/hero/fb_*.jpg
-   public/hero/stream_*.jpg public/team/*.jpg`, then save it as
-   `src/data/photo_faces.json` with keys like `/hero/<file>.jpg` (see
-   `src/utils/faceFraming.mjs`). Without it, a share card uses an automatic crop.
+4. Update the face data (macOS): `python3 scripts/update-photo-faces.py`
+   (new photos only; `--all` after re-crops). Every photo then keeps its faces
+   in frame on its own (`FaceFrame`, docs/components.md); the build fails
+   (`check-faces.mjs`) for a photo without face data. Share cards and social
+   graphics frame on the same data.
+5. `PHOTO_FOCUS` (`PageHero` position) is only for a photo with no detectable
+   faces.
+6. If the photo FILE already cuts someone off (the build lists these), it can't
+   be fixed with CSS: run the daily sync with `fb_recrop = 1` (re-downloads and
+   re-crops them so every face fits), then `--all` face data.
 
 ## Change service times, phone or links
 

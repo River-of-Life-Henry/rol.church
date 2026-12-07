@@ -4,7 +4,7 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/check-assets.mjs && node scripts/check-seo.mjs && node scripts/check-photos.mjs && node scripts/check-breakpoints.mjs",
+    "build": "astro build && node scripts/check-assets.mjs && node scripts/check-seo.mjs && node scripts/check-photos.mjs && node scripts/check-breakpoints.mjs && node scripts/check-faces.mjs",
     "build:only": "astro build",
     "check-assets": "node scripts/check-assets.mjs",
     "preview": "astro preview",

@@ -15,8 +15,16 @@
  *
  * The caller's style scope reaches both <picture> and <img>, so a parent's
  * scoped `.x img { … }` styles still apply.
+ *
+ * Faces in frame: a photo with face data (src/data/photo_faces.json) gets
+ * data-face + a fallback object-position (utils/faceData.ts), and
+ * components/ui/FaceFrame.astro moves it inside its box so every face is
+ * visible. The caller only says what must stay clear, on the <img>:
+ *   .card img { object-fit: cover; --face-safe-top: var(--box-slant); --face-safe-bottom: 2.5rem; }
+ * Pass faces={false} to leave the position to the caller's CSS.
  */
 import { webp, isLocal } from '../../utils/images';
+import { faceAttrs } from '../../utils/faceData';
 
 interface Props {
   src: string;
@@ -25,10 +33,13 @@ interface Props {
   width?: number;
   height?: number;
   class?: string;
+  /** Keep the people in frame (default true; no effect without face data) */
+  faces?: boolean;
   [attr: string]: unknown;
 }
 
-const { src, alt, eager = false, width, height, class: className, ...attrs } = Astro.props;
+const { src, alt, eager = false, width, height, class: className, faces = true, ...attrs } = Astro.props;
+const face = faces ? faceAttrs(src) : {};
 // Only the caller's style-scope attributes (data-astro-cid-*) go on the <img> too
 const scope = Object.fromEntries(Object.entries(attrs).filter(([k]) => k.startsWith('data-astro-cid')));
 ---
@@ -43,6 +54,7 @@ const scope = Object.fromEntries(Object.entries(attrs).filter(([k]) => k.startsW
     class={className}
     loading={eager ? 'eager' : 'lazy'}
     decoding="async"
+    {...face}
     {...scope}
   />
 </picture>

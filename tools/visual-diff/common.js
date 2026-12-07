@@ -33,7 +33,8 @@ function listPages() {
     if (!env.startsWith('/') && fs.existsSync(env) && fs.statSync(env).isFile()) return fs.readFileSync(env, 'utf8').trim().split('\n');
     return env.split(',');
   }
-  const dist = path.join(ROOT, 'dist');
+  // DIST=dist-x when the site was built elsewhere (astro build --outDir dist-x)
+  const dist = path.join(ROOT, process.env.DIST || 'dist');
   const found = [];
   (function walk(dir) {
     for (const f of fs.readdirSync(dir, { withFileTypes: true })) {

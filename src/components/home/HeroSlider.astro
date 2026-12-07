@@ -5,10 +5,16 @@
  * from a different focal point. The first photo loads eagerly (LCP); the rest
  * lazily. Slot: the HeroCards sit on top.
  *
+ * Faces in frame: each photo is placed so its people are below the fixed
+ * header (FaceFrame.astro, --face-safe-top), and the Ken Burns zoom grows
+ * toward the faces (transform-origin --face-x/--face-y) so it never pushes
+ * them out. Photos without face data keep a varied focal point.
+ *
  *   <HeroSlider><HeroCards /></HeroSlider>
  */
 import heroData from '../../data/hero_images.json';
 import { webp, isCurrentPhoto } from '../../utils/images';
+import { faceAttrs } from '../../utils/faceData';
 
 // Use 5 most recent images for home slider (per user request)
 // These are sorted newest first in hero_images.json
@@ -47,6 +53,8 @@ const transformOrigins = [
   <div class="slides">
     {images.map((src, i) => {
       const webpSrc = webp(src);
+      const { style: facePosition = '', ...face } = faceAttrs(src);
+      const origin = transformOrigins[i % transformOrigins.length];
       return (
         <div
           class="slide"
@@ -62,7 +70,8 @@ const transformOrigins = [
               loading={i === 0 ? "eager" : "lazy"}
               fetchpriority={i === 0 ? "high" : "low"}
               decoding={i === 0 ? "sync" : "async"}
-              style={`animation-delay: ${i * slideTime}s; transform-origin: ${transformOrigins[i % transformOrigins.length]}`}
+              {...face}
+              style={`${facePosition ? `${facePosition}; transform-origin: var(--face-x, center) var(--face-y, center)` : `transform-origin: ${origin}`}; animation-delay: ${i * slideTime}s`}
             />
           </picture>
         </div>
@@ -108,6 +117,8 @@ const transformOrigins = [
     width: 100%;
     height: 100%;
     object-fit: cover;
+    /* Faces below the fixed header (FaceFrame.astro) */
+    --face-safe-top: var(--header-offset);
     animation: zoom var(--total-duration) infinite;
   }
 

@@ -7,7 +7,8 @@ import Photo from '../ui/Photo.astro';
  * caption over a navy fade. Used in the body of the Next Steps pages
  * (Baptism, Foundations, Volunteer) so every page shows real, smiling people.
  * Photos come from utils/pagePhotos.ts (stable /hero/fb_*.jpg files, each with a
- * .webp twin).
+ * .webp twin). Every face stays in frame, clear of the slanted top and the
+ * caption, at any width (Photo → FaceFrame.astro).
  *
  * Usage:
  *   <PhotoPair photos={[
@@ -58,7 +59,10 @@ const { photos } = Astro.props;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 35%;
+    object-position: center 35%; /* photos without face data */
+    /* Faces clear of the slanted top and the caption (FaceFrame.astro) */
+    --face-safe-top: var(--box-slant);
+    --face-safe-bottom: 2.75rem;
     display: block;
     transition: transform 0.5s ease;
   }

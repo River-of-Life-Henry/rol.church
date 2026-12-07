@@ -33,7 +33,11 @@ interface Props {
   cacheVersion?: string;
 }
 
+import { faceAttrs } from '../../utils/faceData';
+
 const { group, cacheVersion = '' } = Astro.props;
+// Header photo and leader avatars keep their faces in frame (FaceFrame.astro)
+const { style: headerFacePosition, ...headerFace } = group.hasHeaderImage ? faceAttrs(group.headerImage, { background: true }) : {};
 
 function stripHtml(html: string): string {
   return html.replace(/<[^>]*>/g, '').trim();
@@ -43,7 +47,8 @@ function stripHtml(html: string): string {
 <a href={`/groups/${group.slug}/`} class="group-card">
   <div
     class="group-card-image"
-    style={group.hasHeaderImage ? `background-image: url('${group.headerImage}${cacheVersion}')` : ''}
+    style={group.hasHeaderImage ? `background-image: url('${group.headerImage}${cacheVersion}');${headerFacePosition ? ` ${headerFacePosition};` : ''}` : ''}
+    {...headerFace}
   >
     <div class="group-card-overlay"></div>
     <h3>{group.name}</h3>
@@ -56,7 +61,7 @@ function stripHtml(html: string): string {
       <div class="group-leaders-preview">
         {group.leaders.slice(0, 3).map((leader) => (
           leader.hasPhoto ? (
-            <img src={`${leader.image}${cacheVersion}`} alt={leader.name} class="leader-avatar" />
+            <img src={`${leader.image}${cacheVersion}`} alt={leader.name} class="leader-avatar" {...faceAttrs(leader.image)} />
           ) : (
             <div class="leader-avatar placeholder">
               {leader.firstName?.charAt(0)}{leader.lastName?.charAt(0)}
@@ -94,6 +99,7 @@ function stripHtml(html: string): string {
     height: 160px;
     background-size: cover;
     background-position: center;
+    --face-safe-bottom: 3.5rem; /* the group name over the photo (FaceFrame.astro) */
     background-color: var(--color-navy);
     display: flex;
     align-items: flex-end;
@@ -144,6 +150,11 @@ function stripHtml(html: string): string {
     height: 36px;
     border-radius: 50%;
     object-fit: cover;
+    /* Face centered in the circle, clear of its rounded edge (FaceFrame.astro) */
+    --face-safe-top: 8%;
+    --face-safe-right: 8%;
+    --face-safe-bottom: 8%;
+    --face-safe-left: 8%;
     border: 2px solid white;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
   }

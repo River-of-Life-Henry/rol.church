@@ -1,6 +1,7 @@
 ---
 import MissingContent from '../ui/MissingContent.astro';
 import { checkText } from '../../utils/contentCheck';
+import { faceAttrs } from '../../utils/faceData';
 /**
  * LeaderCard Component
  *
@@ -31,7 +32,7 @@ const { leader, cacheVersion = '' } = Astro.props;
 
 <div class="leader-card slant-box">
   {leader.hasPhoto ? (
-    <img src={`${leader.image}${cacheVersion}`} alt={leader.name} class="leader-photo" />
+    <img src={`${leader.image}${cacheVersion}`} alt={leader.name} class="leader-photo" {...faceAttrs(leader.image)} />
   ) : (
     <div class="leader-photo placeholder">
       {leader.firstName?.charAt(0)}{leader.lastName?.charAt(0)}
@@ -61,6 +62,11 @@ const { leader, cacheVersion = '' } = Astro.props;
     height: 100px;
     border-radius: 50%;
     object-fit: cover;
+    /* Face centered in the circle, clear of its rounded edge (FaceFrame.astro) */
+    --face-safe-top: 8%;
+    --face-safe-right: 8%;
+    --face-safe-bottom: 8%;
+    --face-safe-left: 8%;
     border: 3px solid white;
     box-shadow: 0 4px 15px rgba(0,0,0,0.1);
   }

@@ -67,6 +67,10 @@ those pages; a real change reproduces.
   slanted sections meet (e.g. a light-blue section and the footer).
 - `node tools/visual-diff/mobile-audit.js`: tap targets and text size on every
   touch-device size.
+- `node tools/visual-diff/face-audit.js`: every face in every photo is in
+  frame: not outside the box, not cut by a slant or rounded corner, not under
+  the header or a caption (5 points per face, elementsFromPoint), at every
+  size. Lists photo files that already cut someone off (re-crop at the source).
 - `ALL=1 node tools/visual-diff/shoot.js <dir>`: screenshots of every page at
   every breakpoint size, to look at.
 

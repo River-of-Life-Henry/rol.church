@@ -111,3 +111,14 @@ a:hover {
   height: var(--tap);
   transform: translate(-50%, -50%);
 }
+
+/* FACES IN FRAME (components/ui/FaceFrame.astro, utils/faceData.ts). On a
+   photo with data-face, the part of its box that must stay clear of faces:
+   a slanted edge, a caption, the fixed header over a page hero. Registered as
+   lengths so rem/calc()/var() reach the script as px. Not inherited: set them
+   on the <img> (or the element with the background photo) itself. */
+@property --face-safe-top { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
+@property --face-safe-right { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
+@property --face-safe-bottom { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
+@property --face-safe-left { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
+@property --face-max-zoom { syntax: '<number>'; inherits: false; initial-value: 1; }
