@@ -24,8 +24,8 @@
 <title>Church Center demo: River of Life</title>
 <style>
   :root {
-    /* Proposed theme colors: dark #2d9cca, light #1a7ba8 (site teal) */
-    --theme: #2d9cca; --on-theme: #fff;
+    /* Church Center theme: #1a7ba8 (site teal-dark) in light AND dark mode, the only teal with readable white button text (4.7:1) */
+    --theme: #1a7ba8; --on-theme: #fff;
     --bg: #121212; --bar: #1f1f1f; --card: #212121; --card2: #2a2a2a;
     --text: #f2f2f2; --muted: #a8a8a8; --line: #2e2e2e; --date-bg: #f4f4f4; --date-ink: #3b3b3b;
   }
@@ -43,6 +43,7 @@
   .web-head { position: sticky; top: 0; z-index: 10; background: var(--bar); border-bottom: 1px solid var(--line); }
   .web-head .in { max-width: 1040px; margin: 0 auto; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
   .web-head .logo { width: 44px; height: 44px; border-radius: 50%; }
+  .logo-light { display: none; } :root.light .logo-light { display: inline; } :root.light .logo-dark { display: none; }
   .web-head nav { display: flex; gap: 22px; font-size: 14px; font-weight: 500; }
   .web-head nav a { color: var(--muted); }
   .web-head nav a.on { color: var(--text); font-weight: 700; }
@@ -123,7 +124,7 @@
 </head>
 <body>
   <header class="web-head"><div class="in">
-    <a href="#home"><img class="logo" src="img/favicon.png" alt="River of Life"></a>
+    <a href="#home"><img class="logo logo-dark" src="img/logo-dark.png" alt="River of Life"><img class="logo logo-light" src="img/logo-light.png" alt="River of Life"></a>
     <nav><a href="#home" class="on">Home</a><a href="#events">Events</a><a href="#give">Give</a><a href="#groups">Groups</a><a href="#more">More ▾</a><a href="#login">Log in</a></nav>
   </div></header>
 
