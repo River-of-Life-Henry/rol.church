@@ -51,7 +51,11 @@ jobs:
       # setup; "Wait for ImageMagick and WebP tools" below checks it finished.
       - name: Start ImageMagick and WebP tools install (background)
         run: |
-          ( sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends imagemagick webp
+          # Try the runner image's package lists first (apt-get update was most
+          # of the 9-19s); refresh them only if that install fails.
+          ( pkgs="imagemagick webp"
+            sudo apt-get install -y -qq --no-install-recommends $pkgs \
+              || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends $pkgs; }
             echo $? > /tmp/apt.status ) > /tmp/apt.log 2>&1 &
 
       - name: Checkout repository
