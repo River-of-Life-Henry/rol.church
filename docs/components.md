@@ -142,7 +142,7 @@ parent's scoped `.in-person img { … }` keeps working.
 | Prop | Type | Default | |
 |---|---|---|---|
 | `width` | `number` | `900` | Max content width in px (sets `--content-width`) |
-| `compactOnMobile` | `boolean` | `false` | `3rem 1.25rem` padding at ≤700px |
+| `compactOnMobile` | `boolean` | `false` | `3rem 1.25rem` padding at ≤768px (md) |
 | `class` | `string` | | Extra class on `<section>` |
 
 ```astro
@@ -348,7 +348,7 @@ A `<details>` menu: Apple Calendar (webcal), Google Calendar, Outlook and
 
 | Prop | Type | Default | |
 |---|---|---|---|
-| `variant` | `'pill' \| 'block' \| 'subscribe'` | `'pill'` | Event card pill · full-width on the event page · big teal button atop every feed |
+| `variant` | `'pill' \| 'block' \| 'subscribe' \| 'link'` | `'pill'` | Event card pill · full-width on the event page · big teal button atop every feed · plain link that matches the links around it (footer Connect: "Subscribe to Calendar") |
 | `label` | `string` | "Add to Calendar" | Button text |
 | `link` | `string \| null` | | The event's link for "Copy event link" (option hidden without it) |
 
@@ -356,6 +356,7 @@ A `<details>` menu: Apple Calendar (webcal), Google Calendar, Outlook and
 <AddToCalendar link={eventLink} />
 <AddToCalendar link={`/events/${event.slug}`} variant="block" />
 <AddToCalendar variant="subscribe" label="Subscribe to the River of Life Calendar" />
+<AddToCalendar variant="link" label="Subscribe to Calendar" />   <!-- footer -->
 ```
 
 One menu open at a time; closes on outside click/Escape; tracks `add_to_calendar`.
@@ -398,7 +399,7 @@ Mounted by `layouts/Base.astro` (or the Footer); you don't add these to pages.
 | `HeroCards` | "Plan Your Visit" and "Watch Live" cards (slanted, rounded). Watch Live shows the live dot during services. |
 | `ServiceInfoBar` | Navy bar: each day's service times (`dayTimes()`) and the address; slanted bottom. |
 | `AboutSection` | "Where life begins" intro with a link to `/about`. |
-| `TestimonialsCarousel` | Google/Facebook rating summary and three flipping columns of reviews (`reviews.json`). A `slant-section`. |
+| `TestimonialsCarousel` | Google/Facebook rating summary and three flipping columns of reviews (`reviews.json`). A `slant-section`. Every card is the same size (the cards of a column share one grid cell; rows are `1fr`, so all as tall as the longest review) with its content centered top to bottom; cards pad `calc(var(--box-slant) + …)` so the slant never touches the avatar or stars. |
 
 ---
 

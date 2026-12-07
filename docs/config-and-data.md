@@ -17,6 +17,8 @@ import { CHURCH, SOCIAL, SOCIAL_LINKS, GIVING_URL, FORMS, formUrl,
 | `CHURCH.name` / `alternateNames` | "River of Life" / other names people use | schema, llms.txt |
 | `CHURCH.description` | One-sentence description (says "Pentecostal", never "Apostolic") | schema, llms.txt |
 | `CHURCH.fellowship` | UPCI (name, short, url): footer, schema `memberOf`, FAQ, llms.txt | |
+| `FEATURES` | On/off switches: `phoneLive` (false: the PhoneLive section on /live and "listen by phone" in its description and llms.txt are hidden) | `live.astro`, `llms.txt.ts` |
+| `INTERNAL_PATHS` | Deployed-but-internal files (`/content-check/`, `/content-check.txt`, `/presentation.html`): `robots.txt` disallows each, the build checks it | `public/robots.txt`, `check-seo.mjs` |
 | `YOUTH_TIME` | "Wednesdays 7:15–8:15 PM" (Plan a Visit, FAQ, llms.txt) | |
 | `CHURCH.slogan`, `pastors` | "Where life begins", "Andrew and Chelsea Coffield" | |
 | `CHURCH.mapsPlaceUrl`, `geo` | Google Maps listing, building coordinates | schema |

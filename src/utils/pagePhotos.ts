@@ -60,3 +60,98 @@ export const PHOTO_FOCUS: Record<string, string> = {
   // Synced photos are smart-cropped to 16:9 with faces ~1/3 from the top, so the
   // default works for them. Add an entry only for a photo that needs it.
 };
+
+/**
+ * Two photos of each group, shown on its page (/groups/<slug>/) as a PhotoPair
+ * under the description and meeting time. Real River of Life people from the
+ * last 3 years (the build enforces it), picked by eye from the synced Facebook
+ * photos (facebook_photo_scores.json has no captions).
+ *
+ * sure: false = a best guess. While a group's photos aren't confirmed, its
+ * page shows a red "Group photos: best guess" helper (dev builds) and the pair
+ * is listed on /content-check/. Swap in better photos (docs/recipes.md → Add a
+ * photo) and set sure: true.
+ * A group missing from this map shows DEFAULT_GROUP_PHOTOS with the helper.
+ */
+export interface GroupPhoto {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+export interface GroupPhotos {
+  photos: [GroupPhoto, GroupPhoto];
+  sure: boolean;
+}
+
+export const GROUP_PHOTOS: Record<string, GroupPhotos> = {
+  kids: {
+    sure: true,
+    photos: [
+      { src: fb('fb_20250805_147553505345372_1036209485340647_p1036207095340886'), alt: 'Girls in red clown noses at the River of Life kids carnival', caption: 'Carnival day' },
+      { src: fb('fb_20251214_147553505345372_1139533058341622_p1139532751674986'), alt: 'Kids singing on stage at the Christmas program', caption: 'Christmas program' },
+    ],
+  },
+  youth: {
+    sure: false, // teen-age, but not confirmed as Youth group events
+    photos: [
+      { src: fb('fb_20260315_147553505345372_1208179184810342_p1208178601477067'), alt: 'Three teen girls smiling together', caption: 'Friends for life' },
+      { src: fb('fb_20260525_147553505345372_1264905272471066_p1264904749137785'), alt: 'Teen guys hanging out at the church picnic', caption: 'Church picnic' },
+    ],
+  },
+  ladies: {
+    sure: true,
+    photos: [
+      { src: fb('fb_20241013_147553505345372_828078592820405_p828076629487268'), alt: 'Three ladies in chili cook-off aprons, smiling', caption: 'Chili cook-off' },
+      { src: fb('fb_20250125_147553505345372_898235835804680_p898235669138030'), alt: 'Ladies holding their paintings at paint night', caption: 'Paint night' },
+    ],
+  },
+  men: {
+    sure: false, // men together at church events, not confirmed Men's group events
+    photos: [
+      { src: fb('fb_20251012_147553505345372_1090114143283514_p1090116309949964'), alt: 'Men of River of Life together outside at a fall night event', caption: 'Fall fun night' },
+      { src: fb('fb_20260726_147553505345372_1316187064009553_p1316186984009561'), alt: 'Men talking and laughing at the outdoor service', caption: 'Outdoor service' },
+    ],
+  },
+  hyphen: {
+    sure: false, // young adults, not confirmed as Hyphen events
+    photos: [
+      { src: fb('fb_20260809_147553505345372_1327870692841190_p1327869939507932'), alt: 'Young adults smiling in front of the River of Life sign', caption: 'Sunday together' },
+      { src: fb('fb_20250527_147553505345372_983535903941339_p983535190608077'), alt: 'Three young women smiling at the church picnic', caption: 'Church picnic' },
+    ],
+  },
+  'all-church-events': {
+    sure: true,
+    photos: [
+      { src: fb('fb_20261013_147553505345372_1383151043979821_p1383150060646586'), alt: 'The fellowship hall full for a church dinner', caption: 'Fall dinner' },
+      { src: fb('fb_20260525_147553505345372_1264905272471066_p1264904842471109'), alt: 'Families relaxing together at the church picnic', caption: 'Church picnic' },
+    ],
+  },
+  leadership: {
+    sure: false,
+    photos: [
+      { src: fb('fb_20261110_147553505345372_1411108361184089_p1411107301184195'), alt: 'Pastor and leaders at an Illinois District event', caption: 'Illinois District' },
+      { src: fb('fb_20260110_147553505345372_1158397826455145_p1158396516455276'), alt: 'River of Life leaders smiling together', caption: 'Serving together' },
+    ],
+  },
+  maintenance: {
+    sure: false, // no work-day photos yet: people at the building instead
+    photos: [
+      { src: fb('fb_20251012_147553505345372_1090114143283514_p1090114029950192'), alt: 'People gathered outside the River of Life building', caption: 'Our building' },
+      { src: fb('fb_20241013_147553505345372_828078592820405_p828076589487272'), alt: 'Cornhole in the River of Life parking lot', caption: 'Parking lot games' },
+    ],
+  },
+};
+
+/** Shown for a group that isn't in GROUP_PHOTOS yet (with the helper). */
+export const DEFAULT_GROUP_PHOTOS: GroupPhotos = {
+  sure: false,
+  photos: [
+    { src: PHOTOS.familyGroup, alt: 'The River of Life church family outdoors', caption: 'Our church family' },
+    { src: PHOTOS.picnicFamilies, alt: 'Families together at the church picnic', caption: 'Church picnic' },
+  ],
+};
+
+/** A group's photos: its own pair, or the default pair. */
+export const groupPhotos = (slug: string): GroupPhotos => GROUP_PHOTOS[slug] ?? DEFAULT_GROUP_PHOTOS;
+

@@ -20,8 +20,11 @@ Exempt: text links inside sentences (WCAG 2.5.8 inline exception).
 ## How it's built in
 
 - `--tap: 44px` token (`styles/tokens.css`).
-- On phones every `.btn` is at least `--tap` tall (`styles/buttons.css`);
-  Add to Calendar, chips, footer links, the hamburger (48px) and the logo link too.
+- On phones **and every touch screen** every `.btn` is at least `--tap` tall
+  (`styles/buttons.css`); Add to Calendar, chips, footer links, event
+  location/group links, the hamburger (48px) and the logo link too. Write these
+  rules as `@media (max-width: 768px), (pointer: coarse)`: `pointer: coarse`
+  catches iPads (768–1024 wide), which are touch screens but wider than a phone.
 - `.tap-target` (`styles/base.css`): an invisible 44px hit area centered on a
   small text link (e.g. "Learn more →", "View All Groups", phone numbers)
   without changing layout. Only for links that stand alone; links stacked close
@@ -36,8 +39,9 @@ npm run build && npx astro preview --port 4329 &
 node tools/visual-diff/mobile-audit.js
 ```
 
-It loads every page on iPhone 15 (390×844 @3x), iPhone SE (375×667 @2x),
-Pixel 7 (412×915 @2.625x) and a 360×800 Android, and prints any tap target
+It loads every page at every touch-device size in `src/config/breakpoints.json`
+(360, 375, 390, 430, 481, 667 landscape, iPad mini 768, iPad Air 820, iPad
+1024), and prints any tap target
 under 44px (`CROWDED` when it's also within 8px of another), any page wider
 than the screen, and any text under 12px. A clean run prints only the
 `--- tiny text (<12px):` header. Run it after any layout change, and look at

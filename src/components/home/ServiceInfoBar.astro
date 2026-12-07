@@ -12,7 +12,7 @@ import { HENRY } from '../../utils/locations';
 import { SERVICE_TIMES, dayTimes } from '../../config/church';
 ---
 
-<section class="service-info">
+<section class="service-info slant-bottom">
   <div class="container">
     {SERVICE_TIMES.map(d => (
       <Fragment>
@@ -34,9 +34,9 @@ import { SERVICE_TIMES, dayTimes } from '../../config/church';
   .service-info {
     background: var(--color-navy);
     color: white;
-    padding: 1.5rem 2rem calc(1.5rem + var(--hero-slant));
-    /* Same slanted bottom edge as the page headers (PageHero) */
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--hero-slant)), 0 100%);
+    /* Slanted bottom edge like the page headers: .slant-bottom adds the slant to this */
+    padding: 1.5rem 2rem;
+    --slant-pad-bottom: 1.5rem;
   }
 
   .service-info .container {
@@ -90,7 +90,7 @@ import { SERVICE_TIMES, dayTimes } from '../../config/church';
     background: rgba(255,255,255,0.2);
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 1024px) {
     .divider {
       display: none;
     }
@@ -102,6 +102,7 @@ import { SERVICE_TIMES, dayTimes } from '../../config/church';
   @media (max-width: 768px) {
     .service-info {
       padding: 0.75rem;
+      --slant-pad-bottom: 0.75rem;
     }
     .service-info .container {
       flex-direction: column;

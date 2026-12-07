@@ -15,7 +15,7 @@ import eventsJson from '../data/events.json';
 import groupsJson from '../data/groups.json';
 import teamJson from '../data/team.json';
 import { filterEventsForDisplay } from './eventFilters';
-import { PHOTOS } from './pagePhotos';
+import { PHOTOS, GROUP_PHOTOS, groupPhotos } from './pagePhotos';
 import { photoDate, PHOTO_MAX_AGE_YEARS } from './images';
 
 /**
@@ -25,7 +25,7 @@ import { photoDate, PHOTO_MAX_AGE_YEARS } from './images';
  */
 export const SHOW_CONTENT_HELPERS = import.meta.env.PUBLIC_CONTENT_HELPERS !== 'false';
 
-export type Problem = 'missing' | 'too short' | 'too long' | 'looks like placeholder text' | 'turns 3 years old soon';
+export type Problem = 'missing' | 'too short' | 'too long' | 'looks like placeholder text' | 'turns 3 years old soon' | 'best guess, confirm or replace';
 
 export interface Spot {
   /** What the content is, e.g. "Event description" */
@@ -90,6 +90,10 @@ export const SPOTS = {
   photoAging: {
     label: 'Photo',
     where: 'src/utils/pagePhotos.ts in the website code: swap in a photo from the last 3 years (docs/recipes.md → Add a photo)',
+  },
+  groupPhotos: {
+    label: 'Group photos',
+    where: 'src/utils/pagePhotos.ts in the website code → GROUP_PHOTOS: pick two recent photos of this group (or send them to the web team), then set sure: true',
   },
   teamBio: {
     label: 'Bio',
@@ -204,6 +208,7 @@ export function collectContentIssues(): ContentIssue[] {
     const s = checkText(group.schedule, 'groupSchedule');
     if (s) issues.push({ area, item: group.name, spot: 'groupSchedule', problem: s, current: clip(plainText(group.schedule)) || undefined, url });
     if (!group.hasHeaderImage) issues.push({ area, item: group.name, spot: 'groupImage', problem: 'missing', url });
+    if (!groupPhotos(group.slug).sure) issues.push({ area, item: group.name, spot: 'groupPhotos', problem: 'best guess, confirm or replace', url });
     for (const leader of group.leaders) {
       const b = checkText(leader.bio, 'leaderBio');
       if (b) issues.push({ area, item: leader.name, spot: 'leaderBio', problem: b, current: clip(plainText(leader.bio)) || undefined, url });
@@ -223,7 +228,8 @@ export function collectContentIssues(): ContentIssue[] {
   const soon = new Date();
   soon.setDate(soon.getDate() + 90);
   soon.setFullYear(soon.getFullYear() - PHOTO_MAX_AGE_YEARS);
-  for (const [name, path] of Object.entries(PHOTOS)) {
+  const groupPhotoEntries = Object.entries(GROUP_PHOTOS).flatMap(([slug, g]) => g.photos.map((p, i) => [`${slug} group photo ${i + 1}`, p.src] as const));
+  for (const [name, path] of [...Object.entries(PHOTOS), ...groupPhotoEntries]) {
     const date = photoDate(path);
     if (date && date < soon) {
       issues.push({ area: 'Photos', item: `${name} (${date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })})`, spot: 'photoAging', problem: 'turns 3 years old soon', url: '/' });

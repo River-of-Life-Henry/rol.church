@@ -1,4 +1,5 @@
-/* Slants: nothing is square. .slant-box for boxes/cards, .slant-section for full-width colored sections. */
+/* Slants: nothing is square. .slant-box for boxes/cards, .slant-section for full-width colored sections,
+   .slant-bottom / .slant-top for blocks with one slanted edge (page headers, service bar, footer). */
 
 /* A box (card, panel): top and bottom edges rise left to right, parallel to the
    page headers' slant. Keep at least --box-slant of padding top and bottom. */
@@ -10,6 +11,46 @@
   --box-slant: 8px;
 }
 
+/* A full-width block whose BOTTOM edge slants (page headers, the event page
+   header, the home service bar) or whose TOP edge slants (the footer), by
+   --hero-slant. The slant cuts a wedge off the content box, so the padding on
+   that side is always "your padding + the slant": content can never sit in the
+   cut-off corner (this once hid the home page address on phones).
+
+   Set the padding you want with the variable, never with padding-bottom /
+   padding-top (the !important stops a later `padding:` shorthand, e.g. in a
+   phone media query, from dropping the slant's share):
+
+     .my-block { --slant-pad-bottom: 1.5rem; }
+     @media (max-width: 768px) { .my-block { --slant-pad-bottom: 0.75rem; } }
+*/
+.slant-bottom {
+  --slant-size: var(--hero-slant);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--slant-size)), 0 100%);
+  padding-bottom: calc(var(--slant-pad-bottom, 1.5rem) + var(--slant-size)) !important;
+}
+
+.slant-top {
+  --slant-size: var(--hero-slant);
+  clip-path: polygon(0 var(--slant-size), 100% 0, 100% 100%, 0 100%);
+  padding-top: calc(var(--slant-pad-top, 1.5rem) + var(--slant-size)) !important;
+}
+
+/* SEAMS: where two colored, slanted blocks meet, their edges must coincide,
+   or the white page shows through as a thin wedge between them (a "white
+   streak"). Two edges coincide when they have the SAME slant and the lower
+   block starts that much higher (tucked under the upper one's cut-off corner).
+
+   - .slant-section + .slant-section: both use --section-slant and the
+     negative margins collapse to one slant: they already coincide.
+   - A page ending in a .slant-section (scripts after it don't count), then the footer: the section's negative
+     bottom margin already pulls the footer up by --section-slant, so the
+     footer's top edge takes the section's slant (instead of --hero-slant).
+   Checked by tools/visual-diff/seam-audit.js. */
+body:has(main > .slant-section:nth-last-child(1 of :not(script, style, template))) footer.slant-top {
+  --slant-size: var(--section-slant);
+}
+
 /* Nothing overlaps a page header: a slanted section right after one starts below it */
 :is(.page-hero, .event-hero) + .slant-section {
   margin-top: 0;
@@ -18,6 +59,23 @@
 /* A menu open inside a box must not be clipped */
 .slant-box:has(.add-cal[open]) {
   clip-path: none;
+}
+
+/* ...and must sit ON TOP of whatever comes after it. Slanted cards, sections
+   and the footer each paint as their own layer, in page order, so without this
+   an open Add to Calendar menu disappears under the next event card or the
+   footer. While a menu is open, every box around it (up to <main>) is lifted
+   above its neighbors. (position: relative is what lets z-index apply; the
+   sticky event sidebar keeps its own position: z-index works on sticky too.)
+   Still under the fixed header (100), hello bar (200) and popups (1000). */
+main:has(.add-cal[open]),
+main :has(.add-cal[open]) {
+  z-index: 50;
+}
+
+main:has(.add-cal[open]),
+main :has(.add-cal[open]):not(.event-sidebar) {
+  position: relative;
 }
 
 /* A full-width colored section: slanted top and bottom that overlap the

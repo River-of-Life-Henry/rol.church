@@ -42,8 +42,8 @@ Use the variable, never the hex value.
 | `--color-bg-alt` | `#f0f7fa` | Light-blue panels, cards, alternate sections |
 | `--font-sans` | Montserrat, system fallbacks | Everything |
 | `--font-script` | Dancing Script | Subtitles, scripture, "Bring a friend!", taglines (`.script-font`) |
-| `--header-bar` | `110px` (64px ≤900px) | The fixed header's own height at the top of the page (no hello bar) |
-| `--header-bar-compact` | `76px` (64px ≤900px) | The header's height once scrolled, or on pages that start compact (`<Base headerScrolled>`) |
+| `--header-bar` | `110px` (64px ≤1024px) | The fixed header's own height at the top of the page (no hello bar) |
+| `--header-bar-compact` | `76px` (64px ≤1024px) | The header's height once scrolled, or on pages that start compact (`<Base headerScrolled>`) |
 | `--hello-bar-height` | `44px` | The gold announcement bar (a full tap tall) |
 | `--tap` | `44px` | Smallest tap target (buttons on phones, `.tap-target`); see [mobile.md](mobile.md) |
 | `--hello-slant` | `10px` (6px ≤768px) | How far the hello bar's slanted bottom reaches over the header (the header adds it to its top padding) |
@@ -57,16 +57,29 @@ background `#f8fafb` (ActionCard); shadows `0 8px 24px rgba(26,58,74,.15)`
 
 ### Breakpoints
 
-No variables (CSS can't use them in media queries); use these widths:
+The site has exactly **five** breakpoints, defined once in
+`src/config/breakpoints.json`. CSS can't use variables in media queries, so
+`scripts/check-breakpoints.mjs` (part of `npm run build`) fails the build if
+any `@media` in `src/` uses another width. Always write `max-width` ("this
+size and narrower"); `min-width` is allowed only at one above a breakpoint
+(e.g. `769px`).
 
-| Width | Meaning |
-|---|---|
-| `max-width: 900px` | Header switches to the hamburger menu |
-| `max-width: 768px` | Tablet/phone layout for most components |
-| `max-width: 700px` | `Section compactOnMobile`, two-column grids → one |
-| `max-width: 640px` | PhotoPair stacks |
-| `max-width: 600px` | Start Here steps stack |
-| `max-width: 480px` | Small phones |
+| Name | Query | Devices | What changes there |
+|---|---|---|---|
+| xs | `max-width: 375px` | iPhone SE / mini (375), small Android (360) | Smallest tweaks (prayer button) |
+| sm | `max-width: 480px` | Phones: iPhone 15/16 (390–393), Pro Max (430), Pixel (412) | Footer → one column, PhotoPair and Start Here steps stack, pastor photo square, smaller paddings |
+| md | `max-width: 768px` | iPad mini portrait, phones in landscape | Most components' phone/tablet layout; two-column grids → one (`Section compactOnMobile`, Connect, Plan a Visit, live page), testimonials → one column, admin table → cards |
+| lg | `max-width: 1024px` | iPad Air/Pro (820–1024), iPad landscape, small laptops | **Hamburger menu** (header + hello bar offsets), footer → two columns, service bar dividers hidden, pastor page stacks |
+| xl | `max-width: 1280px` | Laptops | (reserved: use for wide-screen-only layout) |
+
+Above 1280 is desktop (1440, 1920). Choosing a breakpoint: stack/shrink at
+the *largest* one where the layout stops fitting, so all devices in that band
+get the same layout.
+
+Every visual tool tests every page at the sizes in `breakpoints.json`'s
+`test` list (13 sizes: 360, 375, 390, 430, 481, 667 landscape, 768, 820, 1024,
+1025, 1280, 1440, 1920), i.e. inside every band and on both sides of each edge.
+See [visual-testing.md](visual-testing.md).
 
 ## Clearing the fixed header
 
@@ -86,7 +99,7 @@ must leave room itself, always with these variables (defined on `:root` in
   `scrollIntoView` stop below the header. Don't add `scroll-margin-top` by hand.
 - Changing the header's or hello bar's size? Update `--header-bar*` /
   `--hello-*` in `tokens.css`, and keep the hello bar's header-padding rule on
-  the same 900px breakpoint as the header's hamburger layout.
+  the same lg (1024px) breakpoint as the header's hamburger layout.
 - Check with `node tools/visual-diff/header-audit.js` (every page, six screen
   sizes, with and without the hello bar). It must print
   `No content under the header.`
@@ -111,7 +124,7 @@ are the classes it sets.
 | Class | Look | Component |
 |---|---|---|
 | `.page-content` | Section padding `4rem 2rem`; `> .container` centered, max `var(--content-width, 900px)` | `Section` |
-| `.page-content.compact-mobile` | `3rem 1.25rem` at ≤700px | `Section compactOnMobile` |
+| `.page-content.compact-mobile` | `3rem 1.25rem` at ≤768px (md) | `Section compactOnMobile` |
 | `.intro` | Centered, `margin-bottom: 3rem`; `h2` navy 2rem; `p` text-light 1.1rem / 1.8 | `SectionIntro` |
 | `.lead-text` | Same voice as the intro paragraph, for closing notes | (class) |
 | `.signup-section` | Centered; `h2` navy 2rem; `> p` text-light | `SignupSection` |
@@ -125,12 +138,16 @@ to right, parallel to the page header's bottom edge.
 |---|---|---|
 | `.slant-box` | Any box/card/panel | `clip-path` cuts `--box-slant` off the top-left and bottom-right |
 | `.slant-box-sm` | Small boxes (with `.slant-box`) | `--box-slant: 8px` |
+| `.slant-bottom` | Full-width block with a slanted **bottom** edge (page headers, event page header, home service bar) | `clip-path` by `--hero-slant`, and `padding-bottom: calc(var(--slant-pad-bottom) + var(--hero-slant)) !important`. Set the padding you want with `--slant-pad-bottom` (also inside media queries), never `padding-bottom`, so content can't end up in the cut-off corner |
+| `.slant-top` | Full-width block with a slanted **top** edge (footer) | Same, with `--slant-pad-top` |
 | `.slant-section` | Full-width colored sections | Transparent top/bottom borders of `--section-slant` + matching negative margins, so the slanted edges overlap the neighboring sections (no white wedges). `z-index: 1` |
 
 Rules built in:
 
 - `.slant-box:has(.add-cal[open])` drops the clip while an Add to Calendar menu
-  is open, so the menu isn't cut off.
+  is open, so the menu isn't cut off, and every box around an open menu (up to
+  `<main>`) gets `z-index: 50`, so the menu sits on top of the next card,
+  section or the footer.
 - `:is(.page-hero, .event-hero) + .slant-section { margin-top: 0 }`: nothing
   overlaps a page header.
 
@@ -138,12 +155,21 @@ Using them:
 
 - Keep `border-radius` on slanted boxes; the high corners stay rounded (like
   the event cards and home cards).
-- Leave at least `--box-slant` of padding at the top and bottom of a
-  `slant-box`, or text near the corners gets clipped.
+- Pad a `slant-box` with the slant **plus** your padding:
+  `padding: calc(var(--box-slant) + 1.25rem) 1.5rem` (and the same pattern in
+  phone media queries). Less and the slant cuts into avatars, stars and text
+  near the corners (this happened to the home page reviews on phones).
 - Don't give slanted boxes a full outline: the slant cuts the top and bottom
   border. Use a fill, or a left stripe (`border-left: 6px solid var(--color-gold)`).
 - `clip-path` also clips `box-shadow` and anything that overflows the box.
   Popups inside a box must be exempted like `.add-cal[open]`.
+- **Seams:** where two colored slanted blocks meet, their edges must coincide
+  (same slant, the lower one tucked up by it), or a white wedge of page shows
+  between them. `.slant-section` + `.slant-section` already do; a page ending
+  in a `.slant-section` gives the footer's top that section's slant (rule in
+  `slant.css`). One-edge slants (`.slant-bottom`/`.slant-top`) read their angle
+  from `--slant-size` (default `--hero-slant`) so such joins can match.
+  `tools/visual-diff/seam-audit.js` finds any white streak.
 - Need a shadow that follows the slant (e.g. a white menu over a white page)?
   Put the background on a clipped `::before` (`position:absolute; inset:0;
   z-index:-1; clip-path:…`) and give the element `filter: drop-shadow(…)`, as

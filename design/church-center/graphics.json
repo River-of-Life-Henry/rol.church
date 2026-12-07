@@ -1,0 +1,216 @@
+{
+  "$comment": "Every Church Center graphic, rendered by render.js from the website's brand (tokens.css colors, icons.ts icons, pagePhotos.ts photos). Edit here, run `node design/church-center/render.cjs`, upload the PNGs from out/. Sizes follow Planning Center's specs (see README.md). Photos must be from the last 3 years (the date is in the filename).",
+  "graphics": [
+    {
+      "file": "home-header.jpg",
+      "kind": "header",
+      "size": [
+        1920,
+        1080
+      ],
+      "photo": "/hero/fb_20251012_147553505345372_1090757146552547.jpg",
+      "focus": "center 35%",
+      "script": "Welcome home",
+      "title": "River of Life",
+      "lines": [
+        "Sundays 10 AM & 11 AM",
+        "Wednesdays 7 PM",
+        "425 University Ave, Henry, IL"
+      ],
+      "alt": "Welcome home to River of Life. Sundays 10 AM and 11 AM, Wednesdays 7 PM, 425 University Ave, Henry, Illinois.",
+      "use": "Home → Image block (top). Link: https://dev.rol.church/next-steps/visit/"
+    },
+    {
+      "file": "plan-your-visit.jpg",
+      "kind": "banner",
+      "size": [
+        1920,
+        720
+      ],
+      "photo": "/hero/fb_20241221_147553505345372_874907168137547_p874905468137717.jpg",
+      "focus": "center 30%",
+      "accent": "gold",
+      "script": "New here?",
+      "title": "Plan Your Visit",
+      "button": "Let us know",
+      "icon": "calendarNote",
+      "alt": "New here? Plan your visit: let us know you're coming.",
+      "use": "Home → Image block under the header. Link: https://dev.rol.church/next-steps/visit/"
+    },
+    {
+      "file": "tile-watch-live.jpg",
+      "kind": "tile",
+      "size": [
+        1080,
+        1080
+      ],
+      "photo": "/hero/fb_20250803_147553505345372_1034749692153293.jpg",
+      "focus": "center 30%",
+      "icon": "play",
+      "title": "Watch Live",
+      "script": "Sundays & Wednesdays",
+      "alt": "Watch live",
+      "use": "Home → Collection (grid) item 1. Link: https://dev.rol.church/live/"
+    },
+    {
+      "file": "tile-events.jpg",
+      "kind": "tile",
+      "size": [
+        1080,
+        1080
+      ],
+      "photo": "/hero/fb_20250125_147553505345372_898235835804680.jpg",
+      "focus": "center 35%",
+      "icon": "calendar",
+      "title": "Events",
+      "script": "What's coming up",
+      "alt": "Events",
+      "use": "Collection item 2. Link: /calendar"
+    },
+    {
+      "file": "tile-groups.jpg",
+      "kind": "tile",
+      "size": [
+        1080,
+        1080
+      ],
+      "photo": "/hero/fb_20260525_147553505345372_1264905272471066_p1264904715804455.jpg",
+      "focus": "center 35%",
+      "icon": "group",
+      "title": "Groups",
+      "script": "Find your people",
+      "alt": "Groups",
+      "use": "Collection item 3. Link: /groups"
+    },
+    {
+      "file": "tile-give.jpg",
+      "kind": "tile",
+      "size": [
+        1080,
+        1080
+      ],
+      "photo": "/hero/fb_20241013_147553505345372_828078592820405.jpg",
+      "focus": "center 40%",
+      "icon": "heart",
+      "title": "Give",
+      "script": "Online, anytime",
+      "alt": "Give online",
+      "use": "Collection item 4. Link: /giving"
+    },
+    {
+      "file": "tile-prayer.jpg",
+      "kind": "tile",
+      "size": [
+        1080,
+        1080
+      ],
+      "photo": "/hero/fb_20250803_147553505345372_1034749692153293_p1034748855486710.jpg",
+      "focus": "center 30%",
+      "icon": "chat",
+      "title": "Prayer",
+      "script": "How can we pray?",
+      "alt": "Share a prayer request",
+      "use": "Collection item 5. Link: the Prayer form (People → Forms, id 'prayer' in config/church.ts)"
+    },
+    {
+      "file": "tile-next-steps.jpg",
+      "kind": "tile",
+      "size": [
+        1080,
+        1080
+      ],
+      "photo": "/hero/fb_20261108_147553505345372_1409048868056705_p1409046671390258.jpg",
+      "focus": "center 35%",
+      "icon": "arrowRight",
+      "title": "Next Steps",
+      "script": "Grow with us",
+      "alt": "Next steps",
+      "use": "Collection item 6. Link: the 'Next Steps' custom page"
+    },
+    {
+      "file": "step-foundations.jpg",
+      "kind": "banner",
+      "size": [
+        1920,
+        720
+      ],
+      "photo": "/hero/fb_20251204_147553505345372_1132033455758249_p1132026775758917.jpg",
+      "focus": "center 30%",
+      "accent": "teal",
+      "script": "Step 1",
+      "title": "Foundations Class",
+      "button": "Sign up",
+      "icon": "book",
+      "alt": "Step 1: Foundations Class. Sign up.",
+      "use": "Next Steps page → Collection (stack) item 1. Link: Foundations form"
+    },
+    {
+      "file": "step-baptism.jpg",
+      "kind": "banner",
+      "size": [
+        1920,
+        720
+      ],
+      "photo": "/hero/fb_20260726_147553505345372_1316190987342494.jpg",
+      "focus": "center 35%",
+      "accent": "teal",
+      "script": "Step 2",
+      "title": "Baptism",
+      "button": "I'm ready",
+      "icon": "water",
+      "alt": "Step 2: Baptism. I'm ready.",
+      "use": "Next Steps page → item 2. Link: Baptism form"
+    },
+    {
+      "file": "step-volunteer.jpg",
+      "kind": "banner",
+      "size": [
+        1920,
+        720
+      ],
+      "photo": "/hero/fb_20260706_147553505345372_1299624472332479_p1299624202332506.jpg",
+      "focus": "center 35%",
+      "accent": "teal",
+      "script": "Step 3",
+      "title": "Volunteer",
+      "button": "Serve with us",
+      "icon": "people",
+      "alt": "Step 3: Volunteer. Serve with us.",
+      "use": "Next Steps page → item 3. Link: Volunteer form"
+    },
+    {
+      "file": "next-steps-header.jpg",
+      "kind": "header",
+      "size": [
+        1920,
+        1080
+      ],
+      "photo": "/hero/fb_20250309_147553505345372_927633952864868_p927632362865027.jpg",
+      "focus": "center 30%",
+      "script": "Your next step",
+      "title": "Next Steps",
+      "lines": [
+        "Foundations · Baptism · Volunteer"
+      ],
+      "alt": "Your next step: Foundations, Baptism, Volunteer.",
+      "use": "Next Steps page → Image block (top)"
+    },
+    {
+      "file": "google-review.jpg",
+      "kind": "banner",
+      "size": [
+        1920,
+        720
+      ],
+      "photo": "/hero/fb_20250623_147553505345372_1003430335285229_p1003427668618829.jpg",
+      "focus": "center 30%",
+      "accent": "gold",
+      "script": "Loved your visit?",
+      "title": "Leave us a Google review",
+      "button": "Review River of Life",
+      "icon": "star",
+      "alt": "Loved your visit? Leave River of Life a Google review.",
+      "use": "Home → Image block near the bottom (replaces the laptop stock photo). Link: https://g.page/r/CdJKOcIPSdp8EAE/review"
+    }
+  ]
+}

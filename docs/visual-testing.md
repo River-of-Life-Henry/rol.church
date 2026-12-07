@@ -59,4 +59,21 @@ those pages; a real change reproduces.
 - `npm run build` (includes the missing-asset check).
 - `node tools/visual-diff/header-audit.js`: nothing hidden under the fixed
   header on any page or screen size.
+- `node tools/visual-diff/clip-audit.js`: no text, button or picture cut off by
+  a slant, covered by another element, or off the side of the screen; in
+  every state (hello bar on/off, live/not live, menus and Add to Calendar
+  open, every testimonial).
+- `node tools/visual-diff/seam-audit.js`: no white streak where two colored
+  slanted sections meet (e.g. a light-blue section and the footer).
+- `node tools/visual-diff/mobile-audit.js`: tap targets and text size on every
+  touch-device size.
+- `ALL=1 node tools/visual-diff/shoot.js <dir>`: screenshots of every page at
+  every breakpoint size, to look at.
+
+All tools share `common.js`: pages from `dist/`, sizes from
+`src/config/breakpoints.json` (`test`), narrowed with `PAGES=/,/live/` and
+`SIZES=iphone15,ipad1024`. A clean run of the four audits prints
+`No content under the header.`, `Nothing clipped or covered.`,
+`No white streaks between colored sections.` and only the
+`--- tiny text (<12px):` header.
 - After deploy, spot-check https://dev.rol.church.

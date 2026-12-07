@@ -78,6 +78,25 @@ for (const file of await files(dist, ['.txt', '.xml'])) {
   if (/chillicothe/i.test(body)) problems.push(`/${relative(dist, file)}: mentions Chillicothe`);
 }
 
+// Internal files: blocked for crawlers/AI, never listed, and no docs in the build
+{
+  const churchTs = await readFile(join(dist, '../src/config/church.ts'), 'utf8');
+  const internal = JSON.parse((churchTs.match(/INTERNAL_PATHS = (\[[^\]]*\])/) || [])[1].replace(/'/g, '"'));
+  const robots = await readFile(join(dist, 'robots.txt'), 'utf8');
+  for (const p of internal) {
+    if (!robots.includes(`Disallow: ${p}`)) problems.push(`robots.txt: missing "Disallow: ${p}" (INTERNAL_PATHS)`);
+  }
+  for (const file of await files(dist, ['.txt', '.xml'])) {
+    if (file.endsWith('robots.txt')) continue;
+    const body = await readFile(file, 'utf8');
+    for (const p of internal) if (body.includes(`rol.church${p}`) || (file.endsWith('llms.txt') && body.includes(p))) problems.push(`/${relative(dist, file)}: lists internal ${p}`);
+  }
+  for (const file of await files(dist, ['.md', '.mdx'])) problems.push(`/${relative(dist, file)}: a docs file is in the build`);
+  for (const dir of ['docs', 'design', 'research']) {
+    try { await readFile(join(dist, dir, 'README.md')); problems.push(`/${dir}/ is in the build`); } catch {}
+  }
+}
+
 if (problems.length) {
   console.error(`\n✗ SEO check: ${problems.length} problem(s):`);
   for (const p of problems) console.error('  ' + p);

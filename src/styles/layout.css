@@ -46,7 +46,7 @@
 }
 
 /* Section compactOnMobile: less side padding on phones */
-@media (max-width: 700px) {
+@media (max-width: 768px) {
   .page-content.compact-mobile {
     padding: 3rem 1.25rem;
   }

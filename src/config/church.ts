@@ -63,6 +63,26 @@ export const GIVING_URL = `${CHURCH_CENTER_URL}/giving`;
 export const UNLISTED_GROUPS = ['all-church-events', 'leadership', 'maintenance'];
 
 /** Pages that stay live by direct link but are left out of the sitemap. */
+/**
+ * Features that can be switched off site-wide without deleting them.
+ *   phoneLive: the PhoneLive "listen by phone" section on /live and the phone
+ *              line in /live's description and llms.txt. Off (hidden) for now
+ *              (Dec 2026); set to true to bring all of it back.
+ */
+export const FEATURES = {
+  phoneLive: false,
+};
+
+/**
+ * Internal files that are deployed but must never be crawled, indexed or read
+ * by AI: the admin list of Planning Center fixes and the internal slide deck.
+ * public/robots.txt disallows each one; scripts/check-seo.mjs fails the build
+ * if robots.txt misses one, if the sitemap or llms.txt lists one, or if any
+ * docs/research/design file (.md, docs/, design/) ends up in dist/.
+ * (docs/ and design/ themselves are never deployed: only dist/ is.)
+ */
+export const INTERNAL_PATHS = ['/content-check/', '/content-check.txt', '/presentation.html'];
+
 export const UNLISTED_PAGES = ['/chillicothe/', '/content-check/', ...UNLISTED_GROUPS.map(slug => `/groups/${slug}/`)];
 
 /** Planning Center People forms (open in the Church Center modal). */

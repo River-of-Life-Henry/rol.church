@@ -387,7 +387,7 @@ const eventEndTime = event.endsAt || event.startsAt;
   }
 
   .event-day-name {
-    font-size: 0.7rem;
+    font-size: 0.75rem; /* 12px: the smallest text on the site */
     text-transform: uppercase;
     letter-spacing: 0.05em;
     opacity: 0.85;
@@ -604,10 +604,6 @@ const eventEndTime = event.endsAt || event.startsAt;
       gap: 0 0.9rem;
     }
 
-    /* Phones: each location/group link is a full tap tall (no overlapping hit areas) */
-    .event-meta a.location-link {
-      min-height: var(--tap);
-    }
 
     .event-time,
     .event-location {
@@ -668,6 +664,14 @@ const eventEndTime = event.endsAt || event.startsAt;
     .action-btn {
       font-size: 0.8rem;
       padding: 0.4rem 0.75rem;
+    }
+  }
+
+  /* Phones and every touch screen: each location/group link is a full tap
+     tall (no overlapping hit areas) */
+  @media (max-width: 768px), (pointer: coarse) {
+    .event-meta a.location-link {
+      min-height: var(--tap);
     }
   }
 </style>

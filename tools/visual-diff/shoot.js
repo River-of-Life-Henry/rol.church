@@ -2,7 +2,8 @@
  * Screenshot every built page at desktop (1300px) and mobile (390px) width.
  *
  *   node shoot.js <outdir> [baseUrl]        (default baseUrl http://localhost:4329)
- *   PAGES=pages.txt node shoot.js <outdir>  (only the paths listed, one per line)
+ *   PAGES=pages.txt node shoot.js <outdir>  (only the paths listed, one per line, or PAGES=/,/live/)
+ *   ALL=1 node shoot.js <outdir>            (every breakpoint test size, src/config/breakpoints.json)
  *
  * Without PAGES, the page list is every index.html under ../../dist.
  * Pages are made deterministic: the clock is frozen (Sat 2 PM Chicago, not a
@@ -12,46 +13,26 @@
  */
 const { chromium } = require('playwright-core');
 const fs = require('fs');
-const path = require('path');
-const os = require('os');
+const { listPages, chromePath, testSizes, freezeClock, SATURDAY } = require('./common');
 
 const out = process.argv[2];
 const base = (process.argv[3] || 'http://localhost:4329').replace(/\/$/, '');
 if (!out) { console.error('usage: node shoot.js <outdir> [baseUrl]'); process.exit(1); }
 
-function pageList() {
-  if (process.env.PAGES) return fs.readFileSync(process.env.PAGES, 'utf8').trim().split('\n');
-  const dist = path.resolve(__dirname, '../../dist');
-  const found = [];
-  (function walk(dir) {
-    for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, f.name);
-      if (f.isDirectory()) walk(p);
-      else if (f.name === 'index.html') found.push('/' + path.relative(dist, path.dirname(p)).split(path.sep).join('/') + '/');
-    }
-  })(dist);
-  return found.map(p => p.replace(/\/+/g, '/')).sort();
-}
-
-function chromePath() {
-  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
-  const cache = path.join(os.homedir(), 'Library/Caches/ms-playwright');
-  const dirs = fs.existsSync(cache) ? fs.readdirSync(cache).filter(d => /^chromium-\d+$/.test(d)).sort() : [];
-  if (!dirs.length) throw new Error('No Chrome found: set CHROME_PATH or install a Playwright Chromium');
-  return path.join(cache, dirs.pop(), 'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing');
-}
-
-const FIXED = Date.parse('2026-12-05T20:00:00Z');
-const VIEWPORTS = [['desktop', { width: 1300, height: 900 }], ['mobile', { width: 390, height: 844 }]];
+// Default: the two sizes used for before/after diffs. ALL=1: every test size
+// in src/config/breakpoints.json (or SIZES=name,name).
+const VIEWPORTS = process.env.ALL || process.env.SIZES
+  ? testSizes().map(s => [s.name, { width: s.width, height: s.height }])
+  : [['desktop', { width: 1300, height: 900 }], ['mobile', { width: 390, height: 844 }]];
 
 (async () => {
   const browser = await chromium.launch({ executablePath: chromePath() });
   fs.mkdirSync(out, { recursive: true });
-  const pages = pageList();
+  const pages = listPages();
   for (const [name, viewport] of VIEWPORTS) {
     const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
     await ctx.route('**/*', r => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
-    await ctx.addInitScript(`{ const F=${FIXED}; const D=Date; class FD extends D { constructor(...a){ super(...(a.length?a:[F])); } static now(){ return F; } } window.Date=FD; Math.random=()=>0.42; }`);
+    await ctx.addInitScript(freezeClock(SATURDAY, { fixRandom: true }));
     for (const p of pages) {
       const page = await ctx.newPage();
       await page.goto(base + p, { waitUntil: 'networkidle' }).catch(() => {});

@@ -76,10 +76,13 @@ const transformOrigins = [
 </div>
 
 <style define:vars={{ fadeInEnd: `${fadeInEnd}%`, fadeOutStart: `${fadeOutStart}%`, slideEnd: `${slideEnd}%` }}>
+  /* At least a full screen tall, and taller when the cards need it (a phone
+     held sideways is only ~375px tall): never a fixed height that cuts the
+     cards off or pushes them under the header */
   .hero-slider {
     position: relative;
-    height: 100vh;
-    min-height: 600px;
+    display: flex;
+    min-height: max(600px, 100vh);
     overflow: hidden;
   }
 
@@ -139,7 +142,7 @@ const transformOrigins = [
   .content {
     position: relative;
     z-index: 2;
-    height: 100%;
+    flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -152,14 +155,13 @@ const transformOrigins = [
 
   @media (max-width: 768px) {
     .hero-slider {
-      height: 100vh;
-      height: 100svh; /* Use small viewport height to account for browser chrome */
-      min-height: 500px;
+      /* svh: the screen without the browser's address bar */
+      min-height: max(500px, 100svh);
     }
 
     .content {
       padding: 1rem;
-      padding-top: 5rem;
+      padding-top: calc(var(--header-offset) + 1rem);
       padding-bottom: 2rem;
       justify-content: center;
     }

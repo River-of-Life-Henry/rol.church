@@ -91,7 +91,7 @@ const heroStyle = heroImage
   : undefined;
 ---
 
-<section class="page-hero" style={heroStyle}>
+<section class="page-hero slant-bottom" style={heroStyle}>
   <div class="overlay"></div>
   <div class="content">
     <h1>{title}</h1>
@@ -107,15 +107,14 @@ const heroStyle = heroImage
     /* Synced photos put faces ~1/3 from the top; anchor there so heads are not cropped */
     background-position: center 30%;
     color: white;
-    padding: 10rem 2rem 5rem;
-    padding-top: calc(var(--header-offset) + 5rem);
+    padding: calc(var(--header-offset) + 5rem) 2rem 5rem;
+    --slant-pad-bottom: 5rem;
     text-align: center;
     min-height: 300px;
     display: flex;
     align-items: center;
     justify-content: center;
-    /* Slanted bottom edge into the page (not square): high on the right */
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--hero-slant)), 0 100%);
+    /* Slanted bottom edge into the page (not square), high on the right: .slant-bottom */
   }
 
   .overlay {
@@ -150,7 +149,8 @@ const heroStyle = heroImage
 
   @media (max-width: 768px) {
     .page-hero {
-      padding: 8rem 1.5rem 4rem;
+      padding: calc(var(--header-offset) + 1rem) 1.5rem 4rem;
+      --slant-pad-bottom: 4rem;
       min-height: 250px;
     }
     .page-hero h1 {

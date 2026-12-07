@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<!--
+  Mockup of the proposed Church Center pages (Home + Next Steps), built only
+  from blocks Church Center Publishing actually has (Image, Text, Button,
+  Collection, Calendar, Registrations, Social) and the graphics in out/.
+  It imitates Church Center's own layout (a ~640px centered column, its system
+  font, a theme color for links and buttons) so it shows what members will see.
+  render.cjs screenshots it to out/mockup-*.jpg (desktop light, phone light,
+  phone dark). Block names in the gray labels are the Publishing block to use.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Church Center mockup: River of Life</title>
+<style>
+  /* Church Center look: system font, light gray page, theme color = the
+     site's --color-teal-dark (#1a7ba8) in light mode, --color-teal in dark */
+  :root { --theme: #1a7ba8; --bg: #ffffff; --surface: #f4f6f7; --text: #1c1c1e; --muted: #5f6b73; --line: #e3e7ea; --label: #8a949b; }
+  @media (prefers-color-scheme: dark) {
+    :root { --theme: #2d9cca; --bg: #121212; --surface: #1f1f1f; --text: #f2f2f2; --muted: #a6adb2; --line: #2c2c2c; --label: #6e767c; }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); }
+  .topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; background: var(--theme); color: white; }
+  .topbar img { width: 40px; height: 40px; border-radius: 50%; background: white; }
+  .topbar nav { display: flex; gap: 22px; font-size: 14px; font-weight: 600; }
+  .page { max-width: 640px; margin: 0 auto; padding: 20px 16px 40px; }
+  .block { margin-bottom: 22px; position: relative; }
+  .label { position: absolute; top: -9px; right: 0; z-index: 2; font: 600 10px/1 system-ui; letter-spacing: .04em; text-transform: uppercase; color: var(--label); background: var(--bg); padding: 2px 6px; border: 1px solid var(--line); border-radius: 999px; }
+  .img { display: block; width: 100%; border-radius: 10px; }
+  h2 { font-size: 20px; text-align: center; margin: 6px 0 12px; }
+  .text { text-align: center; line-height: 1.55; font-size: 15px; }
+  .text strong { display: block; margin-top: 10px; }
+  .btn { display: inline-block; margin-top: 12px; padding: 10px 20px; border-radius: 999px; background: var(--theme); color: white; font-weight: 700; font-size: 14px; text-decoration: none; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (min-width: 700px) { .grid.three { grid-template-columns: repeat(3, 1fr); } }
+  .grid img { width: 100%; display: block; border-radius: 10px; }
+  .events { background: var(--surface); border-radius: 12px; padding: 6px 14px; }
+  .event { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .event:last-child { border-bottom: 0; }
+  .date { flex: 0 0 48px; text-align: center; border-radius: 8px; background: var(--bg); padding: 6px 0; font-weight: 700; }
+  .date small { display: block; font-size: 10px; color: var(--theme); letter-spacing: .05em; }
+  .event b { color: var(--theme); font-size: 15px; }
+  .event p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .star { display: inline-block; font-size: 11px; font-weight: 700; color: #7a5b00; background: #f5c542; border-radius: 999px; padding: 1px 8px; margin-left: 6px; }
+  .regs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .reg { background: var(--surface); border-radius: 10px; overflow: hidden; font-size: 13px; }
+  .reg .ph { aspect-ratio: 16/9; background: linear-gradient(135deg, #1a3a4a, #1a7ba8); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; letter-spacing: .02em; }
+  .reg div:last-child { padding: 8px 10px; }
+  .social { display: flex; justify-content: center; gap: 14px; }
+  .social span { width: 40px; height: 40px; border-radius: 50%; background: var(--surface); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--theme); }
+  .divider { text-align: center; color: var(--label); font: 700 12px system-ui; letter-spacing: .1em; margin: 40px 0 24px; border-top: 2px dashed var(--line); padding-top: 14px; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <img src="../../public/favicon.png" alt="">
+    <nav><span>Home</span><span>Events</span><span>Give</span><span>Groups</span><span>More</span></nav>
+  </div>
+
+  <main class="page">
+    <!-- 1. Welcome: an Image block (not a Section header) so nothing is cropped -->
+    <div class="block"><span class="label">Image block · link: Plan a Visit</span>
+      <img class="img" src="out/home-header.jpg" alt="Welcome home to River of Life. Sundays 10 AM and 11 AM, Wednesdays 7 PM, 425 University Ave, Henry, Illinois."></div>
+
+    <!-- 2. The same facts as real text (screen readers, copy/paste, search) -->
+    <div class="block text"><span class="label">Text + Button</span>
+      <strong>Sunday</strong>Christian Education 10:00 AM · Worship Service 11:00 AM
+      <strong>Wednesday</strong>Bible Study 7:00 PM
+      <strong>425 University Ave, Henry, IL</strong>
+      <a class="btn" href="#">Get directions</a>
+    </div>
+
+    <!-- 3. One primary action -->
+    <div class="block"><span class="label">Image block · Plan a Visit</span>
+      <img class="img" src="out/plan-your-visit.jpg" alt="New here? Plan your visit."></div>
+
+    <!-- 4. Six big tiles -->
+    <div class="block"><span class="label">Collection · grid · 2 cols (3 on desktop)</span>
+      <div class="grid three">
+        <img src="out/tile-watch-live.jpg" alt="Watch live">
+        <img src="out/tile-events.jpg" alt="Events">
+        <img src="out/tile-groups.jpg" alt="Groups">
+        <img src="out/tile-give.jpg" alt="Give online">
+        <img src="out/tile-prayer.jpg" alt="Share a prayer request">
+        <img src="out/tile-next-steps.jpg" alt="Next steps">
+      </div>
+    </div>
+
+    <!-- 5. What's coming up (Calendar block: list, featured first) -->
+    <div class="block"><span class="label">Calendar block · list</span>
+      <h2>Coming up</h2>
+      <div class="events">
+        <div class="event"><div class="date"><small>DEC</small>20</div><div><b>Christmas Program</b><span class="star">Featured</span><p>Sunday · River of Life - Henry</p></div></div>
+        <div class="event"><div class="date"><small>DEC</small>10</div><div><b>Ladies Christmas Party</b><p>Thursday 5:30 PM · Swanee's</p></div></div>
+        <div class="event"><div class="date"><small>DEC</small>12</div><div><b>Hyphen Christmas Party</b><p>Saturday 5 PM · Ummel's Residence</p></div></div>
+        <div class="event"><div class="date"><small>DEC</small>19</div><div><b>Children's Christmas Party</b><p>Saturday 4 PM · River of Life - Henry</p></div></div>
+      </div>
+    </div>
+
+    <!-- 6. Signups -->
+    <div class="block"><span class="label">Registrations block</span>
+      <h2>Sign up</h2>
+      <div class="regs">
+        <div class="reg"><div class="ph">IYC 2027</div><div><b>Illinois Youth Convention</b><br>March 24–27, 2027</div></div>
+        <div class="reg"><div class="ph">NAYC 2027</div><div><b>North American Youth Congress</b><br>July 28–31, 2027</div></div>
+      </div>
+    </div>
+
+    <!-- 7. Reviews -->
+    <div class="block"><span class="label">Image block · Google review link</span>
+      <img class="img" src="out/google-review.jpg" alt="Loved your visit? Leave River of Life a Google review."></div>
+
+    <div class="block"><span class="label">Social block</span>
+      <div class="social"><span>f</span><span>▶</span><span>@</span></div>
+    </div>
+
+    <div class="divider">NEXT STEPS PAGE (custom page, linked from the Next Steps tile)</div>
+
+    <div class="block"><span class="label">Image block</span>
+      <img class="img" src="out/next-steps-header.jpg" alt="Your next step: Foundations, Baptism, Volunteer."></div>
+    <div class="block text"><span class="label">Text</span>
+      Wherever you are in your walk with God, there's a next step. Start with the Foundations class, follow Jesus in baptism, and find a place to serve.
+    </div>
+    <div class="block"><span class="label">Collection · stack · full</span>
+      <img class="img" src="out/step-foundations.jpg" alt="Step 1: Foundations Class. Sign up." style="margin-bottom:12px">
+      <img class="img" src="out/step-baptism.jpg" alt="Step 2: Baptism. I'm ready." style="margin-bottom:12px">
+      <img class="img" src="out/step-volunteer.jpg" alt="Step 3: Volunteer. Serve with us.">
+    </div>
+  </main>
+</body>
+</html>

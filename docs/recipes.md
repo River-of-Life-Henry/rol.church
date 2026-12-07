@@ -108,7 +108,7 @@ Edit `src/config/church.ts` (`SERVICE_TIMES`, `CHURCH`, `SOCIAL`, `FORMS`,
 ## Add or change a menu item
 
 The menu is in `src/components/layout/Header.astro` (`.nav-menu`). Groups ▾ is
-generated from `groups.json`. Keep it short (it must fit at 900px+); use a
+generated from `groups.json`. Keep it short (it must fit at 1025px+, above the lg breakpoint); use a
 dropdown for related pages. Mobile uses the same list.
 
 ## Show events somewhere

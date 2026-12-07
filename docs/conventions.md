@@ -102,7 +102,7 @@ and /content-check/ lists everything. Add new content spots to `SPOTS` in
 
 Every button and link is at least 44×44px on phones, text is at least 12px,
 nothing scrolls sideways. Use `Button`, `--tap` and `.tap-target`; run
-`node tools/visual-diff/mobile-audit.js` and `node tools/visual-diff/header-audit.js` after layout changes. See [mobile.md](mobile.md).
+`node tools/visual-diff/mobile-audit.js`, `header-audit.js` and `clip-audit.js` after layout changes. Only the five breakpoints in `src/config/breakpoints.json` (375 / 480 / 768 / 1024 / 1280); the build enforces it. See [mobile.md](mobile.md).
 
 ## 7. Search and AI
 

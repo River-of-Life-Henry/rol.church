@@ -38,11 +38,11 @@ const built = new Date().toLocaleString('en-US', { timeZone: 'America/Chicago', 
             <tbody>
               {issues.filter(i => i.area === area).map(i => (
                 <tr>
-                  <td><a href={i.url}>{i.item}</a></td>
-                  <td>{SPOTS[i.spot].label}</td>
-                  <td><span class="problem">{i.problem}</span></td>
-                  <td class="current">{i.current ? `“${i.current}”` : '—'}</td>
-                  <td class="where">{SPOTS[i.spot].where}</td>
+                  <td data-label="Item"><a href={i.url}>{i.item}</a></td>
+                  <td data-label="What">{SPOTS[i.spot].label}</td>
+                  <td data-label="Problem"><span class="problem">{i.problem}</span></td>
+                  <td data-label="Now says" class="current">{i.current ? `“${i.current}”` : '—'}</td>
+                  <td data-label="Fix it in" class="where">{SPOTS[i.spot].where}</td>
                 </tr>
               ))}
             </tbody>
@@ -117,5 +117,63 @@ const built = new Date().toLocaleString('en-US', { timeZone: 'America/Chicago', 
 
   .all-good {
     text-align: center;
+  }
+
+  /* lg and narrower (phones, iPads): one card per item (label above each
+     value) instead of a table wider than the screen */
+  @media (max-width: 1024px) {
+    table,
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tr {
+      background: var(--color-bg-alt);
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    td {
+      border: 0;
+      padding: 0.3rem 0;
+    }
+
+    td::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-navy);
+    }
+
+    td a {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--tap);
+      min-width: var(--tap);
+    }
+
+    .problem {
+      white-space: normal;
+    }
+  }
+
+  /* Every touch screen: item links are a full tap tall */
+  @media (pointer: coarse) {
+    td a {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--tap);
+      min-width: var(--tap);
+    }
   }
 </style>

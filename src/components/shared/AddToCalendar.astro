@@ -12,6 +12,10 @@
  *   <AddToCalendar link={url} variant="block" />  (full-width button, event detail page)
  *   <AddToCalendar variant="subscribe" label="Subscribe to Kids Events Calendar" />
  *                                                 (big button, top of every EventsFeed)
+ *   <AddToCalendar variant="link" label="Subscribe to Calendar" />
+ *                                                 (plain text link that takes the color and
+ *                                                 size of the links around it: the
+ *                                                 footer's Connect list)
  *
  * Every variant and label subscribes to the same whole River of Life calendar.
  */
@@ -19,7 +23,7 @@ import { CHURCH_CALENDAR } from '../../utils/calendar';
 import Icon from '../ui/Icon.astro';
 
 interface Props {
-  variant?: 'pill' | 'block' | 'subscribe';
+  variant?: 'pill' | 'block' | 'subscribe' | 'link';
   /** Button text (default "Add to Calendar") */
   label?: string;
   /** The event's link (path or URL) for "Copy event link" */
@@ -173,6 +177,49 @@ const { variant = 'pill', link, label = 'Add to Calendar' } = Astro.props;
   .add-cal-subscribe .cal-menu {
     left: 50%;
     transform: translateX(-50%);
+  }
+
+  /* Plain link among other links (footer Connect list): inherits their color
+     and size, with an 18px icon like theirs; the menu opens below it, centered */
+  .add-cal-link {
+    display: inline-block;
+  }
+
+  .add-cal-link .add-cal-btn {
+    min-height: 0;
+    padding: 0;
+    gap: 0.5rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  .add-cal-link .add-cal-btn :global(svg) {
+    width: 18px;
+    height: 18px;
+    color: currentColor;
+    opacity: 0.7;
+  }
+
+  .add-cal-link .add-cal-btn:hover,
+  .add-cal-link[open] > .add-cal-btn {
+    color: var(--color-teal);
+  }
+
+  .add-cal-link .cal-menu {
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: left;
+  }
+
+  /* Phones and every touch screen: a full tap tall */
+  @media (max-width: 768px), (pointer: coarse) {
+    .add-cal-link .add-cal-btn {
+      min-height: var(--tap);
+    }
   }
 
   .cal-menu {

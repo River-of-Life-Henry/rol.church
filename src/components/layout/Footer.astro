@@ -11,11 +11,12 @@
 
 import PrayerRequestButton from './PrayerRequestButton.astro';
 import { HENRY } from '../../utils/locations';
+import AddToCalendar from '../shared/AddToCalendar.astro';
 import Icon from '../ui/Icon.astro';
 import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS } from '../../config/church';
 ---
 
-<footer>
+<footer class="slant-top">
   <div class="footer-content">
     <div class="footer-section service-times">
       <h4>Service Times</h4>
@@ -69,6 +70,10 @@ import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS } from '../../config/church';
             {link.label}
           </a>
         ))}
+        <!-- Same widget as every Add to Calendar / Subscribe button: subscribes to the whole calendar -->
+        <div class="connect-item connect-calendar">
+          <AddToCalendar variant="link" label="Subscribe to Calendar" />
+        </div>
       </div>
     </div>
   </div>
@@ -85,10 +90,10 @@ import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS } from '../../config/church';
   footer {
     background: var(--color-navy);
     color: white;
-    padding: calc(3rem + var(--hero-slant)) 2rem 1rem;
+    padding: 3rem 2rem 1rem;
     margin-top: auto;
-    /* Slanted top edge, parallel to the page headers' slant (not square) */
-    clip-path: polygon(0 var(--hero-slant), 100% 0, 100% 100%, 0 100%);
+    /* Slanted top edge, parallel to the page headers' slant: .slant-top */
+    --slant-pad-top: 3rem;
   }
 
   .footer-content {
@@ -278,14 +283,14 @@ import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS } from '../../config/church';
     }
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 1024px) {
     .footer-content {
       grid-template-columns: repeat(2, 1fr);
       gap: 2rem;
     }
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 480px) {
     .footer-content {
       grid-template-columns: 1fr;
       gap: 1.5rem;
@@ -312,7 +317,10 @@ import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS } from '../../config/church';
       align-items: center;
     }
 
-    /* Phones: each footer link is a full tap tall */
+  }
+
+  /* Phones and every touch screen: each footer link is a full tap tall */
+  @media (max-width: 768px), (pointer: coarse) {
     .contact-links,
     .connect-links {
       gap: 0.25rem;

@@ -200,27 +200,29 @@ function getStarCount(rating: number): number {
     font-size: 2rem;
   }
 
+  /* All review cards are the same size: every row is as tall as the tallest
+     card (1fr rows), columns stretch to the row, and each card fills its column */
   .testimonials-carousel {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 1fr;
     gap: 1.5rem;
     margin-bottom: 2rem;
   }
 
+  /* The cards of one column sit on top of each other in one grid cell, so the
+     column is as tall as its longest review (no fixed height that could cut a
+     review off or leave a short one floating in empty space) */
   .testimonial-stack {
-    position: relative;
-    height: 220px;
+    display: grid;
     perspective: 1000px;
   }
 
   .testimonial {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    grid-area: 1 / 1;
     background: white;
-    padding: 1.5rem;
+    /* Slanted card (.slant-box): top/bottom padding clears the slant */
+    padding: calc(var(--box-slant) + 1.25rem) 1.5rem;
     border-radius: 0.75rem;
     text-align: left;
     box-shadow: 0 4px 20px rgba(0,0,0,0.08);
@@ -230,7 +232,15 @@ function getStarCount(rating: number): number {
     transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
     text-decoration: none;
     color: inherit;
-    display: block;
+    /* Content centered top-to-bottom (short reviews don't leave a gap below) */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Only the showing card takes taps (the hidden ones are stacked on top of it) */
+  .testimonial:not(.active) {
+    pointer-events: none;
   }
 
   .testimonial.clickable {
@@ -256,7 +266,6 @@ function getStarCount(rating: number): number {
   .testimonial-content {
     display: flex;
     gap: 1rem;
-    height: 100%;
     align-items: flex-start;
   }
 
@@ -330,12 +339,9 @@ function getStarCount(rating: number): number {
     text-decoration: underline;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 768px) {
     .testimonials-carousel {
       grid-template-columns: 1fr;
-    }
-    .testimonial-stack {
-      height: 200px;
     }
   }
 
@@ -361,11 +367,8 @@ function getStarCount(rating: number): number {
       gap: 0.75rem;
       margin-bottom: 0.75rem;
     }
-    .testimonial-stack {
-      height: 180px;
-    }
     .testimonial {
-      padding: 1rem;
+      padding: calc(var(--box-slant) + 1rem) 1.25rem;
     }
     .author-photo {
       width: 40px;

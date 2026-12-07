@@ -37,7 +37,7 @@
 }
 
 /* Hamburger header: one height, scrolled or not */
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   :root {
     --header-bar: 64px;
     --header-bar-compact: 64px;

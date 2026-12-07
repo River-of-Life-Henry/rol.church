@@ -1,6 +1,7 @@
 /**
- * Mobile usability audit: every page on iPhone 15 (390x844 @3x), iPhone SE
- * (375x667 @2x), Pixel 7 (412x915 @2.625x) and a small Android (360x800 @3x).
+ * Mobile usability audit: every page on every touch-device test size in
+ * src/config/breakpoints.json (phones from 360 to 430, landscape phone, iPad
+ * mini, iPad Air, iPad 1024).
  *
  *   node tools/visual-diff/mobile-audit.js [baseUrl]   (default http://localhost:4329)
  *
@@ -15,38 +16,19 @@
 const { chromium } = require('playwright-core');
 const fs = require('fs');
 const path = require('path');
-const os = require('os');
-const BASE = (process.argv[2] || 'http://localhost:4329').replace(/\/$/, '');
-const dist = path.resolve(__dirname, '../../dist');
-const pages = [];
-(function walk(dir) {
-  for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, f.name);
-    if (f.isDirectory()) walk(p);
-    else if (f.name === 'index.html') pages.push(('/' + path.relative(dist, path.dirname(p)).split(path.sep).join('/') + '/').replace(/\/+/g, '/'));
-  }
-})(dist);
-pages.sort();
-function chromePath() {
-  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
-  const cache = path.join(os.homedir(), 'Library/Caches/ms-playwright');
-  const dirs = fs.readdirSync(cache).filter(d => /^chromium-\d+$/.test(d)).sort();
-  return path.join(cache, dirs.pop(), 'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing');
-}
-const DEVICES = [
-  ['iphone15', { width: 390, height: 844 }, 3, true],
-  ['iphoneSE', { width: 375, height: 667 }, 2, true],
-  ['pixel7', { width: 412, height: 915 }, 2.625, true],
-  ['android360', { width: 360, height: 800 }, 3, true],
-];
-const FIXED = Date.parse('2026-12-05T20:00:00Z');
+const { baseUrl, listPages, chromePath, testSizes, contextOptions, freezeClock, SATURDAY } = require('./common');
+const BASE = baseUrl();
+const pages = listPages();
+// Touch devices only (phones and tablets, from src/config/breakpoints.json)
+const DEVICES = testSizes(s => s.mobile);
 (async () => {
   const b = await chromium.launch({ executablePath: chromePath() });
   const results = [];
-  for (const [dev, viewport, dpr, touch] of DEVICES) {
-    const ctx = await b.newContext({ viewport, deviceScaleFactor: dpr, isMobile: true, hasTouch: touch });
+  for (const size of DEVICES) {
+    const dev = size.name;
+    const ctx = await b.newContext(contextOptions(size, { deviceScaleFactor: 2 }));
     await ctx.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : r.abort());
-    await ctx.addInitScript(`{ const F=${FIXED}; const D=Date; class FD extends D { constructor(...a){ super(...(a.length?a:[F])); } static now(){ return F; } } window.Date=FD; }`);
+    await ctx.addInitScript(freezeClock(SATURDAY));
     for (const pagePath of pages) {
       const p = await ctx.newPage();
       await p.goto(BASE + pagePath, { waitUntil: 'networkidle' }).catch(() => {});

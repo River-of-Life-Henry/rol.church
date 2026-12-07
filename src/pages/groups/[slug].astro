@@ -15,6 +15,8 @@ import PageHero from '../../components/shared/PageHero.astro';
 import { UNLISTED_GROUPS } from '../../config/church';
 import { metaDescription } from '../../utils/seo';
 import MissingContent from '../../components/ui/MissingContent.astro';
+import PhotoPair from '../../components/shared/PhotoPair.astro';
+import { groupPhotos } from '../../utils/pagePhotos';
 import { checkText } from '../../utils/contentCheck';
 
 // Cache buster version (use updated_at timestamp)
@@ -56,6 +58,7 @@ const description = metaDescription(groupText.length >= 80
   ? groupText
   : `${group.name} at River of Life, a Pentecostal church in Henry, IL.${groupSentence || " See when and where the group meets and how to get involved."}`);
 const unlisted = UNLISTED_GROUPS.includes(group.slug);
+const photos = groupPhotos(group.slug);
 ---
 
 <Base title={group.name} description={description} noindex={unlisted} image={group.hasHeaderImage ? group.headerImage : undefined}>
@@ -85,6 +88,13 @@ const unlisted = UNLISTED_GROUPS.includes(group.slug);
           </div>
         </div>
       )}
+
+      <!-- Two photos of this group (utils/pagePhotos.ts GROUP_PHOTOS); a red
+           helper while they're a best guess (sure: false) -->
+      <MissingContent spot="groupPhotos" problem={photos.sure ? null : 'best guess, confirm or replace'} />
+      <div class="group-photos">
+        <PhotoPair photos={photos.photos} />
+      </div>
 
       <!-- Upcoming Events Section -->
       <!-- Same widget and rules as /events, limited to this group; hidden when empty -->
@@ -259,5 +269,9 @@ const unlisted = UNLISTED_GROUPS.includes(group.slug);
     .join-section {
       padding: 2rem 1.5rem;
     }
+  }
+
+  .group-photos {
+    margin: 2rem 0 2.5rem;
   }
 </style>

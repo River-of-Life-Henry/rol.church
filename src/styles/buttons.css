@@ -25,8 +25,9 @@
   flex-shrink: 0;
 }
 
-/* Phones: every button is at least one comfortable tap tall */
-@media (max-width: 768px) {
+/* Phones and every touch screen (iPads too): every button is at least one
+   comfortable tap tall. Touch is detected with (pointer: coarse), not width. */
+@media (max-width: 768px), (pointer: coarse) {
   .btn {
     min-height: var(--tap);
   }

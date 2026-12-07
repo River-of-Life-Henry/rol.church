@@ -134,7 +134,7 @@ const eventSchema = {
 ---
 
 <Base title={`${event.name}, ${shortDate}`} description={description} image={event.imageUrl || undefined} schema={eventSchema}>
-  <section class="event-hero" style={`background-image: url('${heroImage}')`}>
+  <section class="event-hero slant-bottom" style={`background-image: url('${heroImage}')`}>
     <div class="hero-overlay"></div>
     <div class="hero-content">
       <span class="featured-badge">
@@ -271,9 +271,9 @@ const eventSchema = {
     background-position: center;
     display: flex;
     align-items: flex-end;
-    padding: 3rem 2rem calc(3rem + var(--hero-slant));
-    /* Slanted bottom edge into the page (not square): high on the right */
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--hero-slant)), 0 100%);
+    padding: 3rem 2rem;
+    /* Slanted bottom edge into the page, high on the right: .slant-bottom */
+    --slant-pad-bottom: 3rem;
   }
 
   .hero-overlay {
@@ -520,7 +520,8 @@ const eventSchema = {
   @media (max-width: 768px) {
     .event-hero {
       height: 300px;
-      padding: 2rem 1.5rem calc(2rem + var(--hero-slant));
+      padding: 2rem 1.5rem;
+      --slant-pad-bottom: 2rem;
     }
 
     .hero-content h1 {

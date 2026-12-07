@@ -157,9 +157,9 @@ function formatFeaturedDate(dateStr: string): string {
   }
 
   /* Hamburger header (same breakpoint as Header.astro): its normal 0.5rem top
-     padding plus the hello bar's slant. Must be 900px, not 768px, or tablets
+     padding plus the hello bar's slant. Must be 1024px (lg), not 768px, or tablets
      get the desktop 1.5rem padding and the header grows past --header-offset. */
-  @media (max-width: 900px) {
+  @media (max-width: 1024px) {
     .has-hello-bar header,
     .has-hello-bar header.scrolled {
       position: fixed;

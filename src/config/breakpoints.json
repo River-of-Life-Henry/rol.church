@@ -1,0 +1,26 @@
+{
+  "$comment": "The site's ONLY breakpoints. CSS media queries may use just these widths (max-width: N = this size and narrower); scripts/check-breakpoints.mjs fails the build otherwise. tools/visual-diff/*.js test every page at the widths in 'test'. See docs/styles.md#breakpoints.",
+  "breakpoints": [
+    { "name": "xs", "max": 375, "for": "Small phones: iPhone SE / mini (375), small Android (360)" },
+    { "name": "sm", "max": 480, "for": "Phones: iPhone 15/16 (390–393), Pro Max/Plus (430), Pixel (412)" },
+    { "name": "md", "max": 768, "for": "Tablets portrait (iPad mini 768) and phones in landscape" },
+    { "name": "lg", "max": 1024, "for": "Tablets: iPad Air/Pro portrait (820–1024), iPad landscape (1024); the header switches to the hamburger menu here" },
+    { "name": "xl", "max": 1280, "for": "Laptops (1280)" }
+  ],
+  "aboveAll": "Desktop: 1281 and wider (1440, 1920)",
+  "test": [
+    { "name": "android360", "width": 360, "height": 800, "mobile": true },
+    { "name": "iphoneSE", "width": 375, "height": 667, "mobile": true },
+    { "name": "iphone15", "width": 390, "height": 844, "mobile": true },
+    { "name": "promax430", "width": 430, "height": 932, "mobile": true },
+    { "name": "sm-edge481", "width": 481, "height": 900, "mobile": true },
+    { "name": "landscape667", "width": 667, "height": 375, "mobile": true },
+    { "name": "ipadMini768", "width": 768, "height": 1024, "mobile": true },
+    { "name": "ipadAir820", "width": 820, "height": 1180, "mobile": true },
+    { "name": "ipad1024", "width": 1024, "height": 768, "mobile": true },
+    { "name": "lg-edge1025", "width": 1025, "height": 800, "mobile": false },
+    { "name": "laptop1280", "width": 1280, "height": 800, "mobile": false },
+    { "name": "desktop1440", "width": 1440, "height": 900, "mobile": false },
+    { "name": "desktop1920", "width": 1920, "height": 1080, "mobile": false }
+  ]
+}

@@ -79,6 +79,16 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
 - **Nothing is square:** `slant-box` / `slant-section`, slanted page headers, hello bar, footer,
   home cards and menus; keep rounded corners; no full outlines on slanted boxes; nothing
   overlaps a page header.
+- **Breakpoints:** only xs 375 / sm 480 / md 768 / lg 1024 (hamburger) / xl 1280, from
+  `src/config/breakpoints.json`; `scripts/check-breakpoints.mjs` fails the build otherwise. The
+  visual tools test all 13 sizes in its `test` list.
+- **Nothing clipped or covered:** `tools/visual-diff/clip-audit.js` must print "Nothing clipped or
+  covered." One-edge slants use `.slant-bottom` / `.slant-top` with `--slant-pad-*`; slant boxes pad
+  `calc(var(--box-slant) + …)`.
+- **No white streaks:** colored slanted blocks that meet share one slant (see slant.css SEAMS);
+  `tools/visual-diff/seam-audit.js` must print "No white streaks between colored sections."
+- **Touch sizes:** tap-size rules use `@media (max-width: 768px), (pointer: coarse)` so iPads get
+  44px targets too.
 - **Nothing hides under the fixed header:** top-of-page blocks pad with `var(--header-offset)` /
   `var(--header-offset-compact)` (base.css), never pixels; the body has no top padding;
   `tools/visual-diff/header-audit.js` must print "No content under the header."
