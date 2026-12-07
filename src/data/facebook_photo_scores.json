@@ -303,7 +303,7 @@
       "people": 5,
       "smiling": 2,
       "width": 1536,
-      "height": 864,
+      "height": 886,
       "recropped": true
     },
     "/hero/fb_20260525_147553505345372_1264905272471066_p1264904599137800.jpg": {
@@ -384,7 +384,7 @@
       "people": 7,
       "smiling": 2,
       "width": 1536,
-      "height": 864,
+      "height": 908,
       "recropped": true
     },
     "/hero/fb_20260405_147553505345372_1225563786405215_p1225562799738647.jpg": {
@@ -483,7 +483,7 @@
       "people": 5,
       "smiling": 1,
       "width": 1536,
-      "height": 864,
+      "height": 918,
       "recropped": true
     },
     "/hero/fb_20251012_147553505345372_1090114143283514_p1090113906616871.jpg": {
@@ -573,7 +573,7 @@
       "people": 5,
       "smiling": 2,
       "width": 1536,
-      "height": 864,
+      "height": 981,
       "recropped": true
     },
     "/hero/fb_20250805_147553505345372_1036209485340647_p1036207225340873.jpg": {
@@ -582,7 +582,7 @@
       "people": 4,
       "smiling": 2,
       "width": 1536,
-      "height": 864,
+      "height": 896,
       "recropped": true
     },
     "/hero/fb_20250803_147553505345372_1034749692153293_p1034748578820071.jpg": {
@@ -726,7 +726,7 @@
       "people": 4,
       "smiling": 1,
       "width": 1536,
-      "height": 864,
+      "height": 1025,
       "recropped": true
     },
     "/hero/fb_20250420_147553505345372_958564349771828_p958563293105267.jpg": {
@@ -735,7 +735,7 @@
       "people": 3,
       "smiling": 1,
       "width": 1536,
-      "height": 864,
+      "height": 895,
       "recropped": true
     },
     "/hero/fb_20250309_147553505345372_927633952864868_p927632362865027.jpg": {
@@ -825,7 +825,7 @@
       "people": 4,
       "smiling": 1,
       "width": 720,
-      "height": 405,
+      "height": 553,
       "recropped": true
     },
     "/hero/fb_20240521_147553505345372_739163408378591_p739161301712135.jpg": {
@@ -868,9 +868,9 @@
       "post_id": "147553505345372_570443608583906",
       "date": "2023-07-10T02:10:59+0000",
       "people": 4,
-      "smiling": 0,
+      "smiling": 1,
       "width": 1079,
-      "height": 607,
+      "height": 606,
       "recropped": true
     },
     "/hero/fb_20230423_147553505345372_527192059575728.jpg": {
@@ -986,8 +986,8 @@
       "date": "2022-03-06T03:17:42+0000",
       "people": 18,
       "smiling": 7,
-      "width": 1536,
-      "height": 864,
+      "width": 1523,
+      "height": 1080,
       "recropped": true
     },
     "/hero/fb_20220221_147553505345372_4278670665566948.jpg": {
@@ -1003,7 +1003,7 @@
       "post_id": "147553505345372_4028683323899018",
       "date": "2021-12-12T22:07:29+0000",
       "people": 14,
-      "smiling": 1,
+      "smiling": 2,
       "width": 1079,
       "height": 607,
       "recropped": true
@@ -1104,7 +1104,7 @@
       "people": 4,
       "smiling": 1,
       "width": 720,
-      "height": 405,
+      "height": 720,
       "recropped": true
     },
     "/hero/fb_20210314_147553505345372_3240253702741988.jpg": {
@@ -1131,7 +1131,7 @@
       "people": 5,
       "smiling": 1,
       "width": 720,
-      "height": 405,
+      "height": 542,
       "recropped": true
     },
     "/hero/fb_20210207_147553505345372_3146825425418150.jpg": {
@@ -1230,7 +1230,7 @@
       "people": 6,
       "smiling": 4,
       "width": 960,
-      "height": 540,
+      "height": 708,
       "recropped": true
     },
     "/hero/fb_20200908_147553505345372_2741173909316639.jpg": {
@@ -1266,7 +1266,7 @@
       "people": 5,
       "smiling": 1,
       "width": 359,
-      "height": 202,
+      "height": 201,
       "recropped": true
     },
     "/hero/fb_20200615_147553505345372_2513522475415118_p2513520748748624.jpg": {
@@ -1698,7 +1698,7 @@
       "people": 3,
       "smiling": 1,
       "width": 960,
-      "height": 540,
+      "height": 720,
       "recropped": true
     },
     "/hero/fb_20190826_147553505345372_1940972819336756_p1940968952670476.jpg": {
@@ -1725,7 +1725,7 @@
       "people": 11,
       "smiling": 1,
       "width": 960,
-      "height": 540,
+      "height": 582,
       "recropped": true
     },
     "/hero/fb_20190819_147553505345372_1929730523794319.jpg": {
@@ -2058,7 +2058,7 @@
       "people": 15,
       "smiling": 1,
       "width": 720,
-      "height": 405,
+      "height": 440,
       "recropped": true
     },
     "/hero/fb_20190625_147553505345372_1846697835430922_p1846695815431124.jpg": {
@@ -2067,7 +2067,7 @@
       "people": 3,
       "smiling": 1,
       "width": 720,
-      "height": 405,
+      "height": 597,
       "recropped": true
     },
     "/hero/fb_20190625_147553505345372_1846697835430922_p1846695932097779.jpg": {
@@ -2085,7 +2085,7 @@
       "people": 7,
       "smiling": 3,
       "width": 600,
-      "height": 337,
+      "height": 376,
       "recropped": true
     },
     "/hero/fb_20190625_147553505345372_1846697835430922_p1846696075431098.jpg": {
@@ -2094,7 +2094,7 @@
       "people": 17,
       "smiling": 3,
       "width": 480,
-      "height": 270,
+      "height": 346,
       "recropped": true
     },
     "/hero/fb_20190625_147553505345372_1846697835430922_p1846696188764420.jpg": {
@@ -2328,7 +2328,7 @@
       "people": 4,
       "smiling": 2,
       "width": 360,
-      "height": 202,
+      "height": 324,
       "recropped": true
     },
     "/hero/fb_20190226_147553505345372_1679153185518722_p1679152782185429.jpg": {
@@ -2337,7 +2337,7 @@
       "people": 7,
       "smiling": 2,
       "width": 240,
-      "height": 135,
+      "height": 138,
       "recropped": true
     },
     "/hero/fb_20190226_147553505345372_1679153185518722_p1679152828852091.jpg": {
@@ -2523,14 +2523,14 @@
       "people": 10,
       "smiling": 7,
       "width": 1080,
-      "height": 607,
+      "height": 790,
       "recropped": true
     },
     "/hero/fb_20261029_147553505345372_1398537739107818.jpg": {
       "people": 5,
       "smiling": 5,
       "width": 1500,
-      "height": 843,
+      "height": 1030,
       "recropped": true
     },
     "/hero/fb_20261108_147553505345372_1409048868056705.jpg": {
@@ -2548,5 +2548,5 @@
       "recropped": true
     }
   },
-  "updated_at": "2026-12-07T00:44:28-06:00"
+  "updated_at": "2026-12-07T00:51:39-06:00"
 }
