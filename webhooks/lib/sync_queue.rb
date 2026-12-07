@@ -6,20 +6,22 @@
 #
 # Problem: one edit in Planning Center can fire a burst of webhooks (a group
 # edit + 5 memberships, or a calendar poll seeing 3 events change), and a
-# GitHub sync takes ~2-3 minutes. We want one sync after the burst, not ten.
+# GitHub sync takes ~20 seconds plus ~1 minute to deploy. We want one sync
+# after the burst, not ten.
 #
 # Rule ("trailing debounce with a ceiling"):
 #   - Every signal is recorded, and a check is scheduled QUIET_SECONDS later.
-#   - The sync starts once no new signal has arrived for QUIET_SECONDS (3 min)
+#   - The sync starts once no new signal has arrived for QUIET_SECONDS (60 s;
+#     was 3 min until 2026-12-07, when the sync itself got ~4x faster)
 #   - ...or MAX_WAIT_SECONDS (15 min) after the first signal of the burst, so
 #     a steady stream of edits can't postpone the sync forever.
 #
 # How (100% serverless, no servers or always-on processes):
 #
-#   signal ──► DynamoDB "pending" item         SQS delay queue (180 s)
+#   signal ──► DynamoDB "pending" item         SQS delay queue (60 s)  
 #              last_at = now                   message {at: now}
 #              first_at = first_at || now                │
-#              sources += [pco|cloudflare]               ▼  (180 s later)
+#              sources += [pco|cloudflare]               ▼  (60 s later) 
 #                                                 SyncQueue#process
 #                                                 quiet or overdue?
 #                                                  ├─ no:  this message is stale
@@ -47,7 +49,7 @@ require "json"
 require_relative "sync_rules"
 
 class SyncQueue
-  QUIET_SECONDS = Integer(ENV.fetch("SYNC_QUIET_SECONDS", "180"))
+  QUIET_SECONDS = Integer(ENV.fetch("SYNC_QUIET_SECONDS", "60"))
   MAX_WAIT_SECONDS = Integer(ENV.fetch("SYNC_MAX_WAIT_SECONDS", "900"))
   # SQS may deliver a delayed message a moment early or late
   TOLERANCE_MS = 1_500

@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 # Run: ruby webhooks/test/sync_queue_test.rb   (no gems, no AWS)
+# These tests use a 3-minute quiet period (their timings are written for it);
+# production uses SyncQueue's default (60 s).
+ENV["SYNC_QUIET_SECONDS"] = "180"
+
 require "minitest/autorun"
 require_relative "fakes"
 require_relative "../lib/sync_queue"

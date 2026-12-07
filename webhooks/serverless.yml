@@ -65,12 +65,12 @@ functions:
           method: POST
           cors: true
 
-  # Debounce check: each change signal schedules one SQS message 3 minutes
+  # Debounce check: each change signal schedules one SQS message 60 seconds
   # out; this decides whether the burst is over and starts ONE GitHub sync.
   # Reserved concurrency 1: checks never run in parallel.
   dispatch:
     handler: handler.dispatch
-    description: Debounced trigger of the website sync (3 min quiet, 15 min max)
+    description: Debounced trigger of the website sync (60 s quiet, 15 min max)
     reservedConcurrency: 1
     events:
       - sqs:

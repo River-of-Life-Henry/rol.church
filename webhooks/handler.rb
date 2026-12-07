@@ -11,7 +11,7 @@
 #   receive  POST /webhook/{pco|cloudflare|cloudflare-live}
 #            verify → log (DynamoDB) → relevant? (SyncRules) → SyncQueue#enqueue
 #   dispatch SQS delay queue → SyncQueue#process → one debounced GitHub
-#            workflow_dispatch of daily-sync.yml (3 min quiet, 15 min max)
+#            workflow_dispatch of daily-sync.yml (60 s quiet, 15 min max)
 #   poll     every 5 min (EventBridge) → ChangeWatch (Calendar + hero photos,
 #            which have no webhooks) → SyncQueue; hourly self-heal
 #   health   GET /health
@@ -181,7 +181,7 @@ def receive(event:, context:)
     return response(200, { received: true, source: source, event: event_type, queued: false, log_id: log_id })
   end
 
-  # Relevant: record it; the debounced sync starts after 3 quiet minutes
+  # Relevant: record it; the debounced sync starts after 60 quiet seconds
   sync_queue.enqueue(source: sync_source, reason: "#{source}:#{event_type}")
   puts "INFO: Queued #{sync_source} sync for #{source}:#{event_type}"
   if log_id && log_received_at
@@ -203,7 +203,7 @@ rescue => e
   response(500, { error: "Internal server error" })
 end
 
-# SQS → debounce check (one message per signal, delivered 3 minutes later).
+# SQS → debounce check (one message per signal, delivered 60 seconds later).
 # Raising makes SQS retry the message (5 tries, then the dead-letter queue).
 def dispatch(event:, context:)
   failures = []
