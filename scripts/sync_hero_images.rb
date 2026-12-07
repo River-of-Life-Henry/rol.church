@@ -138,9 +138,12 @@ def download_hero_images
 
   # Clear existing PCO-sourced hero images (numbered and header_* files)
   # Preserve fb_* files (Facebook-sourced photos synced via sync_facebook_photos.rb)
+  # and stream_* files (frames of service recordings added by hand, e.g. the
+  # /live share card and the Church Center "Watch Live" tile use
+  # stream_20261206_pulpit.jpg; deleting it broke the build)
   Dir.glob(File.join(HERO_DIR, '*.{jpg,png,webp}')).each do |f|
     basename = File.basename(f)
-    File.delete(f) unless basename.start_with?('fb_')
+    File.delete(f) unless basename.start_with?('fb_', 'stream_')
   end
 
   puts "INFO: Fetching hero images from Planning Center Media ID: #{MEDIA_ID}"
@@ -231,8 +234,8 @@ def download_hero_images
       file_size = File.size(file)
       basename = File.basename(file)
 
-      # Skip Facebook-sourced files
-      if basename.start_with?('fb_')
+      # Skip Facebook-sourced files and hand-added stream frames
+      if basename.start_with?('fb_', 'stream_')
         next
       end
 
