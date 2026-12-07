@@ -162,7 +162,8 @@ ${slantPanel({ y0: 0, y1: 720, topX: 1200, botX: 1056, W: 1920, H: 720 })}
 ${edgeSlash({ y0: 0, y1: 720, topX: 1200, botX: 1056, w: 26, color: accent, W: 1920, H: 720 })}
 <div style="position:absolute; left:110px; top:0; bottom:0; display:flex; flex-direction:column; justify-content:center; width:1000px">
   <div class="script" style="font-size:110px; margin-bottom:18px">${esc(g.script)}</div>
-  <div class="title" style="font-size:${g.title.length > 18 ? 104 : 128}px; margin-bottom:48px">${esc(g.title)}</div>
+  <div class="title" style="font-size:${g.title.length > 18 ? 104 : 128}px; margin-bottom:${g.lines ? 20 : 48}px">${esc(g.title)}</div>
+  ${(g.lines || []).map((l, i, all) => `<div style="font-size:56px; font-weight:600; line-height:1.3; white-space:nowrap; margin-bottom:${i === all.length - 1 ? 44 : 0}px">${esc(l)}</div>`).join('')}
   <div style="align-self:flex-start; display:inline-flex; align-items:center; gap:22px; padding:26px 52px; border-radius:999px; background:${accent}; color:${btnText}; font-size:62px; font-weight:700">
     ${icon(g.icon, 64, btnText)}${esc(g.button)}
   </div>

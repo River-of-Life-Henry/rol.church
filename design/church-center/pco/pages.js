@@ -1,8 +1,7 @@
 /*
  * River of Life · Church Center pages as code (Planning Center Publishing)
  * =======================================================================
- * Builds the Church Center pages (Home, New Here, Next Steps, Watch Live,
- * Subscribe To ROL Calendar) and SAVES THEM AS DRAFTS. It never publishes:
+ * Builds the Church Center pages (Home, Next Steps, Subscribe To ROL Calendar) and SAVES THEM AS DRAFTS. It never publishes:
  * publishing is a human step in Publishing → Content → Pages → (page) → Publish.
  *
  * Full reference: design/church-center/API.md
@@ -40,8 +39,8 @@
 
   const LINKS = {
     youtube: 'https://www.youtube.com/@rol-henry',
-    youtubeVideos: 'https://www.youtube.com/@rol-henry/videos',
     googleReview: 'https://g.page/r/CdJKOcIPSdp8EAE/review',
+    directions: 'https://www.google.com/maps/dir/?api=1&destination=425+University+Ave%2C+Henry%2C+IL+61537',
   };
 
   // Uploaded images: file name → active_storage_blob_id (uploaded 2026-12-07 from
@@ -62,6 +61,7 @@
     'step-foundations.jpg': 2409353,
     'step-baptism.jpg': 2409352,
     'step-volunteer.jpg': 2409354,
+    'find-us.jpg': null, // set after upload
   };
 
   const TIMES = '<strong>Sunday</strong><br>Christian Education · 10:00 AM<br>Worship Service · 11:00 AM<br><br><strong>Wednesday</strong><br>Bible Study · 7:00 PM';
@@ -161,7 +161,8 @@
       } };
     },
   };
-  /** Copy an existing block (Calendar, Registrations, Location, Contact) from a page's current draft. */
+  /** Copy an existing block (Calendar, Registrations, Location, Contact) from a page's current draft.
+   *  (Not used now that Home is images only; kept for pages that want one.) */
   async function keep(slug, type) {
     const b = (await api.draft(slug)).attributes.blocks.find((x) => x.type === type);
     if (!b) throw new Error(`no ${type} block on ${slug}`);
@@ -170,12 +171,14 @@
 
   // -------------------------------------------------------------- pages ----
   const PAGES = {
+    // Home is IMAGES ONLY (David, 2026-12-07): branded Image blocks + the tile Collection.
+    // No text, buttons, calendar, registrations, map or contact blocks: those live behind the tiles.
     home: async () => ['Home', [
-      B.image('home-header.jpg', 'Welcome home to River of Life. Sundays 10 AM and 11 AM, Wednesdays 7 PM, 425 University Ave, Henry, Illinois.', page('new-here')),
-      B.text(`<div><h1><strong>River of Life is a loving community of Christ-followers dedicated to serving people on their spiritual journey.</strong></h1><div><br>${TIMES}</div></div>`),
-      B.image('plan-your-visit.jpg', "New here? Plan your visit: let us know you're coming.", page('new-here')),
+      B.image('home-header.jpg', 'Welcome home to River of Life. Sundays 10 AM and 11 AM, Wednesdays 7 PM, 425 University Ave, Henry, Illinois.', page('next-steps')),
+      B.image('plan-your-visit.jpg', "New here? Plan your visit: let us know you're coming.", form(FORMS.visit)),
       B.tiles([
-        ['tile-watch-live.jpg', 'Watch Live: Sundays and Wednesdays', page('watch-live')],
+        // Watch Live goes straight to YouTube (no Church Center page), like the old "Watch ROL Live" button
+        ['tile-watch-live.jpg', 'Watch Live: Sundays and Wednesdays', LINKS.youtube],
         ['tile-events.jpg', "Events: what's coming up", `${CC}/calendar`],
         ['tile-groups.jpg', 'Groups: find your people', `${CC}/groups`],
         ['tile-give.jpg', 'Give: online, anytime', `${CC}/giving`],
@@ -183,42 +186,23 @@
         ['tile-next-steps.jpg', 'Next Steps: grow with us', page('next-steps')],
       ]),
       B.image('subscribe-calendar.jpg', 'Never miss a thing: subscribe to the River of Life calendar on your phone.', page('subscribe-to-rol-calendar')),
-      B.button('Subscribe to Calendar', page('subscribe-to-rol-calendar')),
-      await keep('home', 'CalendarEvents'),
-      await keep('home', 'Registrations'),
-      B.divider(),
-      B.text('<div><em>We are located at...</em></div>'),
-      await keep('home', 'Location'),
+      B.image('find-us.jpg', 'Come see us: River of Life, 425 University Ave, Henry, IL 61537. Get directions.', LINKS.directions),
       B.image('google-review.jpg', 'Loved your visit? Leave River of Life a Google review.', LINKS.googleReview),
-      B.divider(),
-      await keep('home', 'Contact'),
     ]],
 
-    'new-here': async () => ['New Here? Plan Your Visit', [
-      B.image('plan-your-visit.jpg', "New here? Plan your visit: let us know you're coming.", form(FORMS.visit)),
-      B.text(`<div><h1><strong>We'd love to meet you</strong></h1><div>River of Life is a Pentecostal church in Henry, IL. Everyone is welcome. Let us know you're coming and we'll look for you.<br><br>${TIMES}</div></div>`),
-      B.button('Let us know', form(FORMS.visit)),
-      B.text('<div><em>We are located at...</em></div>'),
-      await keep('home', 'Location'),
-      B.text("<div>Questions? We're happy to help.</div>"),
-      B.button('Contact us', form(FORMS.contact), 'medium', 'outline'),
-      B.divider(),
-      await keep('home', 'Contact'),
-    ]],
-
+    // Next Steps = Plan Your Visit (step 1 for guests) + Foundations, Baptism, Volunteer
+    // (the website's /next-steps/ with /next-steps/visit/ folded in). One page, no separate "New Here".
     'next-steps': async () => ['Next Steps', [
       B.image('next-steps-header.jpg', 'Your next step: Foundations, Baptism, Volunteer.'),
-      B.text("<div>Wherever you are in your walk with God, there's a next step. Start with the Foundations class, follow Jesus in baptism, and find a place to serve.</div>"),
+      B.text("<div>Wherever you are in your walk with God, there's a next step. New here? Start by letting us know you're coming. Then take the Foundations class, follow Jesus in baptism, and find a place to serve.</div>"),
+      B.image('plan-your-visit.jpg', "New here? Plan your visit: let us know you're coming.", form(FORMS.visit)),
       B.image('step-foundations.jpg', 'Step 1: Foundations Class. Sign up.', form(FORMS.foundations)),
       B.image('step-baptism.jpg', "Step 2: Baptism. I'm ready.", form(FORMS.baptism)),
       B.image('step-volunteer.jpg', 'Step 3: Volunteer. Serve with us.', form(FORMS.volunteer)),
-    ]],
-
-    'watch-live': async () => ['Watch Live', [
-      B.image('tile-watch-live.jpg', 'Watch live: Pastor Andrew Coffield preaching'),
-      B.text(`<div><h1><strong>Watch River of Life live</strong></h1><div>${TIMES}</div></div>`),
-      B.button('▶ Watch on YouTube', LINKS.youtube),
-      B.button('Past services', LINKS.youtubeVideos, 'medium', 'outline'),
+      B.text(`<div><h1><strong>Service times</strong></h1><div>${TIMES}</div></div>`),
+      B.image('find-us.jpg', 'Come see us: River of Life, 425 University Ave, Henry, IL 61537. Get directions.', LINKS.directions),
+      B.text("<div>Questions? We're happy to help.</div>"),
+      B.button('Contact us', form(FORMS.contact), 'medium', 'outline'),
     ]],
 
     'subscribe-to-rol-calendar': async () => ['Subscribe To ROL Calendar', [

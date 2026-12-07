@@ -201,6 +201,26 @@
       "use": "Home → Image block right above Calendar (Upcoming Events), plus a Button block under it: 'Subscribe to our Calendar' → the Subscribe To ROL Calendar page"
     },
     {
+      "file": "find-us.jpg",
+      "kind": "banner",
+      "size": [
+        1920,
+        720
+      ],
+      "photo": "photos/map_20261207_henry.jpg",
+      "accent": "gold",
+      "script": "Come see us",
+      "title": "Find us",
+      "lines": [
+        "425 University Ave",
+        "Henry, IL 61537"
+      ],
+      "button": "Get directions",
+      "icon": "pin",
+      "alt": "Come see us: River of Life, 425 University Ave, Henry, IL 61537. Get directions.",
+      "use": "Home → Image block (replaces the Location map). Link: https://www.google.com/maps/dir/?api=1&destination=425+University+Ave%2C+Henry%2C+IL+61537. Map © OpenStreetMap contributors (photos/map_20261207_henry.jpg, made from OSM tiles with a logo pin)"
+    },
+    {
       "file": "google-review.jpg",
       "kind": "banner",
       "size": [
