@@ -85,7 +85,9 @@ const MonthHeading = title ? 'h3' : 'h2';
     {title && <h2 class="events-feed-title">{title}</h2>}
 
     {spotlightEvents.length > 0 && (
-      <section class="feed-spotlight" aria-label="Featured events">
+      <section class="feed-spotlight" aria-labelledby="feed-spotlight-title">
+        <!-- Screen-reader heading: keeps heading levels in order (h1 → h2 → card h3) -->
+        <h2 id="feed-spotlight-title" class="sr-only">Featured events</h2>
         {spotlightEvents.map(event => <EventCard event={event} showGroup pinned />)}
       </section>
     )}

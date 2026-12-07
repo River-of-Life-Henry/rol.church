@@ -2,8 +2,12 @@
 /**
  * HeroSlider — the home page's full-screen photo header: the 5 newest photos
  * from hero_images.json `images` cross-fade with a slow zoom (Ken Burns), each
- * from a different focal point. The first photo loads eagerly (LCP); the rest
- * lazily. Slot: the HeroCards sit on top.
+ * from a different focal point. The first photo loads eagerly (LCP). The
+ * rest (data-src) are only fetched after the page has loaded, in slide order:
+ * they're stacked full-screen at opacity 0, so the browser counted them as
+ * visible and fetched all five at once (~350 KB competing with the first
+ * photo on a phone), though slide 2 only shows after 6s. Slot: the HeroCards
+ * sit on top.
  *
  * Faces in frame: each photo is placed so its people are below the fixed
  * header (FaceFrame.astro, --face-safe-top), and the Ken Burns zoom grows
@@ -61,13 +65,16 @@ const transformOrigins = [
           style={`animation-delay: ${i * slideTime}s`}
         >
           <picture>
-            <source srcset={webpSrc} type="image/webp" />
+            {i === 0
+              ? <source srcset={webpSrc} type="image/webp" />
+              : <source data-srcset={webpSrc} type="image/webp" />}
             <img
-              src={src}
+              src={i === 0 ? src : undefined}
+              data-src={i === 0 ? undefined : src}
               alt={i === 0 ? "River of Life church family in Henry, Illinois" : ""}
               width="1920"
               height="1080"
-              loading={i === 0 ? "eager" : "lazy"}
+              loading="eager"
               fetchpriority={i === 0 ? "high" : "low"}
               decoding={i === 0 ? "sync" : "async"}
               {...face}
@@ -83,6 +90,27 @@ const transformOrigins = [
     <slot />
   </div>
 </div>
+
+<script>
+  import { whenIdleAfterLoad } from '../../utils/idle';
+
+  // Slides 2-5: fetch after the page has loaded, one after another in the
+  // order they appear (slide 2 shows 6s in).
+  whenIdleAfterLoad(() => {
+    const slides = [...document.querySelectorAll<HTMLElement>('.hero-slider .slide')].slice(1);
+    const next = (i: number) => {
+      const slide = slides[i];
+      if (!slide) return;
+      slide.querySelectorAll<HTMLSourceElement>('source[data-srcset]').forEach((el) => { el.srcset = el.dataset.srcset!; });
+      const img = slide.querySelector<HTMLImageElement>('img[data-src]');
+      if (!img) return next(i + 1);
+      img.addEventListener('load', () => next(i + 1), { once: true });
+      img.addEventListener('error', () => next(i + 1), { once: true });
+      img.src = img.dataset.src!;
+    };
+    next(0);
+  }, 500);
+</script>
 
 <style define:vars={{ fadeInEnd: `${fadeInEnd}%`, fadeOutStart: `${fadeOutStart}%`, slideEnd: `${slideEnd}%` }}>
   /* At least a full screen tall, and taller when the cards need it (a phone

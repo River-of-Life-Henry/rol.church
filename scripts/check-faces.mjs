@@ -55,7 +55,7 @@ for (const file of await htmlFiles(dist)) {
   // Every tag with a photo: <img src> or style="background-image: url(…)"
   for (const m of html.matchAll(/<(img|section|div|a|figure)\b[^>]*>/gi)) {
     const tag = m[0];
-    const src = (tag.match(/\ssrc="([^"]+)"/) || tag.match(/background-image:\s*url\(&#39;([^&]+)&#39;\)|background-image:\s*url\('([^']+)'\)/) || [])
+    const src = (tag.match(/\s(?:data-)?src="([^"]+)"/) || tag.match(/background-image:\s*url\(&#39;([^&]+)&#39;\)|background-image:\s*url\('([^']+)'\)/) || [])
       .slice(1).find(Boolean);
     const k = src && key(src);
     if (!k) continue;

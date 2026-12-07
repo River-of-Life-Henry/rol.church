@@ -29,7 +29,7 @@ const { invite = true } = Astro.props;
   {invite && <VisitInvite />}
   <div class="footer-content">
     <div class="footer-section service-times">
-      <h4>Service Times</h4>
+      <h2>Service Times</h2>
       <div class="times">
         {SERVICE_TIMES.map(d => (
           <div class="time-block">
@@ -42,7 +42,7 @@ const { invite = true } = Astro.props;
       </div>
     </div>
     <div class="footer-section">
-      <h4>Location</h4>
+      <h2>Location</h2>
       {[HENRY].map((loc) => (
         <a href={loc.directionsUrl} class="location-link">
           <span class="location-line location-name">
@@ -55,7 +55,7 @@ const { invite = true } = Astro.props;
       ))}
     </div>
     <div class="footer-section">
-      <h4>Contact</h4>
+      <h2>Contact</h2>
       <div class="contact-links">
         <a href={CHURCH.phoneHref} class="contact-item">
           <Icon name="phone" size={18} />
@@ -72,7 +72,7 @@ const { invite = true } = Astro.props;
       </div>
     </div>
     <div class="footer-section">
-      <h4>Connect</h4>
+      <h2>Connect</h2>
       <div class="connect-links">
         {SOCIAL_LINKS.map(link => (
           <a href={link.url} target="_blank" rel="noopener noreferrer" class="connect-item">
@@ -119,7 +119,8 @@ const { invite = true } = Astro.props;
     padding-right: 1rem;
   }
 
-  .footer-section h4 {
+  /* h2: the footer's sections follow the page's headings (was h4: skipped levels) */
+  .footer-section h2 {
     font-family: var(--font-sans);
     font-weight: 700;
     margin-bottom: 0.5rem;

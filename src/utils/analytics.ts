@@ -14,6 +14,7 @@
  */
 
 import { ANALYTICS, ANALYTICS_LOAD_IDLE_TIMEOUT_MS, ANALYTICS_OFF_HOSTS } from '../config/analytics';
+import { whenIdleAfterLoad, loadScript } from './idle';
 
 export type TrackParams = Record<string, unknown>;
 
@@ -104,22 +105,6 @@ function offHere(): boolean {
   return ANALYTICS_OFF_HOSTS.includes(location.hostname);
 }
 
-/** Run `fn` once the page has loaded and the browser is idle. */
-export function whenIdleAfterLoad(fn: () => void, timeout = ANALYTICS_LOAD_IDLE_TIMEOUT_MS): void {
-  const idle = () => ('requestIdleCallback' in w ? w.requestIdleCallback(fn, { timeout }) : setTimeout(fn, 1));
-  if (document.readyState === 'complete') idle();
-  else w.addEventListener('load', idle, { once: true });
-}
-
-/** Load a script without blocking anything. */
-export function loadScript(src: string, onload?: () => void): void {
-  const s = document.createElement('script');
-  s.async = true;
-  s.src = src;
-  if (onload) s.onload = onload;
-  document.head.appendChild(s);
-}
-
 /** Start every enabled tool (once per page). */
 export function startAnalytics(): void {
   if (w.__analyticsStarted) return;
@@ -130,7 +115,7 @@ export function startAnalytics(): void {
     .filter((key) => ANALYTICS[key].enabled)
     .map((key) => ADAPTERS[key]);
   each((a) => a.init());
-  whenIdleAfterLoad(() => each((a) => loadScript(a.script())));
+  whenIdleAfterLoad(() => each((a) => loadScript(a.script())), ANALYTICS_LOAD_IDLE_TIMEOUT_MS);
 }
 
 /** One failing tool must never stop the others (or the page). */
