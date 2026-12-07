@@ -1,6 +1,775 @@
 {
-  "updated_at": "2026-12-07T12:24:05-06:00",
+  "updated_at": "2026-12-07T14:54:04-06:00",
   "events": [
+    {
+      "id": "207249527",
+      "name": "IL District Men's Conference",
+      "slug": "il-district-mens-conference",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-09-11T00:00:00-05:00",
+      "endsAt": "2026-09-12T23:59:59-05:00",
+      "location": "",
+      "allDay": true,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2414324",
+          "name": "Men"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "206257480",
+      "name": "MTM Fundraiser",
+      "slug": "mtm-fundraiser",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-09-12T00:00:00-05:00",
+      "endsAt": "2026-09-12T23:59:59-05:00",
+      "location": "",
+      "allDay": true,
+      "tags": [
+        "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2414319",
+          "name": "Youth"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "167061233",
+      "name": "Pastor Coffield's Birthday",
+      "slug": "pastor-coffields-birthday",
+      "description": "<div>\n  Make sure to wish Pastor Coffield a very happy birthday!\n</div>",
+      "summary": null,
+      "startsAt": "2026-09-13T00:00:00-05:00",
+      "endsAt": "2026-09-13T23:59:59-05:00",
+      "location": "",
+      "allDay": true,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2894593",
+          "name": "Leadership"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "206257489",
+      "name": "Chillicothe Life Group",
+      "slug": "chillicothe-life-group",
+      "description": "<div>\n  Life Group Meeting\n</div>",
+      "summary": null,
+      "startsAt": "2026-09-13T00:00:00-05:00",
+      "endsAt": "2026-09-13T23:59:59-05:00",
+      "location": "Chillicothe, IL",
+      "allDay": true,
+      "tags": [
+        "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "206372620",
+      "name": "Ladies Bingo Blitz & Coffee",
+      "slug": "ladies-bingo-blitz-coffee",
+      "description": "<div>\n  Ladies Ministry Event\n</div>",
+      "summary": null,
+      "startsAt": "2026-09-18T18:00:00-05:00",
+      "endsAt": "2026-09-18T20:00:00-05:00",
+      "location": "River of Life Church - Henry, IL - 425 University Ave, Henry, IL 61537, USA",
+      "allDay": false,
+      "tags": [
+        "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2414323",
+          "name": "Ladies"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "234969761",
+      "name": "Central IL Hyphen Hangout",
+      "slug": "central-il-hyphen-hangout",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-09-19T18:30:00-05:00",
+      "endsAt": "2026-09-19T21:30:00-05:00",
+      "location": "The Center @ APC - 2810 Tractor Ln, Bloomington, IL 61704, USA",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2414318",
+          "name": "Hyphen"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "206257493",
+      "name": "Leadership Meeting",
+      "slug": "leadership-meeting",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-09-20T00:00:00-05:00",
+      "endsAt": "2026-09-20T23:59:59-05:00",
+      "location": "",
+      "allDay": true,
+      "tags": [
+        "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2894593",
+          "name": "Leadership"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "168340968",
+      "name": "Sister Coffield's Birthday",
+      "slug": "sister-coffields-birthday",
+      "description": "<div>\n  Make sure to wish Sis. Coffield a very happy birthday!\n</div>",
+      "summary": null,
+      "startsAt": "2026-09-27T00:00:00-05:00",
+      "endsAt": "2026-09-27T23:59:59-05:00",
+      "location": "",
+      "allDay": true,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2894593",
+          "name": "Leadership"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "206257488",
+      "name": "Henry Life Group",
+      "slug": "henry-life-group",
+      "description": "<div>\n  Life Group Meeting\n</div>",
+      "summary": null,
+      "startsAt": "2026-09-27T00:00:00-05:00",
+      "endsAt": "2026-09-27T23:59:59-05:00",
+      "location": "",
+      "allDay": true,
+      "tags": [
+        "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "218659441",
+      "name": "Growth Groups",
+      "slug": "growth-groups",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-09-30T19:00:00-05:00",
+      "endsAt": "2026-09-30T20:00:00-05:00",
+      "location": "",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "238058132",
+      "name": "Youth & Hyphen Bonfire",
+      "slug": "youth-hyphen-bonfire",
+      "description": "<div>\n  <div>Pizza &amp; dessert served. FREE, just bring your friends!</div>\n</div>",
+      "summary": null,
+      "startsAt": "2026-10-02T18:00:00-05:00",
+      "endsAt": "2026-10-02T20:00:00-05:00",
+      "location": "Ummel's House - Henry, IL 61537, USA",
+      "allDay": false,
+      "tags": [
+        "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2414319",
+          "name": "Youth"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "206257495",
+      "name": "Chillicothe Life Group",
+      "slug": "chillicothe-life-group",
+      "description": "<div>\n  Life Group Meeting\n</div>",
+      "summary": null,
+      "startsAt": "2026-10-04T00:00:00-05:00",
+      "endsAt": "2026-10-04T23:59:59-05:00",
+      "location": "Chillicothe, IL",
+      "allDay": true,
+      "tags": [
+        "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "169015532",
+      "name": "Music Practice",
+      "slug": "music-practice",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-10-06T18:00:00-05:00",
+      "endsAt": "2026-10-06T19:00:00-05:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "169015533",
+      "name": "Family Prayer",
+      "slug": "family-prayer",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-10-06T19:00:00-05:00",
+      "endsAt": "2026-10-06T20:00:00-05:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "239240258",
+      "name": "Marriage Night",
+      "slug": "marriage-night",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-10-09T19:00:00-05:00",
+      "endsAt": "2026-10-09T22:00:00-05:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [
+        "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": "https://rolhenry.churchcenter.com/registrations/events/3913502"
+    },
+    {
+      "id": "239240288",
+      "name": "Fall Festival",
+      "slug": "fall-festival",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-10-10T16:00:00-05:00",
+      "endsAt": "2026-10-10T20:00:00-05:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [
+        "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "239240296",
+      "name": "Friends & Family Day",
+      "slug": "friends-family-day",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-10-11T10:00:00-05:00",
+      "endsAt": "2026-10-11T12:30:00-05:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [
+        "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "206372629",
+      "name": "IL District Ladies Conference",
+      "slug": "il-district-ladies-conference",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-10-16T00:00:00-05:00",
+      "endsAt": "2026-10-17T23:59:59-05:00",
+      "location": "",
+      "allDay": true,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2414323",
+          "name": "Ladies"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "239240366",
+      "name": "Tanner's Outing",
+      "slug": "tanners-outing",
+      "description": "<div>\n  Special Event\n</div>",
+      "summary": null,
+      "startsAt": "2026-10-18T16:00:00-05:00",
+      "endsAt": "2026-10-18T18:30:00-05:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [
+        "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "206372627",
+      "name": "Hyphen Go Karts Outing",
+      "slug": "hyphen-go-karts-outing",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-10-24T00:00:00-05:00",
+      "endsAt": "2026-10-24T23:59:59-05:00",
+      "location": "",
+      "allDay": true,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2414318",
+          "name": "Hyphen"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "240563195",
+      "name": "Varna/Toluca/Wenona Life Group",
+      "slug": "varnatolucawenona-life-group",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-10-25T17:00:00-05:00",
+      "endsAt": "2026-10-25T19:00:00-05:00",
+      "location": "Mona's - 202 N Main St, Toluca, IL 61369, USA",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "206976716",
+      "name": "Growth Groups",
+      "slug": "growth-groups",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-10-28T19:00:00-05:00",
+      "endsAt": "2026-10-28T20:00:00-05:00",
+      "location": "",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "206257508",
+      "name": "Men's Breakfast",
+      "slug": "mens-breakfast",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-10-31T00:00:00-05:00",
+      "endsAt": "2026-10-31T23:59:59-05:00",
+      "location": "",
+      "allDay": true,
+      "tags": [
+        "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2414324",
+          "name": "Men"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "171135772",
+      "name": "Music Practice",
+      "slug": "music-practice",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-11-03T18:00:00-06:00",
+      "endsAt": "2026-11-03T19:00:00-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "171135771",
+      "name": "Family Prayer",
+      "slug": "family-prayer",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-11-03T19:00:00-06:00",
+      "endsAt": "2026-11-03T20:00:00-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "206372650",
+      "name": "Youth Friendsgiving",
+      "slug": "youth-friendsgiving",
+      "description": "<div>\n  Youth Ministry Event\n</div>",
+      "summary": null,
+      "startsAt": "2026-11-06T00:00:00-06:00",
+      "endsAt": "2026-11-06T23:59:59-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": true,
+      "tags": [
+        "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2414319",
+          "name": "Youth"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "206372643",
+      "name": "Ladies Peanut Brittle Fundraiser",
+      "slug": "ladies-peanut-brittle-fundraiser",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-11-07T00:00:00-06:00",
+      "endsAt": "2026-11-07T23:59:59-06:00",
+      "location": "",
+      "allDay": true,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2414323",
+          "name": "Ladies"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "234024206",
+      "name": "Chillicothe Life Group",
+      "slug": "chillicothe-life-group",
+      "description": "<div>\n  Life Group Meeting\n</div>",
+      "summary": null,
+      "startsAt": "2026-11-08T00:00:00-06:00",
+      "endsAt": "2026-11-08T23:59:59-06:00",
+      "location": "Chillicothe, IL - 708 N Stanley Dr, Chillicothe, IL 61523, USA",
+      "allDay": true,
+      "tags": [
+        "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "206372653",
+      "name": "Leadership Retreat",
+      "slug": "leadership-retreat",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-11-13T00:00:00-06:00",
+      "endsAt": "2026-11-14T23:59:59-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": true,
+      "tags": [
+        "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2894593",
+          "name": "Leadership"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "206257521",
+      "name": "Thanksgiving Lunch",
+      "slug": "thanksgiving-lunch",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-11-15T00:00:00-06:00",
+      "endsAt": "2026-11-15T23:59:59-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": true,
+      "tags": [
+        "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "207236169",
+      "name": "Princeton Life Group",
+      "slug": "princeton-life-group",
+      "description": "<div>\n  Life Group Meeting\n</div>",
+      "summary": null,
+      "startsAt": "2026-11-22T00:00:00-06:00",
+      "endsAt": "2026-11-22T23:59:59-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": true,
+      "tags": [
+        "David-Import-2026"
+      ],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "207236212",
+      "name": "No Midweek Bible Study",
+      "slug": "no-midweek-bible-study",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-11-25T00:00:00-06:00",
+      "endsAt": "2026-11-25T23:59:59-06:00",
+      "location": "",
+      "allDay": true,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "173208678",
+      "name": "Music Practice",
+      "slug": "music-practice",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-12-01T18:00:00-06:00",
+      "endsAt": "2026-12-01T19:00:00-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "173208679",
+      "name": "Family Prayer",
+      "slug": "family-prayer",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-12-01T19:00:00-06:00",
+      "endsAt": "2026-12-01T20:00:00-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "244078349",
+      "name": "Youth Christmas Party",
+      "slug": "youth-christmas-party",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-12-04T18:00:00-06:00",
+      "endsAt": "2026-12-04T20:00:00-06:00",
+      "location": "River of Life - Chillicothe - 708 N Stanley Dr, Chillicothe, IL 61523",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2414319",
+          "name": "Youth"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
     {
       "id": "244514772",
       "name": "Ladies Christmas Party",
