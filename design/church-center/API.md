@@ -41,8 +41,28 @@ calendar subscribe links. New content = a new branded graphic.
 Customize (done 2026-12-07, live): theme `#1A7BA8` light and dark, app header
 "Theme", logos `brand/church-center/logo-light.png` / `logo-dark.png`.
 
+### Current drafts show sizes (review copies, 2026-12-07)
+
+The current drafts of **Home, Next Steps and Subscribe** use **size-labeled review
+copies** of every graphic: a dark label in the top-right corner reads e.g.
+"1920 × 1080 px · 16:9 / home-header.jpg", so the pastor can see how each page
+is built (headers 1920×1080 16:9, banners 1920×720 8:3, home tiles 1080×1080
+1:1, subscribe choice cards 1920×400 24:5). Their blob ids are `IMAGES_LABELED`
+in `pages.js`; the clean ones stay in `IMAGES`.
+
+**Before publishing, put the clean graphics back** (console, after pasting `pages.js`):
+`ROLCC.useImages(ROLCC.IMAGES); await ROLCC.saveAll()`. Never publish a labeled draft.
+
+To make labeled copies again (e.g. after changing graphics):
+`python3 design/church-center/label-sizes.py <folder>` (reads `out/`, writes the
+copies; originals untouched) → on any publishing.planningcenteronline.com page, add a
+file input (`document.body.append(Object.assign(document.createElement('input'),{type:'file',multiple:true,id:'f'}))`),
+pick the copies, then `await ROLCC.uploadFiles(document.getElementById('f'))` →
+put the returned ids in `IMAGES_LABELED` → `ROLCC.useImages(ROLCC.IMAGES_LABELED); await ROLCC.saveAll()`.
+
 ### To go live (by a person)
 
+0. **First swap the labeled review images for the clean ones** (above).
 1. Open each draft in the block editor (`https://publishing.planningcenteronline.com/pages/block-editor/<slug>`), check it, then **Publish**.
    Publish Next Steps and Subscribe **before** Home: Home links to them.
 2. On both set visibility to **Link only** (the dropdown next to Save draft).

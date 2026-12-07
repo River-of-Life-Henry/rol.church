@@ -76,6 +76,36 @@
     'see-all-events.jpg': 2409373,
   };
 
+  // REVIEW COPIES (2026-12-07): the same graphics with "W × H px · ratio / file name" stamped
+  // in the top-right corner (label-sizes.py), so the pastor can see how each page is built.
+  // The current drafts of Home, Next Steps and Subscribe use THESE. Before publishing, put the
+  // clean ones back: ROLCC.useImages(ROLCC.IMAGES); await ROLCC.saveAll()
+  const IMAGES_LABELED = {
+    'contact-us.jpg': 2409588,
+    'find-us.jpg': 2409589,
+    'google-review.jpg': 2409590,
+    'home-header.jpg': 2409591,
+    'next-steps-header.jpg': 2409592,
+    'plan-your-visit.jpg': 2409593,
+    'see-all-events.jpg': 2409594,
+    'service-times.jpg': 2409595,
+    'step-baptism.jpg': 2409596,
+    'step-foundations.jpg': 2409597,
+    'step-volunteer.jpg': 2409598,
+    'subscribe-apple.jpg': 2409599,
+    'subscribe-calendar.jpg': 2409600,
+    'subscribe-google.jpg': 2409601,
+    'subscribe-header.jpg': 2409602,
+    'subscribe-other.jpg': 2409603,
+    'subscribe-outlook.jpg': 2409604,
+    'tile-events.jpg': 2409605,
+    'tile-give.jpg': 2409606,
+    'tile-groups.jpg': 2409607,
+    'tile-next-steps.jpg': 2409608,
+    'tile-prayer.jpg': 2409609,
+    'tile-watch-live.jpg': 2409610,
+  };
+
   const TIMES = '<strong>Sunday</strong><br>Christian Education · 10:00 AM<br>Worship Service · 11:00 AM<br><br><strong>Wednesday</strong><br>Bible Study · 7:00 PM';
 
   // ---------------------------------------------------------------- API ----
@@ -130,7 +160,16 @@
 
   /** Upload an image (any CORS-readable URL, e.g. dev.rol.church) → { id } to put in IMAGES. */
   async function uploadImage(url, filename = url.split('/').pop()) {
-    const blob = await fetch(url).then((r) => r.blob());
+    return uploadBlob(await fetch(url).then((r) => r.blob()), filename);
+  }
+  /** Upload local files picked in an <input type=file multiple> → { 'name.jpg': id, ... }.
+   *  (How the size-labeled review copies were uploaded: no deploy needed.) */
+  async function uploadFiles(input) {
+    const out = {};
+    for (const f of input.files) out[f.name] = (await uploadBlob(f, f.name)).id;
+    return out;
+  }
+  async function uploadBlob(blob, filename) {
     const bytes = new Uint8Array(await blob.arrayBuffer());
     const r = await fetch('/rails/active_storage/direct_uploads', {
       method: 'POST', credentials: 'include', headers: headers(),
@@ -146,8 +185,11 @@
   // Field names/limits: see API.md → "Block types".
   const uid = () => crypto.randomUUID();
   let F = {}; // filename → { id, src, srcset, sizes } (filled by loadImages)
+  let ACTIVE = IMAGES; // which image set saveDraft uses (useImages(IMAGES_LABELED) for review drafts)
+  /** Switch image sets: ROLCC.useImages(ROLCC.IMAGES_LABELED) or ROLCC.useImages(ROLCC.IMAGES). */
+  function useImages(map) { ACTIVE = map; F = {}; }
   async function loadImages() {
-    for (const [name, id] of Object.entries(IMAGES)) {
+    for (const [name, id] of Object.entries(ACTIVE)) {
       const a = await api.file(id);
       F[name] = { id, src: a.variants.large || a.variants.original, srcset: a.image_srcset.split(',').slice(0, 3).join(',').trim(), sizes: a.image_sizes };
     }
@@ -243,6 +285,6 @@
     return out;
   }
 
-  window.ROLCC = { api, uploadImage, md5, saveDraft, saveAll, PAGES, IMAGES, FORMS, CAL, LINKS, B, keep, loadImages };
+  window.ROLCC = { api, uploadImage, uploadFiles, useImages, IMAGES_LABELED, md5, saveDraft, saveAll, PAGES, IMAGES, FORMS, CAL, LINKS, B, keep, loadImages };
   console.log('ROLCC ready: await ROLCC.saveDraft("home") | await ROLCC.saveAll()  (drafts only, never publishes)');
 })();
