@@ -482,8 +482,8 @@ Mounted by `layouts/Base.astro` (or the Footer); you don't add these to pages.
 | `VisitInvite` | "New here? We'd love to meet you." + times/address line + Plan Your Visit / Get Directions, at the top of every footer except on `NO_VISIT_INVITE` pages (Plan Your Visit itself, content check, previews; `layouts/Base.astro`). |
 | `PrayerRequestButton` | Floating "How can I pray for you?" button with the pastor's photo; opens the `prayer` form. |
 | `ChurchCenterModal` | Loads Church Center's modal script once; any `data-open-in-church-center-modal="true"` link opens in a modal. |
-| `Analytics` | GA4, Microsoft Clarity, Meta Pixel and Bugsnag snippets (head). |
-| `EventTracking` | Site-wide click/scroll/time tracking through `track()` (CTA clicks, form opens, outbound/phone/email/social clicks, scroll depth, time on page). |
+| `Analytics` | Starts the analytics tools listed in `config/analytics.ts` (loaded after the page) and Bugsnag (head). |
+| `EventTracking` | Starts the interaction tracker (`utils/interactions.ts`): every click, hover, scroll, section, timer, toggle, copy, form and conversion, to every tool. See docs/analytics.md. |
 
 ---
 

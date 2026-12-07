@@ -169,11 +169,9 @@ Pixel, whichever are loaded. Use it in every client `<script>`:
 </script>
 ```
 
-Events in use: `cta_click`, `form_open`, `outbound_click`, `phone_call`,
-`email_click`, `navigation_click`, `event_group_click`, `social_click`,
-`scroll_depth`, `time_on_page` (EventTracking); `add_to_calendar`;
-`event_register_click`; `event_group_link`; `share`; `live_popup_shown/watch/dismiss`;
-`live_page_view`, `live_stream_started`, `video_play/pause/complete/ready/progress/error`.
+Every interaction is already tracked by `src/utils/interactions.ts`; the full
+event catalog, the tool list and the on/off/debug switches are in
+[analytics.md](analytics.md).
 
 ## `src/utils/images.ts`: image helpers
 

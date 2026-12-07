@@ -1,13 +1,33 @@
 # Analytics: Google Analytics 4, Microsoft Clarity, Meta Pixel
 
-Who uses the site and what they do. Every page loads all three trackers, plus Bugsnag
-for errors, from `src/components/layout/Analytics.astro` (included by `Base.astro`).
-Custom events go through `track()` in `src/utils/analytics.ts`, which sends each one to
-all three. Never copy the gtag, clarity or fbq snippets.
+Who uses the site and what they do. Every interaction (page views, clicks,
+hovers, scrolling, sections and buttons seen, time on page, toggles, copying,
+forms, conversions) reaches **every enabled tool** through one function,
+`track()`. Errors go to Bugsnag.
 
-Checked working on dev.rol.church 2026-12-07. GA4 `page_view` was accepted (204),
-Clarity `collect` was accepted (204), and the Meta `PageView` was accepted (200). The
-events below were arriving in all three.
+## How it's built (add or remove a tool in one place)
+
+| File | What it is |
+|---|---|
+| `src/config/analytics.ts` | **The list of tools** (`ANALYTICS`: id, `enabled`, `skipEvents`), the interaction thresholds (`INTERACTIONS`), hosts that never track, Bugsnag settings |
+| `src/utils/analytics.ts` | `track()` / `trackConversion()`, and one **adapter** per tool (how that tool loads, receives an event and a conversion) |
+| `src/utils/interactions.ts` | The interaction tracker: one document-wide listener per kind of interaction, so new content is tracked automatically |
+| `src/components/layout/Analytics.astro` | In `<head>`: starts the tools, loads Bugsnag |
+| `src/components/layout/EventTracking.astro` | Before `</body>`: starts the interaction tracker |
+
+- **Add a tool:** an entry in `ANALYTICS` and an adapter in `ADAPTERS`
+  (`init`, `script`, `event`, `conversion`). Nothing else changes.
+- **Remove or pause one:** `enabled: false`.
+- **Send a tool fewer events:** list them in its `skipEvents`.
+- **Speed:** the tools' scripts (~350 KB) download after the page has loaded
+  and the browser is idle; events before that are queued, nothing is lost.
+- **Localhost never tracks** (dev server, preview, screenshot tools).
+  `?analytics=on` turns it on for a test; `?analytics=debug` also logs every
+  event to the console and shows it live in GA4 DebugView; `?analytics=off`
+  turns it off on the real site for that tab. Remembered per tab.
+- **Without JavaScript in components:** `data-track="name"` (extra event on
+  click), `data-track-label`, `data-track-section`, `data-track-hover`,
+  `data-track-ignore` (see the top of `interactions.ts`).
 
 ## IDs and where to look
 
@@ -16,32 +36,61 @@ events below were arriving in all three.
 | Google Analytics 4 | Measurement ID `G-1MTDYTX4L7` | analytics.google.com → account **River of Life** (376070039) → property **rol.church** (514380110) | David: Administrator. The Analytics MCP's service account (`ga-mcp@phonelive-analytics-mcp.iam.gserviceaccount.com`): **Viewer**, added 2026-12-07 so Claude can run reports |
 | Microsoft Clarity | Project `uby5dkdz7o` ("ROL.Church") | clarity.microsoft.com → ROL.Church: dashboard, heatmaps, session recordings | David: admin |
 | Meta Pixel | Dataset `1073250371492877` ("ROL.Church") | Meta Events Manager → Datasets → ROL.Church (River of Life-Henry business). Websites: dev.rol.church | Meta business admins |
-| Bugsnag | API key in `Analytics.astro` | app.bugsnag.com | see CLAUDE.md |
+| Bugsnag | `ERROR_MONITORING` in `src/config/analytics.ts` | app.bugsnag.com | see CLAUDE.md |
 
 The Meta business also has datasets "ROL.Church Website" and "ROL Streaming Sync". The
 site doesn't use them.
 
 One GA property, one Clarity project and one Pixel cover every hostname. Filter by host:
 GA `hostName`, Clarity URL. `dev.rol.church` is the site until launch, and `rol.church`
-redirects to Church Center for now. **`localhost` is tracked too:** `npm run dev` and the
-visual tools send data from the developer's machine (Dec 6, 2026: ~100 GA views). Leave
-`localhost` out of reports. It could be stopped by skipping the trackers on localhost in
-`Analytics.astro`; not done yet.
+redirects to Church Center for now. `localhost` stopped sending data on 2026-12-07
+(before that, `npm run dev` and the visual tools sent some, e.g. ~100 GA views on Dec 6:
+leave `localhost` out of reports for earlier dates). The Meta Pixel never sends from
+`localhost` (its allowed domains).
 
-## What's tracked
+## What's tracked (event catalog)
 
-- **Automatic:** GA4 page views, Clarity recordings and
-  heatmaps (`mask` off: the site has no private fields), Meta `PageView`.
-- **`track()` events** (sent to GA4 as events, to Clarity as custom tags, and to Meta as
-  `trackCustom`): `cta_click`, `navigation_click`, `outbound_click`, `social_click`,
-  `phone_call`, `email_click`, `share`, `form_open`, `add_to_calendar`, `event_register_click`,
-  `event_group_click`, `event_group_link`, `scroll_depth`, `time_on_page`, `live_page_view`,
-  `live_stream_started`, `video_ready`, `video_play`, `video_pause`, `video_progress`,
-  `video_complete`, `video_error`.
-- **Meta standard event:** `Lead` when a Planning Center form opens
-  (`EventTracking.astro`).
+Every event goes to GA4 (as an event with its parameters), Clarity (a custom
+event, plus a tag with its label) and Meta (`trackCustom`), unless that tool's
+`skipEvents` lists it. Common parameters: `event_label` (what the person saw),
+`section` (header / footer / nav / the page section), `element`,
+`element_class`, `link_url`, `link_type` (internal, outbound, phone, email,
+sms, in_page, download, church_center_form, giving, church_center,
+directions, social).
 
-To track something new, see [recipes.md](recipes.md) (`track()`).
+| Event | When |
+|---|---|
+| *(automatic)* | GA4 `page_view` (plus GA's own enhanced-measurement events), Clarity recording + heatmaps (`mask` off: no private fields), Meta `PageView` |
+| `ui_click` | **Every** click on a link, button, summary, checkbox/radio or `[data-track]` |
+| `cta_click` | Click on a button-style link (`.btn`, hero cards) |
+| `navigation_click` | Click in the main menu |
+| `outbound_click` | Link to another site (incl. social, maps, Church Center pages) |
+| `social_click` | Footer social links |
+| `phone_call` / `email_click` | `tel:` / `mailto:` links (also the **Contact** conversion) |
+| `form_open` | A Church Center form or giving opens in the modal (also the **Lead** conversion); `form_type` = visit, foundations, baptism, volunteer, contact, prayer, giving (names from `FORMS` in `config/church.ts`) |
+| `form_start` / `form_submit` | A form on the site itself is first focused / submitted (none today) |
+| `ui_hover` | Mouse rests 0.6s on a link, button or card (once per element, max 25 per page; never on touch) |
+| `scroll_depth` | 25, 50, 75, 90, 100% of the page |
+| `section_view` | A page section was 40% on screen for 1s (once each) |
+| `cta_view` | A button was on screen (impressions, for click-through rates; max 30 per page) |
+| `time_on_page` | 10s, 30s, 1, 2, 5, 10 min of **visible** time |
+| `page_engagement` | On leaving: `engaged_seconds` (visible) and `max_scroll_percent` |
+| `ui_toggle` | A `<details>` opened/closed (`state`) |
+| `copy_text` | Text copied (first 80 characters) |
+| Component events | `add_to_calendar`, `event_register_click`, `event_group_link`, `event_group_click`, `share`, `live_page_view`, `live_stream_started`, `video_ready`, `video_play`, `video_pause`, `video_progress`, `video_complete`, `video_error` |
+
+**Conversions** (`trackConversion`), in each tool's own vocabulary:
+
+| | GA4 | Meta | Clarity |
+|---|---|---|---|
+| Lead (form/giving opened, site form sent) | `generate_lead` | `Lead` | event `lead` + recording kept |
+| Contact (phone, email) | `contact` | `Contact` | event `contact` + recording kept |
+
+Church Center forms run on Planning Center's site, in a modal: the site sees
+the form **open**, not its submission.
+
+To track something new: `track('name', { event_label })` from a component's
+script, or `data-track="name"` on the element. See [recipes.md](recipes.md).
 
 ## Answering "who used the site, and when"
 

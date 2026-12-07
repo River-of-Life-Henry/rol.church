@@ -186,8 +186,11 @@ color/size, and document it in [styles.md](styles.md). Prefer a component
 </script>
 ```
 
-Buttons (`.btn`), Church Center forms, outbound/phone/email/social links,
-scroll depth and time on page are already tracked by `EventTracking`.
+Usually nothing to write: every click, hover, scroll, section, button
+impression, timer, toggle, copy and form is already tracked
+(`src/utils/interactions.ts`). To give a click its own event name, no script
+needed: `<a data-track="thing_click" data-track-label="Thing">`. Catalog and
+switches: [analytics.md](analytics.md).
 
 ## Change what an event shows
 
