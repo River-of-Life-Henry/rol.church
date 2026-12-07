@@ -44,6 +44,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Plain apt-get: the cached-apt action restored the package files but not the
+      # /usr/bin/convert and /usr/bin/identify alternatives symlinks, so ImageMagick was
+      # silently missing and photos were never resized or face-cropped.
+      # Started in the background so the ~9s install overlaps checkout and Ruby
+      # setup; "Wait for ImageMagick and WebP tools" below checks it finished.
+      - name: Start ImageMagick and WebP tools install (background)
+        run: |
+          ( sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends imagemagick webp
+            echo $? > /tmp/apt.status ) > /tmp/apt.log 2>&1 &
+
       - name: Checkout repository
         uses: actions/checkout@v6
 
@@ -54,13 +64,13 @@ jobs:
           bundler-cache: true
           working-directory: scripts
 
-      # Plain apt-get: the cached-apt action restored the package files but not the
-      # /usr/bin/convert and /usr/bin/identify alternatives symlinks, so ImageMagick was
-      # silently missing and photos were never resized or face-cropped.
-      - name: Install ImageMagick and WebP tools
+      - name: Wait for ImageMagick and WebP tools
+        timeout-minutes: 5
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends imagemagick webp
+          # Started in the background as the job's first step (see above)
+          while [ ! -f /tmp/apt.status ]; do sleep 1; done
+          cat /tmp/apt.log
+          [ "$(cat /tmp/apt.status)" = 0 ] || { echo "ERROR: ImageMagick/WebP install failed"; exit 1; }
           convert -version | head -1
           identify -version | head -1
           cwebp -version

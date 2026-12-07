@@ -16,16 +16,16 @@
 #
 # How It Works:
 #   1. Loads previous data files for comparison
-#   2. Runs Group 1 scripts in parallel (independent scripts):
+#   2. Runs scripts in parallel lanes (see `lanes` below):
 #      - sync_events.rb      (Planning Center Calendar)
 #      - sync_groups.rb      (Planning Center Groups)
-#      - sync_facebook_photos.rb (Facebook page photos)
+#      - sync_facebook_photos.rb, then sync_hero_images.rb (same lane: hero
+#        keeps the fb_* files, so it starts right after Facebook finishes)
 #      - sync_team.rb        (Planning Center People)
+#      - sync_reviews.rb     (Google reviews)
 #      - sync_cloudflare_video.rb (Cloudflare Stream)
-#   3. Runs Group 2 scripts sequentially (dependent scripts):
-#      - sync_hero_images.rb (depends on facebook_photos completing)
-#   4. Compares old vs new data to generate changelog
-#   5. Sends email report via AWS SES (if changes, errors, or alerts)
+#   3. Compares old vs new data to generate changelog
+#   4. Sends email report via AWS SES (if changes, errors, or alerts)
 #
 # Output:
 #   - Console output with prefixed script names
@@ -45,9 +45,9 @@
 #   - Non-zero exit codes = script failure
 #
 # Performance:
-#   - Group 1: 5 scripts run in parallel
-#   - Group 2: 1 script runs after Group 1
-#   - Typical total runtime: 30-60 seconds
+#   - All lanes run at once; the slowest lane sets the time
+#   - Typical total runtime: ~25 seconds (2026-12-07: was 47s when hero
+#     images waited for every script and re-downloaded all 100 images)
 #
 # Environment Variables (All):
 #   ROL_PLANNING_CENTER_CLIENT_ID  - Planning Center API token
@@ -698,46 +698,30 @@ if skip_cloudflare
   puts "INFO: Skipping Cloudflare sync (--skip-cloudflare flag set)"
 end
 
-# Scripts organized by dependency groups
-# Group 1: Independent scripts that can run in parallel
-# Group 2: Scripts that depend on Group 1 (hero_images depends on facebook_photos)
-# Group 3: Scripts that can run after Group 1
-
-group1_scripts = %w[
-  sync_events.rb
-  sync_groups.rb
-  sync_facebook_photos.rb
-  sync_team.rb
-  sync_reviews.rb
+# Scripts run as parallel "lanes": each lane runs its scripts in order, all
+# lanes at once. A script that depends on another goes in that script's lane,
+# so it starts the moment its dependency finishes instead of waiting for
+# every other script (hero_images used to wait ~20s for events).
+#   - sync_hero_images.rb after sync_facebook_photos.rb (keeps its fb_* files)
+lanes = [
+  %w[sync_events.rb],
+  %w[sync_groups.rb],
+  %w[sync_facebook_photos.rb sync_hero_images.rb],
+  %w[sync_team.rb],
+  %w[sync_reviews.rb]
 ]
 
 # Only include Cloudflare sync if not skipped
-unless skip_cloudflare
-  group1_scripts << 'sync_cloudflare_video.rb'
-end
-
-group2_scripts = %w[
-  sync_hero_images.rb
-]
+lanes << %w[sync_cloudflare_video.rb] unless skip_cloudflare
 
 total_start = Time.now
 
-# Run Group 1 in parallel
 puts "\n" + "-" * 50
-puts "Running parallel sync scripts..."
+puts "Running sync scripts (#{lanes.length} parallel lanes)..."
 puts "-" * 50
 
-Parallel.each(group1_scripts, in_threads: group1_scripts.length) do |script|
-  run_script(script)
-end
-
-# Run Group 2 (depends on facebook_photos completing)
-puts "\n" + "-" * 50
-puts "Running dependent sync scripts..."
-puts "-" * 50
-
-group2_scripts.each do |script|
-  run_script(script)
+Parallel.each(lanes, in_threads: lanes.length) do |lane|
+  lane.each { |script| run_script(script) }
 end
 
 total_duration = Time.now - total_start
