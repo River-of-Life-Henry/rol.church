@@ -39,6 +39,9 @@
   };
 
   const LINKS = {
+    // Give: Offering (General) fund, Monthly preselected (same as GIVING_URL in src/config/church.ts;
+    // /giving/to/<fund-slug> picks the fund, ?recurring=monthly picks Monthly; ?recurring=true = Weekly)
+    give: `${CC}/giving/to/offering-general?recurring=monthly`,
     youtube: 'https://www.youtube.com/@rol-henry',
     googleReview: 'https://g.page/r/CdJKOcIPSdp8EAE/review',
     directions: 'https://www.google.com/maps/dir/?api=1&destination=425+University+Ave%2C+Henry%2C+IL+61537',
@@ -235,7 +238,7 @@
         ['tile-watch-live.jpg', 'Watch Live: Sundays and Wednesdays', LINKS.youtube],
         ['tile-events.jpg', "Events: what's coming up", `${CC}/calendar`],
         ['tile-groups.jpg', 'Groups: find your people', `${CC}/groups`],
-        ['tile-give.jpg', 'Give: online, anytime', `${CC}/giving`],
+        ['tile-give.jpg', 'Give: online, anytime', LINKS.give],
         ['tile-prayer.jpg', 'Prayer: how can we pray?', form(FORMS.prayer)],
         ['tile-next-steps.jpg', 'Next Steps: grow with us', page('next-steps')],
       ]),

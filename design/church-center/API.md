@@ -60,6 +60,12 @@ file input (`document.body.append(Object.assign(document.createElement('input'),
 pick the copies, then `await ROLCC.uploadFiles(document.getElementById('f'))` →
 put the returned ids in `IMAGES_LABELED` → `ROLCC.useImages(ROLCC.IMAGES_LABELED); await ROLCC.saveAll()`.
 
+### Menu (Customize → Navigation), 2026-12-07
+
+The menu's **Give** item now points to `/giving/to/offering-general?recurring=monthly`
+(Offering (General) + Monthly), saved as a **Customize draft**: press **Publish** in
+Customize to make it live. (Customize's Publish also publishes anything else pending there.)
+
 ### To go live (by a person)
 
 0. **First swap the labeled review images for the clean ones** (above).
@@ -280,7 +286,8 @@ editor, Save draft, then `GET pages?filter=current_draft&where[slug]=<slug>`.
 | What | URL |
 |---|---|
 | Custom page | `https://rolhenry.churchcenter.com/pages/<slug>` |
-| Calendar / Groups / Give / Signups | `/calendar`, `/groups`, `/giving`, `/registrations` |
+| Calendar / Groups / Signups | `/calendar`, `/groups`, `/registrations` |
+| Give (**always this one**) | `/giving/to/offering-general?recurring=monthly`: Offering (General) fund + Monthly preselected (`LINKS.give`; same as the website's `GIVING_URL`). `/giving/to/<fund-slug>` picks the fund, `?recurring=monthly` Monthly, `?recurring=true` Weekly, `?default_amount=25` the amount. Used by the Home Give tile and the menu's Give item |
 | People form | `/people/forms/<id>`: visit 1102408, contact 1102449, prayer 1112381, foundations 1102413, baptism 1102414, volunteer 1102447 (`FORMS` in `src/config/church.ts`) |
 | Calendar feed | `FEED_PATH` in `src/utils/calendar.ts` (Google: `calendar.google.com/calendar/r?cid=<webcal url, encoded>`; Outlook: `outlook.live.com/calendar/0/addfromweb?url=…`) |
 | YouTube | https://www.youtube.com/@rol-henry (`/videos` for past services) |
