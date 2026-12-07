@@ -49,6 +49,7 @@
 
 require_relative "pco_client"
 require_relative "data_file"
+require_relative "people_directory"
 require_relative "image_utils"
 require "json"
 require "net/http"
@@ -94,7 +95,7 @@ def sync_team
   # Create team directory if it doesn't exist
   Dir.mkdir(TEAM_DIR) unless Dir.exist?(TEAM_DIR)
 
-  api = PCO::Client.api
+  people = PeopleDirectory.new(PCO::Client.api)
   team_data = []
 
   begin
@@ -103,10 +104,9 @@ def sync_team
       puts "INFO: Fetching person #{person_id} (#{member[:slug]})..."
 
       begin
-        # Fetch person basic info
-        person_response = api.people.v2.people[person_id].get
-        person = person_response["data"]
-        attrs = person["attributes"]
+        # One request: the person and their Website-tab fields (people_directory.rb)
+        person = people.person(person_id)
+        attrs = person.attributes
 
         first_name = attrs["first_name"]
         last_name = attrs["last_name"]
@@ -126,50 +126,10 @@ def sync_team
         custom_title = nil
         spouse_name = nil
 
-        begin
-          # Get field data for this person with field definitions included
-          field_data_response = api.people.v2.people[person_id].field_data.get(
-            per_page: 100,
-            include: "field_definition"
-          )
-          field_data = field_data_response["data"] || []
-          included = field_data_response["included"] || []
-
-          # Build lookup for field definitions
-          field_defs_by_id = {}
-          included.each do |item|
-            if item["type"] == "FieldDefinition"
-              field_defs_by_id[item["id"]] = item
-            end
-          end
-
-          # Extract values from website tab fields
-          field_data.each do |fd|
-            field_def_id = fd.dig("relationships", "field_definition", "data", "id")
-            field_def = field_defs_by_id[field_def_id]
-            next unless field_def
-
-            field_name = field_def.dig("attributes", "name")&.downcase
-            tab_id = field_def.dig("relationships", "tab", "data", "id")
-            value = fd.dig("attributes", "value")
-
-            # Only use fields from the website tab (ID: 239509)
-            if tab_id == "239509"
-              case field_name
-              when "bio"
-                bio = value
-              when "position title"
-                custom_title = value
-              end
-            end
-          end
-
-          puts "INFO: Bio: #{bio&.length || 0} chars - #{bio&.slice(0, 50)}..."
-          puts "INFO: Position Title: #{custom_title || 'not set'}"
-        rescue => e
-          puts "WARN: Could not fetch custom fields: #{e.message}"
-          puts e.backtrace.first(3).join("\n")
-        end
+        bio = person.field("bio")
+        custom_title = person.field("position title")
+        puts "INFO: Bio: #{bio&.length || 0} chars - #{bio&.slice(0, 50)}..."
+        puts "INFO: Position Title: #{custom_title || 'not set'}"
 
         # Build display name (include spouse if available)
         display_name = if spouse_name && !spouse_name.strip.empty?

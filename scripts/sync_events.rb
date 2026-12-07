@@ -122,6 +122,7 @@ def sync_events
     # Include event data so we can filter by calendar
     all_instances = []
     included_events = {}
+    tag_names = {}
     calendar_counts = Hash.new(0)
     candidates = []
     offset = 0
@@ -137,7 +138,10 @@ def sync_events
           # webhooks/lib/change_watch.rb.
           "where[starts_at][lte]": twelve_weeks_later.utc.iso8601,
           order: "starts_at",
-          include: "event"
+          # Event (description, image, featured, ...) and tags come with the
+          # page: no extra request per event (verified 2026-12-07: an
+          # instance's tags are its event's tags)
+          include: "event,tags"
         )
 
         instances = response["data"] || []
@@ -146,9 +150,8 @@ def sync_events
 
         # Build a lookup of included events by ID
         (response["included"] || []).each do |item|
-          if item["type"] == "Event"
-            included_events[item["id"]] = item
-          end
+          included_events[item["id"]] = item if item["type"] == "Event"
+          tag_names[item["id"]] = item.dig("attributes", "name") if item["type"] == "Tag"
         end
 
         # Filter to 12 weeks, default calendar only
@@ -193,34 +196,18 @@ def sync_events
     event_ids = all_instances.map { |i| i.dig("relationships", "event", "data", "id") }.compact.uniq
     puts "INFO: Fetching details for #{event_ids.length} unique events..."
 
-    # Step 3: Fetch event details in parallel
-    event_details = {}
+    # Step 3: Fetch each event's connected groups in parallel (connections
+    # can't be included in the page request)
     event_connections = {}
     mutex = Mutex.new
 
     Parallel.each(event_ids, in_threads: PARALLEL_THREADS) do |event_id|
-      begin
-        event_response = api.calendar.v2.events[event_id].get(include: "tags")
-        # Groups connected to the event (Calendar → Event → Connections → Connected groups)
-        connections = begin
-          api.calendar.v2.events[event_id].event_connections.get["data"] || []
-        rescue => conn_err
-          mutex.synchronize { errors << "Fetching connections for event #{event_id}: #{conn_err.message}" }
-          nil
-        end
-        mutex.synchronize do
-          event_details[event_id] = event_response
-          event_connections[event_id] = connections
-        end
-      rescue => e
-        mutex.synchronize do
-          errors << "Fetching event #{event_id}: #{e.message}"
-          event_details[event_id] = nil
-        end
-      end
+      connections = api.calendar.v2.events[event_id].event_connections.get["data"] || []
+      mutex.synchronize { event_connections[event_id] = connections }
+    rescue => e
+      mutex.synchronize { errors << "Fetching connections for event #{event_id}: #{e.message}" }
     end
 
-    puts "INFO: Fetched #{event_details.compact.length} event details"
 
     # Step 4: Build events array using cached details
     all_instances.each do |instance|
@@ -238,9 +225,8 @@ def sync_events
       summary = nil
       description = ""
 
-      if event_id && event_details[event_id]
-        event_response = event_details[event_id]
-        event_attrs = event_response.dig("data", "attributes") || {}
+      if event_id && included_events[event_id]
+        event_attrs = included_events[event_id]["attributes"] || {}
         visible_in_church_center = event_attrs["visible_in_church_center"] != false
 
         is_featured = event_attrs["featured"] == true
@@ -259,8 +245,7 @@ def sync_events
 
         summary = event_attrs["summary"] if is_featured
 
-        included = event_response["included"] || []
-        tags = included.select { |i| i["type"] == "Tag" }.map { |t| t.dig("attributes", "name") }.compact
+        tags = (instance.dig("relationships", "tags", "data") || []).filter_map { |t| tag_names[t["id"]] }
       end
 
       # Connected Planning Center groups (nil = couldn't fetch, so the site falls back to name matching)

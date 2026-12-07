@@ -44,6 +44,7 @@
 
 require_relative "pco_client"
 require_relative "data_file"
+require_relative "people_directory"
 require_relative "image_utils"
 require "json"
 require "net/http"
@@ -64,69 +65,24 @@ $stderr.sync = true
 GROUPS_DIR = File.join(__dir__, "..", "public", "groups")
 OUTPUT_PATH = File.join(__dir__, "..", "src", "data", "groups.json")
 
-# Website custom tab ID for bio field
-WEBSITE_TAB_ID = "239509"
-
 # Parallel threads
 PARALLEL_THREADS = 6
 
-# Fetch bio from Planning Center People custom fields
-def fetch_person_bio(api, person_id)
-  bio = nil
-
-  begin
-    field_data_response = api.people.v2.people[person_id].field_data.get(
-      per_page: 100,
-      include: "field_definition"
-    )
-    field_data = field_data_response["data"] || []
-    included = field_data_response["included"] || []
-
-    # Build lookup for field definitions
-    field_defs_by_id = {}
-    included.each do |item|
-      if item["type"] == "FieldDefinition"
-        field_defs_by_id[item["id"]] = item
-      end
-    end
-
-    # Extract bio from website tab fields
-    field_data.each do |fd|
-      field_def_id = fd.dig("relationships", "field_definition", "data", "id")
-      field_def = field_defs_by_id[field_def_id]
-      next unless field_def
-
-      field_name = field_def.dig("attributes", "name")&.downcase
-      tab_id = field_def.dig("relationships", "tab", "data", "id")
-      value = fd.dig("attributes", "value")
-
-      if tab_id == WEBSITE_TAB_ID && field_name == "bio"
-        bio = value
-        break
-      end
-    end
-  rescue => e
-    # Non-fatal, continue without bio
-  end
-
-  bio
+# Leaders' details (gender, Website-tab bio), each person fetched once per run
+# (people_directory.rb).
+#
+# @return [Hash] { gender:, bio: } (empty on failure: a leader still shows)
+def fetch_person_details(_api, person_id)
+  person = people_directory.person(person_id)
+  { gender: person.attributes["gender"], bio: person.field("bio") }
+rescue => e
+  puts "WARN: Could not fetch person #{person_id}: #{e.message}"
+  {}
 end
 
-# Fetch person details (gender, bio) - called in parallel
-def fetch_person_details(api, person_id)
-  gender = nil
-  bio = nil
-
-  begin
-    people_response = api.people.v2.people[person_id].get
-    gender = people_response.dig("data", "attributes", "gender")
-  rescue => e
-    # Non-fatal
-  end
-
-  bio = fetch_person_bio(api, person_id)
-
-  { gender: gender, bio: bio }
+# @return [PeopleDirectory] shared by every group in this run
+def people_directory
+  @people_directory ||= PeopleDirectory.new(PCO::Client.api)
 end
 
 def sync_groups
