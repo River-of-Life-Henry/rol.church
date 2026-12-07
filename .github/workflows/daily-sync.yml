@@ -23,8 +23,8 @@ on:
         description: 'One-off: re-download existing Facebook photos at full size and smart-crop to 16:9 (1 = yes)'
         required: false
         default: '0'
-      google_cutover:
-        description: 'One-off: hand the shared Google calendar over to Planning Center (end/delete its own future events). See docs/google-calendar.md'
+      google_bulk:
+        description: 'One-off: allow the Google calendar mirror to remove more than 40 events (first hand-over). See docs/google-calendar.md'
         required: false
         default: 'false'
 
@@ -213,7 +213,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # ------------------------------------------------------------------
-      # Planning Center Calendar → shared Google calendar (docs/google-calendar.md)
+      # Planning Center iCal feed → shared Google calendar, exact copy (docs/google-calendar.md)
       # Runs on every Planning Center sync. It is a no-op until Google access
       # is configured, and a dry run (prints the plan) until the repo variable
       # GOOGLE_CALENDAR_SYNC is "live".
@@ -234,15 +234,12 @@ jobs:
         if: (inputs.sync_source || 'all') != 'cloudflare'
         continue-on-error: true
         env:
-          ROL_PLANNING_CENTER_CLIENT_ID: ${{ secrets.ROL_PLANNING_CENTER_CLIENT_ID }}
-          ROL_PLANNING_CENTER_SECRET: ${{ secrets.ROL_PLANNING_CENTER_SECRET }}
+          PCO_ICAL_FEED_URL: ${{ secrets.PCO_ICAL_FEED_URL }}
           GOOGLE_ACCESS_TOKEN: ${{ steps.gauth.outputs.access_token }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_CALENDAR_SERVICE_ACCOUNT_JSON }}
           GOOGLE_CALENDAR_ID: ${{ vars.GOOGLE_CALENDAR_ID }}
           GOOGLE_CALENDAR_SYNC: ${{ vars.GOOGLE_CALENDAR_SYNC }}
-          GOOGLE_CALENDAR_STRICT: ${{ vars.GOOGLE_CALENDAR_STRICT }}
-          GOOGLE_CALENDAR_PUBLISHED_ONLY: ${{ vars.GOOGLE_CALENDAR_PUBLISHED_ONLY }}
-          GOOGLE_CALENDAR_CUTOVER: ${{ inputs.google_cutover || 'false' }}
+          GOOGLE_CALENDAR_ALLOW_BULK: ${{ inputs.google_bulk || 'false' }}
         run: |
           ruby scripts/test/sync_google_calendar_test.rb
           ruby scripts/sync_google_calendar.rb
