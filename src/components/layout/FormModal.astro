@@ -1,0 +1,294 @@
+---
+/**
+ * FormModal (site-wide, in Base.astro): Planning Center forms and giving
+ * open in OUR pop-up, styled like the site (slanted, rounded box; brand
+ * colors; Montserrat), with a photo across the top. It replaces Planning
+ * Center's ChurchCenterModal script (one less third-party script per page;
+ * theirs draws a plain card we can't style, and sends phones to a new tab).
+ *
+ * Opens for any link with data-open-in-church-center-modal="true" (Button
+ * `form` / `churchCenter`, ActionCard, SignupSection, the prayer button), and
+ * for an element with data-open-form-on-load="<url>" (the Give page).
+ * The form itself is Church Center's page in a frame: its fields, fonts and
+ * button color are Planning Center's (Church Center brand color setting).
+ *
+ * The photo: the link's own photo, else the photo on the card it sits in,
+ * else the page's header photo, else the form's photo (utils/formPhotos.ts).
+ * data-form-photo="/path.jpg" on a link picks one by hand.
+ *
+ * Phones (≤480px): a full-height sheet. Church Center's form pages overflow below
+ * FORM_MIN_WIDTH (480px; at 390px they were cut off on both sides, which is
+ * why Planning Center's own pop-up gives up on phones), so a narrower frame
+ * lays the form out at that width and scales it to fit (~0.8 on a phone).
+ * Escape, the close button or a click outside
+ * closes it (and unloads the form).
+ */
+import { FORM_PHOTO } from '../../utils/formPhotos';
+import Icon from '../ui/Icon.astro';
+---
+
+<dialog id="form-modal" class="form-modal" aria-label="Form" data-photos={JSON.stringify(FORM_PHOTO)}>
+  <div class="form-modal-box slant-box">
+    <div class="form-modal-photo">
+      <img alt="" decoding="async" />
+      <button type="button" class="form-modal-close" aria-label="Close"><Icon name="close" size={22} /></button>
+    </div>
+    <div class="form-modal-body">
+      <div class="form-modal-loading" aria-hidden="true"><span></span></div>
+      <div class="form-modal-frame"><iframe title="Form" allow="payment"></iframe></div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { webp } from '../../utils/images';
+
+  const modal = document.getElementById('form-modal') as HTMLDialogElement | null;
+  const frame = modal?.querySelector('iframe') as HTMLIFrameElement | null;
+  const img = modal?.querySelector('.form-modal-photo img') as HTMLImageElement | null;
+  const photos: Record<string, string> = JSON.parse(modal?.dataset.photos || '{}');
+
+  /** A usable photo inside an element (not an icon) */
+  function photoIn(el: Element | null): string | null {
+    if (!el) return null;
+    for (const i of el.querySelectorAll('img')) {
+      const src = i.currentSrc || i.src;
+      if (src && !src.endsWith('.svg') && (i.naturalWidth || i.width) >= 40) return src;
+    }
+    const bg = getComputedStyle(el as HTMLElement).backgroundImage.match(/url\(["']?([^"')]+)/);
+    return bg?.[1] || null;
+  }
+
+  /** The photo for a form opened from `link` (see the comment at the top) */
+  function photoFor(url: string, link?: Element | null): string | null {
+    const own = (link as HTMLElement | null)?.dataset?.formPhoto;
+    if (own) return own;
+    if (link) {
+      const fromLink = photoIn(link);
+      if (fromLink) return fromLink;
+      const card = link.closest('[class*="card"], .slant-box, article');
+      const fromCard = card && photoIn(card);
+      if (fromCard) return fromCard;
+    }
+    const hero = photoIn(document.querySelector('.page-hero, .event-hero'));
+    if (hero) return hero;
+    const key = url.includes('/giving') ? 'giving' : url.match(/forms\/(\d+)/)?.[1] || '';
+    return photos[key] ? webp(photos[key]) : null;
+  }
+
+  function open(url: string, link?: Element | null) {
+    if (!modal || !frame || !img) { location.href = url; return; }
+    document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d !== modal && d.close());
+    const photo = photoFor(url, link);
+    modal.classList.toggle('no-photo', !photo);
+    if (photo) img.src = photo;
+    const name = (link as HTMLElement | null)?.innerText?.trim() || (url.includes('/giving') ? 'Give' : 'Form');
+    modal.setAttribute('aria-label', name);
+    frame.title = name;
+    modal.classList.add('loading');
+    frame.src = url;
+    modal.showModal();
+    fit();
+  }
+
+  /** Narrowest width Church Center's form pages fit in (measured 2026-12-07) */
+  const FORM_MIN_WIDTH = 480;
+
+  /** Lay the form out at FORM_MIN_WIDTH and scale it down when the box is narrower */
+  function fit() {
+    if (!frame || !modal?.open) return;
+    const box = frame.parentElement!;
+    const scale = Math.min(1, box.clientWidth / FORM_MIN_WIDTH);
+    Object.assign(frame.style, scale < 1
+      ? { width: `${FORM_MIN_WIDTH}px`, height: `${box.clientHeight / scale}px`, transform: `scale(${scale})` }
+      : { width: '', height: '', transform: '' });
+  }
+
+  function close() {
+    modal?.close();
+  }
+
+  if (modal && frame) {
+    frame.addEventListener('load', () => modal.classList.remove('loading'));
+    modal.addEventListener('close', () => { frame.src = 'about:blank'; });
+    modal.querySelector('.form-modal-close')?.addEventListener('click', close);
+    addEventListener('resize', fit, { passive: true });
+    modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+
+    // Every form link (bubble phase: a link's own click handler runs first,
+    // e.g. the prayer popup closing itself)
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const link = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[data-open-in-church-center-modal="true"]');
+      if (!link) return;
+      e.preventDefault();
+      open(link.href, link);
+    });
+
+    // A page that opens a form right away (the Give page)
+    const auto = document.querySelector<HTMLElement>('[data-open-form-on-load]');
+    if (auto) open(auto.dataset.openFormOnLoad!);
+  }
+</script>
+
+<style>
+  .form-modal {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    width: min(560px, calc(100vw - 2rem));
+    height: min(860px, calc(100dvh - 2rem));
+    max-height: none;
+    overflow: visible;
+    /* the box is clipped (slant), so its shadow comes from here */
+    filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.35));
+  }
+
+  .form-modal::backdrop {
+    background: rgba(10, 25, 35, 0.6);
+    backdrop-filter: blur(3px);
+  }
+
+  .form-modal[open] {
+    animation: form-modal-in 0.25s ease-out;
+  }
+
+  @keyframes form-modal-in {
+    from { opacity: 0; transform: translateY(16px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .form-modal[open] { animation: none; }
+  }
+
+  .form-modal-box {
+    --box-slant: 18px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: white;
+    overflow: hidden;
+  }
+
+  .form-modal-photo {
+    position: relative;
+    flex: none;
+    height: 150px;
+    overflow: hidden;
+    background: var(--color-navy);
+  }
+
+  .form-modal-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    display: block;
+  }
+
+  /* the photo's bottom edge slants like the page headers */
+  .form-modal-photo::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px 0;
+    height: var(--box-slant);
+    background: white;
+    clip-path: polygon(0 100%, 100% 0, 100% 100%);
+  }
+
+  .form-modal.no-photo .form-modal-photo {
+    height: 64px;
+    background: linear-gradient(135deg, var(--color-teal), var(--color-teal-dark));
+  }
+
+  .form-modal.no-photo .form-modal-photo img {
+    display: none;
+  }
+
+  .form-modal-close {
+    position: absolute;
+    top: calc(var(--box-slant) + 0.4rem);
+    right: 0.75rem;
+    width: var(--tap);
+    height: var(--tap);
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(26, 58, 74, 0.75);
+    color: white;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .form-modal-close:hover,
+  .form-modal-close:focus-visible {
+    background: var(--color-navy);
+  }
+
+  .form-modal-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    padding-bottom: var(--box-slant);
+  }
+
+  .form-modal-frame {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .form-modal-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    transform-origin: 0 0;
+  }
+
+  .form-modal-loading {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-items: center;
+    background: white;
+  }
+
+  .form-modal.loading .form-modal-loading {
+    display: grid;
+  }
+
+  .form-modal-loading span {
+    width: 40px;
+    height: 40px;
+    border: 4px solid var(--color-bg-alt);
+    border-top-color: var(--color-teal);
+    border-radius: 50%;
+    animation: form-modal-spin 0.8s linear infinite;
+  }
+
+  @keyframes form-modal-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Phones: a full-height sheet */
+  @media (max-width: 480px) {
+    .form-modal {
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      filter: none;
+    }
+
+    .form-modal-box {
+      --box-slant: 10px;
+      clip-path: none;
+      border-radius: 0;
+    }
+
+    .form-modal-photo {
+      height: 110px;
+    }
+  }
+</style>

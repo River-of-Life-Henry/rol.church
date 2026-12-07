@@ -481,7 +481,8 @@ Mounted by `layouts/Base.astro` (or the Footer); you don't add these to pages.
 | `Footer` | `VisitInvite` on top, then service times (`SERVICE_TIMES`), location (`HENRY`), contact (`CHURCH.phone`), social links (`SOCIAL_LINKS`). Slanted top. Mounts `PrayerRequestButton`. |
 | `VisitInvite` | "New here? We'd love to meet you." + times/address line + Plan Your Visit / Get Directions, at the top of every footer except on `NO_VISIT_INVITE` pages (Plan Your Visit itself, content check, previews; `layouts/Base.astro`). |
 | `PrayerRequestButton` | Floating "How can I pray for you?" button with the pastor's photo; opens the `prayer` form. |
-| `ChurchCenterModal` | Loads Church Center's modal script once; any `data-open-in-church-center-modal="true"` link opens in a modal. |
+| `FormModal` | Our pop-up for Planning Center forms and giving (replaces Church Center's modal script): slanted rounded box, photo across the top (the link's/card's photo, else the page header photo, else `utils/formPhotos.ts`), the form in a frame (scaled to fit on phones). Any `data-open-in-church-center-modal="true"` link; `data-open-form-on-load` opens one on load (Give page). |
+| `PrayerPopup` | "May we pray for you?" exit popup: desktop only, after engagement, once per visit / 30 days, never after the prayer form was opened, 50/50 holdout for measuring. Settings: `PRAYER_POPUP` in `config/church.ts`. |
 | `Analytics` | Starts the analytics tools listed in `config/analytics.ts` (loaded after the page) and Bugsnag (head). |
 | `EventTracking` | Starts the interaction tracker (`utils/interactions.ts`): every click, hover, scroll, section, timer, toggle, copy, form and conversion, to every tool. See docs/analytics.md. |
 

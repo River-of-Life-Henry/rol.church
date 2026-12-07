@@ -30,7 +30,7 @@ src/
 │   └── slant.css            .slant-box, .slant-box-sm, .slant-section
 ├── layouts/
 │   └── Base.astro           <html>: head/meta/SEO/JSON-LD, Header, HelloBar, LivePopup,
-│                            <slot/>, Footer, ChurchCenterModal, EventTracking
+│                            <slot/>, Footer, FormModal, PrayerPopup, EventTracking
 ├── components/
 │   ├── ui/                  Generic building blocks (no church data inside):
 │   │                        Icon, Button, Photo, Section, SectionIntro, SignupSection,
@@ -40,7 +40,7 @@ src/
 │   │                        AddToCalendar, GroupCard, LeaderCard
 │   ├── layout/              Pieces of every page (mounted by Base/Footer):
 │   │                        Header, Footer, HelloBar, LivePopup, PrayerRequestButton,
-│   │                        ChurchCenterModal, Analytics, EventTracking
+│   │                        FormModal, PrayerPopup, Analytics, EventTracking
 │   └── home/                Home page sections: HeroSlider, HeroCards, ServiceInfoBar,
 │                            AboutSection, TestimonialsCarousel
 ├── pages/                   One file per URL (see "Pages" below)

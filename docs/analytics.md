@@ -131,3 +131,10 @@ dev.rol.church). Meta → Events Manager → ROL.Church → Overview / Test even
 Ashburn, VA is usually a bot or link checker. GA "(direct)" means a typed or shared link.
 Church Center (rolhenry.churchcenter.com) is not tracked by any of these: it's Planning
 Center's site.
+
+## Prayer popup A/B (since 2026-12-07)
+
+`prayer_popup_eligible` (both groups, when it would show), `prayer_popup_shown`,
+`prayer_popup_click`, `prayer_popup_dismiss`; param `popup_variant` =
+`popup` | `holdout`. Read-out: docs/research/exit-intent-popup.md.
+

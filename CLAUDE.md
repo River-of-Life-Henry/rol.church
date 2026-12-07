@@ -45,14 +45,14 @@ Full, verbose docs live in **[`docs/`](docs/README.md)**: keep them current with
 src/
 ├── config/church.ts     Church facts: phone, email, SITE_URL, socials, giving, FORMS, SERVICE_TIMES
 ├── styles/              Global CSS (tokens, base, layout, buttons, slant), imported by Base.astro
-├── layouts/Base.astro   <head>/SEO/JSON-LD + Header, HelloBar, LivePopup, Footer, ChurchCenterModal, EventTracking
+├── layouts/Base.astro   <head>/SEO/JSON-LD + Header, HelloBar, LivePopup, Footer, FormModal, PrayerPopup, EventTracking
 ├── components/
 │   ├── ui/              Generic building blocks: Icon, Button, Photo, Section, SectionIntro,
 │   │                    SignupSection, CardGrid, ActionCard
 │   ├── shared/          Site widgets: PageHero, PhotoPair, EventsFeed (THE events widget),
 │   │                    EventList, EventCard, AddToCalendar (THE calendar button), GroupCard, LeaderCard
 │   ├── layout/          Every page: Header, Footer, HelloBar, LivePopup, PrayerRequestButton,
-│   │                    ChurchCenterModal, Analytics, EventTracking
+│   │                    FormModal, PrayerPopup, Analytics, EventTracking
 │   └── home/            Home only: HeroSlider, HeroCards, ServiceInfoBar, AboutSection, TestimonialsCarousel
 ├── pages/               One file per URL
 ├── utils/               icons, analytics (track), images (webp), pagePhotos, locations, calendar,

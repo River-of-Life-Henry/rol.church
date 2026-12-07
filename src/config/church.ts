@@ -117,6 +117,32 @@ export const FEATURES = {
 };
 
 /**
+ * "May we pray for you?" exit popup (components/layout/PrayerPopup.astro).
+ * Rules from research (docs/research/exit-intent-popup.md): desktop mouse
+ * only (phones have no exit signal, and faking one breaks Google's rules),
+ * only after real engagement, at most once per visit and once per
+ * `quietDays`, never for someone who already opened the prayer form, never
+ * during a service (the "Watch live?" popup), never on excluded pages.
+ * A/B test: `holdoutShare` of visitors never see it, so GA4 can compare
+ * prayer requests per visitor with and without it (event param popup_variant).
+ */
+export const PRAYER_POPUP = {
+  enabled: true,
+  /** Seconds on the site (this visit, across pages) before it may show... */
+  minSeconds: 25,
+  /** ...or this many pages viewed this visit */
+  minPages: 2,
+  /** Days after it shows before it may show again */
+  quietDays: 30,
+  /** After this many "No thanks", never again */
+  maxDismissals: 2,
+  /** Share of visitors in the holdout group (never shown; for measuring) */
+  holdoutShare: 0.5,
+  /** Paths (prefixes) it never shows on */
+  excludePaths: ['/live', '/give', '/about/contact'],
+} as const;
+
+/**
  * Internal files that are deployed but must never be crawled, indexed or read
  * by AI: the admin list of Planning Center fixes, the internal slide deck and
  * /preview/ (pages to show the pastor, e.g. /preview/social/, the social redesign).

@@ -69,12 +69,8 @@ import { CHURCH, GIVING_URL } from '../config/church';
   </Section>
 </Base>
 
-<script is:inline define:vars={{ givingUrl: GIVING_URL }}>
-  // The Give page opens the giving form right away
-  document.addEventListener('DOMContentLoaded', function() {
-    ChurchCenterModal.open(givingUrl);
-  });
-</script>
+<!-- The Give page opens the giving form right away (FormModal) -->
+<div data-open-form-on-load={GIVING_URL} hidden></div>
 
 <style>
   .give-intro :global(p) {

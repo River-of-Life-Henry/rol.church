@@ -1,6 +1,7 @@
 ---
 import { formUrl } from '../../config/church';
 import Photo from '../ui/Photo.astro';
+import { PASTOR } from '../../utils/pastor';
 /**
  * PrayerRequestButton Component
  *
@@ -10,18 +11,7 @@ import Photo from '../ui/Photo.astro';
  * Opens Planning Center form 1112381 in a modal on click.
  */
 
-// Load pastor image from team.json (synced from Planning Center)
-let pastorImage = "/team/andrew_coffield.jpg";
-try {
-  const teamData = await import('../../data/team.json');
-  const pastor = (teamData.team || []).find(m => m.slug === 'andrew_coffield');
-  if (pastor?.image) {
-    pastorImage = pastor.image;
-  }
-} catch (e) {
-  // Use fallback image
-}
-
+const pastorImage = PASTOR.photo;
 const prayerFormUrl = formUrl('prayer');
 ---
 
@@ -35,7 +25,7 @@ const prayerFormUrl = formUrl('prayer');
     <Photo src={pastorImage} alt="" class="pastor-photo" width={52} height={52} />
     <span class="btn-content">
       <span class="prayer-prompt">How can I pray for you?</span>
-      <span class="pastor-info">Senior Pastor, Andrew Coffield</span>
+      <span class="pastor-info">{PASTOR.title}, {PASTOR.name}</span>
     </span>
   </a>
 </div>

@@ -1,0 +1,222 @@
+---
+/**
+ * PrayerPopup (site-wide, in Base.astro): "May we pray for you?" when a
+ * desktop visitor moves to leave. The same offer as the floating
+ * PrayerRequestButton (same pastor, same Planning Center prayer form, opened
+ * in the Church Center modal), asked once, gently.
+ *
+ * When it may show (all settings: PRAYER_POPUP in config/church.ts; why:
+ * docs/research/exit-intent-popup.md):
+ *   - a mouse leaves through the top of the window (desktop only: phones
+ *     have no such signal; nothing imitates one there)
+ *   - after minSeconds on the site this visit, or minPages pages
+ *   - not on excludePaths, not on a page with its own form, not during a
+ *     service (the "Watch live?" popup's time), not over another dialog
+ *   - at most once per visit and once per quietDays; never after the person
+ *     opened the prayer form (button, link or this popup), never after
+ *     maxDismissals "No thanks"
+ *
+ * A/B: each browser is put in 'popup' or 'holdout' (holdoutShare) once.
+ * Holdout visitors never see it; at the moment it would have shown,
+ * prayer_popup_eligible is sent for both groups, so reports can compare
+ * prayer form opens per eligible visitor (param popup_variant).
+ *
+ * Events: prayer_popup_eligible, prayer_popup_shown, prayer_popup_click
+ * (then the usual form_open + lead), prayer_popup_dismiss.
+ */
+import Photo from '../ui/Photo.astro';
+import { formUrl, PRAYER_POPUP } from '../../config/church';
+import { PASTOR } from '../../utils/pastor';
+---
+
+{PRAYER_POPUP.enabled && (
+  <dialog id="prayer-popup" class="prayer-popup slant-box" aria-labelledby="prayer-popup-title" data-track-section="prayer_popup">
+    <Photo src={PASTOR.photo} alt="" class="prayer-popup-photo" width={88} height={88} />
+    <p id="prayer-popup-title" class="prayer-popup-title">Before you go, may we pray for you?</p>
+    <p>Whatever you're facing, {`${PASTOR.title} ${PASTOR.name}`} would be honored to pray for you. It only takes a minute.</p>
+    <div class="prayer-popup-actions">
+      <a href={formUrl('prayer')} class="btn prayer-popup-yes" data-open-in-church-center-modal="true">Share a prayer request</a>
+      <button type="button" class="prayer-popup-dismiss">No thanks</button>
+    </div>
+  </dialog>
+)}
+
+<script>
+  import { PRAYER_POPUP, FORMS } from '../../config/church';
+  import { currentServiceKey } from '../../utils/liveSchedule';
+  import { track } from '../../utils/analytics';
+
+  const popup = document.getElementById('prayer-popup') as HTMLDialogElement | null;
+
+  // Remembered state (localStorage: for good; sessionStorage: this visit)
+  const KEY = {
+    arm: 'rol-prayer-popup-arm',            // 'popup' | 'holdout'
+    lastShown: 'rol-prayer-popup-shown-at', // ms
+    dismissals: 'rol-prayer-popup-dismissals',
+    asked: 'rol-prayer-form-opened',         // they've opened the prayer form
+    visitStart: 'rol-visit-start',           // ms (session)
+    pages: 'rol-visit-pages',                // count (session)
+    shownThisVisit: 'rol-prayer-popup-visit',
+  };
+  const get = (s: Storage, k: string) => { try { return s.getItem(k); } catch { return null; } };
+  const set = (s: Storage, k: string, v: string) => { try { s.setItem(k, v); } catch { /* private mode */ } };
+
+  // This visit: when it started, and how many pages so far
+  if (!get(sessionStorage, KEY.visitStart)) set(sessionStorage, KEY.visitStart, String(Date.now()));
+  set(sessionStorage, KEY.pages, String(Number(get(sessionStorage, KEY.pages) || 0) + 1));
+
+  // Opening the prayer form anywhere (floating button, a link, this popup)
+  // means we never need to ask
+  const prayerFormId = FORMS.prayer;
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element | null)?.closest?.('a[href]');
+    if (a && a.getAttribute('href')!.includes(`/forms/${prayerFormId}`)) set(localStorage, KEY.asked, '1');
+  }, true);
+
+  function arm(): string {
+    let a = get(localStorage, KEY.arm);
+    if (a !== 'popup' && a !== 'holdout') {
+      a = Math.random() < PRAYER_POPUP.holdoutShare ? 'holdout' : 'popup';
+      set(localStorage, KEY.arm, a);
+    }
+    return a;
+  }
+
+  const desktop = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const path = location.pathname.replace(/\/+$/, '') || '/';
+
+  /** Every rule except the A/B arm */
+  function allowed(): boolean {
+    if (!popup || !desktop()) return false;
+    if (PRAYER_POPUP.excludePaths.some((p) => path === p || path.startsWith(p + '/'))) return false;
+    if (document.querySelector('main form')) return false;
+    if (currentServiceKey() !== null) return false;
+    if (document.querySelector('dialog[open]')) return false;
+    if (get(localStorage, KEY.asked) || get(sessionStorage, KEY.shownThisVisit)) return false;
+    if (Number(get(localStorage, KEY.dismissals) || 0) >= PRAYER_POPUP.maxDismissals) return false;
+    const last = Number(get(localStorage, KEY.lastShown) || 0);
+    if (last && Date.now() - last < PRAYER_POPUP.quietDays * 86400_000) return false;
+    const seconds = (Date.now() - Number(get(sessionStorage, KEY.visitStart))) / 1000;
+    const pages = Number(get(sessionStorage, KEY.pages) || 0);
+    return seconds >= PRAYER_POPUP.minSeconds || pages >= PRAYER_POPUP.minPages;
+  }
+
+  const send = (name: string, label: string) =>
+    track(name, { event_category: 'prayer_popup', event_label: label, popup_variant: arm(), page: location.pathname });
+
+  function onExit(e: MouseEvent) {
+    // Leaving through the top edge (toward the tabs, address bar, close button)
+    if (e.relatedTarget || e.clientY > 0) return;
+    if (!allowed()) return;
+    document.removeEventListener('mouseout', onExit);
+    set(sessionStorage, KEY.shownThisVisit, '1');
+    set(localStorage, KEY.lastShown, String(Date.now()));
+    send('prayer_popup_eligible', 'Would show');
+    if (arm() === 'holdout') return;
+    popup!.showModal();
+    send('prayer_popup_shown', 'May we pray for you?');
+  }
+
+  if (popup && PRAYER_POPUP.enabled && desktop()) {
+    document.addEventListener('mouseout', onExit);
+
+    // "Share a prayer request": FormModal opens the form (its click handler
+    // runs after this one)
+    popup.querySelector('.prayer-popup-yes')?.addEventListener('click', () => {
+      send('prayer_popup_click', 'Share a prayer request');
+      popup.close();
+    });
+
+    const dismiss = (how: string) => {
+      set(localStorage, KEY.dismissals, String(Number(get(localStorage, KEY.dismissals) || 0) + 1));
+      send('prayer_popup_dismiss', how);
+    };
+    popup.querySelector('.prayer-popup-dismiss')?.addEventListener('click', () => { dismiss('No thanks'); popup.close(); });
+    popup.addEventListener('cancel', () => dismiss('Escape'));
+    // A click on the dimmed background closes it too
+    popup.addEventListener('click', (e) => { if (e.target === popup) { dismiss('Backdrop'); popup.close(); } });
+  }
+</script>
+
+<style>
+  .prayer-popup {
+    /* The global reset zeroes margins; auto margins center a modal <dialog> */
+    margin: auto;
+    border: 0;
+    --box-slant: 14px;
+    padding: calc(2rem + var(--box-slant)) 2rem calc(1.5rem + var(--box-slant));
+    width: min(440px, calc(100vw - 2rem));
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    color: var(--color-navy);
+  }
+
+  .prayer-popup[open] {
+    animation: prayer-popup-in 0.25s ease-out;
+  }
+
+  @keyframes prayer-popup-in {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .prayer-popup[open] { animation: none; }
+  }
+
+  .prayer-popup::backdrop {
+    background: rgba(10, 25, 35, 0.55);
+  }
+
+  .prayer-popup :global(.prayer-popup-photo) {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--color-teal);
+    margin: 0 auto;
+    display: block;
+  }
+
+  .prayer-popup :global(picture) {
+    display: contents;
+  }
+
+  /* Styled like a heading, but not one (it shouldn't precede each page's h1) */
+  .prayer-popup .prayer-popup-title {
+    font-weight: 700;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    margin: 1rem 0 0.5rem;
+    color: var(--color-navy);
+  }
+
+  .prayer-popup p {
+    margin: 0 0 1.5rem;
+    color: var(--color-text-light);
+  }
+
+  .prayer-popup-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .prayer-popup-yes {
+    justify-content: center;
+  }
+
+  .prayer-popup-dismiss {
+    background: none;
+    border: 0;
+    padding: 0.6rem;
+    min-height: var(--tap);
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-text-light);
+    cursor: pointer;
+  }
+
+  .prayer-popup-dismiss:hover {
+    color: var(--color-navy);
+  }
+</style>
