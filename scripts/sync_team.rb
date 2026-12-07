@@ -207,7 +207,7 @@ def sync_team
     DataFile.write_json(OUTPUT_PATH, {
       updated_at: Time.now.iso8601,
       team: team_data
-    })
+    }, never_empty: "team")
     puts "INFO: Generated team.json"
 
     return team_data.any?
@@ -241,6 +241,6 @@ if __FILE__ == $0
     exit 0
   else
     puts "Failed to sync team (or no team members found)"
-    exit 0
+    exit 1
   end
 end

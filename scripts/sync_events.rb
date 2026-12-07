@@ -22,7 +22,8 @@
 #   - Fetches event instances first (paginated, 100 per page)
 #   - Deduplicates event IDs to minimize API calls
 #   - Fetches event details in parallel (8 threads)
-#   - Typical runtime: 3-5 seconds
+#   - Asks only for the next 12 weeks (where[starts_at][lte]): 1 page of instances
+#   - Typical runtime: a few seconds (was ~22s when every future instance was paged)
 #
 # Filtering:
 #   - Only events from the default "River of Life" calendar
@@ -130,6 +131,11 @@ def sync_events
           per_page: 100,
           offset: offset,
           filter: "future,church_center_visible",
+          # Only the 12 weeks the site shows. Without this upper bound every
+          # future instance (recurring events run years out) was paged
+          # through and thrown away: ~20s of the sync. Same filter as
+          # webhooks/lib/change_watch.rb.
+          "where[starts_at][lte]": twelve_weeks_later.utc.iso8601,
           order: "starts_at",
           include: "event"
         )
@@ -152,7 +158,8 @@ def sync_events
           next if starts_at.nil?
 
           event_time = Time.parse(starts_at) rescue nil
-          next if event_time.nil? || event_time > twelve_weeks_later
+          next if event_time.nil?
+          break if event_time > twelve_weeks_later # ordered by starts_at
 
           # Filter by calendar - only include events from the default "River of Life" calendar
           event_id = instance.dig("relationships", "event", "data", "id")
@@ -166,8 +173,9 @@ def sync_events
         break unless response.dig("links", "next")
         break if candidates.length >= 300 # Limit
       rescue => e
-        errors << "Fetching instances page #{offset}: #{e.message}"
-        break
+        # A missing page would publish a partial list: fail the whole sync
+        # instead (the previous events.json stays as it is).
+        raise "Fetching instances page #{offset}: #{e.message}"
       end
     end
 
@@ -335,7 +343,7 @@ def sync_events
     DataFile.write_json(OUTPUT_PATH, {
       updated_at: Time.now.iso8601,
       events: events
-    })
+    }, never_empty: "events")
     puts "INFO: Generated events.json"
 
     # Write featured event JSON (for hello bar)
@@ -363,6 +371,6 @@ if __FILE__ == $0
     exit 0
   else
     puts "Failed to sync events (or no events found)"
-    exit 0
+    exit 1
   end
 end

@@ -161,8 +161,8 @@ def sync_groups
         offset += 100
         break unless response.dig("links", "next")
       rescue => e
-        errors << "Fetching groups page #{offset}: #{e.message}"
-        break
+        # A missing page would publish a partial list: fail instead
+        raise "Fetching groups page #{offset}: #{e.message}"
       end
     end
 
@@ -200,7 +200,7 @@ def sync_groups
     DataFile.write_json(OUTPUT_PATH, {
       updated_at: Time.now.iso8601,
       groups: groups_data
-    })
+    }, never_empty: "groups")
     puts "INFO: Generated groups.json"
 
     return groups_data.any?
@@ -386,6 +386,6 @@ if __FILE__ == $0
     exit 0
   else
     puts "Failed to sync groups (or no groups found)"
-    exit 0
+    exit 1
   end
 end
