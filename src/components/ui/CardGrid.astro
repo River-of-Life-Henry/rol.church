@@ -10,10 +10,15 @@
  * Props:
  *   centered - center the card text
  *   accent   - gold stripe down each card's left edge
+ *
+ * An item may carry a `verse` ({ text, cite }): a Bible quote (ui/Verse)
+ * pinned to the card's bottom, so the verses line up across a row.
  */
+import Verse from './Verse.astro';
+
 interface Props {
   title: string;
-  items: { title: string; text: string }[];
+  items: { title: string; text: string; verse?: { text: string; cite: string } }[];
   centered?: boolean;
   accent?: boolean;
   /** Other attributes, including the caller's style scope */
@@ -30,6 +35,7 @@ const { title, items, centered = false, accent = false, ...attrs } = Astro.props
       <div class:list={['grid-card', 'slant-box', { centered, accent }]}>
         <h4>{item.title}</h4>
         <p>{item.text}</p>
+        {item.verse && <Verse text={item.verse.text} cite={item.verse.cite} class="card-verse" />}
       </div>
     ))}
   </div>
@@ -60,6 +66,22 @@ const { title, items, centered = false, accent = false, ...attrs } = Astro.props
 
   .grid-card.centered {
     text-align: center;
+  }
+
+  /* Cards with a verse: text on top, the verse pinned to the bottom so the
+     verses (and their gold rules) line up across the row */
+  .grid-card:has(.card-verse) {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(1.5rem + var(--box-slant));
+  }
+
+  .grid-card :global(.card-verse) {
+    margin-top: auto;
+  }
+
+  .grid-card:has(.card-verse) > p {
+    margin-bottom: 1.25rem;
   }
 
   .grid-card.accent {

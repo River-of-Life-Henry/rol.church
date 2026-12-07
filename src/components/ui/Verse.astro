@@ -1,0 +1,75 @@
+---
+/**
+ * Verse — a short Bible quote with its reference: a thin gold rule, the quote
+ * in italics, the reference in small caps beneath. Used at
+ * the bottom of cards (CardGrid items with a `verse`), so the cards' verses
+ * line up when the cards are side by side. Quote the KJV (public domain),
+ * word for word; trim with "…" when long.
+ *
+ *   <Verse text="Arise, and be baptized, and wash away thy sins…" cite="Acts 22:16" />
+ *
+ * Props:
+ *   text   - the quote (no quotation marks; they're added)
+ *   cite   - the reference, e.g. "Romans 6:4"
+ *   onDark - light colors for a navy background
+ */
+interface Props {
+  text: string;
+  cite: string;
+  onDark?: boolean;
+  class?: string;
+  [attr: string]: unknown;
+}
+
+const { text, cite, onDark = false, class: className, ...attrs } = Astro.props;
+---
+
+<figure class:list={['verse', { 'on-dark': onDark }, className]} {...attrs}>
+  <blockquote>“{text}”</blockquote>
+  <figcaption>{cite} <span class="version">KJV</span></figcaption>
+</figure>
+
+<style>
+  .verse {
+    margin: 0;
+    padding-top: 0.9rem;
+    border-top: 2px solid var(--color-gold);
+  }
+
+  /* Plain italic, not the global script blockquote: easier to read small */
+  .verse blockquote {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-style: italic;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--color-navy);
+  }
+
+  .verse figcaption {
+    margin-top: 0.5rem;
+    font-variant: small-caps;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    font-size: 0.95rem;
+    color: var(--color-teal-dark);
+  }
+
+  .verse .version {
+    font-weight: 500;
+    font-size: 0.8em;
+    color: var(--color-text-light);
+  }
+
+  .verse.on-dark blockquote {
+    color: white;
+  }
+
+  .verse.on-dark figcaption {
+    color: var(--color-gold);
+  }
+
+  .verse.on-dark .version {
+    color: rgba(255, 255, 255, 0.7);
+  }
+</style>

@@ -2,12 +2,14 @@
 /**
  * Baptism (/next-steps/baptism)
  *
- * Section + SectionIntro, Acts 2:38, PhotoPair, CardGrid "Why Get Baptized?"
- * and the SignupSection (FORMS.baptism).
+ * Section + SectionIntro, Acts 2:38, ChoiceCards "Your Choice" (the Illinois
+ * River or the heated baptismal tank, each with its real photo), CardGrid
+ * "Why Get Baptized?" (each card with its KJV verse) and the SignupSection
+ * (FORMS.baptism) right after.
  */
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/shared/PageHero.astro';
-import PhotoPair from '../../components/shared/PhotoPair.astro';
+import ChoiceCards from '../../components/shared/ChoiceCards.astro';
 import { PHOTOS, PAGE_HERO } from '../../utils/pagePhotos';
 import Section from '../../components/ui/Section.astro';
 import SectionIntro from '../../components/ui/SectionIntro.astro';
@@ -28,16 +30,45 @@ import CardGrid from '../../components/ui/CardGrid.astro';
       </blockquote>
     </div>
 
-    <PhotoPair photos={[
-      { src: PHOTOS.baptismRiver, alt: 'Five smiling River of Life members on the riverbank after a baptism', caption: 'Baptism day at the river' },
-      { src: PHOTOS.baptismPrayer, alt: 'A new believer praying in the water with the pastor during baptism at River of Life', caption: 'Buried with Christ, raised to new life' },
+    <CardGrid title="Why Get Baptized?" centered items={[
+      {
+        title: "For Remission of Sins",
+        text: "Baptism in Jesus' name washes away our sins and gives us a fresh start in Christ.",
+        verse: { text: 'Arise, and be baptized, and wash away thy sins, calling on the name of the Lord.', cite: 'Acts 22:16' },
+      },
+      {
+        title: "In Jesus' Name",
+        text: "We baptize in the name of Jesus Christ, following the pattern of the early church in the book of Acts.",
+        verse: { text: 'When they heard this, they were baptized in the name of the Lord Jesus.', cite: 'Acts 19:5' },
+      },
+      {
+        title: "Full Immersion",
+        text: "Baptism represents being buried with Christ and raised to new life, symbolized through complete immersion in water.",
+        verse: { text: 'Therefore we are buried with him by baptism into death: that like as Christ was raised up from the dead… even so we also should walk in newness of life.', cite: 'Romans 6:4' },
+      },
     ]} />
 
-    <CardGrid title="Why Get Baptized?" centered items={[
-      { title: "For Remission of Sins", text: "Baptism in Jesus' name washes away our sins and gives us a fresh start in Christ." },
-      { title: "In Jesus' Name", text: "We baptize in the name of Jesus Christ, following the pattern of the early church in the book of Acts." },
-      { title: "Full Immersion", text: "Baptism represents being buried with Christ and raised to new life, symbolized through complete immersion in water." },
-    ]} />
+    <!-- Where to be baptized: the river or the tank, the person's choice (then the sign-up) -->
+    <ChoiceCards
+      title="Your Choice"
+      intro="Be baptized the old-fashioned way in the Illinois River, or indoors in our heated, updated spa baptismal tank. It's up to you."
+      options={[
+        {
+          title: 'The Illinois River',
+          text: 'Be baptized outdoors in the Illinois River, the old-fashioned way.',
+          photo: PHOTOS.baptismRiver,
+          alt: 'Five smiling River of Life members on the riverbank after a baptism in the Illinois River',
+          icon: 'water',
+        },
+        {
+          title: 'Our Baptismal Tank',
+          text: 'Be baptized indoors in our heated, updated spa baptismal tank.',
+          photo: PHOTOS.baptismPrayer,
+          alt: 'A new believer praying in the baptismal tank with the pastor at River of Life',
+          icon: 'waterFilled',
+        },
+      ]}
+    />
 
     <SignupSection title="Ready to Be Baptized?" form="baptism" icon="water" button="Sign Up">
       We'd love to celebrate this step with you! Sign up and we'll reach out with next steps.
