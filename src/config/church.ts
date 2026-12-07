@@ -83,13 +83,14 @@ export const FEATURES = {
 
 /**
  * Internal files that are deployed but must never be crawled, indexed or read
- * by AI: the admin list of Planning Center fixes and the internal slide deck.
+ * by AI: the admin list of Planning Center fixes, the internal slide deck and
+ * /preview/ (pages to show the pastor, e.g. /preview/social/, the social redesign).
  * public/robots.txt disallows each one; scripts/check-seo.mjs fails the build
  * if robots.txt misses one, if the sitemap or llms.txt lists one, or if any
  * docs/research/design file (.md, docs/, design/) ends up in dist/.
  * (docs/ and design/ themselves are never deployed: only dist/ is.)
  */
-export const INTERNAL_PATHS = ['/content-check/', '/content-check.txt', '/presentation.html'];
+export const INTERNAL_PATHS = ['/content-check/', '/content-check.txt', '/presentation.html', '/preview/'];
 
 export const UNLISTED_PAGES = ['/chillicothe/', '/content-check/', ...UNLISTED_GROUPS.map(slug => `/groups/${slug}/`)];
 

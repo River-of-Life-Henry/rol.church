@@ -43,6 +43,7 @@ for (const file of await files(dist, ['.html'])) {
   const page = path.replace(/\/+/g, '/');
   const html = await readFile(file, 'utf8');
   if (page === '/presentation/' || file.endsWith('presentation.html')) continue; // internal deck (noindex)
+  if (page.startsWith('/preview/')) { if (!/<meta name="robots" content="noindex/.test(html)) problems.push(`${page}: preview page without noindex`); continue; } // internal previews
   const err = msg => problems.push(`${page}: ${msg}`);
   const noindex = /<meta name="robots" content="noindex/.test(html);
 

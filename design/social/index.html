@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>River of Life social redesign</title>
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -98,7 +99,7 @@ footer .script{font-size:34px}
 </header>
 
 <nav class="scroll" aria-label="Sections">
-  <a href="#church-center">Church Center</a><a href="#facebook-page">Facebook page</a><a href="#facebook-group">Facebook group</a><a href="#youtube">YouTube</a><a href="#files">All files</a>
+  <a href="#church-center">Church Center</a><a href="#facebook-page">Facebook page</a><a href="#facebook-group">Facebook group</a><a href="#youtube">YouTube</a><a href="#previews">Link previews</a><a href="#files">All files</a>
 </nav>
 
 <section class="band" id="church-center">
@@ -214,7 +215,15 @@ footer .script{font-size:34px}
   </div>
 </section>
 
-<section class="band" id="files">
+<section class="band" id="previews">
+  <div class="wrap">
+    <div class="head"><div><span class="script">When someone shares a link</span><h2>Website link previews</h2></div></div>
+    <p>Every page, group and featured event on the new website now has its own picture when it's shared on Facebook, Messenger, texts (iMessage), WhatsApp, Instagram messages and more. These are made automatically from the website and update themselves when an event changes.</p>
+    <div class="gallery" id="cards"></div>
+  </div>
+</section>
+
+<section class="band alt" id="files">
   <div class="wrap">
     <div class="head"><div><span class="script">Ready to upload</span><h2>Every graphic</h2></div></div>
     <p>Each one is in <code>design/church-center/out/</code> in the website repo, with its alt text and link in <code>graphics.json</code>.</p>
@@ -245,6 +254,12 @@ footer .script{font-size:34px}
     ['youtube-banner.jpg','YouTube banner','2560×1440'],
   ];
   const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const cards = [
+    ['card-home.jpg', 'Home page'], ['card-christmas.jpg', 'Christmas Program (event)'], ['card-visit.jpg', 'Plan Your Visit'],
+    ['card-live.jpg', 'Watch Live'], ['card-kids.jpg', 'Kids group'], ['card-pastor.jpg', 'Our Pastors'],
+  ];
+  document.getElementById('cards').innerHTML = cards.map(([f, t]) =>
+    `<figure><img src="img/${esc(f)}" alt="${esc(t)} link preview" loading="lazy"><figcaption><b>${esc(t)}</b>1200×630 link preview</figcaption></figure>`).join('');
   document.getElementById('gallery').innerHTML = files.map(([f, t, u]) =>
     `<figure><img src="img/${esc(f)}" alt="${esc(t)}" loading="lazy"><figcaption><b>${esc(t)}</b>${esc(u)}</figcaption></figure>`).join('');
   for (const b of document.querySelectorAll('.toggle')) {
