@@ -9,13 +9,25 @@ provider:
   stage: ${opt:stage, 'dev'}
   memorySize: 256
   timeout: 30
+  # Keep CloudWatch logs a month (cost)
+  logRetentionInDays: 30
   environment:
     GITHUB_PAT: ${env:GITHUB_PAT}
     GITHUB_REPO: River-of-Life-Henry/rol.church
     CLOUDFLARE_WEBHOOK_SECRET: ${env:CLOUDFLARE_WEBHOOK_SECRET}
+    CLOUDFLARE_LIVE_WEBHOOK_SECRET: ${env:CLOUDFLARE_LIVE_WEBHOOK_SECRET, ''}
+    ROL_PLANNING_CENTER_CLIENT_ID: ${env:ROL_PLANNING_CENTER_CLIENT_ID}
+    ROL_PLANNING_CENTER_SECRET: ${env:ROL_PLANNING_CENTER_SECRET}
+    PCO_WEBSITE_HERO_MEDIA_ID: ${env:PCO_WEBSITE_HERO_MEDIA_ID, ''}
+    # "report" logs PCO signature checks without rejecting; "enforce" rejects bad ones
+    PCO_SIGNATURES: ${env:PCO_SIGNATURES, 'enforce'}
+    # dev stage: never calls GitHub, logs "would dispatch"
+    SYNC_DRY_RUN: ${self:custom.dryRun.${self:provider.stage}, 'true'}
     BUGSNAG_API_KEY: ${env:BUGSNAG_API_KEY}
     STAGE: ${self:provider.stage}
     WEBHOOK_LOGS_TABLE: ${self:custom.webhookLogsTable}
+    SYNC_STATE_TABLE: ${self:custom.syncStateTable}
+    SYNC_QUEUE_URL: !Ref SyncQueue
   iam:
     role:
       statements:
@@ -29,9 +41,19 @@ provider:
           Resource:
             - !GetAtt WebhookLogsTable.Arn
             - !Sub "${WebhookLogsTable.Arn}/index/*"
+            - !GetAtt SyncStateTable.Arn
+        - Effect: Allow
+          Action:
+            - sqs:SendMessage
+          Resource:
+            - !GetAtt SyncQueue.Arn
 
 custom:
   webhookLogsTable: rol-webhook-logs-${self:provider.stage}
+  syncStateTable: rol-sync-state-${self:provider.stage}
+  dryRun:
+    prod: 'false'
+    dev: 'true'
 
 functions:
   webhook:
@@ -42,6 +64,28 @@ functions:
           path: webhook/{source}
           method: POST
           cors: true
+
+  # Debounce check: each change signal schedules one SQS message 3 minutes
+  # out; this decides whether the burst is over and starts ONE GitHub sync.
+  # Reserved concurrency 1: checks never run in parallel.
+  dispatch:
+    handler: handler.dispatch
+    description: Debounced trigger of the website sync (3 min quiet, 15 min max)
+    reservedConcurrency: 1
+    events:
+      - sqs:
+          arn: !GetAtt SyncQueue.Arn
+          batchSize: 10
+          functionResponseType: ReportBatchItemFailures
+
+  # Calendar and hero photos have no webhooks: poll for changes, plus hourly
+  # self-healing (stale bursts, GitHub disabling the sync workflow)
+  poll:
+    handler: handler.poll
+    description: Polls Planning Center for changes without webhooks; self-heals the sync
+    timeout: 60
+    events:
+      - schedule: rate(5 minutes)
 
   health:
     handler: handler.health
@@ -194,6 +238,46 @@ resources:
             Value: webhooks
           - Key: Stage
             Value: ${self:provider.stage}
+
+    # ==============================================================================
+    # Sync debounce: delay queue + state
+    # ==============================================================================
+    SyncQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        QueueName: rol-sync-debounce-${self:provider.stage}
+        # Longer than the dispatch Lambda's timeout (30 s)
+        VisibilityTimeout: 90
+        MessageRetentionPeriod: 86400
+        RedrivePolicy:
+          deadLetterTargetArn: !GetAtt SyncDeadLetterQueue.Arn
+          maxReceiveCount: 5
+
+    # Checks that failed 5 times land here (kept 14 days); the burst itself
+    # stays "pending" and is retried by the poll's flush_stale.
+    SyncDeadLetterQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        QueueName: rol-sync-debounce-dlq-${self:provider.stage}
+        MessageRetentionPeriod: 1209600
+
+    # Small state: the pending burst, the last dispatch, ChangeWatch cursors
+    SyncStateTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:custom.syncStateTable}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: id
+            AttributeType: S
+        KeySchema:
+          - AttributeName: id
+            KeyType: HASH
+        Tags:
+          - Key: Project
+            Value: rol-church
+          - Key: Component
+            Value: webhooks
 
   Outputs:
     WebhookLogsTableName:

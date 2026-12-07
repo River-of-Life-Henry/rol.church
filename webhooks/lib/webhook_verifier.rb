@@ -15,6 +15,8 @@
 
 require "openssl"
 require "securerandom"
+require "json"
+require "net/http"
 
 module WebhookVerifier
   class << self
@@ -30,6 +32,8 @@ module WebhookVerifier
         verify_pco(body, headers)
       when "cloudflare"
         verify_cloudflare(body, headers)
+      when "cloudflare-live"
+        verify_cloudflare_live(headers)
       else
         puts "WARN: Unknown webhook source: #{source}"
         false
@@ -38,46 +42,55 @@ module WebhookVerifier
 
     private
 
-    # Verify Planning Center webhook
+    # Verify a Planning Center webhook.
     #
-    # PCO assigns a DIFFERENT authenticity_secret to each webhook subscription,
-    # making it impractical to verify signatures when you have 81 subscriptions.
-    # Instead, we verify the webhook is from PCO by checking:
-    #   1. Required PCO headers are present
-    #   2. Body is valid JSON with expected PCO structure
-    #
-    # The endpoint URL is obscure and only known to PCO, providing some security.
+    # PCO signs every delivery: X-PCO-Webhooks-Authenticity is the hex
+    # HMAC-SHA256 of the raw body, keyed with that subscription's
+    # authenticity_secret (each subscription has its own). The secrets are
+    # read from the PCO API (our subscriptions, by event name) once per Lambda
+    # container and re-read once when a signature doesn't match (a new
+    # subscription). PCO_SIGNATURES = "enforce" rejects bad signatures;
+    # "report" (rollout) only logs the result.
     #
     # @param body [String] Raw request body
     # @param headers [Hash] Request headers
-    # @return [Boolean] true if webhook appears authentic
+    # @return [Boolean] true if webhook is authentic
     def verify_pco(body, headers)
-      # Check for required PCO webhook headers
-      unless headers["x-pco-webhooks-authenticity"]
-        puts "WARN: Missing X-PCO-Webhooks-Authenticity header"
+      signature = headers["x-pco-webhooks-authenticity"]
+      event = headers["x-pco-webhooks-event"] || headers["x-pco-webhooks-name"]
+      unless signature && event
+        puts "WARN: Missing X-PCO-Webhooks-Authenticity / -Event header"
+        return false
+      end
+      payload = JSON.parse(body) rescue nil
+      unless payload.is_a?(Hash) && payload["data"]
+        puts "WARN: PCO webhook missing expected data structure"
         return false
       end
 
-      unless headers["x-pco-webhooks-event"]
-        puts "WARN: Missing X-PCO-Webhooks-Event header"
-        return false
-      end
+      valid = pco_signature_valid?(event, body, signature)
+      valid = pco_signature_valid?(event, body, signature, refresh: true) if valid == false
+      mode = ENV.fetch("PCO_SIGNATURES", "enforce")
+      puts "INFO: PCO signature #{valid.nil? ? 'unchecked (no secret)' : (valid ? 'valid' : 'INVALID')} (event: #{event}, mode: #{mode})"
+      return true if valid
+      mode != "enforce"
+    end
 
-      # Verify the body is valid JSON with PCO structure
-      begin
-        payload = JSON.parse(body)
-        unless payload.is_a?(Hash) && payload["data"]
-          puts "WARN: PCO webhook missing expected data structure"
-          return false
-        end
-      rescue JSON::ParserError => e
-        puts "WARN: PCO webhook body is not valid JSON: #{e.message}"
-        return false
-      end
+    # @return [Boolean, nil] nil when no secret is known for the event
+    def pco_signature_valid?(event, body, signature, refresh: false)
+      @pco_secrets = nil if refresh
+      @pco_secrets ||= PcoSecrets.load
+      secret = @pco_secrets[event]
+      return nil unless secret
+      secure_compare(OpenSSL::HMAC.hexdigest("sha256", secret, body), signature.to_s.downcase)
+    end
 
-      event = headers["x-pco-webhooks-event"]
-      puts "INFO: PCO webhook accepted (event: #{event})"
-      true
+    # Cloudflare Notifications (Stream Live Input) send the destination's
+    # secret back, unchanged, in the cf-webhook-auth header.
+    def verify_cloudflare_live(headers)
+      secret = ENV["CLOUDFLARE_LIVE_WEBHOOK_SECRET"].to_s
+      return false if secret.empty?
+      secure_compare(headers["cf-webhook-auth"].to_s, secret)
     end
 
     # Verify Cloudflare webhook signature
@@ -164,5 +177,33 @@ module WebhookVerifier
     rescue
       true # If we can't parse timestamp, treat as expired
     end
+  end
+end
+
+# Our PCO subscriptions' authenticity secrets, by event name.
+module PcoSecrets
+  # @return [Hash{String=>String}]
+  def self.load
+    secrets = {}
+    offset = 0
+    loop do
+      uri = URI("https://api.planningcenteronline.com/webhooks/v2/subscriptions?per_page=100&offset=#{offset}")
+      req = Net::HTTP::Get.new(uri)
+      req.basic_auth(ENV.fetch("ROL_PLANNING_CENTER_CLIENT_ID"), ENV.fetch("ROL_PLANNING_CENTER_SECRET"))
+      res = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 10) { |h| h.request(req) }
+      raise "PCO #{res.code}" unless res.is_a?(Net::HTTPSuccess)
+      data = JSON.parse(res.body)["data"] || []
+      data.each do |sub|
+        a = sub["attributes"]
+        next unless a["url"].to_s.include?("/webhook/pco") && a["url"].to_s.include?(ENV.fetch("API_GATEWAY_HOST", "execute-api"))
+        secrets[a["name"]] = a["authenticity_secret"]
+      end
+      break if data.length < 100
+      offset += 100
+    end
+    secrets
+  rescue => e
+    puts "ERROR: could not load PCO webhook secrets: #{e.message}"
+    {}
   end
 end

@@ -44,6 +44,10 @@ jobs:
         with:
           ruby-version: '3.4'
 
+      - name: Test debounce and change-watch logic
+        working-directory: webhooks
+        run: ruby test/sync_queue_test.rb
+
       - name: Install Serverless Framework
         run: |
           npm install -g serverless@3
@@ -58,6 +62,13 @@ jobs:
           GITHUB_PAT: ${{ secrets.WEBHOOKS_GITHUB_PAT }}
           GITHUB_REPO: River-of-Life-Henry/rol.church
           CLOUDFLARE_WEBHOOK_SECRET: ${{ secrets.CLOUDFLARE_WEBHOOK_SECRET }}
+          CLOUDFLARE_LIVE_WEBHOOK_SECRET: ${{ secrets.CLOUDFLARE_LIVE_WEBHOOK_SECRET }}
+          ROL_PLANNING_CENTER_CLIENT_ID: ${{ secrets.ROL_PLANNING_CENTER_CLIENT_ID }}
+          ROL_PLANNING_CENTER_SECRET: ${{ secrets.ROL_PLANNING_CENTER_SECRET }}
+          PCO_WEBSITE_HERO_MEDIA_ID: ${{ secrets.PCO_WEBSITE_HERO_MEDIA_ID }}
+          # "report" logs PCO signature checks without rejecting (rollout);
+          # set the repo variable PCO_SIGNATURES=enforce once real deliveries log "valid"
+          PCO_SIGNATURES: ${{ vars.PCO_SIGNATURES || 'report' }}
           BUGSNAG_API_KEY: ${{ secrets.BUGSNAG_API_KEY }}
         run: |
           STAGE="${{ inputs.stage || 'prod' }}"
@@ -113,6 +124,11 @@ jobs:
           GITHUB_REPO: River-of-Life-Henry/rol.church
           # Use the captured secret since secrets context won't have the new value yet
           CLOUDFLARE_WEBHOOK_SECRET: ${{ steps.verify-webhooks.outputs.cf_secret }}
+          CLOUDFLARE_LIVE_WEBHOOK_SECRET: ${{ secrets.CLOUDFLARE_LIVE_WEBHOOK_SECRET }}
+          ROL_PLANNING_CENTER_CLIENT_ID: ${{ secrets.ROL_PLANNING_CENTER_CLIENT_ID }}
+          ROL_PLANNING_CENTER_SECRET: ${{ secrets.ROL_PLANNING_CENTER_SECRET }}
+          PCO_WEBSITE_HERO_MEDIA_ID: ${{ secrets.PCO_WEBSITE_HERO_MEDIA_ID }}
+          PCO_SIGNATURES: ${{ vars.PCO_SIGNATURES || 'report' }}
           BUGSNAG_API_KEY: ${{ secrets.BUGSNAG_API_KEY }}
         run: |
           STAGE="${{ steps.deploy.outputs.stage }}"

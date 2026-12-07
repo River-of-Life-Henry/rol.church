@@ -30,7 +30,7 @@ import Icon from '../ui/Icon.astro';
 
 <script>
   import { track } from '../../utils/analytics';
-  import { currentServiceKey } from '../../utils/liveSchedule';
+  import { currentServiceKey, watchStream } from '../../utils/liveSchedule';
 
   const DISMISS_KEY = 'rol-live-popup-dismissed';
   const popup = document.getElementById('live-popup') as HTMLDialogElement | null;
@@ -88,8 +88,10 @@ import Icon from '../ui/Icon.astro';
     wasLive = live;
   }
 
-  // Every second, so the question comes the moment the service starts
+  // Every second, so the question comes the moment the service starts;
+  // watchStream() also catches one-off streams outside the schedule
   setInterval(check, 1000);
+  watchStream();
 </script>
 
 <style>

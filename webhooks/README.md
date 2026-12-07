@@ -1,55 +1,114 @@
 # ROL Church Webhooks
 
-AWS Lambda function that receives webhooks from Planning Center and Cloudflare, then triggers the GitHub Actions sync workflow.
+Keeps the website in step with Planning Center and Cloudflare, 100% serverless
+(API Gateway, Lambda, DynamoDB, SQS, EventBridge; no servers), for well under
+$1/month. Prod: `https://7mirffknzi.execute-api.us-east-1.amazonaws.com/prod`
+(AWS account 460698887884, `aws --profile rol`).
 
-## Architecture
+## How a change reaches the website
 
 ```
-Planning Center ──┐
-                  ├──▶ API Gateway ──▶ Lambda ──▶ GitHub Actions (workflow_dispatch)
-Cloudflare Stream ┘                                     │
-                                                        ▼
-                                              daily-sync.yml
-                                                        │
-                                                        ▼
-                                              deploy.yml (build & deploy)
+ Planning Center ─ webhooks (16 events) ─┐
+   Groups, People, Event Requests        │
+                                         ▼
+ Cloudflare Stream ─ "video ready" ─▶ API Gateway ─▶ receive (Lambda)
+ Cloudflare Notifications ─ live              │  verify signature, log (DynamoDB),
+   start/stop ─────────────────────────────▶  │  relevant to the site? (lib/sync_rules.rb)
+                                              │        no → status "ignored"
+                                              ▼        yes
+ EventBridge every 5 min ─▶ poll (Lambda)   SyncQueue#enqueue (lib/sync_queue.rb)
+   ChangeWatch: Calendar events/times/        DynamoDB "pending" burst + SQS msg, 180 s delay
+   deletions, home hero photos (no webhooks)    │
+   hourly: re-enable the GitHub workflow,       ▼   3 min later
+   flush a stuck burst                       dispatch (Lambda, 1 at a time)
+                                              quiet 3 min, or burst older than 15 min?
+                                               no  → drop (a newer check is coming)
+                                               yes → GitHub workflow_dispatch daily-sync.yml
+                                                      │ (one running + one waiting, max)
+                                                      ▼
+                                              sync scripts → commit if data changed
+                                              → "Deploy to GitHub Pages" → dev.rol.church
 ```
+
+Also on a timer, independent of all of this: `daily-sync.yml` every 6 hours
+(GitHub runs it roughly twice a day). That catches anything without a signal:
+Google reviews, Facebook photos, adding a tag or group to a Calendar event
+without editing it.
+
+### What triggers a sync
+
+| Website data | Comes from | Signal |
+|---|---|---|
+| Events list, event pages, hello bar | PCO Calendar | **Poll** (PCO has no Calendar event webhooks; only `event_request.*`) |
+| Groups, group leaders | PCO Groups (+ People) | `groups.v2.events.group.*`, `membership.*` |
+| Team pages | PCO People | `people.v2.events.person.*`, `field_datum.*` |
+| Home hero photos | PCO Services Media | **Poll** (no webhook) |
+| Latest service video | Cloudflare Stream | Stream webhook, video ready; live input **disconnected** |
+| "We're live" (dot, popup, /live) | Cloudflare live input | **Browser** asks Cloudflare directly (`utils/liveSchedule.ts`), instant, no rebuild |
+| Reviews, Facebook photos | Google, Facebook | 6-hourly schedule only |
+
+The 16 PCO events are `SyncRules::PCO_EVENTS`; the deploy (scripts/verify_and_setup_webhooks.rb)
+subscribes exactly those and deletes any other subscription on our URL.
+Until Dec 2026 all 81 non-giving events were subscribed "to collect data":
+90 days showed 9,556 deliveries, ~95% irrelevant (people lists, workflows,
+Services plans), and PCO-triggered syncs were switched off in code.
+
+### Timing and limits
+
+- **3 minutes** after the last change in a burst, one sync starts; a steady
+  stream of edits still syncs every **15 minutes**. Then ~2–4 minutes for the
+  sync and ~1 minute for the deploy.
+- Replay of the real 90-day history (`ruby test/replay.rb items.json`): 469
+  relevant webhooks → **69 syncs** (0.8/day, busiest day 11).
+- Calendar edits: seen within 5 minutes (15 overnight, 11 PM–5 AM Central).
+- Polling: 5 small PCO GETs per run (~1,440/day; PCO allows 100 per 20 s).
+
+### Failure handling
+
+| Failure | What happens |
+|---|---|
+| GitHub API error | Check fails → SQS retries (5×, then dead-letter queue); the burst stays pending and `poll` retries it every 5 min (`flush_stale`) |
+| GitHub disabled the workflow (60 days without commits, public repo; this stopped all syncs Aug–Dec 2026) | Dispatch re-enables it and retries; `poll` also checks hourly |
+| A check message is lost or early | Early → rescheduled; lost → `flush_stale` |
+| One ChangeWatch check fails | Keeps its old value (no false sync), logged to Bugsnag; the others still run |
+| Bad/forged webhook | PCO: HMAC-SHA256 of the body with that subscription's secret (`X-PCO-Webhooks-Authenticity`); Cloudflare live: `cf-webhook-auth` secret; Stream: signed `Webhook-Signature`. Rejected with 401 |
+| Two checks at once | Impossible: `dispatch` has reserved concurrency 1, and clearing a burst is a conditional write |
+
+### Cost (per month, approximate)
+
+Lambda ~9,000 poll runs + a few thousand webhook/dispatch runs (free tier,
+otherwise ~$0.05); API Gateway ~1,000 requests (~$0.004); DynamoDB on-demand
+(~$0.02); SQS (free tier); CloudWatch logs kept 30 days (~$0.05). Total well
+under **$1/month**. GitHub Actions minutes are free (public repo).
 
 ## Endpoints
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
-| `/webhook/pco` | POST | Receives Planning Center webhooks |
-| `/webhook/cloudflare` | POST | Receives Cloudflare Stream webhooks |
-| `/health` | GET | Health check endpoint |
+| `/webhook/pco` | POST | Planning Center webhooks |
+| `/webhook/cloudflare` | POST | Cloudflare Stream webhook (video ready) |
+| `/webhook/cloudflare-live` | POST | Cloudflare Notifications: Stream Live Input (connected/disconnected) |
+| `/health` | GET | Health check |
 
-## Domains
+## Stages
 
-| Stage | Domain |
-|-------|--------|
-| dev | `webhooks.api.dev.rol.church` |
-| prod | `webhooks.api.rol.church` |
+| Stage | URL | Behavior |
+|-------|-----|----------|
+| prod | `https://7mirffknzi.execute-api.us-east-1.amazonaws.com/prod` | Registered with PCO and Cloudflare; dispatches GitHub |
+| dev | `https://r7wo20yad1.execute-api.us-east-1.amazonaws.com/dev` | **Dry run** (`SYNC_DRY_RUN=true`, logs "would dispatch"); not registered anywhere; for tests |
 
-## How It Works
+The `webhooks.api.rol.church` custom domains are not set up (DNS/ACM).
 
-1. **Planning Center** or **Cloudflare** sends a webhook when data changes
-2. **Lambda** verifies the webhook signature (HMAC-SHA256)
-3. **Lambda** triggers the GitHub Actions `daily-sync.yml` workflow with:
-   - `sync_source: pco` - runs all Planning Center syncs
-   - `sync_source: cloudflare` - runs only Cloudflare video sync
-4. **GitHub Actions** runs the appropriate sync scripts
-5. If changes are detected, the deploy workflow is triggered
+## Cloudflare live start/stop (Notifications)
 
-## Concurrency Control
-
-GitHub Actions is configured with `cancel-in-progress: true`:
-- If multiple webhooks fire while a sync is running, queued runs are cancelled
-- Only the latest triggered run will execute after the current one completes
-- Running jobs are never killed mid-execution
-
-Example: If 5 webhooks fire while job #1 is running:
-- Jobs #2, #3, #4 are cancelled (skipped)
-- Job #5 runs after #1 completes
+Set up once in the Cloudflare dashboard (not the API token's scope):
+Notifications → Destinations → Webhooks → Create: name "ROL website",
+URL `…/prod/webhook/cloudflare-live`, secret = GitHub secret
+`CLOUDFLARE_LIVE_WEBHOOK_SECRET` (sent back in `cf-webhook-auth`). Then
+Notifications → Add → Stream → "Stream Live Input", live input
+`7b2cc63f97205c30dfa1b6c1ed7c8a93`, events connected + disconnected,
+destination "ROL website". (Included with a Stream subscription; webhooks are
+on all plans.)
 
 ## Prerequisites
 
@@ -119,21 +178,17 @@ sls deploy --stage prod
 
 ## Testing
 
-### Test health endpoint
-
 ```bash
-curl https://webhooks.api.rol.church/health
+ruby webhooks/test/sync_queue_test.rb          # debounce + ChangeWatch (no AWS, no gems)
+ruby webhooks/test/replay.rb items.json        # replay real history (see "Timing")
+curl https://r7wo20yad1.execute-api.us-east-1.amazonaws.com/dev/health
+aws lambda invoke --profile rol --function-name rol-webhooks-dev-poll \
+  --payload '{"force":true}' --cli-binary-format raw-in-base64-out /dev/stdout
 ```
 
-### Test webhook (manual)
-
-```bash
-# Note: This will fail signature verification unless you compute a valid HMAC
-curl -X POST https://webhooks.api.rol.church/webhook/pco \
-  -H "Content-Type: application/json" \
-  -H "x-pco-signature: your_signature_here" \
-  -d '{"test": true}'
-```
+Deploy dev locally (dry run): `AWS_PROFILE=rol npx serverless@3 deploy --stage dev`
+with the variables below exported (any value for `GITHUB_PAT`). Prod deploys
+from GitHub Actions on every push to `webhooks/**` (tests run first).
 
 ## Removing Webhooks
 
@@ -159,34 +214,34 @@ sls delete_domain --stage prod
 
 ## Environment Variables
 
-| Variable | Description | Where |
-|----------|-------------|-------|
-| `GITHUB_PAT` | GitHub PAT with Actions write | Lambda |
-| `GITHUB_REPO` | Repository (owner/repo) | Lambda |
-| `PCO_WEBHOOK_SECRET` | Secret for PCO signature verification | Lambda |
-| `CLOUDFLARE_WEBHOOK_SECRET` | Secret for CF signature verification | Lambda |
-| `ROL_PLANNING_CENTER_CLIENT_ID` | PCO API credentials | Setup scripts |
-| `ROL_PLANNING_CENTER_SECRET` | PCO API credentials | Setup scripts |
-| `CLOUDFLARE_ACCOUNT_ID` | CF account ID | Setup scripts |
-| `CLOUDFLARE_API_TOKEN` | CF API token (Stream Write) | Setup scripts |
+| Variable | Description |
+|----------|-------------|
+| `GITHUB_PAT` | GitHub token with Actions write (dispatch + re-enable the workflow) |
+| `GITHUB_REPO` | `River-of-Life-Henry/rol.church` |
+| `ROL_PLANNING_CENTER_CLIENT_ID` / `_SECRET` | PCO API: ChangeWatch, webhook secrets, setup script |
+| `PCO_WEBSITE_HERO_MEDIA_ID` | Services media with the home hero photos (ChangeWatch) |
+| `CLOUDFLARE_WEBHOOK_SECRET` | Stream video webhook signing secret |
+| `CLOUDFLARE_LIVE_WEBHOOK_SECRET` | Notifications webhook secret (`cf-webhook-auth`) |
+| `PCO_SIGNATURES` | `enforce` (default) or `report` (log only) |
+| `SYNC_QUIET_SECONDS` / `SYNC_MAX_WAIT_SECONDS` | 180 / 900 |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | Setup script (Stream webhook) |
 
 ## Files
 
 ```
 webhooks/
-├── serverless.yml           # Serverless Framework config
-├── Gemfile                  # Ruby dependencies (for scripts)
-├── handler.rb               # Main Lambda handler
+├── serverless.yml            # Lambdas, API, queue + dead-letter queue, tables, 5-min schedule
+├── handler.rb                # receive / dispatch / poll / health
 ├── lib/
-│   ├── webhook_verifier.rb  # Signature verification
-│   ├── github_trigger.rb    # GitHub Actions API client
-│   ├── webhook_manager.rb   # PCO/CF webhook management
-│   └── webhook_logger.rb    # DynamoDB webhook logging
-├── scripts/
-│   ├── setup_webhooks.rb    # Register webhooks
-│   └── teardown_webhooks.rb # Remove webhooks
-├── .env.example             # Example environment file
-└── README.md                # This file
+│   ├── sync_rules.rb         # which events change the website (one table)
+│   ├── sync_queue.rb         # 3-min debounce, 15-min ceiling, GitHub dispatch
+│   ├── change_watch.rb       # polls Calendar + hero photos (no webhooks)
+│   ├── github_trigger.rb     # workflow_dispatch + re-enable a disabled workflow
+│   ├── webhook_verifier.rb   # PCO HMAC, Cloudflare signatures
+│   ├── webhook_logger.rb     # DynamoDB webhook log (90 days)
+│   └── webhook_manager.rb    # PCO/CF subscription API
+├── scripts/                  # verify_and_setup (run by the deploy), setup, teardown
+└── test/                     # minitest suite, fakes, history replay
 ```
 
 ## DynamoDB Webhook Logs
@@ -223,8 +278,13 @@ All incoming webhooks are logged to a DynamoDB table for auditing, debugging, an
 | `received` | Webhook received, not yet verified |
 | `signature_failed` | Signature verification failed |
 | `verified` | Signature verified, processing |
-| `processed` | Successfully triggered workflow |
-| `workflow_failed` | Workflow trigger failed |
+| `queued` | Relevant: added to the debounced sync (`sync_source` attribute) |
+| `ignored` | Valid, but nothing the website shows |
+| `logged_only`, `processed`, `workflow_failed` | Older statuses (before Dec 2026) |
+
+Sync state (pending burst, last dispatch, ChangeWatch cursors) is in
+`rol-sync-state-<stage>`: `aws dynamodb get-item --profile rol --table-name
+rol-sync-state-prod --key '{"id":{"S":"last_dispatch"}}'`.
 
 ### Global Secondary Indexes
 

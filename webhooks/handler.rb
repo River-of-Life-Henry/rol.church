@@ -4,21 +4,28 @@
 # ROL Church Webhook Handler
 # ==============================================================================
 #
-# AWS Lambda function that receives webhooks from Planning Center and Cloudflare,
-# verifies their signatures, and triggers the GitHub Actions sync workflow.
+# Keeps dev.rol.church in step with Planning Center and Cloudflare, with no
+# servers: API Gateway + Lambda + DynamoDB + SQS + EventBridge.
+# Full map: webhooks/README.md ("How a change reaches the website").
 #
-# Endpoints:
-#   POST /webhook/pco        - Planning Center webhooks
-#   POST /webhook/cloudflare - Cloudflare Stream webhooks
-#   GET  /health             - Health check
+#   receive  POST /webhook/{pco|cloudflare|cloudflare-live}
+#            verify → log (DynamoDB) → relevant? (SyncRules) → SyncQueue#enqueue
+#   dispatch SQS delay queue → SyncQueue#process → one debounced GitHub
+#            workflow_dispatch of daily-sync.yml (3 min quiet, 15 min max)
+#   poll     every 5 min (EventBridge) → ChangeWatch (Calendar + hero photos,
+#            which have no webhooks) → SyncQueue; hourly self-heal
+#   health   GET /health
 #
 # Environment Variables:
-#   GITHUB_PAT              - GitHub Personal Access Token with Actions write permission
-#   GITHUB_REPO             - Repository (e.g., "River-of-Life-Henry/rol.church")
-#   PCO_WEBHOOK_SECRET      - Secret for verifying Planning Center signatures
-#   CLOUDFLARE_WEBHOOK_SECRET - Secret for verifying Cloudflare signatures
-#   STAGE                   - Deployment stage (dev/prod)
-#   BUGSNAG_API_KEY         - Bugsnag API key for error reporting
+#   GITHUB_PAT              - token with Actions write (dispatch + re-enable)
+#   GITHUB_REPO             - "River-of-Life-Henry/rol.church"
+#   CLOUDFLARE_WEBHOOK_SECRET      - Stream video webhook signing secret
+#   CLOUDFLARE_LIVE_WEBHOOK_SECRET - Notifications webhook secret (cf-webhook-auth)
+#   ROL_PLANNING_CENTER_CLIENT_ID / _SECRET - PCO API (ChangeWatch only)
+#   PCO_WEBSITE_HERO_MEDIA_ID - Services media with the home hero photos
+#   SYNC_STATE_TABLE, SYNC_QUEUE_URL, WEBHOOK_LOGS_TABLE - from serverless.yml
+#   SYNC_DRY_RUN            - "true": log "would dispatch" instead of calling GitHub
+#   STAGE, BUGSNAG_API_KEY
 #
 # ==============================================================================
 
@@ -26,6 +33,37 @@ require "json"
 require_relative "lib/webhook_verifier"
 require_relative "lib/github_trigger"
 require_relative "lib/webhook_logger"
+require_relative "lib/sync_rules"
+require_relative "lib/sync_queue"
+require_relative "lib/change_watch"
+require "aws-sdk-sqs"
+require "set"
+
+SOURCES = %w[pco cloudflare cloudflare-live].freeze
+
+# Stand-in for GithubTrigger when SYNC_DRY_RUN=true (dev stage, tests)
+module DryRunGithub
+  def self.dispatch_sync_workflow(triggered_by:, sync_source:)
+    puts "DRY RUN: would dispatch daily-sync.yml (sync_source=#{sync_source}, triggered_by=#{triggered_by})"
+    { success: true }
+  end
+
+  def self.ensure_workflow_enabled
+    { success: true, state: "dry-run", enabled_now: false }
+  end
+end
+
+def github_client
+  ENV["SYNC_DRY_RUN"] == "true" ? DryRunGithub : GithubTrigger
+end
+
+def sync_queue
+  @sync_queue ||= SyncQueue.new(
+    dynamodb: Aws::DynamoDB::Client.new(region: ENV["AWS_REGION"] || "us-east-1"),
+    sqs: Aws::SQS::Client.new(region: ENV["AWS_REGION"] || "us-east-1"),
+    github: github_client
+  )
+end
 
 # Try to load Bugsnag for error monitoring (optional - may not be available in Lambda)
 BUGSNAG_AVAILABLE = begin
@@ -65,8 +103,8 @@ def receive(event:, context:)
   # Extract source from path parameter
   source = event.dig("pathParameters", "source")&.downcase
 
-  unless %w[pco cloudflare].include?(source)
-    return response(400, { error: "Invalid webhook source. Use /webhook/pco or /webhook/cloudflare" })
+  unless SOURCES.include?(source)
+    return response(400, { error: "Invalid webhook source. Use /webhook/pco, /webhook/cloudflare or /webhook/cloudflare-live" })
   end
 
   # Get request body and headers
@@ -131,83 +169,26 @@ def receive(event:, context:)
 
   # Parse the webhook payload
   payload = JSON.parse(body) rescue {}
+  event_type = webhook_event_type(source, payload, headers)
+  sync_source = SyncRules.sync_source_for(source, event_type, payload)
 
-  # PCO webhooks: Log only, do not trigger workflow (collecting data to determine which events matter)
-  # Cloudflare webhooks: Trigger workflow immediately
-  if source == "pco"
-    puts "INFO: PCO webhook logged (workflow trigger disabled - collecting event data)"
-
-    # Update log status to logged_only
+  # Not something the website shows: log only
+  unless sync_source
     if log_id && log_received_at
-      @webhook_logger.update_status(
-        id: log_id,
-        received_at: log_received_at,
-        status: "logged_only",
-        additional_data: {
-          workflow_triggered: false,
-          reason: "PCO workflow trigger disabled - collecting event data"
-        }
-      )
+      @webhook_logger.update_status(id: log_id, received_at: log_received_at, status: "ignored",
+                                    additional_data: { reason: "not used by the website" })
     end
-
-    return response(200, {
-      received: true,
-      source: source,
-      workflow_triggered: false,
-      reason: "PCO webhooks are being logged only (sync runs on schedule)",
-      log_id: log_id
-    })
+    return response(200, { received: true, source: source, event: event_type, queued: false, log_id: log_id })
   end
 
-  # Trigger GitHub Actions sync workflow (Cloudflare only for now)
-  result = GithubTrigger.dispatch_sync_workflow(triggered_by: source)
-
-  if result[:success]
-    puts "INFO: Successfully triggered sync workflow"
-
-    # Update log status to processed
-    if log_id && log_received_at
-      @webhook_logger.update_status(
-        id: log_id,
-        received_at: log_received_at,
-        status: "processed",
-        additional_data: {
-          workflow_triggered: true,
-          workflow_run_id: result[:run_id]
-        }
-      )
-    end
-
-    response(200, {
-      received: true,
-      source: source,
-      workflow_triggered: true,
-      log_id: log_id
-    })
-  else
-    puts "ERROR: Failed to trigger workflow: #{result[:error]}"
-
-    # Update log status to failed
-    if log_id && log_received_at
-      @webhook_logger.update_status(
-        id: log_id,
-        received_at: log_received_at,
-        status: "workflow_failed",
-        additional_data: {
-          workflow_triggered: false,
-          error_message: result[:error]
-        }
-      )
-    end
-
-    response(500, {
-      received: true,
-      source: source,
-      workflow_triggered: false,
-      error: result[:error],
-      log_id: log_id
-    })
+  # Relevant: record it; the debounced sync starts after 3 quiet minutes
+  sync_queue.enqueue(source: sync_source, reason: "#{source}:#{event_type}")
+  puts "INFO: Queued #{sync_source} sync for #{source}:#{event_type}"
+  if log_id && log_received_at
+    @webhook_logger.update_status(id: log_id, received_at: log_received_at, status: "queued",
+                                  additional_data: { sync_source: sync_source })
   end
+  response(200, { received: true, source: source, event: event_type, queued: true, log_id: log_id })
 rescue JSON::ParserError => e
   puts "ERROR: Invalid JSON body: #{e.message}"
   notify_bugsnag(e, severity: "warning", metadata: { webhook: { source: source } })
@@ -220,6 +201,47 @@ rescue => e
     lambda: (defined?(lambda_context) ? lambda_context : {})
   })
   response(500, { error: "Internal server error" })
+end
+
+# SQS → debounce check (one message per signal, delivered 3 minutes later).
+# Raising makes SQS retry the message (5 tries, then the dead-letter queue).
+def dispatch(event:, context:)
+  failures = []
+  (event["Records"] || []).each do |record|
+    at = (JSON.parse(record["body"])["at"] rescue 0)
+    result = sync_queue.process(at: at)
+    puts "INFO: debounce check #{at}: #{result}"
+  rescue => e
+    puts "ERROR: debounce check failed: #{e.message}"
+    notify_bugsnag(e, metadata: { sqs: { message_id: record["messageId"] } })
+    failures << { itemIdentifier: record["messageId"] }
+  end
+  { batchItemFailures: failures }
+end
+
+# Every 5 minutes (EventBridge): changes with no webhook, plus self-healing.
+def poll(event:, context:)
+  now = Time.now.utc
+  watch = ChangeWatch.new(dynamodb: Aws::DynamoDB::Client.new(region: ENV["AWS_REGION"] || "us-east-1"),
+                          queue: sync_queue, now: now)
+  # {"force": true} (manual invoke) runs the checks even overnight
+  result = watch.due? || event.is_a?(Hash) && event["force"] ? watch.run : { skipped: "overnight" }
+  puts "INFO: change watch: #{JSON.generate(result)}"
+  (result[:errors] || []).each { |err| notify_bugsnag(RuntimeError.new("ChangeWatch #{err}"), severity: "warning") }
+
+  flushed = sync_queue.flush_stale
+  puts "INFO: flushed a stale burst" if flushed
+
+  # Hourly: make sure GitHub hasn't disabled the sync workflow
+  if now.min < 5
+    state = github_client.ensure_workflow_enabled
+    puts "INFO: daily-sync.yml #{JSON.generate(state)}"
+  end
+  result
+rescue => e
+  puts "ERROR: poll failed: #{e.message}"
+  notify_bugsnag(e)
+  raise
 end
 
 # Health check handler
@@ -243,6 +265,15 @@ def response(status_code, body)
     },
     body: JSON.generate(body)
   }
+end
+
+# Event name for a webhook (used for SyncRules and the run title)
+def webhook_event_type(source, payload, headers)
+  case source
+  when "pco" then headers["x-pco-webhooks-event"] || payload.dig("data", 0, "attributes", "name") || "unknown"
+  when "cloudflare" then "video.#{payload.dig('status', 'state') || 'unknown'}"
+  when "cloudflare-live" then payload.dig("data", "event_type") || "unknown"
+  end
 end
 
 # Normalize header keys to lowercase for consistent access

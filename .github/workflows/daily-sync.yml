@@ -8,7 +8,7 @@ on:
   workflow_dispatch: # Allow manual trigger or webhook trigger
     inputs:
       triggered_by:
-        description: 'What triggered this sync (manual, pco, cloudflare)'
+        description: 'What triggered this sync (manual, schedule, or "webhook: <events>")'
         required: false
         default: 'manual'
       sync_source:
@@ -24,15 +24,16 @@ on:
         required: false
         default: '0'
 
-# Concurrency control: Only one sync can run at a time.
-# - cancel-in-progress: true means if a new run is triggered while one is QUEUED (pending),
-#   the queued run is cancelled and replaced with the new one
-# - A run that is already EXECUTING will complete - it won't be killed mid-execution
-# - This ensures: if 5 webhooks fire while job #1 is running, jobs #2-4 are skipped,
-#   and only job #5 runs after #1 completes
+# Concurrency control: one sync runs at a time, and at most one waits.
+# With cancel-in-progress: false, GitHub keeps the running sync going and, if
+# more are triggered meanwhile, keeps only the NEWEST as pending (older pending
+# runs are cancelled). (The old value, true, cancelled a sync mid-run, which
+# could stop it between committing and deploying.) Webhooks are already
+# debounced upstream (webhooks/lib/sync_queue.rb: 3 quiet minutes), so this
+# is a second safety net.
 concurrency:
   group: website-sync
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write

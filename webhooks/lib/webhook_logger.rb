@@ -34,7 +34,8 @@ class WebhookLogger
   # Platform name mappings for consistent naming
   PLATFORM_NAMES = {
     "pco" => "planningcenter",
-    "cloudflare" => "cloudflare"
+    "cloudflare" => "cloudflare",
+    "cloudflare-live" => "cloudflare-live"
   }.freeze
 
   # CST timezone
@@ -328,7 +329,8 @@ class WebhookLogger
     case source.to_s.downcase
     when "pco"
       # Planning Center includes event type in payload or headers
-      payload.dig("data", 0, "attributes", "name") ||
+      headers["x-pco-webhooks-event"] ||
+        payload.dig("data", 0, "attributes", "name") ||
         payload.dig("meta", "event") ||
         headers["x-pco-event"] ||
         payload["name"] ||
@@ -339,6 +341,8 @@ class WebhookLogger
         headers["cf-webhook-event"] ||
         payload["type"] ||
         "unknown"
+    when "cloudflare-live"
+      payload.dig("data", "event_type") || "unknown"
     else
       "unknown"
     end
@@ -355,6 +359,8 @@ class WebhookLogger
       x-pco-signature
       x-pco-event
       x-pco-delivery
+      x-pco-webhooks-event
+      x-pco-webhooks-name
       cf-webhook-signature
       cf-connecting-ip
       cf-ray

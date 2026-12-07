@@ -2,8 +2,9 @@
 /**
  * Watch Live (/live)
  *
- * Cloudflare Stream player: the live input during service windows
- * (utils/liveSchedule.ts, schedule only, no stream polling), otherwise the
+ * Cloudflare Stream player: the live input when live (utils/liveSchedule.ts:
+ * a service window OR the stream actually on air, so one-off streams work),
+ * otherwise the
  * latest recording (cloudflare_video.json). Before a service a countdown bar
  * shows d/h/m/s to the next start and switches the player the moment it starts.
  * The site-wide LivePopup asks "Watch live?" and, on this page, switches the
@@ -20,10 +21,11 @@ import Icon from '../components/ui/Icon.astro';
 import { CHURCH, SOCIAL, FEATURES } from '../config/church';
 import Photo from '../components/ui/Photo.astro';
 import { ids } from '../utils/seo';
+import { STREAM } from '../utils/liveSchedule';
 
-// Cloudflare Stream configuration
-const CLOUDFLARE_CUSTOMER_CODE = 'ysn6m98an1n31qj6';
-const CLOUDFLARE_LIVE_INPUT_ID = '7b2cc63f97205c30dfa1b6c1ed7c8a93';
+// Cloudflare Stream configuration (one place: utils/liveSchedule.ts STREAM)
+const CLOUDFLARE_CUSTOMER_CODE = STREAM.customerCode;
+const CLOUDFLARE_LIVE_INPUT_ID = STREAM.liveInputId;
 // Latest recording video ID (from most recent service)
 const CLOUDFLARE_LATEST_VIDEO_ID = 'c0aafcd350e9829964b0758a7bcff21d';
 // Poster image URL from Planning Center series artwork
@@ -178,12 +180,12 @@ const videoSchema = videoData?.video_id ? {
 <script is:inline src="https://embed.cloudflarestream.com/embed/sdk.latest.js"></script>
 
 <script>
-  import { SERVICES, getChicagoTime, isDuringService } from '../utils/liveSchedule';
+  import { SERVICES, STREAM, getChicagoTime, isDuringService, refreshStreamStatus, watchStream } from '../utils/liveSchedule';
   import { track } from '../utils/analytics';
 
   // Cloudflare Stream configuration
-  const CLOUDFLARE_CUSTOMER_CODE = 'ysn6m98an1n31qj6';
-  const CLOUDFLARE_LIVE_INPUT_ID = '7b2cc63f97205c30dfa1b6c1ed7c8a93';
+  const CLOUDFLARE_CUSTOMER_CODE = STREAM.customerCode;
+  const CLOUDFLARE_LIVE_INPUT_ID = STREAM.liveInputId;
   const CLOUDFLARE_LATEST_VIDEO_ID = 'c0aafcd350e9829964b0758a7bcff21d';
   const SERIES_POSTER_URL = document.getElementById('stream-container')?.getAttribute('data-poster-url') || null;
 
@@ -497,10 +499,16 @@ const videoSchema = videoData?.video_id ? {
   document.addEventListener('rol:watch-live', switchToLive);
 
   // Initialize
-  function init() {
+  async function init() {
     showLoading();
 
-    // Start on the live stream during a service, otherwise the latest service
+    // Ask Cloudflare whether we're on air (one-off streams), but never wait
+    // more than 1.5 s for it; the schedule decides if it doesn't answer
+    await Promise.race([refreshStreamStatus(), new Promise(r => setTimeout(r, 1500))]);
+    watchStream();
+    window.addEventListener('rol:live-change', () => checkLiveStatus());
+
+    // Start on the live stream when live, otherwise the latest service
     const live = isDuringService();
     loadStreamPlayer(live);
     setLiveState(live);

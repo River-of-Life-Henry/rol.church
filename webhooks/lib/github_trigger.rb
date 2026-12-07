@@ -8,6 +8,8 @@
 # Passes the webhook source so the workflow can run targeted syncs:
 #   - pco: Run all Planning Center syncs (events, groups, team, etc.)
 #   - cloudflare: Run only Cloudflare video sync
+#   - all: everything (a debounced batch with both)
+# Called by SyncQueue (debounced), never straight from a webhook.
 #
 # ==============================================================================
 
@@ -22,9 +24,57 @@ module GithubTrigger
   class << self
     # Trigger the sync workflow via workflow_dispatch
     #
-    # @param triggered_by [String] Source of the webhook ("pco" or "cloudflare")
+    # @param triggered_by [String] what caused it (shown in the run's log)
+    # @param sync_source [String] "pco", "cloudflare" or "all" (daily-sync.yml input)
     # @return [Hash] { success: Boolean, error: String (optional) }
-    def dispatch_sync_workflow(triggered_by:)
+    def dispatch_sync_workflow(triggered_by:, sync_source: triggered_by)
+      result = post_dispatch(triggered_by, sync_source)
+      # GitHub disables scheduled workflows after 60 days without commits in a
+      # public repo; dispatching a disabled workflow fails with 422. Re-enable
+      # it and try once more.
+      if !result[:success] && result[:error].to_s.include?("disabled workflow")
+        enabled = enable_workflow
+        result = post_dispatch(triggered_by, sync_source) if enabled[:success]
+      end
+      result
+    end
+
+    # Re-enable daily-sync.yml if GitHub disabled it.
+    #
+    # @return [Hash] { success:, state:, enabled_now: }
+    def ensure_workflow_enabled
+      state = workflow_state
+      return { success: false, error: state[:error] } unless state[:success]
+      return { success: true, state: state[:state], enabled_now: false } if state[:state] == "active"
+      enable_workflow.merge(state: state[:state], enabled_now: true)
+    end
+
+    private
+
+    def workflow_state
+      res = github(:get, "/repos/#{ENV['GITHUB_REPO']}/actions/workflows/#{WORKFLOW_FILE}")
+      return { success: false, error: "GitHub #{res.code}" } unless res.code == "200"
+      { success: true, state: JSON.parse(res.body)["state"] }
+    end
+
+    def enable_workflow
+      res = github(:put, "/repos/#{ENV['GITHUB_REPO']}/actions/workflows/#{WORKFLOW_FILE}/enable")
+      puts(res.code == "204" ? "WARN: daily-sync.yml was disabled; re-enabled it" : "ERROR: could not enable workflow: #{res.code}")
+      { success: res.code == "204" }
+    end
+
+    def github(method, path, body = nil)
+      uri = URI("#{GITHUB_API}#{path}")
+      req = (method == :get ? Net::HTTP::Get : Net::HTTP::Put).new(uri)
+      req["Authorization"] = "Bearer #{ENV['GITHUB_PAT']}"
+      req["Accept"] = "application/vnd.github+json"
+      req["X-GitHub-Api-Version"] = "2022-11-28"
+      req["User-Agent"] = "rol-webhooks"
+      req.body = JSON.generate(body) if body
+      Net::HTTP.start(uri.hostname, uri.port, use_ssl: true, open_timeout: 10, read_timeout: 30) { |h| h.request(req) }
+    end
+
+    def post_dispatch(triggered_by, sync_source)
       repo = ENV["GITHUB_REPO"]
       token = ENV["GITHUB_PAT"]
 
@@ -49,7 +99,7 @@ module GithubTrigger
         ref: "main",
         inputs: {
           triggered_by: triggered_by,
-          sync_source: triggered_by  # "pco" or "cloudflare"
+          sync_source: sync_source
         }
       })
 
@@ -61,7 +111,7 @@ module GithubTrigger
 
       # GitHub returns 204 No Content on success
       if response.code == "204"
-        puts "INFO: Workflow dispatch successful (sync_source: #{triggered_by})"
+        puts "INFO: Workflow dispatch successful (sync_source: #{sync_source})"
         { success: true }
       else
         error_body = JSON.parse(response.body) rescue { "message" => response.body }

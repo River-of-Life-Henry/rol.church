@@ -81,7 +81,7 @@ try {
 </header>
 
 <script>
-  import { isDuringService } from '../../utils/liveSchedule';
+  import { isDuringService, watchStream } from '../../utils/liveSchedule';
   // Hamburger menu toggle
   const hamburger = document.querySelector('.hamburger');
   const navMenu = document.querySelector('.nav-menu');
@@ -119,9 +119,11 @@ try {
     }
   }
 
-  // Check immediately and then every minute
+  // Check immediately, every minute, and the moment the stream starts/stops
   checkLiveStatus();
   setInterval(checkLiveStatus, 60000);
+  window.addEventListener('rol:live-change', checkLiveStatus);
+  watchStream();
 
   // Sticky header scroll behavior
   const header = document.querySelector('header');
