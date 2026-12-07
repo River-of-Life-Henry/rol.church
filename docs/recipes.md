@@ -98,6 +98,11 @@ modal behavior are props ([components.md → Button](components.md#button)).
 3. Use it: `PAGE_HERO.<page>`, `<PhotoPair photos={[…]} />` or
    `<Photo src={PHOTOS.name} alt="…" />`. Write a real `alt`.
 4. If faces are cut off in a header, add a `PHOTO_FOCUS` entry.
+5. Update the face data (macOS; share cards and social graphics frame photos on
+   their faces): `swift design/church-center/faces.swift public/hero/fb_*.jpg
+   public/hero/stream_*.jpg public/team/*.jpg`, then save it as
+   `src/data/photo_faces.json` with keys like `/hero/<file>.jpg` (see
+   `src/utils/faceFraming.mjs`). Without it, a share card uses an automatic crop.
 
 ## Change service times, phone or links
 

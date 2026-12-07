@@ -3,8 +3,9 @@
  * Used only by src/pages/og/[card].jpg.ts. Node-only (reads files).
  *
  * Design (matches the Church Center and social graphics in design/church-center):
- *   - photo on the right, cropped by sharp's "attention" strategy (it keeps the
- *     busiest, most skin-toned part: the people)
+ *   - photo on the right, framed on its PEOPLE: every face (src/data/photo_faces.json)
+ *     centered in the part right of the slash (utils/faceFraming.mjs); photos
+ *     without face data fall back to sharp's "attention" crop
  *   - navy panel on the left whose right edge is one slanted line, with the
  *     gold slash drawn exactly on that line
  *   - gold Dancing Script kicker, white Montserrat title (shrinks for long
@@ -23,6 +24,8 @@ import { Resvg } from '@resvg/resvg-js';
 import sharp from 'sharp';
 import type { ShareCard } from './shareCards';
 import { SHARE_CARD_SIZE } from './shareCards';
+import { frameOnFaces } from './faceFraming.mjs';
+import photoFaces from '../data/photo_faces.json';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -53,10 +56,24 @@ const el = (type: string, style: Record<string, unknown>, children?: unknown, ex
 
 export async function renderShareCard(card: ShareCard): Promise<Buffer> {
   const photoW = W - BOT_X + 20;
-  const photo = await sharp(path.join(ROOT, 'public', card.photo))
-    .resize(photoW, H, { fit: 'cover', position: sharp.strategy.attention })
-    .jpeg({ quality: 82 })
-    .toBuffer();
+  const file = path.join(ROOT, 'public', card.photo);
+  const faces = (photoFaces as Record<string, { w: number; h: number; faces: number[][] }>)[card.photo];
+  let photo: Buffer;
+  if (faces?.faces.length) {
+    // Faces' center lands mid-way between the slash and the right edge, a bit above middle
+    const visibleCx = ((TOP_X + BOT_X) / 2 + W) / 2 - (BOT_X - 20);
+    const f = frameOnFaces(faces, { w: photoW, h: H }, { cx: visibleCx, cy: H * 0.42 }, { fill: 0.7 });
+    photo = await sharp(file)
+      .resize(f.width, f.height)
+      .extract({ left: -f.left, top: -f.top, width: photoW, height: H })
+      .jpeg({ quality: 82 })
+      .toBuffer();
+  } else {
+    photo = await sharp(file)
+      .resize(photoW, H, { fit: 'cover', position: sharp.strategy.attention })
+      .jpeg({ quality: 82 })
+      .toBuffer();
+  }
   const logo = await readFile(path.join(ROOT, 'public', 'favicon.png'));
 
   const titleSize = card.title.length > 34 ? 46 : card.title.length > 22 ? 54 : 64;

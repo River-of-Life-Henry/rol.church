@@ -98,26 +98,9 @@ function framedPhoto(photo, win, cx, cy, fill = 0.6, zoom = null) {
   const file = checkPhoto(photo);
   const data = FACES[path.resolve(file)];
   if (!data) console.warn(`  ! no faces.json entry for ${photo}: run faces.swift (centered crop used)`);
-  const iw = data?.w ?? 1920, ih = data?.h ?? 1080;
-  const cover = Math.max(win.w / iw, win.h / ih);
-  let scale = cover, fx = iw / 2, fy = ih / 3;
-  const faces = data?.faces ?? [];
-  if (faces.length) {
-    const x0 = Math.min(...faces.map(f => f[0])), x1 = Math.max(...faces.map(f => f[0] + f[2]));
-    const y0 = Math.min(...faces.map(f => f[1])), y1 = Math.max(...faces.map(f => f[1] + f[3]));
-    fx = (x0 + x1) / 2;
-    fy = (y0 + y1) / 2;
-    const groupW = Math.max(x1 - x0, (y1 - y0) * 1.5, 1);
-    scale = Math.min(Math.max(cover, (win.w * fill) / groupW), cover * 2.6);
-  }
-  // An explicit zoom (× cover) wins: e.g. to lift one person into a short safe strip
-  if (zoom) scale = cover * zoom;
-  const sw = iw * scale, sh = ih * scale;
-  // Put the faces' center at (cx, cy) in graphic coordinates, then keep the photo covering the window
-  let left = cx - win.x - fx * scale, top = cy - win.y - fy * scale;
-  left = Math.min(0, Math.max(win.w - sw, left));
-  top = Math.min(0, Math.max(win.h - sh, top));
-  return `<div style="position:absolute; left:${win.x}px; top:${win.y}px; width:${win.w}px; height:${win.h}px; background:url('file://${file}') ${left.toFixed(0)}px ${top.toFixed(0)}px / ${sw.toFixed(0)}px ${sh.toFixed(0)}px no-repeat"></div>`;
+  // Shared with the website's share cards: src/utils/faceFraming.mjs
+  const f = frameOnFaces(data ?? { w: 1920, h: 1080, faces: [] }, { w: win.w, h: win.h }, { cx: cx - win.x, cy: cy - win.y }, { fill, zoom });
+  return `<div style="position:absolute; left:${win.x}px; top:${win.y}px; width:${win.w}px; height:${win.h}px; background:url('file://${file}') ${f.left}px ${f.top}px / ${f.width}px ${f.height}px no-repeat"></div>`;
 }
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -240,7 +223,10 @@ ${(() => {
 
 const KINDS = { header, banner, tile, cover };
 
+let frameOnFaces;
+
 (async () => {
+  ({ frameOnFaces } = await import('../../src/utils/faceFraming.mjs'));
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ executablePath: chromePath(), args: ['--allow-file-access-from-files'] });
   const only = process.env.ONLY;

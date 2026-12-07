@@ -123,8 +123,8 @@ export const GROUP_PHOTOS: Record<string, GroupPhotos> = {
   'all-church-events': {
     sure: true,
     photos: [
-      { src: fb('fb_20261013_147553505345372_1383151043979821_p1383150060646586'), alt: 'The fellowship hall full for a church dinner', caption: 'Fall dinner' },
       { src: fb('fb_20260525_147553505345372_1264905272471066_p1264904842471109'), alt: 'Families relaxing together at the church picnic', caption: 'Church picnic' },
+      { src: fb('fb_20261013_147553505345372_1383151043979821_p1383150060646586'), alt: 'The fellowship hall full for a church dinner', caption: 'Fall dinner' },
     ],
   },
   leadership: {

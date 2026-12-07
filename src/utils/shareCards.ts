@@ -101,6 +101,12 @@ function chicago(date: string, opts: Intl.DateTimeFormatOptions) {
   return new Date(date).toLocaleString('en-US', { timeZone: 'America/Chicago', ...opts });
 }
 
+/** Event-name keywords → a fitting photo for that event's card. */
+const SEASONAL_PHOTOS: [RegExp, string][] = [
+  [/christmas/i, PHOTOS.christmasFamily],
+  [/baptism/i, PHOTOS.baptismRiver],
+];
+
 /** Cards for featured events (the events that have their own page). */
 function eventCards(): ShareCard[] {
   const groups = groupsJson.groups;
@@ -111,7 +117,9 @@ function eventCards(): ShareCard[] {
       const time = e.allDay ? '' : chicago(e.startsAt, { hour: 'numeric', minute: '2-digit' }).replace(':00', '');
       const where = resolveEventLocation(e.location)?.name ?? '';
       const group = groups.find(g => (e.groups || []).some(eg => String(eg.id) === String(g.id)));
-      const photo = group ? groupPhotos(group.slug).photos[0].src : PHOTOS.paintNight;
+      // Seasonal photo first (a Christmas event gets the Christmas photo), then the group's photo
+      const seasonal = SEASONAL_PHOTOS.find(([re]) => re.test(e.name))?.[1];
+      const photo = seasonal ?? (group ? groupPhotos(group.slug).photos[0].src : PHOTOS.paintNight);
       const when = time ? `${day} · ${time}` : day;
       return finish({
         page: `/events/${e.slug}/`,
