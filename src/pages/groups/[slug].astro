@@ -14,6 +14,7 @@ import Icon from '../../components/ui/Icon.astro';
 import PageHero from '../../components/shared/PageHero.astro';
 import { UNLISTED_GROUPS } from '../../config/church';
 import { metaDescription } from '../../utils/seo';
+import { groupImageProblem } from '../../utils/groupImages';
 import MissingContent from '../../components/ui/MissingContent.astro';
 import PhotoPair from '../../components/shared/PhotoPair.astro';
 import { groupPhotos } from '../../utils/pagePhotos';
@@ -73,7 +74,7 @@ const photos = groupPhotos(group.slug);
         </div>
       )}
       <MissingContent spot="groupDescription" problem={checkText(group.description, 'groupDescription')} />
-      <MissingContent spot="groupImage" problem={group.hasHeaderImage ? null : 'missing'} />
+      <MissingContent spot="groupImage" problem={groupImageProblem(group)} />
       <MissingContent spot="groupSchedule" problem={checkText(group.schedule, 'groupSchedule')} />
 
       <!-- Schedule Section -->

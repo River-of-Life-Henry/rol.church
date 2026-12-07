@@ -11,6 +11,9 @@
  *
  * Add a new content spot to SPOTS, then call checkText()/the helpers where it renders.
  */
+import { groupImageProblem } from './groupImages';
+import { VISIT_FACTS } from '../config/visit';
+import { CHURCH } from '../config/church';
 import eventsJson from '../data/events.json';
 import groupsJson from '../data/groups.json';
 import teamJson from '../data/team.json';
@@ -25,7 +28,7 @@ import { photoDate, PHOTO_MAX_AGE_YEARS } from './images';
  */
 export const SHOW_CONTENT_HELPERS = import.meta.env.PUBLIC_CONTENT_HELPERS !== 'false';
 
-export type Problem = 'missing' | 'too short' | 'too long' | 'looks like placeholder text' | 'turns 3 years old soon' | 'best guess, confirm or replace';
+export type Problem = 'missing' | 'too short' | 'too long' | 'looks like placeholder text' | 'turns 3 years old soon' | 'best guess, confirm or replace' | 'stock Planning Center pattern, not a real photo';
 
 export interface Spot {
   /** What the content is, e.g. "Event description" */
@@ -75,7 +78,7 @@ export const SPOTS = {
   },
   groupImage: {
     label: 'Group header image',
-    where: 'Planning Center Groups → open the group → Settings → Header image',
+    where: 'Planning Center Groups → open the group → Settings → Basic info → Image (upload a real photo of the group, 16:9; leaders can do this too)',
   },
   leaderBio: {
     label: 'Leader bio',
@@ -100,6 +103,18 @@ export const SPOTS = {
     where: 'Planning Center People → open the person → "Website - ROL.Church" tab → Bio',
     min: 40,
     max: 3000,
+  },
+  pagePhoto: {
+    label: 'Photo',
+    where: 'src/utils/pagePhotos.ts in the website code: add a real, recent River of Life photo for this spot (send it to the web team)',
+  },
+  mailingAddress: {
+    label: 'Mailing PO Box',
+    where: "src/config/church.ts in the website code → CHURCH.mailingAddress: send the church's PO Box to the web team",
+  },
+  visitFact: {
+    label: 'First-time guest question',
+    where: "src/config/visit.ts in the website code → VISIT_FACTS: send the church's real answer to the web team (it's hidden on the live site until then)",
   },
 } satisfies Record<string, Spot>;
 
@@ -207,7 +222,9 @@ export function collectContentIssues(): ContentIssue[] {
     if (d) issues.push({ area, item: group.name, spot: 'groupDescription', problem: d, current: clip(plainText(group.description)) || undefined, url });
     const s = checkText(group.schedule, 'groupSchedule');
     if (s) issues.push({ area, item: group.name, spot: 'groupSchedule', problem: s, current: clip(plainText(group.schedule)) || undefined, url });
-    if (!group.hasHeaderImage) issues.push({ area, item: group.name, spot: 'groupImage', problem: 'missing', url });
+    // No header image, or Planning Center's stock triangle pattern (utils/groupImages.ts)
+    const img = groupImageProblem(group);
+    if (img) issues.push({ area, item: group.name, spot: 'groupImage', problem: img, url });
     if (!groupPhotos(group.slug).sure) issues.push({ area, item: group.name, spot: 'groupPhotos', problem: 'best guess, confirm or replace', url });
     for (const leader of group.leaders) {
       const b = checkText(leader.bio, 'leaderBio');
@@ -222,6 +239,13 @@ export function collectContentIssues(): ContentIssue[] {
     if (!url) continue;
     const b = checkText(member.bio, 'teamBio');
     if (b) issues.push({ area: 'Team', item: member.displayName, spot: 'teamBio', problem: b, current: clip(plainText(member.bio)) || undefined, url });
+  }
+
+  if (!CHURCH.mailingAddress) issues.push({ area: 'Give', item: 'Give by mail', spot: 'mailingAddress', problem: 'missing', url: '/give/' });
+
+  // Questions first-time guests ask that the church hasn't answered yet (config/visit.ts)
+  for (const fact of VISIT_FACTS) {
+    if (!fact.answer) issues.push({ area: 'Plan Your Visit', item: fact.q, spot: 'visitFact', problem: 'missing', url: '/next-steps/visit/' });
   }
 
   // Site photos that will break the 3-year rule within 90 days
