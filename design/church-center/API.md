@@ -20,13 +20,19 @@ Network while you click Save draft, and update this file.
 
 | Page | Slug / URL | State | Built by |
 |---|---|---|---|
-| Home | `home` → https://rolhenry.churchcenter.com/home | Published (old) + **new draft** | `pages.js` → `home` |
-| New Here? Plan Your Visit | `new-here` → /pages/new-here | **Draft** (new) | `new-here` |
-| Next Steps | `next-steps` → /pages/next-steps | **Draft** (new) | `next-steps` |
-| Watch Live | `watch-live` → /pages/watch-live | **Draft** (new) | `watch-live` |
+| Home | `home` → https://rolhenry.churchcenter.com/home | Published (old) + **new draft: images only** | `pages.js` → `home` |
+| Next Steps | `next-steps` → /pages/next-steps | **Draft** (new): Plan Your Visit + Foundations, Baptism, Volunteer + Find us | `next-steps` |
 | Subscribe To ROL Calendar | `subscribe-to-rol-calendar` → /pages/subscribe-to-rol-calendar | **Draft** | `subscribe-to-rol-calendar` |
-| Prepare a Place: Chillicothe | `chillicothe` | Published, link only | by hand (not in `pages.js`) |
 | Live Stream | `live-stream` | Published, in the menu (empty page / link) | by hand |
+
+**Archived 2026-12-07** (Pages → Active ▾ → Archived to restore; their URLs redirect to Home):
+Watch Live (the tile links straight to YouTube instead), New Here? Plan Your Visit
+(folded into Next Steps), Prepare a Place: Chillicothe.
+
+**Home is images only** (David, 2026-12-07): header, Plan Your Visit, the 6
+tiles, Subscribe, Find us (map → Google Maps directions), Google review. No
+text, buttons, calendar, registrations, map or contact blocks: those live
+behind the tiles. Keep it that way: new Home content = a new branded graphic.
 | Give, Groups, Signups, Calendar, Me, Check-In, Announcements | built-in | Published | Planning Center |
 
 Customize (done 2026-12-07, live): theme `#1A7BA8` light and dark, app header
@@ -35,11 +41,12 @@ Customize (done 2026-12-07, live): theme `#1A7BA8` light and dark, app header
 ### To go live (by a person)
 
 1. Open each draft in the block editor (`https://publishing.planningcenteronline.com/pages/block-editor/<slug>`), check it, then **Publish**.
-   Publish the four new pages **before** Home: Home links to them.
-2. On each new page set visibility to **Link only** (the dropdown next to Save draft).
+   Publish Next Steps and Subscribe **before** Home: Home links to them.
+2. On both set visibility to **Link only** (the dropdown next to Save draft).
 3. **Manage navigation** (Content → Pages, or Customize → Navigation):
-   Home · Events (Calendar) · Give · Groups · More (Next Steps, Watch Live,
-   Subscribe to Calendar, Signups, Facebook Group). Replace "Live Stream" with Watch Live.
+   Home · Events (Calendar) · Give · Groups · More (Next Steps, Subscribe to
+   Calendar, Signups, Facebook Group). Keep "Live Stream" (it points to YouTube) or
+   drop it: the Watch Live tile already links to YouTube.
 4. Check https://rolhenry.churchcenter.com on a phone, light and dark.
 
 ---
@@ -154,6 +161,7 @@ Uploaded so far (`IMAGES` in `pages.js`):
 | step-foundations.jpg | 2409353 | 1600×600 |
 | step-baptism.jpg | 2409352 | 1600×600 |
 | step-volunteer.jpg | 2409354 | 1600×600 |
+| find-us.jpg | 2409364 | 1600×600 |
 
 ### Customize (theme and logos)
 
@@ -239,6 +247,7 @@ editor, Save draft, then `GET pages?filter=current_draft&where[slug]=<slug>`.
 | Calendar feed | `FEED_PATH` in `src/utils/calendar.ts` (Google: `calendar.google.com/calendar/r?cid=<webcal url, encoded>`; Outlook: `outlook.live.com/calendar/0/addfromweb?url=…`) |
 | YouTube | https://www.youtube.com/@rol-henry (`/videos` for past services) |
 | Google review | https://g.page/r/CdJKOcIPSdp8EAE/review |
+| Directions (Find us) | https://www.google.com/maps/dir/?api=1&destination=425+University+Ave%2C+Henry%2C+IL+61537 |
 
 **Apple Calendar:** Church Center won't link to `webcal:`, and an https link to
 the feed only imports today's events on an iPhone. The Subscribe page therefore
@@ -256,7 +265,10 @@ somewhere that forwards to the `webcal://` link.
   page; clicking its Save draft posts that copy as the newest draft.
 - **Clicking the block palette adds a block** at the end of the page (easy to do
   by accident); delete it before saving.
-- **Home's Calendar/Registrations/Location/Contact blocks** are copied from the
-  current Home draft by `keep()`; change them in the editor (or in `pages.js` with
-  explicit attributes).
+- **The Find us map** (`photos/map_20261207_henry.jpg`) is OpenStreetMap tiles
+  (z16, © OpenStreetMap contributors, credited on the image) muted toward the brand
+  teal, with a gold pin holding the round logo at 41.1059831, -89.3740874 (the
+  coordinates Planning Center's Location block had). It's a `banner` graphic with
+  `lines` (address). Rebuild the map only if the church moves; OSM's tile policy
+  allows light one-off use like this, not bulk downloads.
 - The old page versions are never deleted; the Pages list shows only the current one.

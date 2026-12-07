@@ -81,37 +81,32 @@ live demo at https://dev.rol.church/preview/social/church-center.html.
 | Theme color, light **and** dark mode | **`#1A7BA8`** (site `--color-teal-dark`), Auto off | White button text 4.73:1 ("Great contrast" in light mode; "Moderate" in dark mode, where it's also checked against the dark background). Brighter teals (`#14A0C3`, `#2d9cca`, `#39acc9`) fail the white-text check |
 | App header color | Theme | Brand color across the top |
 | Logo | `brand/church-center/logo-light.png` / `logo-dark.png` | Transparent corners (the old upload had a white square); dark version has a white rim |
-| Navigation (to do when publishing) | **Home · Events (Calendar) · Give · Groups · More** (Next Steps, Watch Live, Subscribe to Calendar, Signups, Facebook Group) | Events and Groups are what guests look for |
+| Navigation (to do when publishing) | **Home · Events (Calendar) · Give · Groups · More** (Next Steps, Subscribe to Calendar, Signups, Facebook Group) | Events and Groups are what guests look for |
 
-### Home page (top to bottom): draft
+### Home page (top to bottom): draft, images only
 
 | # | Block | Content | Link |
 |---|---|---|---|
-| 1 | Image | `home-header.jpg` | New Here page |
-| 2 | Text | Mission line; Sunday Christian Education 10 AM, Worship Service 11 AM; Wednesday Bible Study 7 PM | |
-| 3 | Image | `plan-your-visit.jpg` | New Here page |
-| 4 | Collection (custom, 3 desktop / 2 mobile, square) | 6 tiles | Watch Live page, /calendar, /groups, /giving, prayer form, Next Steps page |
-| 5 | Image + Button (large) | `subscribe-calendar.jpg` + "Subscribe to Calendar" | Subscribe To ROL Calendar page |
-| 6 | Calendar | Upcoming Events (kept) | |
-| 7 | Registrations | Current Registrations (kept) | |
-| 8 | Text + Location | "We are located at..." + map (kept) | |
-| 9 | Image | `google-review.jpg` | Google review link |
-| 10 | Contact | Phone, email, website (kept) | |
+| 1 | Image | `home-header.jpg` | Next Steps page |
+| 2 | Image | `plan-your-visit.jpg` | Visit form |
+| 3 | Collection (custom, 3 desktop / 2 mobile, square) | 6 tiles | YouTube, /calendar, /groups, /giving, prayer form, Next Steps page |
+| 4 | Image | `subscribe-calendar.jpg` | Subscribe To ROL Calendar page |
+| 5 | Image | `find-us.jpg` (branded map) | Google Maps directions |
+| 6 | Image | `google-review.jpg` | Google review link |
 
-Removed: the logo Collection and the stock "hands raised" and laptop Section
-headers. Fixed: "Main Service" → "Worship Service".
+Nothing else (David, 2026-12-07: "all our images look best"). Removed: the
+old logo Collection, stock section headers, text, calendar, registrations, map, contact.
 
 ### Other pages: drafts
 
-- **New Here? Plan Your Visit** (`new-here`): `plan-your-visit.jpg` → visit form, welcome text + times, "Let us know" button, map, "Contact us", contact.
-- **Next Steps** (`next-steps`): `next-steps-header.jpg`, one sentence, `step-foundations` / `step-baptism` / `step-volunteer` → their People forms.
-- **Watch Live** (`watch-live`): photo, times, "Watch on YouTube", "Past services".
+- **Next Steps** (`next-steps`): `next-steps-header.jpg`, one sentence, Plan Your Visit, `step-foundations` / `step-baptism` / `step-volunteer` → their People forms, service times, Find us, "Contact us".
 - **Subscribe To ROL Calendar**: banner, Google and Outlook buttons, iPhone steps + feed link (Church Center can't link to `webcal:`; see API.md §5).
+- Archived: Watch Live (tile → YouTube), New Here (merged into Next Steps), Chillicothe.
 
 ### Going live
 
-See [`API.md` → "To go live"](API.md#to-go-live-by-a-person): publish the four
-new pages (Link only), then Home, then set the navigation.
+See [`API.md` → "To go live"](API.md#to-go-live-by-a-person): publish Next
+Steps and Subscribe (Link only), then Home, then set the navigation.
 
 ## Social headers (Facebook, YouTube) and the showcase page
 

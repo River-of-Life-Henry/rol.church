@@ -61,7 +61,7 @@
     'step-foundations.jpg': 2409353,
     'step-baptism.jpg': 2409352,
     'step-volunteer.jpg': 2409354,
-    'find-us.jpg': null, // set after upload
+    'find-us.jpg': 2409364,
   };
 
   const TIMES = '<strong>Sunday</strong><br>Christian Education · 10:00 AM<br>Worship Service · 11:00 AM<br><br><strong>Wednesday</strong><br>Bible Study · 7:00 PM';

@@ -36,7 +36,7 @@ Full, verbose docs live in **[`docs/`](docs/README.md)**: keep them current with
 | [`docs/config-and-data.md`](docs/config-and-data.md) | `config/church.ts`, `utils/*`, synced `data/*.json` shapes |
 | [`docs/recipes.md`](docs/recipes.md) | Step-by-step: add a page/section/button/form/icon/photo/menu item/component/style/tracking |
 | [`docs/visual-testing.md`](docs/visual-testing.md) | `tools/visual-diff`: screenshot every page and pixel-diff before/after |
-| [`design/church-center/API.md`](design/church-center/API.md) | Church Center pages (Home, New Here, Next Steps, Watch Live, Subscribe): Publishing API reference, block fields/limits, `pco/pages.js` (pages as code). **Scripts save drafts only; a person publishes** |
+| [`design/church-center/API.md`](design/church-center/API.md) | Church Center pages (Home: images only, Next Steps, Subscribe): Publishing API reference, block fields/limits, `pco/pages.js` (pages as code). **Scripts save drafts only; a person publishes** |
 
 ## Project Structure (summary; details in docs/architecture.md)
 
