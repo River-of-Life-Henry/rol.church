@@ -174,8 +174,13 @@ function tile(g) {
   return page(`
 ${framedPhoto(g.photo, { x: 0, y: 0, w: 1080, h: 1080 }, 560, 300, g.fill ?? 0.62, g.zoom)}
 <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(26,58,74,.15) 0%, rgba(26,58,74,.05) 35%, rgba(26,58,74,.75) 62%, var(--color-navy) 100%)"></div>
-<div class="panel" style="--s:70px; left:-40px; right:-40px; bottom:-40px; height:470px; border-radius:0; clip-path: polygon(0 70px, 100% 0, 100% 100%, 0 100%); background:var(--color-navy)"></div>
-<div class="stripe" style="left:0; right:0; bottom:426px; height:18px; border-radius:0; transform:skewY(-3.7deg); transform-origin:left; background:var(--color-gold)"></div>
+${(() => {
+  // The navy band's top edge is ONE line, from (0, 720) up to (1080, 650);
+  // the gold line is drawn on that same line, so it always meets the band
+  const [W, H, yL, yR, h] = [1080, 1080, 720, 650, 9];
+  return `<div style="position:absolute; inset:0; background:var(--color-navy); clip-path:polygon(0 ${yL}px, ${W}px ${yR}px, ${W}px ${H}px, 0 ${H}px)"></div>`
+    + `<div style="position:absolute; inset:0; background:var(--color-gold); clip-path:polygon(0 ${yL - h}px, ${W}px ${yR - h}px, ${W}px ${yR + h}px, 0 ${yL + h}px)"></div>`;
+})()}
 <div style="position:absolute; left:70px; top:66px; width:170px; height:170px; border-radius:50%; background:var(--color-gold); display:flex; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(0,0,0,.3)">${icon(g.icon, 104, 'var(--color-navy)')}</div>
 <div style="position:absolute; left:70px; right:60px; bottom:70px">
   <div class="title" style="font-size:${g.title.length > 8 ? 150 : 170}px">${esc(g.title)}</div>
