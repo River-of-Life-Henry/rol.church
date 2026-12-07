@@ -112,3 +112,30 @@ All in Publishing, in as few page loads as possible, as a **draft** first:
    text and links → **Save draft** → check Draft preview in the app (light and
    dark) → Publish.
 3. Pages → Add page "Next Steps" → blocks → Publish.
+
+## Social headers (Facebook, YouTube) and the showcase page
+
+The same renderer makes `kind: "cover"` graphics: `facebook-page-cover.jpg`
+(1640×624, text inside the middle 1240×560), `facebook-group-cover.jpg`
+(1640×856, middle 1200×700) and `youtube-banner.jpg` (2560×1440, middle
+1546×423: all that phones and desktop show; TVs show everything). Sources for
+the sizes: current 2026 guides (contentstudio.io, socialsizes.io,
+socialrails.com, snappa.com, havecamerawilltravel.com); Facebook publishes no
+official group-cover spec and YouTube's 1546×423 is derived from its
+1235×338 minimum-size safe area, so text stays well inside.
+
+**Framing:** `faces.swift` (Apple Vision, macOS) finds every face once and
+writes `faces.json`; `render.cjs` centers all faces in the visible part of
+each graphic (zooming in when people are small). Per graphic: `fill` (how much
+of the width the faces fill) or `zoom` (forced zoom). The accent slash is
+drawn on the panel's own edge line, so it always lines up with the navy→photo
+transition.
+
+**Watch Live / YouTube photo:** `photos/stream_20261206_pulpit.jpg`, a frame
+of Pastor Andrew preaching "The Branch" from the 12/6/2026 Sunday service
+recording (Cloudflare Stream), until a real pulpit photo is available.
+
+**Showcase:** `design/social/index.html` (published privately as "River of
+Life social redesign"): Church Center mockups, the Facebook page and group
+covers and the YouTube banner in desktop/phone/TV frames with a "Show safe
+area" toggle, and every file to upload.

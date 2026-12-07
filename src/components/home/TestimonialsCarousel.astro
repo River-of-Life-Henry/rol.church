@@ -12,7 +12,9 @@
 
 // Load reviews from JSON
 import reviewsData from '../../data/reviews.json';
-import Icon from '../ui/Icon.astro';
+import StarRating from '../ui/StarRating.astro';
+import Photo from '../ui/Photo.astro';
+import { TESTIMONIAL_PHOTOS } from '../../utils/pagePhotos';
 import { SOCIAL } from '../../config/church';
 
 // Get featured reviews (those with text content and 5-star ratings only)
@@ -45,21 +47,17 @@ if (facebookSummary?.recommendation_percent) {
   ratingText += `${facebookSummary.recommendation_percent}% recommend on Facebook`;
 }
 
-// Helper to render star rating
-function getStarCount(rating: number): number {
-  return Math.round(rating || 5);
-}
 ---
 
 <section class="testimonials-section slant-section">
+  <!-- Smiling River of Life faces behind the reviews (decorative) -->
+  <div class="faces" aria-hidden="true">
+    {TESTIMONIAL_PHOTOS.map(src => <Photo src={src} alt="" class="face-photo" />)}
+  </div>
   <div class="container">
     <div class="testimonials-header">
       <div class="google-rating">
-        <div class="stars">
-          {Array(5).fill(0).map((_, i) => (
-            <Icon name="star" class={i < getStarCount(googleSummary?.rating) ? 'filled' : 'empty'} />
-          ))}
-        </div>
+        <StarRating rating={googleSummary?.rating ?? 5} size={22} />
         <span class="rating-text">{ratingText || '4.7 on Google • 100% recommend on Facebook'}</span>
       </div>
       <h2>What People Are Saying</h2>
@@ -84,11 +82,7 @@ function getStarCount(rating: number): number {
                 />
                 <div class="testimonial-text">
                   {review.rating && (
-                    <div class="review-stars">
-                      {Array(5).fill(0).map((_, i) => (
-                        <Icon name="star" class={i < review.rating ? 'filled' : 'empty'} />
-                      ))}
-                    </div>
+                    <StarRating rating={review.rating} size={14} class="review-stars" />
                   )}
                   <p class="quote">"{review.text}"</p>
                   <p class="author">— {review.author?.name || 'Anonymous'}</p>
@@ -151,6 +145,48 @@ function getStarCount(rating: number): number {
   .testimonials-section {
     padding: 5rem 2rem;
     background: var(--color-bg-alt);
+    /* the face backdrop stays inside this section (and its slanted clip) */
+    isolation: isolate;
+  }
+
+  /* Photo backdrop: six photos edge to edge, washed with the section's light
+     blue: faces show at the sides, fade to almost nothing behind the cards */
+  .faces {
+    position: absolute;
+    /* reach into the slanted top/bottom edges (the section's transparent borders) */
+    inset: calc(-1 * var(--section-slant)) 0;
+    z-index: -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .faces :global(picture),
+  .faces :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    object-position: center 30%;
+  }
+
+  .faces::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 46% 62% at 50% 52%, rgba(240, 247, 250, 0.96) 55%, rgba(240, 247, 250, 0.84) 78%, rgba(240, 247, 250, 0.55) 100%);
+  }
+
+  .testimonials-section .container {
+    position: relative;
+  }
+
+  /* md and narrower: the cards fill the width, so wash the photos more */
+  @media (max-width: 768px) {
+    .faces::after {
+      background: linear-gradient(180deg, rgba(240, 247, 250, 0.93), rgba(240, 247, 250, 0.82));
+    }
   }
 
   .testimonials-section .container {
@@ -171,23 +207,8 @@ function getStarCount(rating: number): number {
     margin-bottom: 1rem;
   }
 
-  .google-rating .stars {
-    display: flex;
-    gap: 0.15rem;
-  }
 
-  .google-rating .stars :global(svg) {
-    width: 20px;
-    height: 20px;
-  }
 
-  .google-rating .stars :global(svg.filled) {
-    color: #FBBC04;
-  }
-
-  .google-rating .stars :global(svg.empty) {
-    color: #e0e0e0;
-  }
 
   .rating-text {
     font-size: 0.9rem;
@@ -291,18 +312,7 @@ function getStarCount(rating: number): number {
     margin-bottom: 0.5rem;
   }
 
-  .review-stars :global(svg) {
-    width: 14px;
-    height: 14px;
-  }
 
-  .review-stars :global(svg.filled) {
-    color: #FBBC04;
-  }
-
-  .review-stars :global(svg.empty) {
-    color: #e0e0e0;
-  }
 
   .testimonial .quote {
     font-size: 0.95rem;
@@ -354,10 +364,6 @@ function getStarCount(rating: number): number {
     }
     .testimonials-header h2 {
       font-size: 1.1rem;
-    }
-    .google-rating .stars :global(svg) {
-      width: 16px;
-      height: 16px;
     }
     .rating-text {
       font-size: 0.75rem;

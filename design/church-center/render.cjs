@@ -13,12 +13,16 @@
  *     render fails on a photo older than 3 years, the site-wide rule)
  *   - fonts: Montserrat + Dancing Script (Google Fonts, as on the site)
  *   - shapes: slanted panels with rounded corners, rising left to right
+ *   - framing: every photo is placed on its PEOPLE (faces.json from
+ *     faces.swift, Apple Vision): all faces centered in the visible area
  *
  * Three kinds (all text sized for phones, where a 1920px image is shown ~390px
  * wide, i.e. at about 1/5):
- *   header  1920×1080 (16:9)  photo + navy slanted panel: script line, title, info lines, logo
+ *   header  1920×1080 (16:9)  navy slanted panel (logo, script line, title, info lines) + photo
  *   banner  1920×720          photo + navy slanted panel: script line, title, pill button
  *   tile    1080×1080         photo + bottom slanted band: icon, title, script line
+ *   cover   any (+ safe)      Facebook page/group cover, YouTube banner: text panel inside the
+ *                             platform's safe area, people framed beside it
  *
  * Then mockup.html (the proposed Church Center home + Next Steps pages, built
  * from these images) is screenshotted to out/mockup-*.jpg at desktop and phone
@@ -53,17 +57,67 @@ function icon(name, size, color) {
   return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="${color}" aria-hidden="true">${paths}</svg>`;
 }
 
-/** The 3-year photo rule (same as scripts/check-photos.mjs). */
+/** A graphic's photo file: "/hero/…" is under public/, anything else is relative to this folder. */
+function photoFile(photo) {
+  return photo.startsWith('/') ? path.join(PUBLIC, photo) : path.join(__dirname, photo);
+}
+
+/** The 3-year photo rule (same as scripts/check-photos.mjs): the date is in the name (_YYYYMMDD_). */
 function checkPhoto(photo) {
-  const file = path.join(PUBLIC, photo);
+  const file = photoFile(photo);
   if (!fs.existsSync(file)) throw new Error(`Photo not found: ${photo}`);
-  const m = photo.match(/fb_(\d{4})(\d{2})(\d{2})_/);
-  if (m) {
-    const taken = new Date(`${m[1]}-${m[2]}-${m[3]}T12:00:00Z`);
-    const limit = new Date(); limit.setFullYear(limit.getFullYear() - 3);
-    if (taken < limit) throw new Error(`Photo older than 3 years: ${photo}`);
+  const m = path.basename(photo).match(/_(\d{4})(\d{2})(\d{2})_/);
+  if (!m) throw new Error(`Photo name has no _YYYYMMDD_ date (3-year rule): ${photo}`);
+  const taken = new Date(`${m[1]}-${m[2]}-${m[3]}T12:00:00Z`);
+  const limit = new Date(); limit.setFullYear(limit.getFullYear() - 3);
+  if (taken < limit) throw new Error(`Photo older than 3 years: ${photo}`);
+  return file;
+}
+
+/** Face boxes from faces.json (made by faces.swift), keyed by repo-relative path. */
+const FACES = (() => {
+  const f = path.join(__dirname, 'faces.json');
+  const raw = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+  const out = {};
+  for (const [k, v] of Object.entries(raw)) out[path.resolve(ROOT, k)] = v;
+  return out;
+})();
+
+/**
+ * Frame a photo on its people. Returns a positioned <div> that fills `win`
+ * (the visible window {x, y, w, h} in the graphic) with the photo scaled and
+ * shifted so the box around ALL detected faces is centered at (cx, cy):
+ *   - never smaller than "cover" (no empty edges)
+ *   - zooms in (up to 2.6×) when the people are small, so the faces group
+ *     fills about `fill` of the window width
+ *   - clamped so the photo always covers the window
+ *   - `zoom` (× cover, from graphics.json) overrides the automatic zoom
+ * Without face data it falls back to a centered crop, 1/3 from the top.
+ */
+function framedPhoto(photo, win, cx, cy, fill = 0.6, zoom = null) {
+  const file = checkPhoto(photo);
+  const data = FACES[path.resolve(file)];
+  if (!data) console.warn(`  ! no faces.json entry for ${photo}: run faces.swift (centered crop used)`);
+  const iw = data?.w ?? 1920, ih = data?.h ?? 1080;
+  const cover = Math.max(win.w / iw, win.h / ih);
+  let scale = cover, fx = iw / 2, fy = ih / 3;
+  const faces = data?.faces ?? [];
+  if (faces.length) {
+    const x0 = Math.min(...faces.map(f => f[0])), x1 = Math.max(...faces.map(f => f[0] + f[2]));
+    const y0 = Math.min(...faces.map(f => f[1])), y1 = Math.max(...faces.map(f => f[1] + f[3]));
+    fx = (x0 + x1) / 2;
+    fy = (y0 + y1) / 2;
+    const groupW = Math.max(x1 - x0, (y1 - y0) * 1.5, 1);
+    scale = Math.min(Math.max(cover, (win.w * fill) / groupW), cover * 2.6);
   }
-  return 'file://' + file;
+  // An explicit zoom (× cover) wins: e.g. to lift one person into a short safe strip
+  if (zoom) scale = cover * zoom;
+  const sw = iw * scale, sh = ih * scale;
+  // Put the faces' center at (cx, cy) in graphic coordinates, then keep the photo covering the window
+  let left = cx - win.x - fx * scale, top = cy - win.y - fy * scale;
+  left = Math.min(0, Math.max(win.w - sw, left));
+  top = Math.min(0, Math.max(win.h - sh, top));
+  return `<div style="position:absolute; left:${win.x}px; top:${win.y}px; width:${win.w}px; height:${win.h}px; background:url('file://${file}') ${left.toFixed(0)}px ${top.toFixed(0)}px / ${sw.toFixed(0)}px ${sh.toFixed(0)}px no-repeat"></div>`;
 }
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -87,19 +141,32 @@ body { font-family: var(--font-sans); color: white; position: relative; }
 </style></head><body>${body}</body></html>`;
 }
 
+
+/**
+ * A panel whose right edge is one straight slanted line, and the accent slash
+ * drawn ON that line (the slash always lines up with the navy→photo edge).
+ * Points are in graphic pixels: the edge runs from (topX, y0) to (botX, y1).
+ * The slash is `w` wide, centered on the edge.
+ */
+function slantPanel({ left = 0, y0, y1, topX, botX, color = 'var(--color-navy)', topLeftY = y0, botLeftY = y1, W, H }) {
+  return `<div style="position:absolute; inset:0; width:${W}px; height:${H}px; background:${color}; clip-path:polygon(${left}px ${topLeftY}px, ${topX}px ${y0}px, ${botX}px ${y1}px, ${left}px ${botLeftY}px)"></div>`;
+}
+function edgeSlash({ y0, y1, topX, botX, w, color, W, H }) {
+  const h = w / 2;
+  return `<div style="position:absolute; inset:0; width:${W}px; height:${H}px; background:${color}; clip-path:polygon(${topX - h}px ${y0}px, ${topX + h}px ${y0}px, ${botX + h}px ${y1}px, ${botX - h}px ${y1}px)"></div>`;
+}
+
 function header(g) {
-  const [w, h] = g.size;
   return page(`
-<div class="photo" style="background-image:url('${checkPhoto(g.photo)}'); background-position:${g.focus || 'center'}"></div>
-<div style="position:absolute; inset:0; background:linear-gradient(90deg, rgba(26,58,74,.92) 0%, rgba(26,58,74,.75) 45%, rgba(26,58,74,.15) 75%, rgba(26,58,74,0) 100%)"></div>
-<div style="position:absolute; left:0; right:0; bottom:0; height:200px; background:linear-gradient(0deg, rgba(26,58,74,.7), rgba(26,58,74,0))"></div>
-<div class="panel" style="--s:40px; left:90px; top:110px; bottom:110px; width:1240px; padding:80px 90px; display:flex; flex-direction:column; justify-content:center; background:rgba(26,58,74,.55)">
-  <div class="script" style="font-size:130px; margin-bottom:20px; white-space:nowrap">${esc(g.script)}</div>
-  <div class="title" style="font-size:136px; margin-bottom:40px; white-space:nowrap">${esc(g.title)}</div>
-  ${(g.lines || []).map(l => `<div style="font-size:60px; font-weight:600; line-height:1.3; white-space:nowrap">${esc(l)}</div>`).join('')}
+${framedPhoto(g.photo, { x: 960, y: 0, w: 960, h: 1080 }, 1470, 470, g.fill ?? 0.7, g.zoom)}
+${slantPanel({ y0: 0, y1: 1080, topX: 1240, botX: 1066, W: 1920, H: 1080 })}
+${edgeSlash({ y0: 0, y1: 1080, topX: 1240, botX: 1066, w: 30, color: 'var(--color-gold)', W: 1920, H: 1080 })}
+<img src="file://${PUBLIC}/favicon.png" style="position:absolute; left:110px; top:90px; width:150px; height:150px; border-radius:50%">
+<div style="position:absolute; left:110px; top:280px; width:1000px">
+  <div class="script" style="font-size:120px; margin-bottom:18px; white-space:nowrap">${esc(g.script)}</div>
+  <div class="title" style="font-size:${g.title.length > 12 ? 118 : 136}px; margin-bottom:40px; white-space:nowrap">${esc(g.title)}</div>
+  ${(g.lines || []).map(l => `<div style="font-size:52px; font-weight:600; line-height:1.34; white-space:nowrap">${esc(l)}</div>`).join('')}
 </div>
-<div class="stripe" style="left:180px; bottom:84px; width:360px; height:22px; transform:skewY(-2deg)"></div>
-<img src="file://${PUBLIC}/favicon.png" style="position:absolute; right:90px; top:80px; width:200px; height:200px; border-radius:50%; box-shadow:0 10px 40px rgba(0,0,0,.35)">
 `, g.size);
 }
 
@@ -107,9 +174,9 @@ function banner(g) {
   const accent = g.accent === 'gold' ? 'var(--color-gold)' : 'var(--color-teal)';
   const btnText = g.accent === 'gold' ? 'var(--color-navy)' : 'white';
   return page(`
-<div class="photo" style="left:640px; background-image:url('${checkPhoto(g.photo)}'); background-position:${g.focus || 'center'}"></div>
-<div style="position:absolute; inset:0; background:linear-gradient(90deg, var(--color-navy) 0%, var(--color-navy) 42%, rgba(26,58,74,.4) 62%, rgba(26,58,74,0) 85%)"></div>
-<div class="panel" style="--s:0px; left:0; top:0; bottom:0; width:1200px; border-radius:0; clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); background:var(--color-navy)"></div>
+${framedPhoto(g.photo, { x: 1000, y: 0, w: 920, h: 720 }, 1500, 330, g.fill ?? 0.75, g.zoom)}
+${slantPanel({ y0: 0, y1: 720, topX: 1200, botX: 1056, W: 1920, H: 720 })}
+${edgeSlash({ y0: 0, y1: 720, topX: 1200, botX: 1056, w: 26, color: accent, W: 1920, H: 720 })}
 <div style="position:absolute; left:110px; top:0; bottom:0; display:flex; flex-direction:column; justify-content:center; width:1000px">
   <div class="script" style="font-size:110px; margin-bottom:18px">${esc(g.script)}</div>
   <div class="title" style="font-size:${g.title.length > 18 ? 104 : 128}px; margin-bottom:48px">${esc(g.title)}</div>
@@ -117,13 +184,12 @@ function banner(g) {
     ${icon(g.icon, 64, btnText)}${esc(g.button)}
   </div>
 </div>
-<div class="stripe" style="left:1060px; top:0; bottom:0; width:26px; border-radius:0; transform:skewX(-9deg); transform-origin:bottom; background:${accent}"></div>
 `, g.size);
 }
 
 function tile(g) {
   return page(`
-<div class="photo" style="background-image:url('${checkPhoto(g.photo)}'); background-position:${g.focus || 'center'}"></div>
+${framedPhoto(g.photo, { x: 0, y: 0, w: 1080, h: 1080 }, 560, 300, g.fill ?? 0.62, g.zoom)}
 <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(26,58,74,.15) 0%, rgba(26,58,74,.05) 35%, rgba(26,58,74,.75) 62%, var(--color-navy) 100%)"></div>
 <div class="panel" style="--s:70px; left:-40px; right:-40px; bottom:-40px; height:470px; border-radius:0; clip-path: polygon(0 70px, 100% 0, 100% 100%, 0 100%); background:var(--color-navy)"></div>
 <div class="stripe" style="left:0; right:0; bottom:426px; height:18px; border-radius:0; transform:skewY(-3.7deg); transform-origin:left; background:var(--color-gold)"></div>
@@ -135,7 +201,44 @@ function tile(g) {
 `, g.size);
 }
 
-const KINDS = { header, banner, tile };
+
+/**
+ * cover: a full-bleed social header (Facebook page / group cover, YouTube
+ * banner). Platforms crop these differently per device, so everything that
+ * matters sits inside g.safe = [w, h], centered: a slanted navy panel (logo,
+ * script line, title, lines) on the left of the safe area and the people
+ * framed in its right part. Outside the safe area the photo just continues
+ * (YouTube on a TV shows all of it).
+ */
+function cover(g) {
+  const [W, H] = g.size, [sw, sh] = g.safe;
+  const sx = (W - sw) / 2, sy = (H - sh) / 2;
+  const k = Math.min(sh / 560, sw / 1240); // type scale: fits the safe area's height AND width
+  const panelW = Math.round(sw * 0.64);
+  return page(`
+${framedPhoto(g.photo, { x: 0, y: 0, w: W, h: H }, sx + sw * 0.8, sy + sh * 0.45, g.fill ?? 0.3, g.zoom)}
+<div style="position:absolute; inset:0; background:linear-gradient(90deg, rgba(26,58,74,.92) 0%, rgba(26,58,74,.75) ${((sx + panelW) / W * 100).toFixed(0)}%, rgba(26,58,74,.1) ${((sx + sw * 0.75) / W * 100).toFixed(0)}%, rgba(26,58,74,0) 100%)"></div>
+${(() => {
+  // Top and bottom rise left→right by s; the right edge leans back by d.
+  // The gold slash sits exactly on that right edge.
+  const s = Math.round(22 * k), d = Math.round(sh * 0.12);
+  const topX = sx + panelW, botX = sx + panelW - d;
+  const y0 = sy, y1 = sy + sh - s;
+  return slantPanel({ left: sx, y0, y1, topX, botX, topLeftY: sy + s, botLeftY: sy + sh, W, H })
+    + edgeSlash({ y0, y1, topX, botX, w: Math.round(14 * k), color: 'var(--color-gold)', W, H });
+})()}
+<div style="position:absolute; left:${sx + Math.round(56 * k)}px; top:${sy}px; height:${sh}px; width:${panelW - Math.round(90 * k)}px; display:flex; flex-direction:column; justify-content:center">
+  <div style="display:flex; align-items:center; gap:${Math.round(22 * k)}px; margin-bottom:${Math.round(14 * k)}px">
+    <img src="file://${PUBLIC}/favicon.png" style="width:${Math.round(92 * k)}px; height:${Math.round(92 * k)}px; border-radius:50%">
+    <div class="script" style="font-size:${Math.round(74 * k)}px; white-space:nowrap">${esc(g.script)}</div>
+  </div>
+  <div class="title" style="font-size:${Math.round((g.title.length > 14 ? 78 : 92) * k)}px; white-space:nowrap; margin-bottom:${Math.round(20 * k)}px">${esc(g.title)}</div>
+  ${(g.lines || []).map((l, i) => `<div style="font-size:${Math.round(30 * k)}px; font-weight:${i === g.lines.length - 1 && /\.church/.test(l) ? 700 : 600}; color:${/\.church/.test(l) ? 'var(--color-gold)' : 'white'}; line-height:1.4; white-space:nowrap">${esc(l)}</div>`).join('')}
+</div>
+`, g.size);
+}
+
+const KINDS = { header, banner, tile, cover };
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });

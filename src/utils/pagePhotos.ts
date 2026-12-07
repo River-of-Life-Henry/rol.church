@@ -155,3 +155,17 @@ export const DEFAULT_GROUP_PHOTOS: GroupPhotos = {
 /** A group's photos: its own pair, or the default pair. */
 export const groupPhotos = (slug: string): GroupPhotos => GROUP_PHOTOS[slug] ?? DEFAULT_GROUP_PHOTOS;
 
+/**
+ * Smiling faces behind "What People Are Saying" on the home page (a soft
+ * photo backdrop: faces show at the edges, fade behind the review cards).
+ * Six recent photos; order = left to right, top row first.
+ */
+export const TESTIMONIAL_PHOTOS: string[] = [
+  PHOTOS.paintNight,
+  PHOTOS.kidsHayride,
+  PHOTOS.christmasFamily,
+  PHOTOS.youngAdultsSign,
+  PHOTOS.picnicFamilies,
+  PHOTOS.celebrationFour,
+];
+

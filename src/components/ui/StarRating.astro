@@ -1,0 +1,76 @@
+---
+/**
+ * StarRating: five stars filled to the exact rating, so 4.4 shows four gold
+ * stars and a fifth that is 40% gold (never rounded to 4 or 5).
+ *
+ *   <StarRating rating={4.4} size={20} />          (Google summary)
+ *   <StarRating rating={5} size={14} />            (one review)
+ *
+ * Each star is a gray star with a gold star on top, clipped to that star's
+ * share of the rating (rating − index, between 0 and 1). Screen readers hear
+ * "Rated 4.4 out of 5".
+ *
+ * Props:
+ *   rating - 0 to 5 (decimals allowed)
+ *   size   - star size in px (default 18)
+ *   ...attrs - other attributes, including the caller's style scope
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  rating: number;
+  size?: number;
+  [attr: string]: unknown;
+}
+
+const { rating, size = 18, ...attrs } = Astro.props;
+const value = Math.max(0, Math.min(5, Number(rating) || 0));
+const fills = [0, 1, 2, 3, 4].map(i => Math.round(Math.max(0, Math.min(1, value - i)) * 100));
+const label = `Rated ${Number.isInteger(value) ? value : value.toFixed(1)} out of 5`;
+---
+
+<span class="star-rating" role="img" aria-label={label} style={`--star:${size}px`} {...attrs}>
+  {fills.map(fill => (
+    <span class="star" aria-hidden="true">
+      <Icon name="star" size={size} class="empty" />
+      <span class="fill" style={`width:${fill}%`}><Icon name="star" size={size} class="filled" /></span>
+    </span>
+  ))}
+</span>
+
+<style>
+  .star-rating {
+    display: inline-flex;
+    gap: 0.1em;
+    vertical-align: middle;
+    line-height: 0;
+  }
+
+  .star {
+    position: relative;
+    display: inline-block;
+    width: var(--star);
+    height: var(--star);
+  }
+
+  .star :global(svg) {
+    display: block;
+    width: var(--star);
+    height: var(--star);
+  }
+
+  .star :global(svg.empty) {
+    color: #d9dee2;
+  }
+
+  /* The gold part: as wide as this star's share of the rating */
+  .fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    overflow: hidden;
+  }
+
+  .fill :global(svg.filled) {
+    color: #fbbc04;
+  }
+</style>

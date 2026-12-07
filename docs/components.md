@@ -109,6 +109,22 @@ Not yet on Button (own styles, candidates to migrate): the event card action
 pills (`.action-btn`), the contact page's `.btn-primary`/`.btn-outline`, the
 Live page buttons and the home `HeroCards` buttons.
 
+### StarRating
+
+`components/ui/StarRating.astro`: five stars filled to the exact rating (4.4 =
+four gold stars and a fifth 40% gold; never rounded). Screen readers hear
+"Rated 4.4 out of 5".
+
+| Prop | Type | Default | |
+|---|---|---|---|
+| `rating` | `number` | | 0–5, decimals allowed |
+| `size` | `number` | `18` | Star size in px |
+
+```astro
+<StarRating rating={googleSummary.rating} size={22} />   <!-- home reviews summary -->
+<StarRating rating={review.rating} size={14} />          <!-- each review card -->
+```
+
 ### Photo
 
 `components/ui/Photo.astro`, the one way to show a photo. Renders a

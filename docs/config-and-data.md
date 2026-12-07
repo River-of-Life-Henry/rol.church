@@ -117,6 +117,11 @@ Calendar, paste the new path into `FEED_PATH`.
   `.webp` twin). Always use these stable Facebook-sync names, never
   `/hero/1.jpg` (those are reshuffled on every sync).
 - `PAGE_HERO`: which photo heads each page.
+- `GROUP_PHOTOS` / `groupPhotos(slug)`: two photos per group page (`sure: false`
+  = best guess: red helper on the page and listed on /content-check/;
+  `DEFAULT_GROUP_PHOTOS` for a group not in the map).
+- `TESTIMONIAL_PHOTOS`: the six smiling photos washed behind "What People Are
+  Saying" on the home page (decorative, `aria-hidden`).
 - `PHOTO_FOCUS`: optional `background-position` per photo for `PageHero`.
 
 Rules: real, smiling River of Life people, from the last 3 years (the date is

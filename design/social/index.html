@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>River of Life social redesign</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+  VOICE: warm, welcoming church brand book; plain-spoken instructions.
+  IDEA: a church welcome-table brochure: each platform is a "page" laid out on navy, with real crops.
+  PICTURE: the actual graphics, shown inside each platform's own frame (desktop, phone, TV).
+  COLOUR and TYPE: the website's navy #1a3a4a, teal #1a7ba8/#2d9cca, gold #f5c542; Montserrat + Dancing Script.
+  LAYOUT: navy hero band, then one band per platform: frames left/top, specs and upload steps beside.
+*/
+:root{color-scheme:light dark;--navy:#1a3a4a;--teal:#1a7ba8;--teal2:#2d9cca;--gold:#f5c542;
+  --bg:light-dark(#ffffff,#0f2029);--alt:light-dark(#f0f7fa,#132a35);--ink:light-dark(#1a3a4a,#eef4f7);--muted:light-dark(#4a6a7a,#a9c0cb);--line:light-dark(#dbe7ec,#24414e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+h3{font-size:18px;font-weight:700;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.script{font-family:"Dancing Script",cursive;color:var(--gold);font-weight:700}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.band.alt{background:var(--alt)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,4.6vw,52px);font-weight:800}
+.hero .script{font-size:clamp(28px,3vw,40px);display:block;margin-bottom:6px}
+.hero p{color:#d6e6ee}
+.hero .collage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;transform:rotate(-2deg)}
+.hero .collage img{width:100%;border-radius:14px;display:block;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.hero .collage img:nth-child(2){transform:translateY(-18px)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:48px;background:var(--bg);clip-path:polygon(0 100%,100% 0,100% 100%)}
+nav.scroll{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--teal);font-weight:700;text-decoration:none;padding:10px 14px;border-radius:999px;background:var(--alt);min-height:44px;display:inline-flex;align-items:center}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:22px}
+.head .script{font-size:30px;display:block}
+.toggle{display:inline-flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.toggle[aria-pressed=true]{border-color:var(--gold);background:var(--gold);color:var(--navy)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.frames{display:grid;gap:18px}
+.frame{background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(26,58,74,.12)}
+.frame .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
+.frame .bar i{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}
+.crop{position:relative;overflow:hidden;background:#0b1820}
+.crop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.safe{position:absolute;border:3px dashed var(--gold);border-radius:6px;pointer-events:none;display:none;box-shadow:0 0 0 2000px rgba(0,0,0,.35)}
+.show-safe .safe{display:block}
+.profile{display:flex;align-items:center;gap:14px;padding:12px 16px}
+.profile img{width:72px;height:72px;border-radius:50%;border:4px solid var(--bg);margin-top:-36px;position:relative;background:#fff}
+.profile b{font-size:18px;display:block}
+.profile small{color:var(--muted)}
+.pill{margin-left:auto;background:var(--teal);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.phone{border:8px solid #111;border-radius:28px;overflow:hidden;background:#000}
+.phone img{display:block;width:100%}
+.phone figcaption,.cap{font-size:13px;color:var(--muted);text-align:center;padding:6px 0;background:var(--bg)}
+.specs{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.band.alt .specs{background:var(--bg)}
+.specs dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0 0 14px;font-size:15px}
+.specs dt{font-weight:700;white-space:nowrap}
+.specs dd{margin:0;color:var(--muted)}
+.specs ol{margin:0;padding-left:20px;font-size:15px}
+.specs li{margin-bottom:6px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:22px}
+.gallery figure{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gallery img{display:block;width:100%}
+.gallery figcaption{padding:8px 10px;font-size:13px;color:var(--muted)}
+.gallery figcaption b{color:var(--ink);display:block;font-size:14px}
+.note{font-size:13px;color:var(--muted)}
+footer{background:var(--navy);color:#d6e6ee;text-align:center}
+footer .script{font-size:34px}
+@media(max-width:900px){.grid2,.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.phones{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.profile img{width:56px;height:56px;margin-top:-28px}}
+@media(prefers-reduced-motion:no-preference){.frame{transition:transform .2s}.frame:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <span class="script">Where life begins</span>
+      <h1>River of Life, everywhere people find us</h1>
+      <p>One look across Church Center, Facebook, the Facebook group and YouTube, built from the new website: navy, teal and gold, Montserrat and Dancing Script, slanted shapes, and real, recent River of Life people.</p>
+      <p class="note" style="color:#a9c6d3">Every graphic is generated from the website's own colors, icons and photos (design/church-center in the site repo) and framed on the faces in each photo.</p>
+    </div>
+    <div class="collage">
+      <img src="img/tile-watch-live.jpg" alt="Watch Live tile: Pastor Andrew Coffield preaching">
+      <img src="img/tile-groups.jpg" alt="Groups tile">
+      <img src="img/tile-give.jpg" alt="Give tile">
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#church-center">Church Center</a><a href="#facebook-page">Facebook page</a><a href="#facebook-group">Facebook group</a><a href="#youtube">YouTube</a><a href="#files">All files</a>
+</nav>
+
+<section class="band" id="church-center">
+  <div class="wrap">
+    <div class="head"><div><span class="script">The app and site members use</span><h2>Church Center</h2></div></div>
+    <div class="grid2">
+      <div class="phones">
+        <figure class="phone" style="margin:0"><img src="img/mockup-phone-light.jpg" alt="Proposed Church Center home on a phone, light mode"><figcaption>Phone, light</figcaption></figure>
+        <figure class="phone" style="margin:0"><img src="img/mockup-phone-dark.jpg" alt="Proposed Church Center home on a phone, dark mode"><figcaption>Phone, dark</figcaption></figure>
+        <figure class="phone" style="margin:0;border-color:#cfd8dc;border-radius:14px"><img src="img/mockup-desktop-light.jpg" alt="Proposed Church Center home on desktop"><figcaption>Desktop</figcaption></figure>
+      </div>
+      <div class="specs">
+        <h3>What changes</h3>
+        <dl>
+          <dt>Theme color</dt><dd>#1a7ba8 light, #2d9cca dark (white text passes contrast; today's #14A0C3 does not)</dd>
+          <dt>Menu</dt><dd>Home · Events · Give · Groups · More</dd>
+          <dt>Home page</dt><dd>Welcome header, times and address as text, one big "Plan Your Visit", six photo tiles, events, signups, Google review</dd>
+          <dt>New page</dt><dd>Next Steps: Foundations, Baptism, Volunteer</dd>
+        </dl>
+        <h3>How to apply</h3>
+        <ol>
+          <li>Publishing → Customize: theme colors and menu.</li>
+          <li>Pages → Home: add the blocks in order, upload the images, set alt text and links, Save draft, preview in the app (light and dark), Publish.</li>
+          <li>Add the Next Steps page.</li>
+        </ol>
+        <p class="note">Church Center allows no custom fonts or code, so the brand lives in the images. Header photos crop by device, so the graphics go in Image blocks, which never crop.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="facebook-page">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="script">facebook.com/rolhenry</span><h2>Facebook page cover</h2></div>
+      <button class="toggle" type="button" aria-pressed="false" data-target="facebook-page">Show safe area</button>
+    </div>
+    <div class="grid2">
+      <div class="frames">
+        <div class="frame">
+          <div class="bar"><i></i><i></i><i></i> Desktop · cover shows 820×312</div>
+          <div class="crop" style="aspect-ratio:820/312"><img src="img/facebook-page-cover.jpg" alt="Facebook page cover: Welcome home, River of Life, service times, address, rol.church"><div class="safe" style="left:12.2%;right:12.2%;top:5.1%;bottom:5.1%"></div></div>
+          <div class="profile"><img src="img/favicon.png" alt=""><div><b>River of Life</b><small>Church · Henry, Illinois</small></div><span class="pill">Follow</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px">
+          <div class="frame"><div class="bar">Phone · sides cropped</div><div class="crop" style="aspect-ratio:640/360"><img src="img/facebook-page-cover.jpg" alt="" style="object-position:30% 50%"></div></div>
+          <div class="frame"><div class="bar">Profile picture</div><div class="crop" style="aspect-ratio:640/360;background:var(--navy);display:grid;place-items:center"><img src="img/favicon.png" alt="" style="position:static;width:42%;height:auto;border-radius:50%"></div></div>
+        </div>
+      </div>
+      <div class="specs">
+        <h3>File</h3>
+        <dl><dt>Upload</dt><dd>facebook-page-cover.jpg, 1640×624 (2× the 820×312 desktop size)</dd><dt>Safe area</dt><dd>Middle 1240×560: phones show 640×360 and cut the sides</dd><dt>Profile</dt><dd>Keep the round River of Life logo</dd></dl>
+        <h3>Why it looks like this</h3>
+        <p>Church-comms guides agree: show your real people, give service times, keep text short and on-brand. The words sit in a navy panel so they read on any photo; the people are framed beside it.</p>
+        <h3>Steps</h3>
+        <ol><li>Facebook page → cover photo → Upload photo.</li><li>Drag to center if asked, Save.</li><li>Check it on a phone.</li></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="facebook-group">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="script">River of Life Henry group</span><h2>Facebook group cover</h2></div>
+      <button class="toggle" type="button" aria-pressed="false" data-target="facebook-group">Show safe area</button>
+    </div>
+    <div class="grid2">
+      <div class="frames">
+        <div class="frame">
+          <div class="bar"><i></i><i></i><i></i> Desktop · 1640×856</div>
+          <div class="crop" style="aspect-ratio:1640/856"><img src="img/facebook-group-cover.jpg" alt="Facebook group cover: Our church family, River of Life, Henry Illinois, rol.church"><div class="safe" style="left:13.4%;right:13.4%;top:9.1%;bottom:9.1%"></div></div>
+          <div class="profile"><div><b>River of Life Henry</b><small>Private group · Members</small></div><span class="pill">Join group</span></div>
+        </div>
+        <div class="frame" style="max-width:360px"><div class="bar">Phone · ~220px cut each side</div><div class="crop" style="aspect-ratio:1200/856"><img src="img/facebook-group-cover.jpg" alt=""></div></div>
+      </div>
+      <div class="specs">
+        <h3>File</h3>
+        <dl><dt>Upload</dt><dd>facebook-group-cover.jpg, 1640×856 (1.91:1)</dd><dt>Safe area</dt><dd>Middle 1200×700</dd></dl>
+        <h3>Steps</h3>
+        <ol><li>Group → Edit (cover) → Upload photo.</li><li>Save, then check on a phone.</li></ol>
+        <p class="note">Sizes come from current 2026 guides; Facebook publishes no official group-cover spec, so the text is kept well inside.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="youtube">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="script">@rol-henry</span><h2>YouTube banner</h2></div>
+      <button class="toggle" type="button" aria-pressed="false" data-target="youtube">Show safe area</button>
+    </div>
+    <div class="grid2">
+      <div class="frames">
+        <div class="frame">
+          <div class="bar"><i></i><i></i><i></i> Desktop · shows the middle strip</div>
+          <div class="crop" style="aspect-ratio:2560/423"><img src="img/youtube-banner.jpg" alt="YouTube banner: Watch live, River of Life, Sundays 11 AM and Wednesdays 7 PM Central, Pastor Andrew Coffield preaching"><div class="safe" style="left:19.8%;right:19.8%;top:0;bottom:0"></div></div>
+          <div class="profile"><img src="img/favicon.png" alt=""><div><b>River of Life</b><small>@rol-henry · Live Sundays &amp; Wednesdays</small></div><span class="pill">Subscribe</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:16px">
+          <div class="frame"><div class="bar">Phone · 1546×423</div><div class="crop" style="aspect-ratio:1546/423"><img src="img/youtube-banner.jpg" alt=""></div></div>
+          <div class="frame"><div class="bar">TV · the whole image</div><div class="crop" style="aspect-ratio:16/9"><img src="img/youtube-banner.jpg" alt=""><div class="safe" style="left:19.8%;right:19.8%;top:35.3%;bottom:35.3%"></div></div></div>
+        </div>
+      </div>
+      <div class="specs">
+        <h3>File</h3>
+        <dl><dt>Upload</dt><dd>youtube-banner.jpg, 2560×1440, under 6 MB</dd><dt>Safe area</dt><dd>Middle 1546×423: all that phones and desktop show</dd><dt>Photo</dt><dd>Pastor Andrew preaching "The Branch", from the 12/6 service recording</dd></dl>
+        <h3>Steps</h3>
+        <ol><li>YouTube Studio → Customization → Branding.</li><li>Banner image → Change → upload, check the device preview, Publish.</li></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="files">
+  <div class="wrap">
+    <div class="head"><div><span class="script">Ready to upload</span><h2>Every graphic</h2></div></div>
+    <p>Each one is in <code>design/church-center/out/</code> in the website repo, with its alt text and link in <code>graphics.json</code>.</p>
+    <div class="gallery" id="gallery"></div>
+  </div>
+</section>
+
+<footer class="band"><span class="script">Everyone is welcome</span><p style="margin:6px auto 0">River of Life · 425 University Ave, Henry, IL · rol.church</p></footer>
+
+<script>
+{
+  const files = [
+    ['home-header.jpg','Church Center: home header','Image block, top of Home'],
+    ['plan-your-visit.jpg','Church Center: Plan Your Visit','Image block under the header'],
+    ['tile-watch-live.jpg','Tile: Watch Live','Collection grid'],
+    ['tile-events.jpg','Tile: Events','Collection grid'],
+    ['tile-groups.jpg','Tile: Groups','Collection grid'],
+    ['tile-give.jpg','Tile: Give','Collection grid'],
+    ['tile-prayer.jpg','Tile: Prayer','Collection grid'],
+    ['tile-next-steps.jpg','Tile: Next Steps','Collection grid'],
+    ['google-review.jpg','Church Center: Google review','Image block'],
+    ['next-steps-header.jpg','Next Steps page header','Image block'],
+    ['step-foundations.jpg','Step 1: Foundations','Next Steps stack'],
+    ['step-baptism.jpg','Step 2: Baptism','Next Steps stack'],
+    ['step-volunteer.jpg','Step 3: Volunteer','Next Steps stack'],
+    ['facebook-page-cover.jpg','Facebook page cover','1640×624'],
+    ['facebook-group-cover.jpg','Facebook group cover','1640×856'],
+    ['youtube-banner.jpg','YouTube banner','2560×1440'],
+  ];
+  const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  document.getElementById('gallery').innerHTML = files.map(([f, t, u]) =>
+    `<figure><img src="img/${esc(f)}" alt="${esc(t)}" loading="lazy"><figcaption><b>${esc(t)}</b>${esc(u)}</figcaption></figure>`).join('');
+  for (const b of document.querySelectorAll('.toggle')) {
+    b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? 'Hide safe area' : 'Show safe area';
+      document.getElementById(b.dataset.target).classList.toggle('show-safe', on);
+    });
+  }
+}
+</script>
+</body>
+</html>

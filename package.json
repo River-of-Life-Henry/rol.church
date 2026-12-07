@@ -15,5 +15,11 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.6.0",
     "astro": "^5.16.0"
+  },
+  "devDependencies": {
+    "@fontsource/dancing-script": "^5.3.1",
+    "@fontsource/montserrat": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.64.3"
   }
 }

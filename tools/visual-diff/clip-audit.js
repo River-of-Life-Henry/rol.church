@@ -89,7 +89,8 @@ async function checkPage(page, label, rootSelector) {
     }
     // Controls and pictures (an avatar or photo poking into a slant counts too)
     for (const el of root.querySelectorAll('a[href], button, input, select, textarea, summary, img')) {
-      if (!seen.has(el) && !el.closest('.sr-only, .hero-slider') && !inClosedDetails(el)) targets.push({ el, node: null });
+      // decorative pictures (aria-hidden, e.g. the faces behind the reviews) are meant to sit under a wash
+      if (!seen.has(el) && !el.closest('.sr-only, .hero-slider, [aria-hidden="true"]') && !inClosedDetails(el)) targets.push({ el, node: null });
     }
     const vh = window.innerHeight, vw = window.innerWidth;
     const problems = new Map();
