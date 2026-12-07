@@ -18,7 +18,9 @@
  *      respects clip-path slants and overflow: hidden):
  *        - cut      the point is outside the photo's box, or clipped away
  *                   (slanted corner, rounded/overflow edge)
- *        - covered  the fixed header / hello bar, or a caption, is on top
+ *        - covered  the hello bar, a caption, or the header once it is solid, is on top
+ *        - behind   the header while it is see-through (top of the page): the
+ *                   face shows through, under the logo/menu (counted apart)
  *   Photos at the very top of a page are tested at scroll 0 with the header
  *   showing; everything else is scrolled to the middle of the screen with the
  *   fixed chrome hidden (as a visitor scrolling past sees it).
@@ -105,8 +107,13 @@ async function checkOne({ id, kind, w, h, faces, top }) {
       const stack = document.elementsFromPoint(x, y);
       const i = stack.indexOf(el);
       if (i < 0) { problem = `cut (${name} clipped: ${stack[0]?.tagName.toLowerCase()}.${(stack[0]?.className || '').toString().split(' ')[0]})`; break; }
-      const over = stack.slice(0, i).find(e => e.closest('header, .hello-bar, figcaption, [class*="caption"]'));
-      if (over) { problem = `covered (${name} under ${over.closest('header, .hello-bar, figcaption, [class*="caption"]').tagName.toLowerCase()})`; break; }
+      const over = stack.slice(0, i).map(e => e.closest('header, .hello-bar, figcaption, [class*="caption"]')).find(Boolean);
+      if (!over) continue;
+      // The header is see-through at the top of the page: a face behind it is
+      // visible but under the logo/menu (reported apart from "cut")
+      const seeThrough = over.tagName === 'HEADER' && /rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(over).backgroundColor);
+      problem = seeThrough ? `behind the see-through header (${name})` : `covered (${name} under ${over.className.toString().split(' ')[0] || over.tagName.toLowerCase()})`;
+      if (!seeThrough) break;
     }
     results.push(problem);
   }
@@ -119,7 +126,7 @@ async function checkOne({ id, kind, w, h, faces, top }) {
   const pages = listPages().filter(p => !p.startsWith('/content-check') && !p.startsWith('/preview'));
   const sizes = testSizes();
   const all = [];
-  let usages = 0, usagesCut = 0, faces = 0, facesCut = 0;
+  let usages = 0, usagesCut = 0, faces = 0, facesCut = 0, facesBehind = 0;
   const noData = new Set();
   for (const size of sizes) {
     const ctx = await browser.newContext(contextOptions(size));
@@ -138,8 +145,9 @@ async function checkOne({ id, kind, w, h, faces, top }) {
         const res = await page.evaluate(checkOne, { id: f.id, kind: f.kind, w: data.w, h: data.h, faces: main });
         if (!res) continue;
         usages++; faces += main.length;
-        const bad = res.results.filter(Boolean);
-        facesCut += bad.length;
+        const bad = res.results.filter(p => p && !p.startsWith('behind'));
+        const behind = res.results.filter(p => p && p.startsWith('behind')).length;
+        facesCut += bad.length; facesBehind += behind;
         if (bad.length) usagesCut++;
         const row = { size: size.name, page: p, photo: f.key, where: f.label, box: res.box, faces: main.length, problems: res.results };
         all.push(row);
@@ -152,6 +160,7 @@ async function checkOne({ id, kind, w, h, faces, top }) {
   if (process.env.JSON) fs.writeFileSync(process.env.JSON, JSON.stringify(all, null, 1));
   if (noData.size) console.log(`\nNo face data (run faces.swift, docs/recipes.md): ${[...noData].join(', ')}`);
   console.log(`\n${usagesCut} of ${usages} photo views have a face cut off or covered (${facesCut} of ${faces} faces), ${sizes.length} sizes × ${pages.length} pages.`);
+  console.log(`${facesBehind} face views are behind the see-through header at the top of a page (visible, under the logo/menu).`);
   if (!usagesCut) console.log('Every face is in frame.');
   process.exit(usagesCut ? 1 : 0);
 })();

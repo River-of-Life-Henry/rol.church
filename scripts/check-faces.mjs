@@ -12,9 +12,8 @@
  *   2. Wiring: every such photo that has faces carries data-face (it goes
  *      through <Photo> or spreads faceAttrs(src)), so FaceFrame can frame it.
  *
- * It also lists (warning only) photo FILES that already cut someone off at the
- * edge, or where Rekognition counted more people in the original than the
- * file shows: framing can't bring back what the file doesn't have. Those are
+ * It also lists (warning only) photo FILES whose own edge cuts through a main
+ * face: framing can't bring back what the file doesn't have. Those are
  * fixed at the source: the daily sync's re-crop mode (fb_recrop = 1) re-downloads
  * them full size and crops so every face fits (scripts/sync_facebook_photos.rb).
  *
@@ -28,7 +27,6 @@ import { fileURLToPath } from 'url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(ROOT, process.env.DIST || 'dist');
 const faces = JSON.parse(await readFile(join(ROOT, 'src/data/photo_faces.json'), 'utf8'));
-const scores = JSON.parse(await readFile(join(ROOT, 'src/data/facebook_photo_scores.json'), 'utf8')).photos || {};
 const { mainFaces } = await import(join(ROOT, 'src/utils/faceFraming.mjs'));
 
 async function htmlFiles(dir) {
@@ -68,11 +66,12 @@ for (const file of await htmlFiles(dist)) {
   }
 }
 
-// Files that already cut a face (same rule as faces_cut_by_file? in sync_facebook_photos.rb)
+// Files that already cut a main face at their edge (the geometric half of
+// faces_cut_by_file? in sync_facebook_photos.rb; its people-count half is left
+// to the re-crop, since Vision misses small faces Rekognition counts)
 const cutByFile = [...used].filter(k => {
   const d = faces[k];
   if (!d) return false;
-  if (scores[k] && (scores[k].people || 0) > d.faces.length) return true;
   return mainFaces(d.faces).some(([x, y, w, h]) => y - h * 0.25 < 0 || y + h > d.h || x < 0 || x + w > d.w);
 });
 

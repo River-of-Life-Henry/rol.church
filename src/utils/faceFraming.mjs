@@ -135,19 +135,26 @@ function bestOffset(len, box, items, s0, s1, pref) {
  */
 export function coverFrame(photo, box, safe = {}, { y: prefY = 0.42, maxZoom = 1 } = {}) {
   let best = null;
-  for (let z = 1; z <= maxZoom + 1e-9; z += 0.05) {
-    const f = coverFrameAt(photo, box, safe, prefY, z);
-    if (!best || f.fit > best.fit) best = f;
-    if (best.fit === best.total) break;
+  // Full headroom first; if someone doesn't fit, a tighter frame (less hair
+  // and chin room) that keeps more people whole wins
+  for (const room of [HEADROOM, TIGHT_ROOM]) {
+    for (let z = 1; z <= maxZoom + 1e-9; z += 0.05) {
+      const f = coverFrameAt(photo, box, safe, prefY, z, room);
+      if (!best || f.fit > best.fit) best = f;
+      if (best.fit === best.total) return best;
+    }
   }
   return best;
 }
 
-function coverFrameAt(photo, box, safe, prefY, zoom) {
+/** The least room kept around a face when not everyone fits with HEADROOM. */
+export const TIGHT_ROOM = { top: 0.3, bottom: 0.05, side: 0.08 };
+
+function coverFrameAt(photo, box, safe, prefY, zoom, room = HEADROOM) {
   const s = { top: 0, right: 0, bottom: 0, left: 0, ...safe };
   const scale = Math.max(box.w / photo.w, box.h / photo.h) * zoom;
   const width = photo.w * scale, height = photo.h * scale;
-  const faces = mainFaces(photo.faces).map(f => withHeadroom(f, photo).map(v => v * scale));
+  const faces = mainFaces(photo.faces).map(f => withHeadroom(f, photo, room).map(v => v * scale));
   if (!faces.length) {
     // No faces: centered, a third from the top (the old default)
     const x = (box.w - width) / 2, y = (box.h - height) * 0.33;
