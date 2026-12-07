@@ -1,67 +1,29 @@
 name: Sync Cloudflare Video (Post-Service)
 
+# Sunday safety net for the post-service recording. Normally the Cloudflare
+# Stream "video ready" webhook and the live-input "disconnected" notification
+# already start the Daily Website Sync with sync_source=cloudflare
+# (webhooks/). This only asks that same sync to run, so the video is updated
+# by one workflow, in its concurrency group, with its push-retry logic (it
+# used to run its own copy and push without retrying, racing the main sync).
+
 on:
   schedule:
-    # Run at 1:00 PM Chicago time on Sundays (after 11am-12:30pm service)
-    # 1 PM CDT = 6 PM UTC, 1 PM CST = 7 PM UTC
-    # Using 6 PM UTC to cover summer time
+    # 1:00 and 2:00 PM Chicago on Sundays (18:00/19:00 UTC covers CDT and CST)
     - cron: '0 18 * * 0'
-    # Also run at 2:00 PM Chicago time as backup
     - cron: '0 19 * * 0'
-  workflow_dispatch: # Allow manual trigger
+  workflow_dispatch:
 
 permissions:
-  contents: write
   actions: write
 
 jobs:
-  sync:
+  dispatch:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.4'
-          bundler-cache: true
-          working-directory: scripts
-
-      - name: Install dependencies
-        run: |
-          cd scripts
-          bundle install
-
-      - name: Sync Cloudflare video
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          ROL_PLANNING_CENTER_CLIENT_ID: ${{ secrets.ROL_PLANNING_CENTER_CLIENT_ID }}
-          ROL_PLANNING_CENTER_SECRET: ${{ secrets.ROL_PLANNING_CENTER_SECRET }}
-          TZ: 'America/Chicago'
-        run: |
-          cd scripts
-          ruby sync_cloudflare_video.rb
-
-      - name: Check for changes
-        id: git-check
-        run: |
-          git add src/pages/live.astro src/data/cloudflare_video.json
-          git diff --cached --exit-code || echo "changes=true" >> $GITHUB_OUTPUT
-
-      - name: Commit and push changes
-        if: steps.git-check.outputs.changes == 'true'
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git commit -m "Update Cloudflare video after Sunday service [automated]"
-          git push
-
-      - name: Trigger deploy
-        if: steps.git-check.outputs.changes == 'true'
-        run: |
-          gh workflow run deploy.yml
+      - name: Start the Cloudflare part of the Daily Website Sync
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run daily-sync.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f sync_source=cloudflare -f triggered_by="schedule: Sunday post-service video"

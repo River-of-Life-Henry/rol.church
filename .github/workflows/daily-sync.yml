@@ -79,11 +79,6 @@ jobs:
           identify -version | head -1
           cwebp -version
 
-      - name: Install dependencies
-        run: |
-          cd scripts
-          bundle install
-
       - name: Run sync scripts
         id: sync
         # Keep going if one source fails, so data from the sources that worked still
@@ -120,8 +115,8 @@ jobs:
               ruby sync_cloudflare_video.rb
               ;;
             pco)
-              echo "Running Planning Center sync (all PCO scripts)..."
-              ruby sync_all.rb --skip-cloudflare
+              echo "Running Planning Center sync (Planning Center scripts only)..."
+              ruby sync_all.rb --planning-center-only
               ;;
             *)
               echo "Running full sync (all sources)..."
@@ -138,25 +133,6 @@ jobs:
       - name: Commit and push changes
         if: steps.git-check.outputs.changes == 'true'
         id: git-push
-        env:
-          ROL_PLANNING_CENTER_CLIENT_ID: ${{ secrets.ROL_PLANNING_CENTER_CLIENT_ID }}
-          ROL_PLANNING_CENTER_SECRET: ${{ secrets.ROL_PLANNING_CENTER_SECRET }}
-          PCO_WEBSITE_HERO_MEDIA_ID: ${{ secrets.PCO_WEBSITE_HERO_MEDIA_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
-          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_ROL }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_ROL }}
-          AWS_REGION: us-east-1
-          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
-          GOOGLE_PLACE_ID: ${{ secrets.GOOGLE_PLACE_ID }}
-          SES_FROM_EMAIL: ${{ secrets.SES_FROM_EMAIL }}
-          CHANGELOG_EMAIL: david.plappert@rol.church
-          BUGSNAG_API_KEY: ${{ secrets.BUGSNAG_API_KEY }}
-          SYNC_SOURCE: ${{ inputs.sync_source || 'all' }}
-          FB_BACKFILL_YEARS: ${{ inputs.fb_backfill_years || '0' }}
-          FB_RECROP: ${{ inputs.fb_recrop || '0' }}
         run: |
           set -e  # Exit on error
 

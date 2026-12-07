@@ -178,13 +178,19 @@ class SyncState
     synchronize { @errors.any? }
   end
 
+  # A real change: a non-empty list or a true/present flag. Counters
+  # (analyzed: 0, google_count: 27) and `updated: false` are not changes; they
+  # used to make every run look changed, so a report was emailed every sync.
   def has_changes?
     synchronize do
       @changelog.values.any? do |section|
-        if section.is_a?(Hash)
-          section.values.any? { |v| v.is_a?(Array) ? v.any? : !v.nil? }
-        else
-          !section.nil? && section != 0
+        values = section.is_a?(Hash) ? section.values : [section]
+        values.any? do |v|
+          case v
+          when Array then v.any?
+          when Numeric, nil, false then false
+          else true
+          end
         end
       end
     end
@@ -472,6 +478,10 @@ rescue => e
 end
 
 # Send changelog email via AWS SES
+# The scheduled run whose report also carries standing alerts (cron 0 */6:
+# 12:00 UTC = 6 or 7 AM Central)
+ALERT_DIGEST_UTC_HOUR = 12
+
 def send_changelog_email
   email_body = build_changelog_email
   has_errors = $state.has_errors?
@@ -484,9 +494,12 @@ def send_changelog_email
 
   has_alerts = $state.has_alerts?
 
-  # Always send email if there are errors or alerts, otherwise only if there are changes
-  unless has_errors || has_alerts || has_changes
-    puts "INFO: No changes, errors, or alerts to report, skipping email"
+  # Errors and changes email right away. Alerts alone (standing to-dos like
+  # "featured event has no description") email once a day, on the morning
+  # scheduled run, instead of on every sync (webhooks run many a day).
+  alert_digest_run = ENV["TRIGGERED_BY"].to_s == "schedule" && Time.now.utc.hour == ALERT_DIGEST_UTC_HOUR
+  unless has_errors || has_changes || (has_alerts && alert_digest_run)
+    puts "INFO: No changes or errors#{has_alerts ? ' (alerts wait for the daily digest run)' : ''}, skipping email"
     return
   end
 
@@ -703,16 +716,19 @@ end
 # so it starts the moment its dependency finishes instead of waiting for
 # every other script (hero_images used to wait ~20s for events).
 #   - sync_hero_images.rb after sync_facebook_photos.rb (keeps its fb_* files)
+# --planning-center-only (a Planning Center change, from the webhooks stack):
+# skip the Facebook, Google reviews and Cloudflare sources; they have their
+# own triggers and the 6-hourly schedule (webhooks/lib/sync_rules.rb).
+planning_center_only = ARGV.include?('--planning-center-only')
+
 lanes = [
   %w[sync_events.rb],
   %w[sync_groups.rb],
-  %w[sync_facebook_photos.rb sync_hero_images.rb],
-  %w[sync_team.rb],
-  %w[sync_reviews.rb]
+  planning_center_only ? %w[sync_hero_images.rb] : %w[sync_facebook_photos.rb sync_hero_images.rb],
+  %w[sync_team.rb]
 ]
-
-# Only include Cloudflare sync if not skipped
-lanes << %w[sync_cloudflare_video.rb] unless skip_cloudflare
+lanes << %w[sync_reviews.rb] unless planning_center_only
+lanes << %w[sync_cloudflare_video.rb] unless skip_cloudflare || planning_center_only
 
 total_start = Time.now
 
