@@ -1,0 +1,262 @@
+# Church Center pages: API reference
+
+How River of Life's Church Center (https://rolhenry.churchcenter.com) pages are
+built and changed: what's where, the Planning Center Publishing API the block
+editor uses, every block type's fields and limits, and the script that rebuilds
+the pages ([`pco/pages.js`](pco/pages.js)).
+
+> **Rule: drafts only.** Scripts and Claude save **drafts**. A person publishes, in
+> Publishing → Content → Pages → (page) → **Publish**, after checking the draft.
+
+Researched and built 2026-12-07 by watching the block editor's own requests.
+Planning Center does **not** document this API (its public API at
+api.planningcenteronline.com has no Church Center pages), so it can change
+without notice. If a call starts failing, open the block editor, watch DevTools →
+Network while you click Save draft, and update this file.
+
+---
+
+## 1. What is live, what is draft (2026-12-07)
+
+| Page | Slug / URL | State | Built by |
+|---|---|---|---|
+| Home | `home` → https://rolhenry.churchcenter.com/home | Published (old) + **new draft** | `pages.js` → `home` |
+| New Here? Plan Your Visit | `new-here` → /pages/new-here | **Draft** (new) | `new-here` |
+| Next Steps | `next-steps` → /pages/next-steps | **Draft** (new) | `next-steps` |
+| Watch Live | `watch-live` → /pages/watch-live | **Draft** (new) | `watch-live` |
+| Subscribe To ROL Calendar | `subscribe-to-rol-calendar` → /pages/subscribe-to-rol-calendar | **Draft** | `subscribe-to-rol-calendar` |
+| Prepare a Place: Chillicothe | `chillicothe` | Published, link only | by hand (not in `pages.js`) |
+| Live Stream | `live-stream` | Published, in the menu (empty page / link) | by hand |
+| Give, Groups, Signups, Calendar, Me, Check-In, Announcements | built-in | Published | Planning Center |
+
+Customize (done 2026-12-07, live): theme `#1A7BA8` light and dark, app header
+"Theme", logos `brand/church-center/logo-light.png` / `logo-dark.png`.
+
+### To go live (by a person)
+
+1. Open each draft in the block editor (`https://publishing.planningcenteronline.com/pages/block-editor/<slug>`), check it, then **Publish**.
+   Publish the four new pages **before** Home: Home links to them.
+2. On each new page set visibility to **Link only** (the dropdown next to Save draft).
+3. **Manage navigation** (Content → Pages, or Customize → Navigation):
+   Home · Events (Calendar) · Give · Groups · More (Next Steps, Watch Live,
+   Subscribe to Calendar, Signups, Facebook Group). Replace "Live Stream" with Watch Live.
+4. Check https://rolhenry.churchcenter.com on a phone, light and dark.
+
+---
+
+## 2. Making a change
+
+| Change | How |
+|---|---|
+| Words, links, order of blocks | Edit `PAGES` in `pco/pages.js` → run it (below) → check the draft → Publish |
+| A graphic | Edit `graphics.json` → `node design/church-center/render.cjs` (see README) → `sh design/social/build.sh` → deploy (push to main) → in the console `await ROLCC.uploadImage('https://dev.rol.church/preview/social/img/<file>.jpg')` → put the returned `id` in `IMAGES` → run the page |
+| A new page | Add an entry to `PAGES` (new slug creates the page as a draft) → run → set visibility and navigation in Publishing |
+| Small one-off edit | Fine to do in the block editor; then copy the change into `pages.js` so the next script run doesn't undo it |
+| Theme, logo, menu | Publishing → Customize (not in the script) |
+
+**Running the script**
+
+1. Log in at https://publishing.planningcenteronline.com.
+2. DevTools → Console → paste all of `design/church-center/pco/pages.js` → Enter.
+3. `await ROLCC.saveDraft('home')` (one page) or `await ROLCC.saveAll()` (all).
+4. Reload the block editor for that page: it shows the new draft ("You have unpublished changes").
+
+If the block editor for that page is open with unsaved edits, close it first (its
+Save would overwrite the script's draft with its own copy).
+
+---
+
+## 3. API
+
+All calls run **inside a logged-in browser tab on publishing.planningcenteronline.com**
+(session cookies). Every write needs the header `X-CSRF-Token` from
+`<meta name="csrf-token">`, plus `Content-Type: application/json` and
+`Accept: application/json`. JSON:API format.
+
+Base: `https://publishing.planningcenteronline.com/~api/publishing/v2/`
+
+### Pages
+
+Every save makes a **new page version** (its own id). The "page" is all the
+versions that share a slug.
+
+| Call | What |
+|---|---|
+| `GET pages?per_page=100` | Every version of every page (id, `attributes.slug/title/blocks/version`) |
+| `GET pages?filter=current_draft&where[slug]=home` | The current draft (or the published version if there's no newer draft) |
+| `GET pages?filter=current_published&where[slug]=home` | The live version (empty array if never published) |
+| `GET pages?filter=current_published_home` | The live start page |
+| `GET pages/<id>` | One version |
+| `POST pages?include=draft_page_restrictions` | **Save a draft** (below). A new slug creates a new page (Draft, no visibility yet) |
+
+Save a draft:
+
+```json
+POST /~api/publishing/v2/pages?include=draft_page_restrictions
+{ "data": { "type": "Page", "attributes": {
+    "slug": "home",
+    "title": "Home",
+    "blocks": [ { "id": "<uuid>", "type": "Image", "attributes": { … } }, … ]
+} } }
+→ 201 { "data": { "id": "7957492", "attributes": { "version": "draft", … } } }
+→ 422 { "errors": [ { "detail": "Text is too long (maximum is 22 characters)",
+                     "source": { "parameter": "<block id>:text" } } ] }
+```
+
+`blocks` is the **whole page**, top to bottom (send every block, not a diff).
+Block ids are any UUID (`crypto.randomUUID()`); keep an existing block's id to
+keep it, a new id adds one.
+
+Publishing, visibility (In navigation / Link only) and navigation are done in
+the UI and are not used by the script. (Visibility lives on
+`GET abstract_pages`; navigation on `GET church_center_menus`.)
+
+Other endpoints seen (read-only for us): `theme_settings`, `block_type_enablements`,
+`church_center_menus`, `abstract_pages`, `create_organization_token`.
+
+### Images (uploads)
+
+Rails ActiveStorage direct upload, then reference the blob id in a block.
+
+1. `POST https://publishing.planningcenteronline.com/rails/active_storage/direct_uploads`
+   ```json
+   { "blob": { "filename": "tile-give.jpg", "content_type": "image/jpeg",
+               "byte_size": 196470, "checksum": "<base64 MD5 of the bytes>" } }
+   → { "id": 2409348, "signed_id": "…", "direct_upload": { "url": "https://publishing-production-attachments.s3.amazonaws.com/…", "headers": { … } } }
+   ```
+2. `PUT direct_upload.url` with `direct_upload.headers` and the raw bytes → 200.
+3. `GET ~api/publishing/v2/files/<id>` → `attributes.variants.{original,large,medium,small}`
+   (signed URLs), `image_srcset`, `image_sizes`.
+4. In a block: `active_storage_blob_id: <id>`, plus `src` (a variant URL),
+   `srcset` (first 3 entries of `image_srcset`: 640w, 960w, 2000w) and `sizes`
+   (`image_sizes`). The signed URLs expire; Church Center re-signs from the blob
+   id when it renders, so stored ones going stale is fine.
+
+`pages.js` → `ROLCC.uploadImage(url)` does all of this (it computes the MD5 in
+the browser). The image URL must be readable from the page (dev.rol.church
+sends `Access-Control-Allow-Origin: *`). Limits: JPG/PNG/GIF/WebP/HEIC, 10 MB.
+
+Uploaded so far (`IMAGES` in `pages.js`):
+
+| File | Blob id | Size |
+|---|---|---|
+| home-header.jpg | 2409345 | 1920×1080 |
+| plan-your-visit.jpg | 2409351 | 1600×600 |
+| tile-watch-live.jpg | 2409360 | 1080×1080 |
+| tile-events.jpg | 2409356 | 1080×1080 |
+| tile-groups.jpg | 2409357 | 1080×1080 |
+| tile-give.jpg | 2409348 | 1080×1080 |
+| tile-prayer.jpg | 2409359 | 1080×1080 |
+| tile-next-steps.jpg | 2409358 | 1080×1080 |
+| subscribe-calendar.jpg | 2409355 | 1600×600 |
+| google-review.jpg | 2409349 | 1600×600 |
+| next-steps-header.jpg | 2409350 | 1600×900 |
+| step-foundations.jpg | 2409353 | 1600×600 |
+| step-baptism.jpg | 2409352 | 1600×600 |
+| step-volunteer.jpg | 2409354 | 1600×600 |
+
+### Customize (theme and logos)
+
+Done in the UI (Customize → Theme; Church Center logo → Edit → drop file → Update logo).
+Logo changes go live at once; theme colors need **Save & Publish** at the top.
+
+---
+
+## 4. Block types
+
+What the server accepts (`attributes`). Limits are the server's 422 messages.
+
+**Image**: full column width, never cropped. Use for every branded graphic.
+```json
+{ "active_storage_blob_id": 2409355, "src": "…", "srcset": "…", "sizes": "…",
+  "alt": "Never miss a thing: …", "link_url": "https://…", "link_url_enabled": true, "link_target": "_self" }
+```
+
+**Text**: limited HTML: `div`, `h1`, `strong`, `em`, `br`, `a`. `text_align`: `left|center|right`.
+```json
+{ "content": "<div><h1><strong>Title</strong></h1><div>Body<br>…</div></div>", "text_align": "center" }
+```
+Church Center strips links that aren't http(s) (e.g. `webcal:`) when it renders.
+
+**Button**: `text` **max 22 characters** (an emoji counts as 2); `link_url` must
+be http(s) (`webcal:` → "Url is not a supported link"); `size`: `medium|large`;
+`style`: `filled|outline`; `position`: `center`; `link_target`: `_self|_blank`.
+```json
+{ "text": "Subscribe to Calendar", "link_url": "https://rolhenry.churchcenter.com/pages/subscribe-to-rol-calendar",
+  "size": "large", "style": "filled", "position": "center", "link_target": "_self" }
+```
+
+**Collection**: cards/tiles. `layout_type`: `stack` (1 column), `grid`
+(**columns_desktop must be 2**), `custom` (any, we use 3 desktop / 2 mobile).
+`layout_style`: `card|full`. `image_constraint_enabled: true` crops images to
+16:9; we turn it off for square tiles. Each item:
+```json
+{ "active_storage_blob_id": 2409360, "src": "…", "srcset": "…", "sizes": "…",
+  "alt": "Watch Live: Sundays and Wednesdays", "link_url": "https://…", "link_target": "_self",
+  "title": "", "body": "", "button_text": "", "position": null }
+```
+Block: `{ id (same as block id), items, layout_style, layout_type, columns_desktop,
+columns_mobile, image_enabled, image_constraint_enabled, image_scale_up_enabled,
+title_enabled, body_enabled, button_enabled, items_position, button_size,
+button_style, button_position }`.
+
+**SectionHeader**: background photo + headline + button. Crops differently per
+device, so we don't use it for branded graphics. Fields: `active_storage_blob_id,
+background_image_enabled, callout_text, callout_text_enabled, callout_button_enabled,
+callout_button_text, callout_link_url, callout_position, callout_text_alignment,
+callout_text_color (light|dark), height (regular|tall), mobile_full_bleed_enabled`.
+
+**Divider**: `{}`.
+
+**CalendarEvents** (Calendar): `headline, headline_enabled, headline_alignment, layout,
+limit_by (count|days), limit_count, limit_days, only_featured, only_next_instance,
+campus_tag_id, category_tag_id, view_all_enabled`.
+
+**Registrations** (Signups): `headline, headline_enabled, headline_alignment, limit_by,
+limit_count, limit_days, event_times_scope, only_featured, campus_tag_id,
+category_tag_id, view_all_enabled`.
+
+**Location**: `street, city, state, zip, country, displayed_address, latitude, longitude,
+location_type, google_map_enabled, google_maps_directions_url, google_static_map_url`.
+`pages.js` copies the existing one from Home (`keep('home','Location')`).
+
+**Contact**: `{ items: [ { type: phone|email|website, label, content, icon } ] }`
+(icons: `general.phone`, `general.envelope`, `churchCenter.globe`). Copied from Home.
+
+Also available in the editor (not used yet): Event schedule, Podcast, Social,
+Video, Announcements, Giving, Sermons. To learn one's fields, add it in the
+editor, Save draft, then `GET pages?filter=current_draft&where[slug]=<slug>`.
+
+---
+
+## 5. Links used
+
+| What | URL |
+|---|---|
+| Custom page | `https://rolhenry.churchcenter.com/pages/<slug>` |
+| Calendar / Groups / Give / Signups | `/calendar`, `/groups`, `/giving`, `/registrations` |
+| People form | `/people/forms/<id>`: visit 1102408, contact 1102449, prayer 1112381, foundations 1102413, baptism 1102414, volunteer 1102447 (`FORMS` in `src/config/church.ts`) |
+| Calendar feed | `FEED_PATH` in `src/utils/calendar.ts` (Google: `calendar.google.com/calendar/r?cid=<webcal url, encoded>`; Outlook: `outlook.live.com/calendar/0/addfromweb?url=…`) |
+| YouTube | https://www.youtube.com/@rol-henry (`/videos` for past services) |
+| Google review | https://g.page/r/CdJKOcIPSdp8EAE/review |
+
+**Apple Calendar:** Church Center won't link to `webcal:`, and an https link to
+the feed only imports today's events on an iPhone. The Subscribe page therefore
+gives iPhone steps (Settings → Apps → Calendar → Calendar Accounts → Add Account →
+Other → Add Subscribed Calendar). A one-tap option would need an https page
+somewhere that forwards to the `webcal://` link.
+
+---
+
+## 6. Gotchas
+
+- **Be gentle**: Planning Center rate-limits the church's login if one machine
+  sends too many requests. `saveAll()` pauses between pages; don't loop uploads.
+- **An open editor tab can undo a script run.** It keeps its own copy of the
+  page; clicking its Save draft posts that copy as the newest draft.
+- **Clicking the block palette adds a block** at the end of the page (easy to do
+  by accident); delete it before saving.
+- **Home's Calendar/Registrations/Location/Contact blocks** are copied from the
+  current Home draft by `keep()`; change them in the editor (or in `pages.js` with
+  explicit attributes).
+- The old page versions are never deleted; the Pages list shows only the current one.

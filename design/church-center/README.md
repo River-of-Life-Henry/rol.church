@@ -66,52 +66,52 @@ consensus.
    1000×1000); 10 MB max; JPG/PNG/WebP.
 9. **App icon can't be branded** (it's the Church Center app).
 
-## The proposal
+## The proposal, as built (2026-12-07)
 
-See `out/mockup-desktop-light.jpg`, `out/mockup-phone-light.jpg`,
-`out/mockup-phone-dark.jpg`.
+**Built in Planning Center as drafts. Full reference, API and how to change it:
+[`API.md`](API.md). Pages as code: [`pco/pages.js`](pco/pages.js).**
 
-### Settings (Publishing → Customize)
+See `out/mockup-desktop-dark.jpg`, `out/mockup-phone-dark.jpg` (and `-light`), or the
+live demo at https://dev.rol.church/preview/social/church-center.html.
 
-| Setting | Change to | Why |
+### Settings (Publishing → Customize): live
+
+| Setting | Value | Why |
 |---|---|---|
-| Theme color, light mode | **`#1a7ba8`** (site `--color-teal-dark`) | White button text 4.73:1 (passes AA); matches the site's links and buttons |
-| Theme color, dark mode | **`#2d9cca`** (site `--color-teal`) | 5.99:1 on the dark background |
+| Theme color, light **and** dark mode | **`#1A7BA8`** (site `--color-teal-dark`), Auto off | White button text 4.73:1 ("Great contrast" in light mode; "Moderate" in dark mode, where it's also checked against the dark background). Brighter teals (`#14A0C3`, `#2d9cca`, `#39acc9`) fail the white-text check |
 | App header color | Theme | Brand color across the top |
-| Logo | Keep the round River of Life logo (light and dark) | Already the site's mark |
-| Navigation | **Home · Events (Calendar) · Give · Groups · More** (More: Signups, Watch Live, Facebook Group) | Events and Groups are what guests look for; Watch Live is one tap on Home |
+| Logo | `brand/church-center/logo-light.png` / `logo-dark.png` | Transparent corners (the old upload had a white square); dark version has a white rim |
+| Navigation (to do when publishing) | **Home · Events (Calendar) · Give · Groups · More** (Next Steps, Watch Live, Subscribe to Calendar, Signups, Facebook Group) | Events and Groups are what guests look for |
 
-### Home page (top to bottom)
+### Home page (top to bottom): draft
 
 | # | Block | Content | Link |
 |---|---|---|---|
-| 1 | Image | `home-header.jpg` ("Welcome home / River of Life", times, address) | https://rol.church/next-steps/visit/ |
-| 2 | Text + Button | Sunday Christian Education 10 AM, Worship Service 11 AM; Wednesday Bible Study 7 PM; 425 University Ave, Henry, IL · "Get directions" | Google Maps |
-| 3 | Image | `plan-your-visit.jpg` | https://rol.church/next-steps/visit/ |
-| 4 | Collection: Grid, Card, image only, 2 columns (3 desktop) | `tile-watch-live`, `tile-events`, `tile-groups`, `tile-give`, `tile-prayer`, `tile-next-steps` (alt text in `graphics.json`) | /live, /calendar, /groups, /giving, prayer form, Next Steps page |
-| 5 | Calendar (list) | Featured first, ~4 events | |
-| 6 | Registrations | Current signups (give IYC/NAYC real 720×405 images) | |
-| 7 | Image | `google-review.jpg` (replaces the laptop stock photo) | Google review link |
-| 8 | Social | Facebook, YouTube | |
+| 1 | Image | `home-header.jpg` | New Here page |
+| 2 | Text | Mission line; Sunday Christian Education 10 AM, Worship Service 11 AM; Wednesday Bible Study 7 PM | |
+| 3 | Image | `plan-your-visit.jpg` | New Here page |
+| 4 | Collection (custom, 3 desktop / 2 mobile, square) | 6 tiles | Watch Live page, /calendar, /groups, /giving, prayer form, Next Steps page |
+| 5 | Image + Button (large) | `subscribe-calendar.jpg` + "Subscribe to Calendar" | Subscribe To ROL Calendar page |
+| 6 | Calendar | Upcoming Events (kept) | |
+| 7 | Registrations | Current Registrations (kept) | |
+| 8 | Text + Location | "We are located at..." + map (kept) | |
+| 9 | Image | `google-review.jpg` | Google review link |
+| 10 | Contact | Phone, email, website (kept) | |
 
-Remove: the logo Collection (the header has the logo), the stock "hands
-raised" header, the duplicated map (the Text block links to directions).
-Fix: "Main Service" → "Worship Service" (match the site).
+Removed: the logo Collection and the stock "hands raised" and laptop Section
+headers. Fixed: "Main Service" → "Worship Service".
 
-### New page: Next Steps (custom page, in "More" or linked from the tile)
+### Other pages: drafts
 
-Image `next-steps-header.jpg` → Text (one sentence) → Collection (Stack, Full):
-`step-foundations`, `step-baptism`, `step-volunteer`, each linking to its
-People form (`FORMS` in `src/config/church.ts`).
+- **New Here? Plan Your Visit** (`new-here`): `plan-your-visit.jpg` → visit form, welcome text + times, "Let us know" button, map, "Contact us", contact.
+- **Next Steps** (`next-steps`): `next-steps-header.jpg`, one sentence, `step-foundations` / `step-baptism` / `step-volunteer` → their People forms.
+- **Watch Live** (`watch-live`): photo, times, "Watch on YouTube", "Past services".
+- **Subscribe To ROL Calendar**: banner, Google and Outlook buttons, iPhone steps + feed link (Church Center can't link to `webcal:`; see API.md §5).
 
-## Applying it (when approved)
+### Going live
 
-All in Publishing, in as few page loads as possible, as a **draft** first:
-1. Customize → Theme colors (light `#1a7ba8`, dark `#2d9cca`), Navigation.
-2. Pages → Home → add/replace blocks per the table, upload the JPGs, set alt
-   text and links → **Save draft** → check Draft preview in the app (light and
-   dark) → Publish.
-3. Pages → Add page "Next Steps" → blocks → Publish.
+See [`API.md` → "To go live"](API.md#to-go-live-by-a-person): publish the four
+new pages (Link only), then Home, then set the navigation.
 
 ## Social headers (Facebook, YouTube) and the showcase page
 

@@ -1,0 +1,250 @@
+/*
+ * River of Life · Church Center pages as code (Planning Center Publishing)
+ * =======================================================================
+ * Builds the Church Center pages (Home, New Here, Next Steps, Watch Live,
+ * Subscribe To ROL Calendar) and SAVES THEM AS DRAFTS. It never publishes:
+ * publishing is a human step in Publishing → Content → Pages → (page) → Publish.
+ *
+ * Full reference: design/church-center/API.md
+ *
+ * HOW TO RUN
+ *   1. Log in to https://publishing.planningcenteronline.com (any Publishing page).
+ *   2. Open DevTools → Console, paste this whole file, press Enter.
+ *   3. Run what you need, e.g.
+ *        await ROLCC.saveDraft('home')        // one page
+ *        await ROLCC.saveAll()                // every page in PAGES
+ *        await ROLCC.uploadImage('https://dev.rol.church/preview/social/img/tile-give.jpg')
+ *   4. Check the draft in the block editor, then Publish there.
+ *
+ * Planning Center has no public API for Church Center pages; this uses the
+ * same session-authenticated endpoints the block editor uses (/~api/publishing/v2,
+ * /rails/active_storage). Be gentle: the church's login gets rate-limited if
+ * one machine sends too many requests.
+ */
+(() => {
+  const CC = 'https://rolhenry.churchcenter.com';
+  const page = (slug) => `${CC}/pages/${slug}`;
+  const form = (id) => `${CC}/people/forms/${id}`;
+
+  // People forms (same ids as FORMS in src/config/church.ts)
+  const FORMS = { visit: 1102408, foundations: 1102413, baptism: 1102414, volunteer: 1102447, contact: 1102449, prayer: 1112381 };
+
+  // Subscribe feed (same as FEED_PATH in src/utils/calendar.ts)
+  const FEED = 'calendar.planningcenteronline.com/icals/eJwlyDEOgjAUANAEtFSIg4OJc72AMsl3lqQ7mwP5ttU0ltLQ0phwZC8h6vKGt6DTCkiv02qfQK5878JUABVorkSny10CZNTp632CTHnOtujc0EclW6es1PZBgFwaIE_OKBpDznkDNArBWWG0D0r-JouBs40bb0aLNuhO-X_fLWfrQ4XiWFblXDUUDgfs_EQh81jPyC-2_gDeYi4Q7bdfc76a23677ee33bb788dd776ded2e1acacaba';
+  const CAL = {
+    webcal: `webcal://${FEED}`,
+    https: `https://${FEED}`,
+    google: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(`webcal://${FEED}`)}`,
+    outlook: `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(`webcal://${FEED}`)}`,
+  };
+
+  const LINKS = {
+    youtube: 'https://www.youtube.com/@rol-henry',
+    youtubeVideos: 'https://www.youtube.com/@rol-henry/videos',
+    googleReview: 'https://g.page/r/CdJKOcIPSdp8EAE/review',
+  };
+
+  // Uploaded images: file name → active_storage_blob_id (uploaded 2026-12-07 from
+  // design/church-center/out/ via dev.rol.church/preview/social/img/).
+  // To change a graphic: re-render it, deploy, ROLCC.uploadImage(url) → put the new id here.
+  const IMAGES = {
+    'home-header.jpg': 2409345,
+    'plan-your-visit.jpg': 2409351,
+    'tile-watch-live.jpg': 2409360,
+    'tile-events.jpg': 2409356,
+    'tile-groups.jpg': 2409357,
+    'tile-give.jpg': 2409348,
+    'tile-prayer.jpg': 2409359,
+    'tile-next-steps.jpg': 2409358,
+    'subscribe-calendar.jpg': 2409355,
+    'google-review.jpg': 2409349,
+    'next-steps-header.jpg': 2409350,
+    'step-foundations.jpg': 2409353,
+    'step-baptism.jpg': 2409352,
+    'step-volunteer.jpg': 2409354,
+  };
+
+  const TIMES = '<strong>Sunday</strong><br>Christian Education · 10:00 AM<br>Worship Service · 11:00 AM<br><br><strong>Wednesday</strong><br>Bible Study · 7:00 PM';
+
+  // ---------------------------------------------------------------- API ----
+  const csrf = () => document.querySelector('meta[name=csrf-token]').content;
+  const headers = () => ({ 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-Token': csrf() });
+  const api = {
+    get: (path) => fetch(`/~api/publishing/v2/${path}`, { credentials: 'include' }).then((r) => r.json()),
+    /** Current draft of a page (falls back to the published version if no draft). */
+    draft: async (slug) => (await api.get(`pages?filter=current_draft&where[slug]=${slug}`)).data[0],
+    published: async (slug) => (await api.get(`pages?filter=current_published&where[slug]=${slug}`)).data[0],
+    /** POST a new DRAFT version of a page (creates the page if the slug is new). */
+    saveDraft: async (slug, title, blocks) => {
+      const r = await fetch('/~api/publishing/v2/pages?include=draft_page_restrictions', {
+        method: 'POST', credentials: 'include', headers: headers(),
+        body: JSON.stringify({ data: { type: 'Page', attributes: { slug, title, blocks } } }),
+      });
+      const j = await r.json().catch(() => null);
+      if (r.status !== 201) throw new Error(`${slug}: ${r.status} ${JSON.stringify(j?.errors?.map((e) => `${e.source?.parameter}: ${e.detail}`))}`);
+      return { slug, id: j.data.id, version: j.data.attributes.version };
+    },
+    file: async (id) => (await api.get(`files/${id}`)).data.attributes,
+  };
+
+  // MD5 (ActiveStorage wants the base64 MD5 of the bytes)
+  function md5(bytes) {
+    const S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
+    const K = Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) >>> 0);
+    const n = bytes.length, total = ((n + 8) >>> 6) + 1, buf = new Uint8Array(total * 64);
+    buf.set(bytes); buf[n] = 0x80;
+    const dv = new DataView(buf.buffer);
+    dv.setUint32(total * 64 - 8, (n * 8) >>> 0, true);
+    dv.setUint32(total * 64 - 4, Math.floor(n / 2 ** 29) >>> 0, true);
+    let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+    for (let off = 0; off < buf.length; off += 64) {
+      let A = a0, B = b0, C = c0, D = d0;
+      for (let i = 0; i < 64; i++) {
+        let F, g;
+        if (i < 16) { F = (B & C) | (~B & D); g = i; }
+        else if (i < 32) { F = (D & B) | (~D & C); g = (5 * i + 1) % 16; }
+        else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) % 16; }
+        else { F = C ^ (B | ~D); g = (7 * i) % 16; }
+        const s = S[(i >> 4) * 4 + (i % 4)];
+        F = (F + A + K[i] + dv.getUint32(off + g * 4, true)) >>> 0;
+        A = D; D = C; C = B; B = (B + ((F << s) | (F >>> (32 - s)))) >>> 0;
+      }
+      a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+    }
+    const out = new DataView(new ArrayBuffer(16));
+    [a0, b0, c0, d0].forEach((v, i) => out.setUint32(i * 4, v, true));
+    return btoa(String.fromCharCode(...new Uint8Array(out.buffer)));
+  }
+
+  /** Upload an image (any CORS-readable URL, e.g. dev.rol.church) → { id } to put in IMAGES. */
+  async function uploadImage(url, filename = url.split('/').pop()) {
+    const blob = await fetch(url).then((r) => r.blob());
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const r = await fetch('/rails/active_storage/direct_uploads', {
+      method: 'POST', credentials: 'include', headers: headers(),
+      body: JSON.stringify({ blob: { filename, content_type: blob.type || 'image/jpeg', byte_size: bytes.length, checksum: md5(bytes) } }),
+    });
+    const j = await r.json();
+    const put = await fetch(j.direct_upload.url, { method: 'PUT', headers: j.direct_upload.headers, body: bytes });
+    if (!put.ok) throw new Error(`S3 upload failed: ${put.status}`);
+    return { filename, id: j.id };
+  }
+
+  // ------------------------------------------------------------- blocks ----
+  // Field names/limits: see API.md → "Block types".
+  const uid = () => crypto.randomUUID();
+  let F = {}; // filename → { id, src, srcset, sizes } (filled by loadImages)
+  async function loadImages() {
+    for (const [name, id] of Object.entries(IMAGES)) {
+      const a = await api.file(id);
+      F[name] = { id, src: a.variants.large || a.variants.original, srcset: a.image_srcset.split(',').slice(0, 3).join(',').trim(), sizes: a.image_sizes };
+    }
+  }
+  const imgFields = (name) => ({ active_storage_blob_id: F[name].id, src: F[name].src, srcset: F[name].srcset, sizes: F[name].sizes });
+  const B = {
+    /** Image block: full width, never cropped. */
+    image: (name, alt, link = '') => ({ id: uid(), type: 'Image', attributes: { ...imgFields(name), alt, link_target: '_self', link_url: link, link_url_enabled: !!link } }),
+    /** Text block: limited HTML (div, h1, strong, em, br, a). */
+    text: (html, align = 'center') => ({ id: uid(), type: 'Text', attributes: { content: html, text_align: align } }),
+    /** Button block: text ≤ 22 chars; http(s) links only (no webcal:). */
+    button: (text, url, size = 'large', style = 'filled') => ({ id: uid(), type: 'Button', attributes: { text, link_target: '_self', link_url: url, size, style, position: 'center' } }),
+    divider: () => ({ id: uid(), type: 'Divider', attributes: {} }),
+    /** Collection of image tiles. layout_type 'custom' allows 3 desktop columns ('grid' must be 2). */
+    tiles: (items, columnsDesktop = 3, columnsMobile = 2) => {
+      const id = uid();
+      return { id, type: 'Collection', attributes: {
+        id, layout_style: 'card', layout_type: 'custom', columns_desktop: columnsDesktop, columns_mobile: columnsMobile,
+        image_enabled: true, image_constraint_enabled: false, image_scale_up_enabled: true,
+        title_enabled: false, body_enabled: false, button_enabled: false,
+        items_position: 'center', button_size: 'medium', button_style: 'filled', button_position: 'center',
+        items: items.map(([name, alt, url]) => ({ ...imgFields(name), alt, title: '', body: '', button_text: '', position: null, link_target: '_self', link_url: url })),
+      } };
+    },
+  };
+  /** Copy an existing block (Calendar, Registrations, Location, Contact) from a page's current draft. */
+  async function keep(slug, type) {
+    const b = (await api.draft(slug)).attributes.blocks.find((x) => x.type === type);
+    if (!b) throw new Error(`no ${type} block on ${slug}`);
+    return { ...JSON.parse(JSON.stringify(b)), id: uid() };
+  }
+
+  // -------------------------------------------------------------- pages ----
+  const PAGES = {
+    home: async () => ['Home', [
+      B.image('home-header.jpg', 'Welcome home to River of Life. Sundays 10 AM and 11 AM, Wednesdays 7 PM, 425 University Ave, Henry, Illinois.', page('new-here')),
+      B.text(`<div><h1><strong>River of Life is a loving community of Christ-followers dedicated to serving people on their spiritual journey.</strong></h1><div><br>${TIMES}</div></div>`),
+      B.image('plan-your-visit.jpg', "New here? Plan your visit: let us know you're coming.", page('new-here')),
+      B.tiles([
+        ['tile-watch-live.jpg', 'Watch Live: Sundays and Wednesdays', page('watch-live')],
+        ['tile-events.jpg', "Events: what's coming up", `${CC}/calendar`],
+        ['tile-groups.jpg', 'Groups: find your people', `${CC}/groups`],
+        ['tile-give.jpg', 'Give: online, anytime', `${CC}/giving`],
+        ['tile-prayer.jpg', 'Prayer: how can we pray?', form(FORMS.prayer)],
+        ['tile-next-steps.jpg', 'Next Steps: grow with us', page('next-steps')],
+      ]),
+      B.image('subscribe-calendar.jpg', 'Never miss a thing: subscribe to the River of Life calendar on your phone.', page('subscribe-to-rol-calendar')),
+      B.button('Subscribe to Calendar', page('subscribe-to-rol-calendar')),
+      await keep('home', 'CalendarEvents'),
+      await keep('home', 'Registrations'),
+      B.divider(),
+      B.text('<div><em>We are located at...</em></div>'),
+      await keep('home', 'Location'),
+      B.image('google-review.jpg', 'Loved your visit? Leave River of Life a Google review.', LINKS.googleReview),
+      B.divider(),
+      await keep('home', 'Contact'),
+    ]],
+
+    'new-here': async () => ['New Here? Plan Your Visit', [
+      B.image('plan-your-visit.jpg', "New here? Plan your visit: let us know you're coming.", form(FORMS.visit)),
+      B.text(`<div><h1><strong>We'd love to meet you</strong></h1><div>River of Life is a Pentecostal church in Henry, IL. Everyone is welcome. Let us know you're coming and we'll look for you.<br><br>${TIMES}</div></div>`),
+      B.button('Let us know', form(FORMS.visit)),
+      B.text('<div><em>We are located at...</em></div>'),
+      await keep('home', 'Location'),
+      B.text("<div>Questions? We're happy to help.</div>"),
+      B.button('Contact us', form(FORMS.contact), 'medium', 'outline'),
+      B.divider(),
+      await keep('home', 'Contact'),
+    ]],
+
+    'next-steps': async () => ['Next Steps', [
+      B.image('next-steps-header.jpg', 'Your next step: Foundations, Baptism, Volunteer.'),
+      B.text("<div>Wherever you are in your walk with God, there's a next step. Start with the Foundations class, follow Jesus in baptism, and find a place to serve.</div>"),
+      B.image('step-foundations.jpg', 'Step 1: Foundations Class. Sign up.', form(FORMS.foundations)),
+      B.image('step-baptism.jpg', "Step 2: Baptism. I'm ready.", form(FORMS.baptism)),
+      B.image('step-volunteer.jpg', 'Step 3: Volunteer. Serve with us.', form(FORMS.volunteer)),
+    ]],
+
+    'watch-live': async () => ['Watch Live', [
+      B.image('tile-watch-live.jpg', 'Watch live: Pastor Andrew Coffield preaching'),
+      B.text(`<div><h1><strong>Watch River of Life live</strong></h1><div>${TIMES}</div></div>`),
+      B.button('▶ Watch on YouTube', LINKS.youtube),
+      B.button('Past services', LINKS.youtubeVideos, 'medium', 'outline'),
+    ]],
+
+    'subscribe-to-rol-calendar': async () => ['Subscribe To ROL Calendar', [
+      B.image('subscribe-calendar.jpg', 'Never miss a thing: subscribe to the River of Life calendar on your phone.'),
+      B.text("<div><h1><strong>Never miss a River of Life event</strong></h1><div>Subscribe once and every River of Life event shows up in your phone's calendar. New events, time changes and cancellations update on their own.<br><br><strong>Pick your calendar:</strong></div></div>"),
+      B.button('📅 Google Calendar', CAL.google),
+      B.button('📧 Outlook', CAL.outlook),
+      B.divider(),
+      // Church Center rejects webcal: in Buttons and strips it from Text links, and an
+      // https link to the feed only imports today's events on iPhone, so Apple gets steps.
+      B.text(`<div><strong>📱 iPhone or iPad</strong><br>Copy the link below, then open <strong>Settings → Apps → Calendar → Calendar Accounts → Add Account → Other → Add Subscribed Calendar</strong> and paste it.<br><br><strong>Another calendar app?</strong> Add the same link as a calendar subscription (sometimes called "From URL" or "Internet calendar"):<br><br>${CAL.https}</div>`),
+      B.button('See all events', `${CC}/calendar`, 'medium', 'outline'),
+    ]],
+  };
+
+  async function saveDraft(slug) {
+    if (!Object.keys(F).length) await loadImages();
+    const [title, blocks] = await PAGES[slug]();
+    return api.saveDraft(slug, title, blocks);
+  }
+  async function saveAll() {
+    const out = [];
+    for (const slug of Object.keys(PAGES)) { out.push(await saveDraft(slug)); await new Promise((r) => setTimeout(r, 500)); }
+    return out;
+  }
+
+  window.ROLCC = { api, uploadImage, md5, saveDraft, saveAll, PAGES, IMAGES, FORMS, CAL, LINKS, B, keep, loadImages };
+  console.log('ROLCC ready: await ROLCC.saveDraft("home") | await ROLCC.saveAll()  (drafts only, never publishes)');
+})();
