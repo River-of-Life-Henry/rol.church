@@ -185,6 +185,22 @@
       "use": "Next Steps page → Image block (top)"
     },
     {
+      "file": "subscribe-calendar.jpg",
+      "kind": "banner",
+      "size": [
+        1920,
+        720
+      ],
+      "photo": "/hero/fb_20261110_147553505345372_1411108361184089_p1411107301184195.jpg",
+      "accent": "gold",
+      "script": "Never miss a thing",
+      "title": "Subscribe to our Calendar",
+      "button": "Subscribe",
+      "icon": "calendarEvent",
+      "alt": "Never miss a thing: subscribe to the River of Life calendar on your phone.",
+      "use": "Home → Image block right above Calendar (Upcoming Events), plus a Button block under it: 'Subscribe to our Calendar' → the Subscribe To ROL Calendar page"
+    },
+    {
       "file": "google-review.jpg",
       "kind": "banner",
       "size": [

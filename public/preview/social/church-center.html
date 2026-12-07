@@ -76,6 +76,8 @@
   .text p { margin-bottom: 4px; }
   .text .day { font-weight: 700; margin-top: 12px; }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 18px; border-radius: 999px; background: var(--theme); color: var(--on-theme); font-weight: 700; font-size: 14px; }
+  /* Button block, full width: the can't-miss subscribe button under its banner */
+  .btn.block-btn { display: flex; width: 100%; min-height: 56px; font-size: 18px; gap: 10px; }
   .btn.outline { background: transparent; color: var(--theme); border: 1.5px solid var(--theme); min-height: 32px; font-size: 13px; }
   .center { text-align: center; }
 
@@ -157,6 +159,10 @@
         <a href="#prayer"><img src="img/tile-prayer.jpg" alt="Share a prayer request"></a>
         <a href="#next-steps"><img src="img/tile-next-steps.jpg" alt="Next steps"></a>
       </div>
+
+      <!-- Subscribe: Image block (banner) + full-width Button block, both → the "Subscribe To ROL Calendar" page -->
+      <div class="block img-block"><a href="#subscribe"><img src="img/subscribe-calendar.jpg" alt="Never miss a thing: subscribe to the River of Life calendar on your phone."></a></div>
+      <div class="block"><a class="btn block-btn" href="#subscribe">📅 Subscribe to our Calendar</a></div>
 
       <div class="block events" id="events-list">
         <h2>Upcoming Events</h2>

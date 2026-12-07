@@ -8,9 +8,9 @@ cd "$(dirname "$0")/../.."
 OUT=public/preview/social
 rm -rf "$OUT" && mkdir -p "$OUT/img"
 cp design/social/index.html "$OUT/index.html"
-cp public/favicon.png public/building.jpg "$OUT/img/"
+cp public/favicon.png public/building.jpg brand/church-center/logo-*.png "$OUT/img/"
 # The live Church Center demo, with its image paths pointed at img/
-sed -e 's#"out/#"img/#g' -e 's#"\.\./\.\./public/#"img/#g' design/church-center/mockup.html > "$OUT/church-center.html"
+sed -e 's#"out/#"img/#g' -e 's#"\.\./\.\./brand/church-center/#"img/#g' -e 's#"\.\./\.\./public/#"img/#g' design/church-center/mockup.html > "$OUT/church-center.html"
 python3 - "$OUT/img" <<'PY'
 import sys, glob, os
 from PIL import Image
