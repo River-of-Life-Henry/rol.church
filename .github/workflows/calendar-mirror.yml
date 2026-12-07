@@ -1,0 +1,76 @@
+name: Google Calendar Mirror
+
+# ==============================================================================
+# Planning Center iCal feed → Google calendar, exact copy (docs/google-calendar.md)
+#
+# Runs scripts/sync_google_calendar.rb on GitHub's servers. Google access is
+# keyless: GitHub proves "this is River-of-Life-Henry/rol.church, branch main"
+# to Google (Workload Identity Federation) and gets a short-lived token for the
+# robot account calendar-mirror@rol-calendar-mirror-6c9e8c.iam.gserviceaccount.com.
+# The robot can only edit calendars that were shared with it.
+#
+# Settings (repo → Settings → Secrets and variables → Actions):
+#   secret   PCO_ICAL_FEED_URL               the Planning Center feed URL
+#   variable GOOGLE_CALENDAR_ID              which calendar to write
+#   variable GCP_WORKLOAD_IDENTITY_PROVIDER  projects/…/providers/rol-church
+#   variable GCP_CALENDAR_SERVICE_ACCOUNT    the robot's email
+# ==============================================================================
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run prints the plan; live writes to the calendar'
+        type: choice
+        options: [dry-run, live]
+        default: dry-run
+      bulk:
+        description: 'Allow removing more than 40 events (first hand-over only)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: calendar-mirror
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write   # keyless Google sign-in
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+
+      - name: Unit tests
+        run: ruby scripts/test/sync_google_calendar_test.rb
+
+      - name: Google sign-in (keyless)
+        id: gauth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_CALENDAR_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/calendar
+
+      - name: Mirror the Planning Center feed to Google Calendar
+        env:
+          PCO_ICAL_FEED_URL: ${{ secrets.PCO_ICAL_FEED_URL }}
+          GOOGLE_ACCESS_TOKEN: ${{ steps.gauth.outputs.access_token }}
+          GOOGLE_CALENDAR_ID: ${{ vars.GOOGLE_CALENDAR_ID }}
+          GOOGLE_CALENDAR_SYNC: ${{ inputs.mode == 'live' && 'live' || 'dry-run' }}
+          GOOGLE_CALENDAR_ALLOW_BULK: ${{ inputs.bulk && 'true' || 'false' }}
+          TZ: America/Chicago
+        run: |
+          if [ -z "$GOOGLE_CALENDAR_ID" ]; then echo "::error::Repo variable GOOGLE_CALENDAR_ID is not set"; exit 1; fi
+          ruby scripts/sync_google_calendar.rb | tee mirror.log
+          { echo '### Calendar mirror'; echo '```'; grep -v ' | BACKUP ' mirror.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
