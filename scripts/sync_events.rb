@@ -43,6 +43,7 @@
 # ==============================================================================
 
 require_relative "pco_client"
+require_relative "data_file"
 require "json"
 require "time"
 require "parallel"
@@ -331,17 +332,17 @@ def sync_events
     data_dir = File.dirname(OUTPUT_PATH)
     Dir.mkdir(data_dir) unless Dir.exist?(data_dir)
 
-    File.write(OUTPUT_PATH, JSON.pretty_generate({
+    DataFile.write_json(OUTPUT_PATH, {
       updated_at: Time.now.iso8601,
       events: events
-    }))
+    })
     puts "INFO: Generated events.json"
 
     # Write featured event JSON (for hello bar)
-    File.write(FEATURED_OUTPUT_PATH, JSON.pretty_generate({
+    DataFile.write_json(FEATURED_OUTPUT_PATH, {
       updated_at: Time.now.iso8601,
       event: featured_event
-    }))
+    })
     puts "INFO: Generated featured_event.json"
 
     return events.any?

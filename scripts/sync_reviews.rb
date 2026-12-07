@@ -45,6 +45,7 @@ require "bundler/setup"
 Bundler.require(:default)
 
 require "json"
+require_relative "data_file"
 require "net/http"
 require "uri"
 require "time"
@@ -528,7 +529,7 @@ class ReviewSync
       reviews: new_reviews.map { |r| deep_stringify_keys(r) }
     }
 
-    File.write(DATA_FILE, JSON.pretty_generate(output))
+    DataFile.write_json(DATA_FILE, output)
     puts "  Saved #{new_reviews.length} reviews to reviews.json"
     puts "  Google: #{@google_reviews.length} from API"
     puts "  Facebook: #{@facebook_reviews.length} from API"

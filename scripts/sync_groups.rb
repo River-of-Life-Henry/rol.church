@@ -43,6 +43,7 @@
 # ==============================================================================
 
 require_relative "pco_client"
+require_relative "data_file"
 require_relative "image_utils"
 require "json"
 require "net/http"
@@ -196,10 +197,10 @@ def sync_groups
     data_dir = File.dirname(OUTPUT_PATH)
     Dir.mkdir(data_dir) unless Dir.exist?(data_dir)
 
-    File.write(OUTPUT_PATH, JSON.pretty_generate({
+    DataFile.write_json(OUTPUT_PATH, {
       updated_at: Time.now.iso8601,
       groups: groups_data
-    }))
+    })
     puts "INFO: Generated groups.json"
 
     return groups_data.any?

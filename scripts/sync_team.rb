@@ -48,6 +48,7 @@
 # ==============================================================================
 
 require_relative "pco_client"
+require_relative "data_file"
 require_relative "image_utils"
 require "json"
 require "net/http"
@@ -203,10 +204,10 @@ def sync_team
     data_dir = File.dirname(OUTPUT_PATH)
     Dir.mkdir(data_dir) unless Dir.exist?(data_dir)
 
-    File.write(OUTPUT_PATH, JSON.pretty_generate({
+    DataFile.write_json(OUTPUT_PATH, {
       updated_at: Time.now.iso8601,
       team: team_data
-    }))
+    })
     puts "INFO: Generated team.json"
 
     return team_data.any?

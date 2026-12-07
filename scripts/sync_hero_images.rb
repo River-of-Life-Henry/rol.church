@@ -54,6 +54,7 @@
 # ==============================================================================
 
 require_relative "pco_client"
+require_relative "data_file"
 require_relative "image_utils"
 require "json"
 require "net/http"
@@ -357,11 +358,11 @@ def download_hero_images
     kept = valid_slider_files + valid_header_files
     File.write(SOURCES_FILE, JSON.pretty_generate(sources.select { |f, _| kept.include?(f) }.sort.to_h) + "\n")
 
-    File.write(hero_json_path, JSON.pretty_generate({
+    DataFile.write_json(hero_json_path, {
       updated_at: Time.now.iso8601,
       images: all_slider_paths,
       headers: header_mapping
-    }))
+    })
 
     puts "INFO: Generated hero_images.json with #{all_slider_paths.length} slider images (#{fb_slider_paths.length} FB, #{pco_slider_paths.length} PCO)"
 

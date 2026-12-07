@@ -54,6 +54,7 @@ require "time"
 require "openssl"
 require "fileutils"
 require_relative "pco_client"
+require_relative "data_file"
 
 # Set timezone to Central Time
 ENV["TZ"] = "America/Chicago"
@@ -240,7 +241,7 @@ def save_video_data(video_id, video, matching_plan)
     return false
   end
 
-  File.write(VIDEO_DATA_PATH, JSON.pretty_generate(video_data))
+  DataFile.write_json(VIDEO_DATA_PATH, video_data)
   puts "Saved video data to #{VIDEO_DATA_PATH}"
   puts "  Poster URL: #{video_data[:poster_url] || '(none)'}"
   true
