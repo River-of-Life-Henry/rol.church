@@ -13,6 +13,7 @@ consistent. Start here, then jump to the guide you need.
 | [config-and-data.md](config-and-data.md) | Change a fact (phone, service times, forms, links, photos) or understand the synced JSON data. |
 | [recipes.md](recipes.md) | Do a common task step by step: add a page, a button, an icon, a form, a photo, a section, a nav item… |
 | [mobile.md](mobile.md) | Keep the site thumb-friendly: tap-target and text-size standards, `--tap`, `.tap-target`, the phone audit |
+| [analytics.md](analytics.md) | See who uses the site and when: GA4, Clarity and Meta Pixel IDs, access, what's tracked, and how to query each (Claude's MCP tools or by hand) |
 | [visual-testing.md](visual-testing.md) | Prove a change didn't break how the site looks (screenshot every page, pixel-diff before/after). |
 
 Research and plans:
@@ -21,7 +22,7 @@ Research and plans:
 |---|---|
 | [research/seo.md](research/seo.md) | SEO and AI search: what matters, what's implemented (schema graph, share images, llms.txt, build checks), decisions needed, launch checklist |
 | [research/live-page.md](research/live-page.md) | How to make /live convert: prayer prompt (yes, non-modal, at the altar time), viewer counts (no; host presence instead), check-in, reminders, measurement |
-| [../design/church-center/API.md](../design/church-center/API.md) | Church Center (rolhenry.churchcenter.com): what's live vs draft, how to change a page, the Publishing API (pages, uploads), every block type's fields and limits. Pages as code: `design/church-center/pco/pages.js` |
+| [../design/church-center/API.md](../design/church-center/API.md) | Church Center (rolhenry.churchcenter.com): what's live vs draft, **rebuild from scratch** (graphics → upload → pages → Customize), the Publishing API (pages, uploads), every block type's fields and limits. Pages as code: `design/church-center/pco/pages.js`; graphics: `design/church-center/README.md` (`graphics.json` fields, `render.cjs`, `make-map.py`, `label-sizes.py`) |
 
 Also see:
 

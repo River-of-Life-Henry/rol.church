@@ -1,5 +1,5 @@
 {
-  "$comment": "Every Church Center graphic, rendered by render.js from the website's brand (tokens.css colors, icons.ts icons, pagePhotos.ts photos). Edit here, run `node design/church-center/render.cjs`, upload the PNGs from out/. Sizes follow Planning Center's specs (see README.md). Photos must be from the last 3 years (the date is in the filename). Photos are framed on their people automatically (faces.json); optional \"fill\" (0.2–0.9) sets how much of the width the group of faces fills (smaller = wider shot); \"zoom\" (× cover) forces a zoom level.",
+  "$comment": "Every Church Center graphic, rendered by render.cjs from the website's brand (tokens.css colors, icons.ts icons, pagePhotos.ts photos). Edit here, run `node design/church-center/render.cjs`, upload the JPGs from out/ (API.md → \"Rebuild from scratch\"). Sizes follow Planning Center's specs (see README.md). Photos must be from the last 3 years (the date is in the filename). Photos are framed on their people automatically (faces.json); optional \"fill\" (0.2–0.9) sets how much of the width the group of faces fills (smaller = wider shot); \"zoom\" (× cover) forces a zoom level.",
   "graphics": [
     {
       "file": "home-header.jpg",
@@ -17,7 +17,7 @@
         "425 University Ave, Henry, IL"
       ],
       "alt": "Welcome home to River of Life. Sundays 10 AM and 11 AM, Wednesdays 7 PM, 425 University Ave, Henry, Illinois.",
-      "use": "Home → Image block (top). Link: https://dev.rol.church/next-steps/visit/"
+      "use": "Home → Image block 1 (top). Link: Next Steps page (/pages/next-steps). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "plan-your-visit.jpg",
@@ -33,7 +33,7 @@
       "button": "Let us know",
       "icon": "calendarNote",
       "alt": "New here? Plan your visit: let us know you're coming.",
-      "use": "Home → Image block under the header. Link: https://dev.rol.church/next-steps/visit/"
+      "use": "Home → Image block 2; Next Steps → Image block 2. Link: Visit form (/people/forms/1102408). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "tile-watch-live.jpg",
@@ -47,7 +47,7 @@
       "title": "Watch Live",
       "script": "Sundays & Wednesdays",
       "alt": "Watch live: Pastor Andrew Coffield preaching",
-      "use": "Home → Collection (grid) item 1. Link: https://dev.rol.church/live/",
+      "use": "Home → Collection tile 1 (custom layout, 3 desktop / 2 mobile). Link: https://www.youtube.com/@rol-henry. Source of truth for blocks/links: pco/pages.js",
       "fill": 0.24
     },
     {
@@ -62,7 +62,7 @@
       "title": "Events",
       "script": "What's coming up",
       "alt": "Events",
-      "use": "Collection item 2. Link: /calendar"
+      "use": "Home → Collection tile 2. Link: /calendar. Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "tile-groups.jpg",
@@ -76,7 +76,7 @@
       "title": "Groups",
       "script": "Find your people",
       "alt": "Groups",
-      "use": "Collection item 3. Link: /groups"
+      "use": "Home → Collection tile 3. Link: /groups. Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "tile-give.jpg",
@@ -90,7 +90,7 @@
       "title": "Give",
       "script": "Online, anytime",
       "alt": "Give online",
-      "use": "Collection item 4. Link: /giving"
+      "use": "Home → Collection tile 4. Link: /giving/to/offering-general?recurring=monthly (Offering (General), Monthly). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "tile-prayer.jpg",
@@ -104,7 +104,7 @@
       "title": "Prayer",
       "script": "How can we pray?",
       "alt": "Share a prayer request",
-      "use": "Collection item 5. Link: the Prayer form (People → Forms, id 'prayer' in config/church.ts)"
+      "use": "Home → Collection tile 5. Link: Prayer form (/people/forms/1112381). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "tile-next-steps.jpg",
@@ -118,7 +118,7 @@
       "title": "Next Steps",
       "script": "Grow with us",
       "alt": "Next steps",
-      "use": "Collection item 6. Link: the 'Next Steps' custom page"
+      "use": "Home → Collection tile 6. Link: Next Steps page (/pages/next-steps). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "step-foundations.jpg",
@@ -134,7 +134,7 @@
       "button": "Sign up",
       "icon": "book",
       "alt": "Step 1: Foundations Class. Sign up.",
-      "use": "Next Steps page → Collection (stack) item 1. Link: Foundations form"
+      "use": "Next Steps → Image block 3. Link: Foundations form (/people/forms/1102413). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "step-baptism.jpg",
@@ -150,7 +150,7 @@
       "button": "I'm ready",
       "icon": "water",
       "alt": "Step 2: Baptism. I'm ready.",
-      "use": "Next Steps page → item 2. Link: Baptism form"
+      "use": "Next Steps → Image block 4. Link: Baptism form (/people/forms/1102414). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "step-volunteer.jpg",
@@ -166,7 +166,7 @@
       "button": "Serve with us",
       "icon": "people",
       "alt": "Step 3: Volunteer. Serve with us.",
-      "use": "Next Steps page → item 3. Link: Volunteer form"
+      "use": "Next Steps → Image block 5. Link: Volunteer form (/people/forms/1102447). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "next-steps-header.jpg",
@@ -183,7 +183,7 @@
         "with God, there's a next step."
       ],
       "alt": "Your next step. Wherever you are in your walk with God, there's a next step.",
-      "use": "Next Steps page → Image block (top)"
+      "use": "Next Steps → Image block 1 (top). No link. Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "subscribe-calendar.jpg",
@@ -199,7 +199,7 @@
       "button": "Subscribe",
       "icon": "calendarEvent",
       "alt": "Never miss a thing: subscribe to the River of Life calendar on your phone.",
-      "use": "Home → Image block right above Calendar (Upcoming Events), plus a Button block under it: 'Subscribe to our Calendar' → the Subscribe To ROL Calendar page"
+      "use": "Home → Image block 4 (after the tiles). Link: Subscribe To ROL Calendar page (/pages/subscribe-to-rol-calendar). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "find-us.jpg",
@@ -219,7 +219,7 @@
       "button": "Get directions",
       "icon": "pin",
       "alt": "Come see us: River of Life, 425 University Ave, Henry, IL 61537. Get directions.",
-      "use": "Home → Image block (replaces the Location map). Link: https://www.google.com/maps/dir/?api=1&destination=425+University+Ave%2C+Henry%2C+IL+61537. Map © OpenStreetMap contributors (photos/map_20261207_henry.jpg, made from OSM tiles with a logo pin)"
+      "use": "Home → Image block 5; Next Steps → Image block 7. Link: Google Maps directions (LINKS.directions). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "service-times.jpg",
@@ -237,7 +237,7 @@
         "Wednesdays 7 PM"
       ],
       "alt": "Join us. Service times: Sundays 10 AM (Christian Education) and 11 AM (Worship Service), Wednesdays 7 PM (Bible Study).",
-      "use": "Next Steps → Image block. No link."
+      "use": "Next Steps → Image block 6. No link. Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "contact-us.jpg",
@@ -253,7 +253,7 @@
       "button": "Contact us",
       "icon": "chat",
       "alt": "Questions? We're happy to help. Contact us.",
-      "use": "Next Steps → Image block. Link: contact form https://rolhenry.churchcenter.com/people/forms/1102449"
+      "use": "Next Steps → Image block 8 (last). Link: Contact form (/people/forms/1102449). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "subscribe-header.jpg",
@@ -271,7 +271,7 @@
         "update on their own."
       ],
       "alt": "Never miss a thing. Subscribe: every River of Life event in your phone's calendar; changes update on their own.",
-      "use": "Subscribe To ROL Calendar → Image block (top). No link."
+      "use": "Subscribe To ROL Calendar → Image block 1 (top). No link. Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "subscribe-apple.jpg",
@@ -284,7 +284,7 @@
       "title": "iPhone & iPad",
       "script": "Apple Calendar",
       "alt": "iPhone and iPad: subscribe in Apple Calendar",
-      "use": "Subscribe page → Image block. Link: https://dev.rol.church/subscribe/apple/ (forwards to webcal://; Church Center can't link webcal: itself)"
+      "use": "Subscribe → Image block 2. Link: LINKS.appleSubscribe (https://dev.rol.church/subscribe/apple/, forwards to webcal://; change to rol.church at launch). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "subscribe-google.jpg",
@@ -297,7 +297,7 @@
       "title": "Google Calendar",
       "script": "Android & Gmail",
       "alt": "Google Calendar: subscribe on Android or Gmail",
-      "use": "Subscribe page → Image block. Link: CHURCH_CALENDAR.google"
+      "use": "Subscribe → Image block 3. Link: CAL.google. Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "subscribe-outlook.jpg",
@@ -310,7 +310,7 @@
       "title": "Outlook",
       "script": "Outlook.com & Windows",
       "alt": "Outlook: subscribe in Outlook",
-      "use": "Subscribe page → Image block. Link: CHURCH_CALENDAR.outlook"
+      "use": "Subscribe → Image block 4. Link: CAL.outlook. Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "subscribe-other.jpg",
@@ -323,7 +323,7 @@
       "title": "Other apps",
       "script": "Tap & hold to copy the link",
       "alt": "Other calendar apps: tap and hold to copy the calendar link",
-      "use": "Subscribe page → Image block. Link: CHURCH_CALENDAR.https (the feed itself)"
+      "use": "Subscribe → Image block 5. Link: CAL.https (the feed itself: tap & hold to copy). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "see-all-events.jpg",
@@ -336,7 +336,7 @@
       "title": "See all events",
       "script": "Everything coming up",
       "alt": "See all River of Life events",
-      "use": "Subscribe page → Image block. Link: https://rolhenry.churchcenter.com/calendar"
+      "use": "Subscribe → Image block 6 (last). Link: /calendar. Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "google-review.jpg",
@@ -352,7 +352,7 @@
       "button": "Review River of Life",
       "icon": "star",
       "alt": "Loved your visit? Leave River of Life a Google review.",
-      "use": "Home → Image block near the bottom (replaces the laptop stock photo). Link: https://g.page/r/CdJKOcIPSdp8EAE/review"
+      "use": "Home → Image block 6 (last). Link: https://g.page/r/CdJKOcIPSdp8EAE/review. Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "facebook-page-cover.jpg",

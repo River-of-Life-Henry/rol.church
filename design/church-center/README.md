@@ -21,6 +21,33 @@ NODE_PATH=tools/visual-diff/node_modules node design/church-center/render.cjs
 ONLY=tile-give.jpg node design/church-center/render.cjs     # one graphic
 ```
 
+Also here: `make-map.py` builds the Find-us map photo (OpenStreetMap + a logo pin),
+`label-sizes.py` makes size-labeled review copies, `faces.swift` finds faces for framing,
+and `pco/pages.js` builds the pages (the full recipe is in [`API.md` → "Rebuild from
+scratch"](API.md#rebuild-from-scratch-everything-in-order)).
+
+### `graphics.json` fields
+
+One entry per graphic in `graphics[]`. `render.cjs` writes `out/<file>`.
+
+| Field | Kinds | What it does |
+|---|---|---|
+| `file` | all | Output name in `out/` (also the key in `IMAGES` in `pco/pages.js`) |
+| `kind` | all | `header` (1920×1080), `banner` (1920×720), `tile` (1080×1080), `choice` (1920×400, no photo), `cover` (social headers, any size) |
+| `size` | all | `[w, h]` in pixels |
+| `photo` | not `choice` | `/hero/fb_<YYYYMMDD>_….jpg` (from `public/`) or `photos/<name>_<YYYYMMDD>_….jpg`. The date in the name is required, and older than 3 years fails the render |
+| `script` | all | Gold handwriting line (Dancing Script). Above the title, except on tiles and choice cards where it sits below |
+| `title` | all | Big white Montserrat title (shrinks automatically when long) |
+| `lines` | header, banner, cover | Smaller white lines under the title (times, address) |
+| `button` | banner | Pill "button" drawn into the image (the whole image is the link) |
+| `icon` | banner, tile, choice | Icon name from `src/utils/icons.ts`: on the button, in the gold circle on tiles and choice cards |
+| `accent` | banner | `gold` = gold button with navy text; default = teal button with white text |
+| `fill` | photo kinds | 0.2–0.9: how much of the photo window the group of faces fills (smaller = wider shot) |
+| `zoom` | photo kinds | Force a zoom (× "cover"), overriding `fill` |
+| `safe` | cover | `[w, h]` centered safe area the text must stay inside |
+| `alt` | all | Alt text (use the same in `pages.js`) |
+| `use` | all | Note: where it goes and what it links to (`pages.js` is the source of truth) |
+
 ## Planning Center: be gentle
 
 The church's login gets blocked if Planning Center / Church Center see too many
@@ -81,15 +108,18 @@ live demo at https://dev.rol.church/preview/social/church-center.html.
 | Theme color, light **and** dark mode | **`#1A7BA8`** (site `--color-teal-dark`), Auto off | White button text 4.73:1 ("Great contrast" in light mode; "Moderate" in dark mode, where it's also checked against the dark background). Brighter teals (`#14A0C3`, `#2d9cca`, `#39acc9`) fail the white-text check |
 | App header color | Theme | Brand color across the top |
 | Logo | `brand/church-center/logo-light.png` / `logo-dark.png` | Transparent corners (the old upload had a white square); dark version has a white rim |
-| Navigation (to do when publishing) | **Home · Events (Calendar) · Give · Groups · More** (Next Steps, Subscribe to Calendar, Signups, Facebook Group) | Events and Groups are what guests look for |
+| Navigation (to do when publishing) | **Home · Events (Calendar) · Give · Groups · More** (Next Steps, Subscribe to Calendar, Signups, Facebook Group). Give → `/giving/to/offering-general?recurring=monthly` (saved as a Customize draft 2026-12-07) | Events and Groups are what guests look for |
 
 ### Home page (top to bottom): draft, images only
+
+> The current drafts use the **size-labeled review copies** (for the pastor). Restore the
+> clean images before publishing: [API.md → "Current drafts show sizes"](API.md).
 
 | # | Block | Content | Link |
 |---|---|---|---|
 | 1 | Image | `home-header.jpg` | Next Steps page |
 | 2 | Image | `plan-your-visit.jpg` | Visit form |
-| 3 | Collection (custom, 3 desktop / 2 mobile, square) | 6 tiles | YouTube, /calendar, /groups, /giving, prayer form, Next Steps page |
+| 3 | Collection (custom, 3 desktop / 2 mobile, square) | 6 tiles | YouTube, /calendar, /groups, /giving/to/offering-general?recurring=monthly, prayer form, Next Steps page |
 | 4 | Image | `subscribe-calendar.jpg` | Subscribe To ROL Calendar page |
 | 5 | Image | `find-us.jpg` (branded map) | Google Maps directions |
 | 6 | Image | `google-review.jpg` | Google review link |

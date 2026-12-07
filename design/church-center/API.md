@@ -100,6 +100,68 @@ Customize to make it live. (Customize's Publish also publishes anything else pen
 If the block editor for that page is open with unsaved edits, close it first (its
 Save would overwrite the script's draft with its own copy).
 
+### Rebuild from scratch (everything, in order)
+
+Everything on Church Center can be re-created from this folder. Nothing lives only
+in Planning Center.
+
+| Piece | Source of truth | Rebuilt by |
+|---|---|---|
+| The words, photos, sizes and kinds of every graphic | `graphics.json` | `render.cjs` → `out/*.jpg` |
+| Photos | `public/hero/fb_<YYYYMMDD>_….jpg` (committed; synced from Facebook) and `photos/` (`stream_20261206_pulpit.jpg`, `map_20261207_henry.jpg`) | `photos/map_*` by `make-map.py` |
+| Face framing | `faces.json` | `swift faces.swift` (macOS, Apple Vision) |
+| Brand: colors, icons, fonts | `src/styles/tokens.css`, `src/utils/icons.ts`, Google Fonts (Montserrat, Dancing Script) | read live by `render.cjs` |
+| Which blocks each page has, in what order, alt text and links | `PAGES` in `pco/pages.js` | `ROLCC.saveAll()` |
+| Uploaded image ids | `IMAGES` (clean) / `IMAGES_LABELED` (size-labeled review copies) in `pco/pages.js` | `ROLCC.uploadImage(url)` / `ROLCC.uploadFiles(input)` |
+| Theme color, header, logos | Section 1 → "Customize" and `brand/church-center/logo-{light,dark}.png` | by hand in Customize |
+| Menu (navigation) | Section 1 → "Menu" and "To go live" | by hand in Customize |
+
+Steps (from the repo root, on a Mac):
+
+1. **Map (only if the church moved or the map is lost):** `python3 design/church-center/make-map.py 20261207`
+   → `photos/map_20261207_henry.jpg`. If you use a new date, update `find-us.photo` in
+   `graphics.json` and add the file to `faces.json` as `{"faces": [], "w": 1840, "h": 1440}`.
+2. **Faces (only for a new photo):** `faces.swift` prints JSON for the photos you give it
+   and does not merge, so run it to a temp file and merge that into `faces.json`. Keys are
+   repo-relative paths (`public/hero/fb_….jpg`); write with `indent=1, sort_keys=True`:
+   ```bash
+   swift design/church-center/faces.swift public/hero/fb_NEW.jpg > /tmp/new-faces.json
+   python3 -c "import json;f='design/church-center/faces.json';d=json.load(open(f));d.update(json.load(open('/tmp/new-faces.json')));json.dump(d,open(f,'w'),indent=1,sort_keys=True)"
+   ```
+   `render.cjs` warns about any photo missing from `faces.json`.
+3. **Render:** `NODE_PATH=tools/visual-diff/node_modules node design/church-center/render.cjs`
+   (every graphic and the mockups; `ONLY=tile-give.jpg …` for one). Needs `npm install`
+   in `tools/visual-diff` and a Chrome. Check `out/`. A full render can change unrelated
+   graphics slightly (font/photo updates): `git checkout` the ones you didn't mean to change.
+4. **Upload**, either way:
+   - **From the website:** `sh design/social/build.sh` (copies `out/` into
+     `public/preview/social/img/`), push to main, wait for the deploy, then in the console
+     `await ROLCC.uploadImage('https://dev.rol.church/preview/social/img/<file>.jpg')`.
+   - **From local files, no deploy:** on any publishing.planningcenteronline.com page, add a
+     file input, pick the files, then upload them (this is how the labeled copies went up):
+     ```js
+     document.body.append(Object.assign(document.createElement('input'), { type: 'file', multiple: true, id: 'f' }))
+     // choose the JPGs in the input that appears top-left, then:
+     await ROLCC.uploadFiles(document.getElementById('f'))   // → { 'tile-give.jpg': 2409xxx, … }
+     ```
+   Put the returned ids in `IMAGES` in `pages.js`.
+5. **Save the pages as drafts:** load `pages.js` (below), then `await ROLCC.saveAll()`.
+   Home, Next Steps and Subscribe are re-created in full, and a missing slug creates the page.
+   Check with `await ROLCC.api.draft('home')`.
+6. **Customize** (by hand): theme `#1A7BA8` for light and dark mode, Auto off, App header
+   "Theme", the two logos, the menu (Give →
+   `/giving/to/offering-general?recurring=monthly`).
+7. **A person publishes:** Next Steps and Subscribe (Link only), then Home, then Customize.
+
+**Loading `pages.js` into the console.** Paste the whole file into DevTools → Console. Or,
+without pasting (how Claude does it through Chrome): add a file input, pick
+`design/church-center/pco/pages.js`, then run it:
+```js
+document.body.append(Object.assign(document.createElement('input'), { type: 'file', id: 'js' }))
+// choose pages.js, then:
+(0, eval)(await document.getElementById('js').files[0].text())   // → window.ROLCC
+```
+
 ---
 
 ## 3. API
@@ -200,6 +262,18 @@ Uploaded so far (`IMAGES` in `pages.js`):
 | subscribe-outlook.jpg | 2409371 | 1600×333 |
 | subscribe-other.jpg | 2409372 | 1600×333 |
 | see-all-events.jpg | 2409373 | 1600×333 |
+
+The Size column is Planning Center's `large` variant. The originals are the `graphics.json`
+sizes: headers 1920×1080, banners 1920×720, tiles 1080×1080 and choice cards 1920×400.
+
+**Size-labeled review copies** (`IMAGES_LABELED`, made by `label-sizes.py`, uploaded
+2026-12-07; the current drafts use these until someone restores the clean ones):
+home-header 2409591, plan-your-visit 2409593, tile-watch-live 2409610, tile-events 2409605,
+tile-groups 2409607, tile-give 2409606, tile-prayer 2409609, tile-next-steps 2409608,
+subscribe-calendar 2409600, find-us 2409589, google-review 2409590, next-steps-header 2409592,
+step-foundations 2409597, step-baptism 2409596, step-volunteer 2409598, service-times 2409595,
+contact-us 2409588, subscribe-header 2409602, subscribe-apple 2409599, subscribe-google 2409601,
+subscribe-outlook 2409604, subscribe-other 2409603, see-all-events 2409594.
 
 ### Customize (theme and logos)
 
