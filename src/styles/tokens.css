@@ -26,6 +26,10 @@
   --hello-slant: 10px;
   /* Boxes and full-width sections are slanted top and bottom, never square */
   --box-slant: 16px;
+  /* Slanted boxes/widgets have rounded corners (the two corners the slant
+     leaves square: top-right and bottom-left), like the home hero cards */
+  --box-radius: 0.875rem;
+  --box-radius-sm: 0.5rem;
   --section-slant: clamp(20px, 3vw, 44px);
 }
 

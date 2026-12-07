@@ -49,6 +49,7 @@ Use the variable, never the hex value.
 | `--hello-slant` | `10px` (6px ≤768px) | How far the hello bar's slanted bottom reaches over the header (the header adds it to its top padding) |
 | `--hero-slant` | `clamp(28px, 5vw, 72px)` | How far a page header's bottom edge rises |
 | `--box-slant` | `16px` (8px with `.slant-box-sm`) | Box/card slant |
+| `--box-radius` / `--box-radius-sm` | `0.875rem` / `0.5rem` | Rounded corners of every slanted box/widget (`.slant-box` / `.slant-box-sm`) |
 | `--section-slant` | `clamp(20px, 3vw, 44px)` | Full-width section slant |
 
 Other recurring values (not yet tokens): gold hover `#e0a420`; card
@@ -136,7 +137,7 @@ to right, parallel to the page header's bottom edge.
 
 | Class | Use | How |
 |---|---|---|
-| `.slant-box` | Any box/card/panel | `clip-path` cuts `--box-slant` off the top-left and bottom-right |
+| `.slant-box` | Any box/card/panel | `clip-path` cuts `--box-slant` off the top-left and bottom-right; `border-radius: var(--box-radius)` rounds the two square corners (top-right, bottom-left). Never set it to 0; full-width sections stay square |
 | `.slant-box-sm` | Small boxes (with `.slant-box`) | `--box-slant: 8px` |
 | `.slant-bottom` | Full-width block with a slanted **bottom** edge (page headers, event page header, home service bar) | `clip-path` by `--hero-slant`, and `padding-bottom: calc(var(--slant-pad-bottom) + var(--hero-slant)) !important`. Set the padding you want with `--slant-pad-bottom` (also inside media queries), never `padding-bottom`, so content can't end up in the cut-off corner |
 | `.slant-top` | Full-width block with a slanted **top** edge (footer) | Same, with `--slant-pad-top` |

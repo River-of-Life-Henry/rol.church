@@ -63,6 +63,9 @@ those pages; a real change reproduces.
   a slant, covered by another element, or off the side of the screen; in
   every state (hello bar on/off, live/not live, menus and Add to Calendar
   open, every testimonial).
+- `node tools/visual-diff/slant-radius-audit.js`: every slanted box/widget (not
+  full-width sections) has rounded corners. Clean run: "Every slanted box has
+  rounded corners."
 - `node tools/visual-diff/seam-audit.js`: no white streak where two colored
   slanted sections meet (e.g. a light-blue section and the footer).
 - `node tools/visual-diff/mobile-audit.js`: tap targets and text size on every

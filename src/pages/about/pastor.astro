@@ -156,6 +156,8 @@ const pastorSchema = {
     object-fit: cover;
     object-position: center top;
     clip-path: polygon(8% 0, 100% 0, 100% 100%, 0% 100%);
+    /* Rounded like every slanted widget (tokens.css --box-radius) */
+    border-radius: var(--box-radius);
     /* Faces right of the slanted left edge (FaceFrame.astro) */
     --face-safe-left: 8%;
   }

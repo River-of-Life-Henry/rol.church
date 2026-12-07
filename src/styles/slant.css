@@ -5,10 +5,16 @@
    page headers' slant. Keep at least --box-slant of padding top and bottom. */
 .slant-box {
   clip-path: polygon(0 var(--box-slant), 100% 0, 100% calc(100% - var(--box-slant)), 0 100%);
+  /* Every slanted box/widget is rounded (not full-width sections): the radius
+     shows on the two corners the slant leaves square. Components that need a
+     different radius set their own; never 0. Checked by
+     tools/visual-diff/slant-radius-audit.js. */
+  border-radius: var(--box-radius);
 }
 
 .slant-box-sm {
   --box-slant: 8px;
+  border-radius: var(--box-radius-sm);
 }
 
 /* A full-width block whose BOTTOM edge slants (page headers, the event page
