@@ -1,7 +1,8 @@
 /*
  * River of Life · Church Center pages as code (Planning Center Publishing)
  * =======================================================================
- * Builds the Church Center pages (Home, Next Steps, Subscribe To ROL Calendar), images only, and SAVES THEM AS DRAFTS. It never publishes:
+ * Builds the Church Center pages (Home, Next Steps, Subscribe To ROL Calendar),
+ * graphics only, and SAVES THEM AS DRAFTS. It never publishes:
  * publishing is a human step in Publishing → Content → Pages → (page) → Publish.
  *
  * Full reference: design/church-center/API.md
@@ -60,19 +61,19 @@
     'tile-next-steps.jpg': 2409358,
     'subscribe-calendar.jpg': 2409355,
     'google-review.jpg': 2409349,
-    'next-steps-header.jpg': 2409350,
+    'next-steps-header.jpg': 2409365, // 2026-12-07 v2 (sentence in the graphic)
     'step-foundations.jpg': 2409353,
     'step-baptism.jpg': 2409352,
     'step-volunteer.jpg': 2409354,
     'find-us.jpg': 2409364,
-    'service-times.jpg': null, // set after upload
-    'contact-us.jpg': null,
-    'subscribe-header.jpg': null,
-    'subscribe-apple.jpg': null,
-    'subscribe-google.jpg': null,
-    'subscribe-outlook.jpg': null,
-    'subscribe-other.jpg': null,
-    'see-all-events.jpg': null,
+    'service-times.jpg': 2409366,
+    'contact-us.jpg': 2409367,
+    'subscribe-header.jpg': 2409368,
+    'subscribe-apple.jpg': 2409369,
+    'subscribe-google.jpg': 2409370,
+    'subscribe-outlook.jpg': 2409371,
+    'subscribe-other.jpg': 2409372,
+    'see-all-events.jpg': 2409373,
   };
 
   const TIMES = '<strong>Sunday</strong><br>Christian Education · 10:00 AM<br>Worship Service · 11:00 AM<br><br><strong>Wednesday</strong><br>Bible Study · 7:00 PM';

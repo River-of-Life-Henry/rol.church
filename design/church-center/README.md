@@ -97,10 +97,12 @@ live demo at https://dev.rol.church/preview/social/church-center.html.
 Nothing else (David, 2026-12-07: "all our images look best"). Removed: the
 old logo Collection, stock section headers, text, calendar, registrations, map, contact.
 
-### Other pages: drafts
+### Other pages: drafts, graphics only
 
-- **Next Steps** (`next-steps`): `next-steps-header.jpg`, one sentence, Plan Your Visit, `step-foundations` / `step-baptism` / `step-volunteer` → their People forms, service times, Find us, "Contact us".
-- **Subscribe To ROL Calendar**: banner, Google and Outlook buttons, iPhone steps + feed link (Church Center can't link to `webcal:`; see API.md §5).
+Every page we build is graphics only (David, 2026-12-07), not just Home.
+
+- **Next Steps** (`next-steps`): `next-steps-header.jpg` (with "Wherever you are in your walk with God, there's a next step."), Plan Your Visit, `step-foundations` / `step-baptism` / `step-volunteer` → their People forms, `service-times.jpg`, `find-us.jpg`, `contact-us.jpg` → contact form.
+- **Subscribe To ROL Calendar**: `subscribe-header.jpg`, then `choice` cards: iPhone & iPad (→ dev.rol.church/subscribe/apple/, which forwards to webcal), Google, Outlook, Other apps (→ the feed link: tap & hold to copy), See all events (→ /calendar).
 - Archived: Watch Live (tile → YouTube), New Here (merged into Next Steps), Chillicothe.
 
 ### Going live

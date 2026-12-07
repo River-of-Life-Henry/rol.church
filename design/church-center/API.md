@@ -21,18 +21,21 @@ Network while you click Save draft, and update this file.
 | Page | Slug / URL | State | Built by |
 |---|---|---|---|
 | Home | `home` → https://rolhenry.churchcenter.com/home | Published (old) + **new draft: images only** | `pages.js` → `home` |
-| Next Steps | `next-steps` → /pages/next-steps | **Draft** (new): Plan Your Visit + Foundations, Baptism, Volunteer + Find us | `next-steps` |
-| Subscribe To ROL Calendar | `subscribe-to-rol-calendar` → /pages/subscribe-to-rol-calendar | **Draft** | `subscribe-to-rol-calendar` |
-| Live Stream | `live-stream` | Published, in the menu (empty page / link) | by hand |
+| Next Steps | `next-steps` → /pages/next-steps | **Draft** (new), images only: header, Plan Your Visit, Foundations, Baptism, Volunteer, Service times, Find us, Contact us | `next-steps` |
+| Subscribe To ROL Calendar | `subscribe-to-rol-calendar` → /pages/subscribe-to-rol-calendar | **Draft**, images only: header + one card each for iPhone & iPad, Google, Outlook, Other apps, See all events | `subscribe-to-rol-calendar` |
+| Live Stream | `live-stream` | Published, in the menu, **empty and redirects to /home** (not YouTube) | by hand: fix or remove it from the menu |
 
 **Archived 2026-12-07** (Pages → Active ▾ → Archived to restore; their URLs redirect to Home):
 Watch Live (the tile links straight to YouTube instead), New Here? Plan Your Visit
 (folded into Next Steps), Prepare a Place: Chillicothe.
 
-**Home is images only** (David, 2026-12-07): header, Plan Your Visit, the 6
-tiles, Subscribe, Find us (map → Google Maps directions), Google review. No
-text, buttons, calendar, registrations, map or contact blocks: those live
-behind the tiles. Keep it that way: new Home content = a new branded graphic.
+**Every page we build is graphics only** (David, 2026-12-07): Home, Next Steps,
+Subscribe, and any new page in the menu or linked from Home. Only Image blocks
+(and Home's tile Collection): no Text, Button, Calendar, Registrations,
+Location or Contact blocks. Words go into a graphic (`graphics.json` →
+`render.cjs`); a page only links out to Planning Center's own pages and forms
+(Calendar, Groups, Give, Signups, People forms), Google Maps, YouTube or the
+calendar subscribe links. New content = a new branded graphic.
 | Give, Groups, Signups, Calendar, Me, Check-In, Announcements | built-in | Published | Planning Center |
 
 Customize (done 2026-12-07, live): theme `#1A7BA8` light and dark, app header
@@ -157,11 +160,20 @@ Uploaded so far (`IMAGES` in `pages.js`):
 | tile-next-steps.jpg | 2409358 | 1080×1080 |
 | subscribe-calendar.jpg | 2409355 | 1600×600 |
 | google-review.jpg | 2409349 | 1600×600 |
-| next-steps-header.jpg | 2409350 | 1600×900 |
+| next-steps-header.jpg (v1, replaced) | 2409350 | 1600×900 |
 | step-foundations.jpg | 2409353 | 1600×600 |
 | step-baptism.jpg | 2409352 | 1600×600 |
 | step-volunteer.jpg | 2409354 | 1600×600 |
 | find-us.jpg | 2409364 | 1600×600 |
+| next-steps-header.jpg (v2, with the sentence) | 2409365 | 1600×900 |
+| service-times.jpg | 2409366 | 1600×600 |
+| contact-us.jpg | 2409367 | 1600×600 |
+| subscribe-header.jpg | 2409368 | 1600×900 |
+| subscribe-apple.jpg | 2409369 | 1600×333 |
+| subscribe-google.jpg | 2409370 | 1600×333 |
+| subscribe-outlook.jpg | 2409371 | 1600×333 |
+| subscribe-other.jpg | 2409372 | 1600×333 |
+| see-all-events.jpg | 2409373 | 1600×333 |
 
 ### Customize (theme and logos)
 
@@ -174,7 +186,13 @@ Logo changes go live at once; theme colors need **Save & Publish** at the top.
 
 What the server accepts (`attributes`). Limits are the server's 422 messages.
 
-**Image**: full column width, never cropped. Use for every branded graphic.
+**Image**: full column width, never cropped. The only block our pages use (plus Home's tile Collection).
+
+Graphic kinds (`render.cjs`, sizes in `graphics.json`): `header` 1920×1080 (logo,
+script, title, lines + photo), `banner` 1920×720 (script, title, optional
+`lines`, optional pill `button` + photo), `tile` 1080×1080, `choice` 1920×400
+(option card: gold icon circle, title, script line, arrow; no photo), `cover`
+(social headers).
 ```json
 { "active_storage_blob_id": 2409355, "src": "…", "srcset": "…", "sizes": "…",
   "alt": "Never miss a thing: …", "link_url": "https://…", "link_url_enabled": true, "link_target": "_self" }
@@ -249,11 +267,13 @@ editor, Save draft, then `GET pages?filter=current_draft&where[slug]=<slug>`.
 | Google review | https://g.page/r/CdJKOcIPSdp8EAE/review |
 | Directions (Find us) | https://www.google.com/maps/dir/?api=1&destination=425+University+Ave%2C+Henry%2C+IL+61537 |
 
-**Apple Calendar:** Church Center won't link to `webcal:`, and an https link to
-the feed only imports today's events on an iPhone. The Subscribe page therefore
-gives iPhone steps (Settings → Apps → Calendar → Calendar Accounts → Add Account →
-Other → Add Subscribed Calendar). A one-tap option would need an https page
-somewhere that forwards to the `webcal://` link.
+**Apple Calendar:** Church Center won't link to `webcal:` (Buttons reject it, Text
+links are stripped), and an https link to the feed only imports today's events
+on an iPhone. So the "iPhone & iPad" card links to the website page
+**https://dev.rol.church/subscribe/apple/** (`src/pages/subscribe/apple.astro`,
+unlisted, noindex), which forwards straight to `CHURCH_CALENDAR.apple`
+(`webcal://…`); the iPhone then asks "Subscribe to calendar?". When the website
+launches on rol.church, change `LINKS.appleSubscribe` in `pages.js` and re-save.
 
 ---
 
