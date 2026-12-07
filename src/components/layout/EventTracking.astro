@@ -11,7 +11,7 @@
 ---
 
 <script>
-  import { track } from '../../utils/analytics';
+  import { track, trackConversion } from '../../utils/analytics';
 
   // Track all button/CTA clicks
   document.querySelectorAll('.btn, .btn-large, .btn-primary, .btn-secondary, .hero-card').forEach(btn => {
@@ -62,25 +62,7 @@
         form_url: href
       });
 
-      if (typeof (window as any).gtag !== 'undefined') {
-        (window as any).gtag('event', 'generate_lead', {
-          event_category: 'engagement',
-          event_label: formName,
-          form_type: formType
-        });
-      }
-
-      if (typeof (window as any).clarity !== 'undefined') {
-        (window as any).clarity('set', 'form_opened', formName);
-        (window as any).clarity('set', 'form_type', formType);
-      }
-
-      if (typeof (window as any).fbq !== 'undefined') {
-        (window as any).fbq('track', 'Lead', {
-          content_name: formName,
-          content_category: formType
-        });
-      }
+      trackConversion('lead', { event_category: 'conversion', event_label: formName, form_type: formType });
     });
   });
 
@@ -113,9 +95,7 @@
         event_label: this.getAttribute('href')
       });
 
-      if (typeof (window as any).fbq !== 'undefined') {
-        (window as any).fbq('track', 'Contact');
-      }
+      trackConversion('contact', { event_category: 'contact', event_label: this.getAttribute('href') });
     });
   });
 
@@ -127,9 +107,7 @@
         event_label: this.getAttribute('href')
       });
 
-      if (typeof (window as any).fbq !== 'undefined') {
-        (window as any).fbq('track', 'Contact');
-      }
+      trackConversion('contact', { event_category: 'contact', event_label: this.getAttribute('href') });
     });
   });
 

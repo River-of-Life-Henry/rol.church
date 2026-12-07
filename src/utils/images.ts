@@ -4,9 +4,23 @@
  * as fallback.
  */
 
-/** The .webp twin of a local .jpg/.jpeg path. */
+/** The .webp twin of a local .jpg/.jpeg path (a ?query is kept). */
 export function webp(path: string): string {
-  return path.replace(/\.jpe?g$/i, '.webp');
+  return path.replace(/\.jpe?g(\?|$)/i, '.webp$1');
+}
+
+/**
+ * Inline style for a photo used as a CSS background: the .webp twin where
+ * the browser supports it (~40% smaller), the original otherwise. The plain
+ * url() line comes first so older browsers (and scripts/check-faces.mjs)
+ * still read the original path.
+ *
+ *   <section style={bgImage(photo)}>
+ */
+export function bgImage(src: string): string {
+  const plain = `background-image: url('${src}');`;
+  if (!isLocal(src) || webp(src) === src) return plain;
+  return `${plain} background-image: image-set(url('${webp(src)}') type('image/webp'), url('${src}') type('image/jpeg'));`;
 }
 
 /** True for site-hosted photos (which have a .webp twin); false for remote URLs. */

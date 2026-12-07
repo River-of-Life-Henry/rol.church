@@ -7,6 +7,7 @@
  * AddToCalendar (block), share/invite a friend, and Event JSON-LD.
  */
 import Base from '../../layouts/Base.astro';
+import { bgImage } from '../../utils/images';
 import { PAGE_HERO } from '../../utils/pagePhotos';
 import { resolveEventLocation, HENRY, postalAddress } from '../../utils/locations';
 import AddToCalendar from '../../components/shared/AddToCalendar.astro';
@@ -137,7 +138,7 @@ const { style: heroFacePosition, ...heroFace } = faceAttrs(heroImage, { backgrou
 ---
 
 <Base title={`${event.name}, ${shortDate}`} description={description} schema={eventSchema}>
-  <section class="event-hero slant-bottom" style={`background-image: url('${heroImage}');${heroFacePosition ? ` ${heroFacePosition};` : ''}`} {...heroFace}>
+  <section class="event-hero slant-bottom" style={`${bgImage(heroImage)}${heroFacePosition ? ` ${heroFacePosition};` : ''}`} {...heroFace}>
     <div class="hero-overlay"></div>
     <div class="hero-content">
       <span class="featured-badge">

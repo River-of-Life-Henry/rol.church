@@ -34,6 +34,7 @@ interface Props {
 }
 
 import { faceAttrs } from '../../utils/faceData';
+import { bgImage } from '../../utils/images';
 
 const { group, cacheVersion = '' } = Astro.props;
 // Header photo and leader avatars keep their faces in frame (FaceFrame.astro)
@@ -47,7 +48,7 @@ function stripHtml(html: string): string {
 <a href={`/groups/${group.slug}/`} class="group-card">
   <div
     class="group-card-image"
-    style={group.hasHeaderImage ? `background-image: url('${group.headerImage}${cacheVersion}');${headerFacePosition ? ` ${headerFacePosition};` : ''}` : ''}
+    style={group.hasHeaderImage ? `${bgImage(group.headerImage + cacheVersion)}${headerFacePosition ? ` ${headerFacePosition};` : ''}` : ''}
     {...headerFace}
   >
     <div class="group-card-overlay"></div>

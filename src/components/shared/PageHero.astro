@@ -15,7 +15,7 @@
  */
 import heroData from '../../data/hero_images.json';
 import { PHOTO_FOCUS } from '../../utils/pagePhotos';
-import { isCurrentPhoto } from '../../utils/images';
+import { isCurrentPhoto, bgImage, webp, isLocal } from '../../utils/images';
 import { faceAttrs } from '../../utils/faceData';
 
 interface Props {
@@ -92,10 +92,12 @@ const heroImage = getHeroImage();
 const { style: facePosition, ...face } = focus ? {} : faceAttrs(heroImage, { background: true });
 const position = focus || (heroImage && PHOTO_FOCUS[heroImage]);
 const heroStyle = heroImage
-  ? `background-image: url('${heroImage}');${facePosition ? ` ${facePosition};` : position ? ` background-position: ${position};` : ''}`
+  ? `${bgImage(heroImage)}${facePosition ? ` ${facePosition};` : position ? ` background-position: ${position};` : ''}`
   : undefined;
 ---
 
+<!-- The header photo is the page's largest paint: fetch it first, with the HTML -->
+{heroImage && <link rel="preload" as="image" href={isLocal(heroImage) ? webp(heroImage) : heroImage} type={isLocal(heroImage) ? 'image/webp' : undefined} fetchpriority="high" />}
 <section class="page-hero slant-bottom" style={heroStyle} {...face}>
   <div class="overlay"></div>
   <div class="content">

@@ -4,7 +4,11 @@
  * for every page (in Base.astro). Any link with
  * data-open-in-church-center-modal="true" (Button `form` / `churchCenter`)
  * then opens in the modal instead of leaving the site.
+ *
+ * `defer`: it no longer holds up the page while it downloads. Deferred
+ * scripts still run before DOMContentLoaded, so pages that open the modal on
+ * DOMContentLoaded (give.astro) keep working.
  */
 ---
 
-<script src="https://js.churchcenter.com/modal/v1" is:inline></script>
+<script src="https://js.churchcenter.com/modal/v1" defer is:inline></script>

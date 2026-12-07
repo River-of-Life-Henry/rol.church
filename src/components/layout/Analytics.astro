@@ -1,91 +1,62 @@
 ---
 /**
- * Analytics Component
+ * Analytics + error monitoring. Place once in <head> (layouts/Base.astro).
  *
- * Includes Google Analytics 4, Microsoft Clarity, Meta Pixel, and Bugsnag error tracking.
- * Also includes event tracking for CTAs, forms, navigation, and engagement metrics.
+ * Which tools run, and their ids: src/config/analytics.ts.
+ * How events reach them: src/utils/analytics.ts (track / trackConversion).
  *
- * Usage:
- *   <Analytics />  (place in <head>)
+ * Nothing here blocks the page: the trackers' and Bugsnag's scripts are
+ * downloaded after the page has loaded (on a phone they used to delay the
+ * first paint by ~0.9s and add ~350 KB up front). Events and errors that
+ * happen before then are queued and sent when the scripts arrive.
  */
+import { ANALYTICS, ERROR_MONITORING } from '../../config/analytics';
+
+const pixel = ANALYTICS.metaPixel;
 ---
 
-<!-- Bugsnag Error Tracking - Load synchronously before other scripts -->
-<script src="https://d2wy8f7a9ursnm.cloudfront.net/v8/bugsnag.min.js" is:inline></script>
-<script is:inline>
-  if (typeof Bugsnag !== 'undefined' && !Bugsnag._client) {
-    Bugsnag.start({
-      apiKey: 'd40fd193e2e3a965cee32be1243fcee3',
-      appVersion: '1.0.0',
-      releaseStage: window.location.hostname === 'rol.church' ? 'production' : 'development',
-      enabledReleaseStages: ['production', 'development'],
-      collectUserIp: false,
-      metadata: {
-        app: {
-          name: 'ROL.Church Website'
-        }
+{ERROR_MONITORING.enabled && (
+  <script is:inline define:vars={{ cfg: ERROR_MONITORING }}>
+    // Keep any error from the first moments; Bugsnag reports them once loaded.
+    (function () {
+      var early = [];
+      function keep(e) { early.push(e.error || e.reason || e.message); }
+      addEventListener('error', keep);
+      addEventListener('unhandledrejection', keep);
+      function start() {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = cfg.script;
+        s.onload = function () {
+          if (typeof Bugsnag === 'undefined' || Bugsnag._client) return;
+          Bugsnag.start({
+            apiKey: cfg.apiKey,
+            appVersion: '1.0.0',
+            releaseStage: location.hostname === cfg.productionHost ? 'production' : 'development',
+            enabledReleaseStages: ['production', 'development'],
+            collectUserIp: false,
+            metadata: { app: { name: 'ROL.Church Website' } }
+          });
+          removeEventListener('error', keep);
+          removeEventListener('unhandledrejection', keep);
+          early.forEach(function (err) { if (err) Bugsnag.notify(err); });
+        };
+        document.head.appendChild(s);
       }
-    });
-  }
+      if (document.readyState === 'complete') start();
+      else addEventListener('load', start, { once: true });
+    })();
+  </script>
+)}
+
+<script>
+  import { startAnalytics } from '../../utils/analytics';
+  startAnalytics();
 </script>
 
-<!-- Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-1MTDYTX4L7"></script>
-<script is:inline>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  window.gtag = gtag;
-  gtag('js', new Date());
-  gtag('config', 'G-1MTDYTX4L7');
-</script>
-
-<!-- Microsoft Clarity -->
-<script is:inline>
-  (function(c,l,a,r,i,t,y){
-    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-    t.setAttribute("data-clarity-tag", i);
-    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-  })(window, document, "clarity", "script", "uby5dkdz7o");
-
-  clarity("set", "mask", false);
-
-  if (typeof window !== 'undefined') {
-    function signalClarityReady() {
-      if (typeof clarity !== 'undefined') {
-        clarity("set", "page_ready", "true");
-      }
-    }
-
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function() {
-        signalClarityReady();
-      });
-    } else {
-      window.addEventListener('load', signalClarityReady);
-    }
-
-    window.addEventListener('load', function() {
-      if (typeof clarity !== 'undefined') {
-        clarity("upgrade", "session");
-      }
-    });
-  }
-</script>
-
-<!-- Meta Pixel Code -->
-<script is:inline>
-  !function(f,b,e,v,n,t,s)
-  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-  n.queue=[];t=b.createElement(e);t.async=!0;
-  t.src=v;s=b.getElementsByTagName(e)[0];
-  s.parentNode.insertBefore(t,s)}(window, document,'script',
-  'https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init', '1073250371492877');
-  fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.net/tr?id=1073250371492877&ev=PageView&noscript=1"
-/></noscript>
+{pixel.enabled && (
+  <noscript>
+    <img height="1" width="1" style="display:none" alt=""
+      src={`https://www.facebook.com/tr?id=${pixel.id}&ev=PageView&noscript=1`} />
+  </noscript>
+)}

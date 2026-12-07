@@ -150,11 +150,8 @@ const shareTitle = title === "River of Life" ? "River of Life Church in Henry, I
     <meta name="apple-mobile-web-app-title" content="River of Life" />
     <meta name="application-name" content="River of Life" />
 
-    <!-- Google Fonts - optimized loading -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin>
+    <!-- Body font, self-hosted (src/styles/fonts.css): fetch it with the HTML -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/montserrat-latin.woff2" crossorigin>
 
     <!-- Structured Data -->
     <script type="application/ld+json" set:html={JSON.stringify(siteGraph())} />

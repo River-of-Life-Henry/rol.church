@@ -37,7 +37,11 @@ try {
         <source srcset="/logo.webp" type="image/webp" />
         <img src="/logo.png" alt="River of Life" class="logo-img" width="350" height="123" />
       </picture>
-      <img src="/favicon.png" alt="River of Life" class="logo-img logo-icon" width="50" height="50" />
+      <!-- Shown only in the compact (scrolled) header: lazy, so it isn't fetched until then -->
+      <picture class="logo-icon-pic">
+        <source srcset="/logo-icon.webp" type="image/webp" />
+        <img src="/favicon.png" alt="River of Life" class="logo-img logo-icon" width="50" height="50" loading="lazy" decoding="async" />
+      </picture>
     </a>
 
     <ul class="nav-menu">
@@ -194,6 +198,11 @@ try {
     gap: 0.75rem;
     text-decoration: none;
     z-index: 101;
+  }
+
+  /* The icon's <picture> wrapper must not add a flex gap of its own */
+  header .logo-icon-pic {
+    display: contents;
   }
 
   header .logo-full {
