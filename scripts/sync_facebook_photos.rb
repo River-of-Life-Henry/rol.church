@@ -399,7 +399,8 @@ class FacebookPhotoSync
     face_data = File.exist?(PHOTO_FACES_FILE) ? (JSON.parse(File.read(PHOTO_FACES_FILE)) rescue {}) : {}
     todo = files.select do |f|
       w, h = ImageUtils.dimensions(f)
-      not_16x9 = h.zero? || (w.to_f / h - 16.0 / 9.0).abs >= 0.02
+      # 16:9, or taller (up to square) when that was needed to keep everyone
+      not_16x9 = h.zero? || w.to_f / h > 16.0 / 9.0 + 0.02 || w.to_f / h < 0.98
       key = "/hero/#{File.basename(f)}"
       not_16x9 || faces_cut_by_file?(face_data[key], scores["photos"][key])
     end
@@ -433,8 +434,8 @@ class FacebookPhotoSync
       ImageUtils.generate_webp(jpg_path)
       w, h = ImageUtils.dimensions(jpg_path)
       FileUtils.rm_f(temp_path)
-      if h == 0 || (w.to_f / h - 16.0 / 9.0).abs >= 0.02
-        puts "WARN: #{base} is #{w}x#{h} after re-crop (expected 16:9)"
+      if h == 0 || w.to_f / h > 16.0 / 9.0 + 0.02 || w.to_f / h < 0.98
+        puts "WARN: #{base} is #{w}x#{h} after re-crop (expected 16:9, or up to square to keep everyone)"
       end
 
       mutex.synchronize do
@@ -986,7 +987,8 @@ class FacebookPhotoSync
   #   1. Main faces = Rekognition boxes at least 40% of the biggest face's
   #      height (background people ignored), grown for hair and chin
   #   2. Wider than 16:9: crop the width, faces centered across;
-  #      taller than 16:9: crop the height, faces a bit above the middle
+  #      taller than 16:9: crop the height, faces a bit above the middle,
+  #      keeping more height (up to square) if the people don't fit in 16:9
   #   3. If the group can't all fit, the window that keeps the most faces whole
   #      (crop_window); clamped to the image
   #   The website then frames the photo again for each box (FaceFrame.astro).
@@ -1045,9 +1047,13 @@ class FacebookPhotoSync
       crop_x = crop_window(width, crop_width, boxes.map { |b| [b[0], b[2]] }, gx - crop_width / 2.0)
       crop_y = 0
     else
-      # Taller than 16:9: crop the height (keep full width), faces a bit above the middle
+      # Taller than 16:9: crop the height (keep full width), faces a bit above
+      # the middle. If the people don't fit in 16:9 (a tall standing family),
+      # keep more height, up to square, rather than cut anyone off: the website
+      # frames every photo for its box anyway (FaceFrame.astro).
       crop_width = width
-      crop_height = (width / target_ratio).to_i
+      span = boxes.map { |b| b[3] }.max - boxes.map { |b| b[1] }.min
+      crop_height = [(width / target_ratio), [span * 1.04, width, height].min].max.to_i
       gy = (boxes.map { |b| b[1] }.min + boxes.map { |b| b[3] }.max) / 2.0
       crop_x = 0
       crop_y = crop_window(height, crop_height, boxes.map { |b| [b[1], b[3]] }, gy - crop_height * 0.42)
