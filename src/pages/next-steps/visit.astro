@@ -2,9 +2,13 @@
 /**
  * Plan Your Visit (/next-steps/visit)
  *
- * The first-time guest page: service times (SERVICE_TIMES), location and
- * parking cards, PhotoPair, what to expect, kids, the gold "Plan My Visit"
- * Button (FORMS.visit) and an FAQ (also emitted as FAQPage JSON-LD).
+ * The first-time guest page, in the order guests look for answers
+ * (docs/research/first-time-visitors.md): welcome; service times, location and
+ * parking cards with Plan My Visit (FORMS.visit) + Get Directions right under
+ * them; PhotoPair; FirstSunday (step by step); what to expect; "Good to know"
+ * (config/visit.ts VISIT_FACTS: only confirmed answers show, the rest are red
+ * helpers on dev); kids; PastorWelcome; the FAQ (config/faq.ts, shown as an
+ * accordion and emitted as FAQPage JSON-LD); the Plan My Visit card.
  */
 import Base from '../../layouts/Base.astro';
 import { PHOTOS, PAGE_HERO } from '../../utils/pagePhotos';
@@ -15,6 +19,14 @@ import Icon from '../../components/ui/Icon.astro';
 import { SERVICE_TIMES, YOUTH_TIME } from '../../config/church';
 import Button from '../../components/ui/Button.astro';
 import { VISIT_FAQ, faqSchema } from '../../config/faq';
+import { VISIT_FACTS } from '../../config/visit';
+import FirstSunday from '../../components/shared/FirstSunday.astro';
+import PastorWelcome from '../../components/shared/PastorWelcome.astro';
+import MissingContent from '../../components/ui/MissingContent.astro';
+import { SHOW_CONTENT_HELPERS } from '../../utils/contentCheck';
+
+// "Good to know" cards: confirmed answers always; unanswered ones only as red helpers on dev
+const facts = VISIT_FACTS.filter(f => f.answer || SHOW_CONTENT_HELPERS);
 
 // Plain-text Q&A for search engines and AI assistants (config/faq.ts; mirrors the page copy)
 const visitFaqSchema = faqSchema(VISIT_FAQ);
@@ -30,11 +42,6 @@ const visitFaqSchema = faqSchema(VISIT_FAQ);
         <h2>We Can't Wait to Meet You!</h2>
         <p>Whether you're exploring faith for the first time or looking for a new church home, you're welcome here. We know visiting a new church can feel uncertain—that's why we want to make your first experience as comfortable as possible.</p>
       </div>
-
-      <PhotoPair photos={[
-        { src: PHOTOS.family, alt: 'A smiling River of Life family, mom, dad and three boys, outdoors', caption: 'Bring the whole family' },
-        { src: PHOTOS.farmKids, alt: 'A smiling River of Life mom with two boys at a church farm outing', caption: 'Kids are welcome here' },
-      ]} />
 
       <!-- Quick Info Cards -->
       <div class="quick-info">
@@ -69,6 +76,22 @@ const visitFaqSchema = faqSchema(VISIT_FAQ);
           <p class="time-main">Free Parking</p>
           <p class="time-detail">Lot behind the building<br/>Enter through main doors</p>
         </div>
+      </div>
+
+      <!-- The ask, right under the facts: tell us you're coming, or just get directions -->
+      <div class="top-actions">
+        <Button form="visit" size="cta" color="gold" icon="contactCard">Plan My Visit</Button>
+        <Button href={HENRY.directionsUrl} size="cta" icon="pin">Get Directions</Button>
+      </div>
+
+      <PhotoPair photos={[
+        { src: PHOTOS.family, alt: 'A smiling River of Life family, mom, dad and three boys, outdoors', caption: 'Bring the whole family' },
+        { src: PHOTOS.farmKids, alt: 'A smiling River of Life mom with two boys at a church farm outing', caption: 'Kids are welcome here' },
+      ]} />
+
+      <!-- A first Sunday, step by step -->
+      <div class="first-sunday-wrap">
+        <FirstSunday cta={false} intro="From the parking lot to the last song, here's how a Sunday morning goes." />
       </div>
 
       <!-- What to Expect Section -->
@@ -122,6 +145,22 @@ const visitFaqSchema = faqSchema(VISIT_FAQ);
         </div>
       </div>
 
+      <!-- Good to know: the church's answers to common guest questions (config/visit.ts) -->
+      {facts.length > 0 && (
+        <div class="info-section good-to-know">
+          <h2>Good to Know</h2>
+          <div class="expect-grid">
+            {facts.map(f => (
+              <div class="expect-item slant-box">
+                <div class="expect-icon"><Icon name={f.icon} size={28} /></div>
+                <h3>{f.q}</h3>
+                {f.answer ? <p>{f.answer}</p> : <MissingContent spot="visitFact" problem="missing" />}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <!-- Kids Section -->
       <div class="kids-section slant-box">
         <div class="kids-content">
@@ -133,6 +172,24 @@ const visitFaqSchema = faqSchema(VISIT_FAQ);
             <p>We love kids! Sunday School for children through age 11 meets at <strong>10 AM</strong> every Sunday. Our caring volunteers provide age-appropriate lessons in a safe, fun environment. Just look for our welcome team—they'll help you get checked in and show your kids where to go.</p>
             <p class="kids-note">Youth ages 12-18 meet {YOUTH_TIME} for their own special gathering!</p>
           </div>
+        </div>
+      </div>
+
+      <!-- Who's preaching: the pastors' faces and welcome -->
+      <div class="pastor-wrap">
+        <PastorWelcome />
+      </div>
+
+      <!-- Questions guests ask (the same Q&A as the FAQPage JSON-LD) -->
+      <div class="info-section faq">
+        <h2>Questions People Ask</h2>
+        <div class="faq-list">
+          {VISIT_FAQ.map(({ q, a }) => (
+            <details class="faq-item">
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
         </div>
       </div>
 
@@ -190,6 +247,64 @@ const visitFaqSchema = faqSchema(VISIT_FAQ);
     line-height: 1.8;
     max-width: 700px;
     margin: 0 auto;
+  }
+
+  .top-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin: -2rem 0 3rem;
+  }
+
+  .first-sunday-wrap,
+  .pastor-wrap {
+    margin-bottom: 4rem;
+  }
+
+  /* FAQ accordion */
+  .faq-list {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .faq-item {
+    border-bottom: 1px solid #dde8ee;
+  }
+
+  .faq-item summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: var(--tap);
+    padding: 0.9rem 0;
+    font-weight: 600;
+    color: var(--color-navy);
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item summary::after {
+    content: '+';
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--color-teal);
+    flex-shrink: 0;
+  }
+
+  .faq-item[open] summary::after {
+    content: '–';
+  }
+
+  .faq-item p {
+    color: var(--color-text-light);
+    line-height: 1.7;
+    margin: 0 0 1rem;
   }
 
   /* Quick Info Cards */
@@ -485,6 +600,13 @@ const visitFaqSchema = faqSchema(VISIT_FAQ);
   @media (max-width: 768px) {
     .quick-info {
       grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .top-actions {
+      flex-direction: column;
+      align-items: stretch;
     }
   }
 

@@ -1,0 +1,84 @@
+---
+/**
+ * VisitInvite — the "New here?" invitation at the top of the footer, on every
+ * page but Plan Your Visit itself: service times in one line plus the Plan
+ * Your Visit and Get Directions buttons. Whatever page a first-time guest
+ * lands on (an event, a group, the pastor's page), the next step is one tap
+ * away (docs/research/first-time-visitors.md).
+ *
+ *   <VisitInvite />      (rendered by Footer; Base turns it off per page)
+ */
+import Button from '../ui/Button.astro';
+import { SERVICE_TIMES, dayTimes } from '../../config/church';
+import { HENRY } from '../../utils/locations';
+
+const times = SERVICE_TIMES.map(d => `${d.day}s ${dayTimes(d.day)}`).join(' · ');
+---
+
+<div class="visit-invite">
+  <div class="invite-text">
+    <p class="invite-title">New here? We'd love to meet you.</p>
+    <p class="invite-times">{times} · {HENRY.street}, {HENRY.city}</p>
+  </div>
+  <div class="invite-actions">
+    <Button href="/next-steps/visit/" color="gold" size="large" icon="calendarNote">Plan Your Visit</Button>
+    <Button href={HENRY.directionsUrl} color="ghost" size="large" icon="pin">Get Directions</Button>
+  </div>
+</div>
+
+<style>
+  .visit-invite {
+    max-width: 1000px;
+    margin: 0 auto 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .invite-title {
+    font-family: var(--font-script);
+    color: var(--color-gold);
+    font-size: 2rem;
+    line-height: 1.2;
+    margin: 0 0 0.25rem;
+  }
+
+  .invite-times {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .invite-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 768px) {
+    .visit-invite {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .invite-title {
+      font-size: 1.75rem;
+    }
+
+    .invite-actions {
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .invite-actions {
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+    }
+  }
+</style>

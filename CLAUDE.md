@@ -171,6 +171,13 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
    - Candidates: `src/data/facebook_photo_scores.json` (people/smiling counts). To pull older
      Facebook photos: `gh workflow run daily-sync.yml -f fb_backfill_years=8` (don't push while it runs).
 
+9b. **First-time guests first** (docs/research/first-time-visitors.md): "Plan a Visit" is always one
+   tap away (header pill on every page and size, `VisitInvite` atop every footer, short links
+   `/visit/`, `/new/`, `/im-new/`). Facts guests ask about (accessibility, nursery, kids' safety,
+   where to go, the mailing PO Box) are **never guessed**: they live in `config/visit.ts`
+   `VISIT_FACTS` / `CHURCH.mailingAddress` as `null` until the church answers, hidden live and
+   flagged on dev + /content-check/. Every Give link uses `GIVING_URL` (Offering (General), Monthly).
+
 10. **Button Icons:** All buttons should have an icon: `<Button icon="…">` (names in `utils/icons.ts`)
 
 ## Church Identity

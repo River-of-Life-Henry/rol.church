@@ -28,7 +28,10 @@ import { CHURCH, SOCIAL, SOCIAL_LINKS, GIVING_URL, FORMS, formUrl,
 | `CHURCH.location` | `HENRY` (see locations) | |
 | `SOCIAL` | `facebook`, `youtube`, `youtubeVideos`, `churchCenter` URLs | |
 | `SOCIAL_LINKS` | `[{ label, url, icon }]` for Facebook, YouTube, Church Center, in display order | footer, contact page |
-| `GIVING_URL` | Church Center giving page | `<Button href={GIVING_URL} churchCenter …>` |
+| `GIVING_URL` | Church Center giving link: **Offering (General) fund, Monthly** (`givingUrl()`) | `<Button href={GIVING_URL} churchCenter …>` |
+| `givingUrl({ fund, frequency, amount })` | Prefilled giving link: `/giving/to/<fund-slug>`, `recurring=monthly` (Monthly) or `recurring=true` (Weekly), `default_amount`; checked on Church Center Dec 2026 | `/chillicothe` (Chillicothe Campus, $25 weekly) |
+| `CHURCH.mailingAddress` | Mailing address for checks (a PO Box). `null` = not confirmed: Give → By Mail shows MissingContent (spot `mailingAddress`) on dev and is hidden live | `give.astro` |
+| `SHORT_LINKS` | Short links → pages (`/visit/`, `/new/`, `/im-new/` → Plan Your Visit), built by `pages/[short].astro`: forward at once, with the target's title, canonical and share card; noindex, not in the sitemap | |
 | `FORMS` | Planning Center People form ids by key: `visit`, `foundations`, `baptism`, `volunteer`, `contact`, `prayer` | `<Button form="visit">`, `formUrl('prayer')` |
 | `formUrl(key)` | Full form URL | |
 | `UNLISTED_GROUPS` | Internal Planning Center groups (`all-church-events`, `leadership`, `maintenance`): not in the menu or on /groups, `noindex`, not in the sitemap | Header, groups pages |
@@ -49,8 +52,25 @@ or `formUrl('key')`. The Church Center modal script is already on every page.
 ## `src/config/faq.ts`: visitor FAQ
 
 `VISIT_FAQ` (`{ q, a }[]`, answers built from `SERVICE_TIMES`/`CHURCH`) and
-`faqSchema(faqs)` (FAQPage JSON-LD). Used by Plan a Visit and `/llms.txt`.
-Keep it saying what the page copy says.
+`faqSchema(faqs)` (FAQPage JSON-LD). Shown on Plan a Visit as the "Questions
+People Ask" accordion (and its JSON-LD) and in `/llms.txt`.
+
+## `src/config/visit.ts`: first visit
+
+`FIRST_SUNDAY` (the steps of a first Sunday, from `SERVICE_TIMES`/`HENRY`; the
+FirstSunday widget) and `VISIT_FACTS` (`{ q, answer, icon }`: guest questions
+the church must answer: accessibility, nursery, kids' safety, where to go).
+`answer: null` = unknown: hidden on the live site, a red helper (spot
+`visitFact`) on dev and on /content-check/. **Never guess an answer.**
+Research: `docs/research/first-time-visitors.md`.
+
+## `src/utils/groupImages.ts`: real photo or stock pattern
+
+`isStockGroupHeader(path)` / `groupImageProblem(group)`: a group header that
+is one of Planning Center's stock low-poly patterns (MD5 list, each checked by
+eye) is flagged "stock Planning Center pattern, not a real photo" on the group
+page, on event cards that fade it in, and on /content-check/. Add a hash when
+Planning Center hands out a new pattern. Build-time only.
 
 ## `src/utils/seo.ts`: search and AI metadata
 

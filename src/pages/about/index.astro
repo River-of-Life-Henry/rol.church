@@ -2,11 +2,16 @@
 /**
  * About Page
  *
- * Main about page with church mission, service times, and pastor CTA.
+ * Main about page: mission, real photos (PhotoPair), what to expect with a
+ * Plan Your Visit button, service times, location and the pastors' welcome
+ * (PastorWelcome: their faces, not just a link).
  */
 
 import Base from '../../layouts/Base.astro';
-import { PAGE_HERO } from '../../utils/pagePhotos';
+import { PAGE_HERO, PHOTOS } from '../../utils/pagePhotos';
+import PhotoPair from '../../components/shared/PhotoPair.astro';
+import PastorWelcome from '../../components/shared/PastorWelcome.astro';
+import Button from '../../components/ui/Button.astro';
 import { HENRY } from '../../utils/locations';
 import PageHero from '../../components/shared/PageHero.astro';
 import Icon from '../../components/ui/Icon.astro';
@@ -21,11 +26,16 @@ import { CHURCH, SERVICE_TIMES, longTime } from '../../config/church';
       <h2>Our Mission</h2>
       <p>River of Life is a Pentecostal church and a loving community of Christ-followers dedicated to serving people on their spiritual journey. We exist to help people find and follow Jesus. Whether you're exploring faith for the first time or have been walking with God for years, there's a place for you here.</p>
     </div>
+    <PhotoPair photos={[
+      { src: PHOTOS.christmasFamily, alt: 'The River of Life church family in Christmas sweaters by the River of Life sign', caption: 'Our church family' },
+      { src: PHOTOS.kidsHayride, alt: 'Smiling River of Life kids on hay bales at a fall hayride', caption: 'Something for every age' },
+    ]} />
 
     <div class="section">
       <h2>What to Expect</h2>
       <p>When you visit River of Life, you'll find a friendly, welcoming atmosphere. Our services include contemporary worship music and practical, Bible-based teaching. We have programs for kids and students so the whole family can grow together.</p>
       <p>Come as you are - there's no dress code. We'd love to meet you!</p>
+      <Button href="/next-steps/visit/" color="gold" icon="calendarNote">Plan Your Visit</Button>
     </div>
 
     <div class="section">
@@ -50,14 +60,7 @@ import { CHURCH, SERVICE_TIMES, longTime } from '../../config/church';
       </a>
     </div>
 
-    <div class="cta-section slant-box">
-      <h2>Meet Our Pastor</h2>
-      <p>Get to know the pastor who leads River of Life.</p>
-      <a href="/about/pastor/" class="btn">
-        <Icon name="person" size={18} />
-        Meet Pastor Coffield
-      </a>
-    </div>
+    <PastorWelcome />
   </section>
 </Base>
 
@@ -112,20 +115,4 @@ import { CHURCH, SERVICE_TIMES, longTime } from '../../config/church';
     min-width: 5rem;
   }
 
-  .cta-section {
-    text-align: center;
-    background: var(--color-bg-alt);
-    padding: 3rem;
-    border-radius: 0.5rem;
-  }
-
-  .cta-section h2 {
-    color: var(--color-navy);
-    margin-bottom: 0.5rem;
-  }
-
-  .cta-section p {
-    color: var(--color-text-light);
-    margin-bottom: 1.5rem;
-  }
 </style>

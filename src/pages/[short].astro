@@ -1,0 +1,33 @@
+---
+/**
+ * Short links (/visit/, /new/, /im-new/ → Plan Your Visit): one tiny page per
+ * entry in config/church.ts SHORT_LINKS. It forwards at once (meta refresh,
+ * plus a link for anyone whose browser doesn't) and carries the target page's
+ * canonical, title, description and share card, so a short link pasted into a
+ * text or Facebook still previews as the real page. noindex; not in the sitemap.
+ */
+import Base from '../layouts/Base.astro';
+import { SHORT_LINKS } from '../config/church';
+import { shareCardFor } from '../utils/shareCards';
+
+export function getStaticPaths() {
+  return Object.entries(SHORT_LINKS).map(([short, target]) => ({ params: { short }, props: { target } }));
+}
+
+const { target } = Astro.props;
+const card = shareCardFor(target);
+---
+
+<Base title={card.title} description={`${card.kicker}! ${card.lines.join(' · ')}. Opening ${card.title}…`} redirectTo={target}>
+  <section class="short-link">
+    <h1>{card.title}</h1>
+    <p>Taking you there now. <a href={target}>Tap here if it doesn't open.</a></p>
+  </section>
+</Base>
+
+<style>
+  .short-link {
+    padding: calc(var(--header-offset) + 4rem) 2rem 4rem;
+    text-align: center;
+  }
+</style>

@@ -11,7 +11,8 @@ export default defineConfig({
     sitemap({
       // Unlisted pages (config/church.ts UNLISTED_PAGES: /chillicothe, internal groups)
       // stay live by direct link but are left out of the sitemap
-      filter: (page) => !UNLISTED_PAGES.some((path) => page.endsWith(path)),
+      // (exact path match: /visit/ is a short link, /next-steps/visit/ is listed)
+      filter: (page) => !UNLISTED_PAGES.includes(new URL(page).pathname),
     }),
   ],
 });

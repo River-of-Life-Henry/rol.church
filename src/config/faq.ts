@@ -41,6 +41,14 @@ export const VISIT_FAQ: Faq[] = [
     a: `Yes. Sunday School for children through age 11 meets at ${at(sunday, 'Christian Education')} every Sunday, and youth ages 12-18 meet ${YOUTH_TIME}.`,
   },
   {
+    q: 'When should I arrive?',
+    a: `A few minutes before ${at(sunday, 'Worship Service')} gives you time to park in the lot behind the building, check the kids in and find a seat. Families with kids in Sunday School come for ${at(sunday, 'Christian Education')}.`,
+  },
+  {
+    q: 'Can I watch a service online first?',
+    a: `Yes. Sunday worship (${at(sunday, 'Worship Service')}) and Wednesday Bible Study (${at(wednesday, 'Bible Study')}) stream live on our Watch Live page, and past services are on YouTube.`,
+  },
+  {
     q: 'Will I be singled out as a visitor?',
     a: "No. You're free to observe, participate as much as you'd like, and explore at your own pace.",
   },

@@ -5,10 +5,13 @@
  * Digital connect card: the page a service QR code / short link points to.
  * One tap to the existing Church Center forms (FORMS in config/church.ts; they open
  * in the Church Center modal; opens are tracked as form_open by EventTracking).
+ * Real, smiling River of Life people above the options (welcome) and above the
+ * "come say hi" line (friends after service), via PhotoPair.
  */
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/shared/PageHero.astro';
-import { PAGE_HERO } from '../utils/pagePhotos';
+import { PAGE_HERO, PHOTOS } from '../utils/pagePhotos';
+import PhotoPair from '../components/shared/PhotoPair.astro';
 import Section from '../components/ui/Section.astro';
 import SectionIntro from '../components/ui/SectionIntro.astro';
 import ActionCard from '../components/ui/ActionCard.astro';
@@ -56,11 +59,21 @@ const options = [
   <Section compactOnMobile>
     <SectionIntro title="We're Glad You're Here!">Whether this is your first Sunday or your hundredth, we'd love to hear from you. Pick what fits and it only takes a minute.</SectionIntro>
 
+    <PhotoPair photos={[
+      { src: PHOTOS.youngAdultsSign, alt: 'Smiling River of Life young adults in front of the River of Life sign', caption: "We're glad you're here" },
+      { src: PHOTOS.picnicFamilies, alt: 'River of Life families together at a church picnic', caption: 'A church family to belong to' },
+    ]} />
+
     <div class="options">
       {options.map((o) => (
         <ActionCard title={o.title} href={o.href} form={o.form} cta={o.cta} icon={o.icon}>{o.text}</ActionCard>
       ))}
     </div>
+
+    <PhotoPair photos={[
+      { src: PHOTOS.parkFriends, alt: 'Three River of Life friends smiling outdoors at a church picnic', caption: 'Come say hi after service' },
+      { src: PHOTOS.paintNight, alt: "Smiling River of Life ladies at a paint night", caption: "Friends you'll make here" },
+    ]} />
 
     <p class="lead-text welcome-note">Prefer to talk in person? Just come say hi after any service. We'd love to meet you.</p>
   </Section>

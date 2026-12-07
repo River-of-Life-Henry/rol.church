@@ -10,6 +10,7 @@
  *   description - Meta description for SEO
  *   (share image: automatic per page, see utils/shareCards.ts)
  *   headerScrolled - Start header in scrolled state
+ *   (the footer's "New here?" invite shows on every page except NO_VISIT_INVITE)
  *
  * Usage:
  *   <Base title="Events" description="Upcoming events at River of Life">
@@ -39,6 +40,9 @@ interface Props {
   schema?: Record<string, unknown> | Record<string, unknown>[];
   /** Keep this page out of search results (still crawlable) */
   noindex?: boolean;
+  /** Forward to this path at once (short links): canonical, share card and
+      og:url all become that page's, and the page is noindex */
+  redirectTo?: string;
 }
 
 const {
@@ -46,16 +50,23 @@ const {
   description = "Pentecostal church in Henry, IL. Sunday Christian Education 10 AM, worship 11 AM and Wednesday Bible Study 7 PM at 425 University Ave. Everyone is welcome.",
   headerScrolled = false,
   schema,
-  noindex = false,
+  noindex: noindexProp = false,
+  redirectTo,
 } = Astro.props;
+const noindex = noindexProp || !!redirectTo;
 
 // Per-page canonical URL (one canonical per page, never the home page for everything)
-const canonicalUrl = absoluteUrl(Astro.url.pathname);
+const pagePath = redirectTo ?? Astro.url.pathname;
+const canonicalUrl = absoluteUrl(pagePath);
 // Share card: every page's own branded 1200×630 image (utils/shareCards.ts,
 // rendered at build by pages/og/[card].jpg.ts); unknown pages get the home card
-const card = shareCardFor(Astro.url.pathname);
+const card = shareCardFor(pagePath);
 const shareImageUrl = absoluteUrl(card.path);
 const pageSchemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
+// Pages without the footer's "New here? Plan Your Visit" invite: the visit page
+// itself and the internal pages
+const NO_VISIT_INVITE = ['/next-steps/visit/', '/content-check/', '/preview/'];
+const visitInvite = !NO_VISIT_INVITE.some(p => Astro.url.pathname.startsWith(p));
 
 // Load featured event for hello bar
 let featuredEvent = null;
@@ -91,6 +102,7 @@ const shareTitle = title === "River of Life" ? "River of Life Church in Henry, I
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    {redirectTo && <meta http-equiv="refresh" content={`0; url=${redirectTo}`} />}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <!-- Primary Meta Tags -->
@@ -160,7 +172,7 @@ const shareTitle = title === "River of Life" ? "River of Life Church in Henry, I
       <slot />
     </main>
 
-    <Footer />
+    <Footer invite={visitInvite} />
     <ChurchCenterModal />
     <EventTracking />
     <FaceFrame />

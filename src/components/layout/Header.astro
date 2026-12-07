@@ -40,12 +40,6 @@ try {
       <img src="/favicon.png" alt="River of Life" class="logo-img logo-icon" width="50" height="50" />
     </a>
 
-    <button class="hamburger" aria-label="Toggle menu" aria-expanded="false">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-
     <ul class="nav-menu">
       <li><a href="/live/" class="nav-live-link"><span class="nav-live-dot" style="display: none;"></span>Watch Live</a></li>
       <li class="has-dropdown">
@@ -77,6 +71,16 @@ try {
         </ul>
       </li>
     </ul>
+
+    <!-- The one button always in view: Plan a Visit (gold), the first-time guest's
+         next step on every page and screen size -->
+    <a href="/next-steps/visit/" class="nav-cta" aria-current={Astro.url.pathname.startsWith('/next-steps/visit') ? 'page' : undefined}>Plan a Visit</a>
+
+    <button class="hamburger" aria-label="Toggle menu" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
   </nav>
 </header>
 
@@ -181,6 +185,7 @@ try {
   }
 
   header .logo {
+    margin-right: auto;
     display: flex;
     align-items: center;
     min-height: var(--tap);
@@ -229,6 +234,32 @@ try {
 
   @media (prefers-reduced-motion: reduce) {
     header.compact .logo-icon { animation: none; }
+  }
+
+  /* Plan a Visit: gold pill after the menu (desktop) / beside the hamburger (≤1024) */
+  .nav-cta {
+    margin-left: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: 0 1.25rem;
+    border-radius: 999px;
+    background: var(--color-gold);
+    color: var(--color-navy);
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    text-decoration: none;
+    z-index: 101;
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .nav-cta:hover {
+    background: #e0a420;
+    color: var(--color-navy);
+    transform: translateY(-1px);
   }
 
   /* Hamburger Menu */
@@ -379,6 +410,18 @@ try {
     transform: none;
   }
 
+  /* Small laptops: tighter menu so the Plan a Visit button fits beside it */
+  @media (max-width: 1280px) {
+    .nav-menu {
+      gap: 1.25rem;
+    }
+
+    .nav-cta {
+      margin-left: 1.25rem;
+      padding: 0 1rem;
+    }
+  }
+
   /* Mobile Styles */
   @media (max-width: 1024px) {
     header {
@@ -415,6 +458,18 @@ try {
 
     .hamburger {
       display: flex;
+    }
+
+    /* Plan a Visit sits beside the hamburger; hidden while the menu panel is open */
+    .nav-cta {
+      margin-left: 0;
+      margin-right: 0.5rem;
+      padding: 0 1rem;
+      font-size: 0.85rem;
+    }
+
+    header:has(.nav-menu.active) .nav-cta {
+      visibility: hidden;
     }
 
     .nav-menu {

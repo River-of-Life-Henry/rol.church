@@ -113,10 +113,9 @@ Live page buttons and the home `HeroCards` buttons.
 
 `components/ui/StarRating.astro`: five stars filled to the exact rating (4.4 =
 four gold stars and a fifth 40% gold; never rounded). Screen readers hear
-"Rated 4.4 out of 5", or the `label` you pass. The home "What People Are
-Saying" row shows five full stars at 34px with no numbers (`rating={5}`,
-`label="5-star reviews from Google and Facebook"`; the 4.4 / 100% line was
-removed at David's request, Dec 2026).
+"Rated 4.4 out of 5", or the `label` you pass. Used on each home
+review card. (The home "What People Are Saying" summary row, stars plus "4.4
+on Google · 100% on Facebook", was removed at David's request, Dec 2026.)
 
 | Prop | Type | Default | |
 |---|---|---|---|
@@ -249,7 +248,7 @@ each slanted.
 | Prop | Type | Default | |
 |---|---|---|---|
 | `title` | `string` | required | Heading over the grid |
-| `items` | `{ title: string; text: string }[]` | required | The cards |
+| `items` | `{ title: string; text: string; verse?: { text, cite } }[]` | required | The cards; a `verse` (see Verse) is pinned to the card's bottom so verses line up across a row |
 | `centered` | `boolean` | `false` | Center the card text |
 | `accent` | `boolean` | `false` | Gold stripe on each card's left edge |
 
@@ -259,7 +258,17 @@ each slanted.
 ]} />
 ```
 
-Used by Baptism ("Why Get Baptized?", centered) and Volunteer ("Serving Opportunities", accent).
+Used by Baptism ("Why Get Baptized?", centered, each card with its KJV verse) and Volunteer ("Serving Opportunities", accent).
+
+### Verse
+
+`components/ui/Verse.astro`: a short Bible quote under a thin gold rule, the
+reference in small caps with "KJV". Quote the KJV word for word (public
+domain); trim with "…". Props: `text`, `cite`, `onDark`.
+
+```astro
+<Verse text="Arise, and be baptized, and wash away thy sins, calling on the name of the Lord." cite="Acts 22:16" />
+```
 
 ### ActionCard
 
@@ -430,16 +439,39 @@ initials), name, optional bio. Props: `leader`, `cacheVersion`.
 
 ---
 
+### FirstSunday
+
+`components/shared/FirstSunday.astro`: "Your First Sunday", step by step
+(`config/visit.ts` FIRST_SUNDAY: park → doors → 10 AM Sunday School → 11 AM
+worship → say hello), five slanted cards (2 columns ≤1024, a numbered list
+≤480), then Plan Your Visit + Get Directions. Props: `title`, `intro`, `cta`
+(default true). Home page and Plan Your Visit (`cta={false}`).
+
+### PastorWelcome
+
+`components/shared/PastorWelcome.astro`: the pastors' round photo, their own
+welcome (last paragraph of the pastor's bio in `team.json`, + "We'd love to meet
+you!"), "Meet Our Pastors" and "Watch a service online first". Home, Plan Your
+Visit, About.
+
+### ChoiceCards
+
+`components/shared/ChoiceCards.astro`: "your choice" between two options, photo
+cards side by side with a gold "or" badge (stacked ≤768). An option without a
+photo shows MissingContent (spot `pagePhoto`), never a stock image. Baptism
+("Your Choice": the Illinois River or the heated baptismal tank).
+
 ## Every-page pieces
 
 Mounted by `layouts/Base.astro` (or the Footer); you don't add these to pages.
 
 | Component | What it does |
 |---|---|
-| `Header` | Logo, nav (Watch Live with live dot, Next Steps ▾, Groups ▾ from `groups.json`, Events, About ▾; Chillicothe is deliberately not listed), hamburger menu on mobile. Dropdowns and the mobile panel are slanted with rounded corners. The live dot uses `utils/liveSchedule.ts`. |
+| `Header` | Logo, nav (Watch Live with live dot, Next Steps ▾, Groups ▾ from `groups.json`, Events, About ▾; Chillicothe is deliberately not listed), the gold **Plan a Visit** pill (after the menu on desktop, beside the hamburger ≤1024, hidden while the menu panel is open), hamburger menu on mobile. Dropdowns and the mobile panel are slanted with rounded corners. The live dot uses `utils/liveSchedule.ts`. |
 | `HelloBar` | Gold bar at the top announcing the featured event (`featured_event.json`); hides after the event ends. Slanted bottom edge. |
 | `LivePopup` | "We're live!" dialog on any page the moment a service starts (schedule only, no stream polling). "Not now" holds for that service. On `/live`, "Watch Live" switches the player in place. |
-| `Footer` | Service times (`SERVICE_TIMES`), location (`HENRY`), contact (`CHURCH.phone`), social links (`SOCIAL_LINKS`). Slanted top. Mounts `PrayerRequestButton`. |
+| `Footer` | `VisitInvite` on top, then service times (`SERVICE_TIMES`), location (`HENRY`), contact (`CHURCH.phone`), social links (`SOCIAL_LINKS`). Slanted top. Mounts `PrayerRequestButton`. |
+| `VisitInvite` | "New here? We'd love to meet you." + times/address line + Plan Your Visit / Get Directions, at the top of every footer except on `NO_VISIT_INVITE` pages (Plan Your Visit itself, content check, previews; `layouts/Base.astro`). |
 | `PrayerRequestButton` | Floating "How can I pray for you?" button with the pastor's photo; opens the `prayer` form. |
 | `ChurchCenterModal` | Loads Church Center's modal script once; any `data-open-in-church-center-modal="true"` link opens in a modal. |
 | `Analytics` | GA4, Microsoft Clarity, Meta Pixel and Bugsnag snippets (head). |
@@ -455,7 +487,8 @@ Mounted by `layouts/Base.astro` (or the Footer); you don't add these to pages.
 | `HeroCards` | "Plan Your Visit" and "Watch Live" cards (slanted, rounded). Watch Live shows the live dot during services. |
 | `ServiceInfoBar` | Navy bar: each day's service times (`dayTimes()`) and the address; slanted bottom. |
 | `AboutSection` | "Where life begins" intro with a link to `/about`. |
-| `TestimonialsCarousel` | Google/Facebook rating summary and three flipping columns of reviews (`reviews.json`). A `slant-section`. Every card is the same size (the cards of a column share one grid cell; rows are `1fr`, so all as tall as the longest review) with its content centered top to bottom; cards pad `calc(var(--box-slant) + …)` so the slant never touches the avatar or stars. |
+| `FirstSunday`, `PastorWelcome` | (shared widgets above) after the About section, in `Section`s |
+| `TestimonialsCarousel` | Three flipping columns of reviews (`reviews.json`). A `slant-section`. Every card is the same size (the cards of a column share one grid cell; rows are `1fr`, so all as tall as the longest review) with its content centered top to bottom; cards pad `calc(var(--box-slant) + …)` so the slant never touches the avatar or stars. |
 
 ---
 

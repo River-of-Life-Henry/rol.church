@@ -9,6 +9,8 @@ import Base from '../../layouts/Base.astro';
 import { PAGE_HERO } from '../../utils/pagePhotos';
 import { HENRY } from '../../utils/locations';
 import PageHero from '../../components/shared/PageHero.astro';
+import PhotoPair from '../../components/shared/PhotoPair.astro';
+import { PHOTOS } from '../../utils/pagePhotos';
 import Icon from '../../components/ui/Icon.astro';
 import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS, formUrl } from '../../config/church';
 ---
@@ -29,6 +31,12 @@ import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS, formUrl } from '../../config/churc
         {HENRY.cityStateZip}
       </a>
       <a href="/directions/" class="btn-outline">Get Directions</a>
+      <div class="contact-photos">
+        <PhotoPair photos={[
+          { src: PHOTOS.foursomeSign, alt: 'Four smiling River of Life members in front of the River of Life sign', caption: "We'd love to hear from you" },
+          { src: PHOTOS.family, alt: 'A smiling River of Life family outdoors', caption: 'Everyone is welcome' },
+        ]} />
+      </div>
     </div>
   </section>
 
@@ -300,5 +308,11 @@ import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS, formUrl } from '../../config/churc
       max-width: 200px;
       justify-content: center;
     }
+  }
+
+  /* Real faces under the address (PhotoPair) */
+  .contact-photos {
+    margin-top: 2.5rem;
+    text-align: left;
   }
 </style>

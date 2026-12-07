@@ -2,7 +2,15 @@
 /**
  * Home Page
  *
- * Landing page with hero slider, service info, about section, and testimonials.
+ * Built for the first-time guest (docs/research/first-time-visitors.md): the
+ * answers people look for before visiting, in the order they look for them.
+ *   HeroSlider + HeroCards   real faces; Plan Your Visit / Watch Live
+ *   ServiceInfoBar           service times + address, right under the hero
+ *   AboutSection             who we are, in two lines
+ *   FirstSunday              exactly what a first Sunday looks like, + Plan Your Visit
+ *   PastorWelcome            the pastors' faces and welcome
+ *   TestimonialsCarousel     what people say (reviews)
+ * The footer adds "New here? Plan Your Visit / Get Directions" (VisitInvite).
  */
 
 import Base from '../layouts/Base.astro';
@@ -11,6 +19,9 @@ import HeroCards from '../components/home/HeroCards.astro';
 import ServiceInfoBar from '../components/home/ServiceInfoBar.astro';
 import AboutSection from '../components/home/AboutSection.astro';
 import TestimonialsCarousel from '../components/home/TestimonialsCarousel.astro';
+import FirstSunday from '../components/shared/FirstSunday.astro';
+import PastorWelcome from '../components/shared/PastorWelcome.astro';
+import Section from '../components/ui/Section.astro';
 ---
 
 <Base>
@@ -20,5 +31,21 @@ import TestimonialsCarousel from '../components/home/TestimonialsCarousel.astro'
 
   <ServiceInfoBar />
   <AboutSection />
+
+  <!-- The About section above already pads its bottom, so these start flush -->
+  <Section width={1200} class="flush-top">
+    <FirstSunday />
+  </Section>
+
+  <Section width={900} class="flush-top">
+    <PastorWelcome />
+  </Section>
+
   <TestimonialsCarousel />
 </Base>
+
+<style>
+  .flush-top {
+    padding-top: 0;
+  }
+</style>

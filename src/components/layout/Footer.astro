@@ -6,17 +6,27 @@
  * Also includes the floating prayer request button.
  *
  * Usage:
- *   <Footer />
+ *   <Footer />                 (with the "New here?" VisitInvite on top)
+ *   <Footer invite={false} />  (without it: Plan Your Visit, admin pages)
  */
 
 import PrayerRequestButton from './PrayerRequestButton.astro';
+import VisitInvite from './VisitInvite.astro';
 import { HENRY } from '../../utils/locations';
 import AddToCalendar from '../shared/AddToCalendar.astro';
 import Icon from '../ui/Icon.astro';
 import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS } from '../../config/church';
+
+interface Props {
+  /** Show the "New here?" invitation (default true) */
+  invite?: boolean;
+}
+
+const { invite = true } = Astro.props;
 ---
 
 <footer class="slant-top">
+  {invite && <VisitInvite />}
   <div class="footer-content">
     <div class="footer-section service-times">
       <h4>Service Times</h4>

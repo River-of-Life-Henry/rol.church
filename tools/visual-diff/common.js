@@ -40,7 +40,8 @@ function listPages() {
     for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
       const p = path.join(dir, f.name);
       if (f.isDirectory()) walk(p);
-      else if (f.name === 'index.html') found.push(('/' + path.relative(dist, path.dirname(p)).split(path.sep).join('/') + '/').replace(/\/+/g, '/'));
+      // Short-link pages (pages/[short].astro) forward at once: nothing to look at
+      else if (f.name === 'index.html' && !/http-equiv="refresh"/.test(fs.readFileSync(p, 'utf8'))) found.push(('/' + path.relative(dist, path.dirname(p)).split(path.sep).join('/') + '/').replace(/\/+/g, '/'));
     }
   })(dist);
   return found.sort();

@@ -49,6 +49,12 @@ import Photo from '../components/ui/Photo.astro';
           <div class="directions-link">
             <Button href={loc.mapsUrl} external size="cta" icon="pin">Open {loc.city} in Google Maps</Button>
           </div>
+
+          <!-- Coming for the first time? One more tap tells the welcome team -->
+          <div class="first-visit">
+            <p>Coming for the first time? Let us know and we'll be watching for you at the door.</p>
+            <Button form="visit" color="gold" icon="contactCard">Plan My Visit</Button>
+          </div>
         </article>
       ))}
     </div>
@@ -158,5 +164,15 @@ import Photo from '../components/ui/Photo.astro';
     .map-embed iframe {
       height: 350px;
     }
+  }
+
+  .first-visit {
+    margin-top: 2rem;
+    text-align: center;
+  }
+
+  .first-visit p {
+    color: var(--color-text-light);
+    margin-bottom: 1rem;
   }
 </style>

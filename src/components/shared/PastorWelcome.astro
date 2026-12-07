@@ -1,0 +1,134 @@
+---
+/**
+ * PastorWelcome — the pastors' face and a short welcome in their own words,
+ * with a link to their page. First-time guests want to know who's preaching
+ * before they come (docs/research/first-time-visitors.md), so this sits on the
+ * home page and on Plan Your Visit.
+ *
+ *   <PastorWelcome />
+ *
+ * The quote is the pastor's own bio from Planning Center (team.json, the same
+ * text as /about/pastor): its last paragraph, else its first. The photo is the
+ * pastor's team photo (Andrew & Chelsea together).
+ */
+import teamJson from '../../data/team.json';
+import Photo from '../ui/Photo.astro';
+import Button from '../ui/Button.astro';
+import { CHURCH } from '../../config/church';
+
+const pastor = (teamJson.team || []).find(m => m.slug === 'andrew_coffield');
+const image = (pastor as { image?: string } | undefined)?.image || '/team/andrew_coffield.jpg';
+const paragraphs = (pastor?.bio || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
+const own = paragraphs.length ? paragraphs[paragraphs.length - 1] : '';
+// The bio's last sentence may end without punctuation; the welcome always ends warmly
+const quote = own ? `${own.replace(/[.!]?$/, '.')} We'd love to meet you!` : "We'd love to meet you!";
+---
+
+<div class="pastor-welcome slant-box">
+  <div class="photo">
+    <Photo src={image} alt={`Pastors ${CHURCH.pastors}`} width={958} height={958} />
+  </div>
+  <div class="text">
+    <p class="kicker">A welcome from our pastors</p>
+    <blockquote>
+      <p>“{quote}”</p>
+    </blockquote>
+    <p class="names">Pastors {CHURCH.pastors.replace(' and ', ' & ')}</p>
+    <div class="links">
+      <Button href="/about/pastor/" icon="person">Meet Our Pastors</Button>
+      <a href="/live/" class="text-link tap-target">Watch a service online first &rarr;</a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .pastor-welcome {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 2.5rem;
+    align-items: center;
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--color-bg-alt);
+    padding: calc(2rem + var(--box-slant)) 2.5rem;
+  }
+
+  .photo :global(img) {
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    border: 5px solid white;
+    box-shadow: 0 6px 20px rgba(26, 58, 74, 0.18);
+  }
+
+  .kicker {
+    font-family: var(--font-script);
+    color: var(--color-teal);
+    font-size: 1.75rem;
+    margin: 0 0 0.5rem;
+  }
+
+  blockquote {
+    margin: 0 0 1rem;
+  }
+
+  /* Plain (not the global script blockquote): a paragraph of script is hard to read */
+  blockquote p {
+    font-family: var(--font-sans);
+    font-style: italic;
+    color: var(--color-navy);
+    font-size: 1.2rem;
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  .names {
+    font-weight: 700;
+    color: var(--color-navy);
+    margin: 0 0 1.25rem;
+  }
+
+  .links {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .text-link {
+    color: var(--color-teal-dark);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .text-link:hover {
+    color: var(--color-navy);
+  }
+
+  @media (max-width: 768px) {
+    .pastor-welcome {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+      gap: 1.25rem;
+      padding: calc(1.5rem + var(--box-slant)) 1.25rem;
+    }
+
+    .photo :global(img) {
+      width: 180px;
+      height: 180px;
+    }
+
+    blockquote p {
+      font-size: 1.05rem;
+    }
+
+    .links {
+      justify-content: center;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+  }
+</style>
