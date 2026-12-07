@@ -29,8 +29,10 @@
   const SIDES = ['top', 'right', 'bottom', 'left'] as const;
 
   function frame(el: HTMLElement) {
-    const cs = getComputedStyle(el);
     const isImg = el.tagName === 'IMG';
+    // Back to the stylesheet's "cover" before measuring (a zoom set below is in px)
+    if (!isImg) el.style.backgroundSize = '';
+    const cs = getComputedStyle(el);
     // An <img> draws in its content box, a background in its padding box
     const pad = (a: string, b: string) => (isImg ? (parseFloat(cs[a as any]) || 0) + (parseFloat(cs[b as any]) || 0) : 0);
     const w = el.clientWidth - pad('paddingLeft', 'paddingRight'), h = el.clientHeight - pad('paddingTop', 'paddingBottom');
