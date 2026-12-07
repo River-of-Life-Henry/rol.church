@@ -72,6 +72,8 @@ marked; vendor posts marked as opinion).
 
 ## Next (off-site, at launch when rol.church stops redirecting)
 
+- Set `SITE_URL: https://rol.church` in `.github/workflows/deploy.yml` (canonical, share tags,
+  sitemap, robots.txt all follow; see [social-sharing.md](social-sharing.md)).
 - Point `rol.church` (apex) at this site, `www` → 301 to apex, HTTPS enforced;
   301 `dev.rol.church` to `rol.church`.
 - Google Search Console (Domain property): submit

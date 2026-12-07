@@ -5,7 +5,8 @@ import { UNLISTED_PAGES } from './src/config/church.ts';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://rol.church',
+  // The public address (SITE_URL in deploy.yml; see src/config/church.ts)
+  site: (process.env.SITE_URL || 'https://rol.church').replace(/\/$/, ''),
   integrations: [
     sitemap({
       // Unlisted pages (config/church.ts UNLISTED_PAGES: /chillicothe, internal groups)

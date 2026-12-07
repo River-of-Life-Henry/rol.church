@@ -4,17 +4,19 @@
  *
  * Fails the build when a built page breaks a rule in docs/research/seo.md:
  *   - exactly one <h1>, a <title>, a meta description (≤ 160 chars, not cut
- *     mid-word), a canonical on https://rol.church with a trailing slash,
+ *     mid-word), a canonical on SITE_URL (default https://rol.church) with a trailing slash,
  *     og:image, and valid JSON-LD
  *   - titles and descriptions are unique across indexable pages
  *   - "Chillicothe" appears only on /chillicothe/ (pages, llms.txt, sitemap)
  *   - the church is never called "Apostolic"
  */
-import { readdir, readFile } from 'fs/promises';
+import { readdir, readFile, stat } from 'fs/promises';
 import { join, dirname, relative, sep } from 'path';
 import { fileURLToPath } from 'url';
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
+// The address the site was built for (SITE_URL, same default as src/config/church.ts)
+const SITE = (process.env.SITE_URL || 'https://rol.church').replace(/\/$/, '');
 
 async function files(dir, ext) {
   const out = [];
@@ -56,8 +58,28 @@ for (const file of await files(dist, ['.html'])) {
     if (/\w$/.test(desc) && !/[.!?)]$/.test(desc) && desc.length > 140) err('description looks cut mid-word');
   }
   const canonical = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
-  if (!canonical || !/^https:\/\/rol\.church\/(.*\/)?$/.test(canonical)) err(`bad canonical ${canonical}`);
+  if (!canonical || !canonical.startsWith(SITE + '/') || !canonical.endsWith('/')) err(`bad canonical ${canonical} (want ${SITE}/…/)`);
   if (!meta(html, 'property', 'og:image')) err('no og:image');
+
+  // Link previews (docs/research/social-sharing.md): one of each tag, og:url =
+  // canonical, the page's own share card (absolute, exists, JPEG ≤ 300 KB for
+  // WhatsApp), alt text, the large X card, and no non-standard twitter:url
+  for (const [attr, name] of [['property', 'og:title'], ['property', 'og:description'], ['property', 'og:url'], ['property', 'og:image'], ['property', 'og:image:width'], ['property', 'og:image:height'], ['property', 'og:image:alt'], ['name', 'twitter:card'], ['name', 'twitter:image:alt']]) {
+    const count = (html.match(new RegExp(`<meta ${attr}="${name}" `, 'g')) || []).length;
+    if (count !== 1) err(`${count} ${name} tags (want 1)`);
+  }
+  if (meta(html, 'property', 'og:url') !== canonical) err('og:url differs from the canonical URL');
+  if (meta(html, 'name', 'twitter:card') !== 'summary_large_image') err('twitter:card is not summary_large_image');
+  if (/<meta name="twitter:url"/.test(html)) err('twitter:url is not a real tag: remove it');
+  const ogImage = meta(html, 'property', 'og:image') || '';
+  const ogMatch = ogImage.startsWith(SITE) ? ogImage.slice(SITE.length).match(/^(\/og\/[a-z0-9-]+-[0-9a-f]{8}\.jpg)$/) : null;
+  if (!ogMatch) err(`og:image is not a share card: ${ogImage}`);
+  else {
+    try {
+      const { size } = await stat(join(dist, ogMatch[1]));
+      if (size > 300 * 1024) err(`share card ${ogMatch[1]} is ${Math.round(size / 1024)} KB (max 300, WhatsApp)`);
+    } catch { err(`share card missing in dist: ${ogMatch[1]}`); }
+  }
 
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try { JSON.parse(m[1]); } catch (e) { err(`invalid JSON-LD: ${e.message}`); }
@@ -89,7 +111,7 @@ for (const file of await files(dist, ['.txt', '.xml'])) {
   for (const file of await files(dist, ['.txt', '.xml'])) {
     if (file.endsWith('robots.txt')) continue;
     const body = await readFile(file, 'utf8');
-    for (const p of internal) if (body.includes(`rol.church${p}`) || (file.endsWith('llms.txt') && body.includes(p))) problems.push(`/${relative(dist, file)}: lists internal ${p}`);
+    for (const p of internal) if (body.includes(`${SITE}${p}`) || (file.endsWith('llms.txt') && body.includes(p))) problems.push(`/${relative(dist, file)}: lists internal ${p}`);
   }
   for (const file of await files(dist, ['.md', '.mdx'])) problems.push(`/${relative(dist, file)}: a docs file is in the build`);
   for (const dir of ['docs', 'design', 'research']) {

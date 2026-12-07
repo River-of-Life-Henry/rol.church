@@ -9,7 +9,15 @@
 import { HENRY } from '../utils/locations';
 import type { IconName } from '../utils/icons';
 
-export const SITE_URL = 'https://rol.church';
+/**
+ * The site's public address: canonical links, share tags and images, the
+ * sitemap, robots.txt and llms.txt are all built from it. Set by the build's
+ * SITE_URL environment variable (deploy.yml): https://dev.rol.church until
+ * launch, because https://rol.church still redirects to Church Center and
+ * link previews would follow it there. At launch: set it to https://rol.church
+ * (and 301 dev.rol.church → rol.church).
+ */
+export const SITE_URL = (process.env.SITE_URL || 'https://rol.church').replace(/\/$/, '');
 export const CHURCH_CENTER_URL = 'https://rolhenry.churchcenter.com';
 
 export const CHURCH = {

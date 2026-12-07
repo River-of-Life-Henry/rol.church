@@ -79,6 +79,9 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
 - **Nothing is square:** `slant-box` / `slant-section`, slanted page headers, hello bar, footer,
   home cards and menus; keep rounded corners; no full outlines on slanted boxes; nothing
   overlaps a page header.
+- **Share cards and tags:** every page's link preview comes from `src/utils/shareCards.ts` (add new
+  pages to `PAGE_CARDS`); tags in `Base.astro`; the site address is the `SITE_URL` env
+  (dev.rol.church until launch). See docs/research/social-sharing.md.
 - **Breakpoints:** only xs 375 / sm 480 / md 768 / lg 1024 (hamburger) / xl 1280, from
   `src/config/breakpoints.json`; `scripts/check-breakpoints.mjs` fails the build otherwise. The
   visual tools test all 13 sizes in its `test` list.

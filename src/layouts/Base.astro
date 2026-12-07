@@ -8,7 +8,7 @@
  * Props:
  *   title - Page title (appended to site name)
  *   description - Meta description for SEO
- *   image - OG image path (default: /logo-full.jpg)
+ *   (share image: automatic per page, see utils/shareCards.ts)
  *   headerScrolled - Start header in scrolled state
  *
  * Usage:
@@ -28,11 +28,11 @@ import EventTracking from '../components/layout/EventTracking.astro';
 import { CHURCH } from '../config/church';
 import { isListedOnWebsite } from '../utils/eventFilters';
 import { siteGraph, absoluteUrl } from '../utils/seo';
+import { shareCardFor, SHARE_CARD_SIZE } from '../utils/shareCards';
 
 interface Props {
   title?: string;
   description?: string;
-  image?: string;
   headerScrolled?: boolean;
   /** Extra page-specific JSON-LD (e.g. FAQPage, Event, ProfilePage) */
   schema?: Record<string, unknown> | Record<string, unknown>[];
@@ -43,7 +43,6 @@ interface Props {
 const {
   title = "River of Life",
   description = "Pentecostal church in Henry, IL. Sunday Christian Education 10 AM, worship 11 AM and Wednesday Bible Study 7 PM at 425 University Ave. Everyone is welcome.",
-  image = CHURCH.shareImage,
   headerScrolled = false,
   schema,
   noindex = false,
@@ -51,9 +50,10 @@ const {
 
 // Per-page canonical URL (one canonical per page, never the home page for everything)
 const canonicalUrl = absoluteUrl(Astro.url.pathname);
-// Share image: a page's own photo (path or URL), else the default 1200×630 image
-const shareImageUrl = /^https?:/.test(image) ? image : absoluteUrl(image);
-const isDefaultImage = image === CHURCH.shareImage;
+// Share card: every page's own branded 1200×630 image (utils/shareCards.ts,
+// rendered at build by pages/og/[card].jpg.ts); unknown pages get the home card
+const card = shareCardFor(Astro.url.pathname);
+const shareImageUrl = absoluteUrl(card.path);
 const pageSchemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 
 // Load featured event for hello bar
@@ -80,6 +80,9 @@ try {
 const fullTitle = title === "River of Life"
   ? "River of Life | Pentecostal Church in Henry, IL"
   : `${title} | River of Life, Henry IL`;
+// Shared links show the site name on their own line, so og:title is the bare
+// page title (Apple, Meta guidance); the home page names the church
+const shareTitle = title === "River of Life" ? "River of Life Church in Henry, Illinois" : title;
 
 ---
 
@@ -92,39 +95,53 @@ const fullTitle = title === "River of Life"
     <!-- Primary Meta Tags -->
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/favicon.png" />
+    <!-- Link previews: Open Graph is read by Facebook, Messenger, Instagram DMs,
+         LinkedIn, WhatsApp, iMessage, Slack, Discord, Telegram, Signal and
+         Google; X reads the twitter: tags (and falls back to these). Kept
+         early in <head> (WhatsApp reads only the first 300 KB). See
+         docs/research/social-sharing.md. No fb:app_id (only for Insights),
+         no twitter:site (no X account), no twitter:url (not a real tag). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="River of Life" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={shareTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={shareImageUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(SHARE_CARD_SIZE.width)} />
+    <meta property="og:image:height" content={String(SHARE_CARD_SIZE.height)} />
+    <meta property="og:image:alt" content={card.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={shareTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImageUrl} />
+    <meta name="twitter:image:alt" content={card.alt} />
+    {/* Slack (and X) show these as small When / Where fields on event links */}
+    {(card.labels ?? []).slice(0, 2).map(([label, data], i) => (
+      <Fragment>
+        <meta name={`twitter:label${i + 1}`} content={label} />
+        <meta name={`twitter:data${i + 1}`} content={data} />
+      </Fragment>
+    ))}
+
+    <!-- Icons, home screen, browser color (theme-color also colors Discord embeds) -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#1a3a4a" />
+    <meta name="apple-mobile-web-app-title" content="River of Life" />
+    <meta name="application-name" content="River of Life" />
 
     <!-- Google Fonts - optimized loading -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" crossorigin>
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content={shareImageUrl} />
-    {isDefaultImage && <meta property="og:image:width" content="1200" />}
-    {isDefaultImage && <meta property="og:image:height" content="630" />}
-    <meta property="og:image:alt" content={isDefaultImage ? 'Smiling River of Life members in front of the River of Life sign in Henry, Illinois' : fullTitle} />
-    <meta property="og:site_name" content="River of Life" />
-    <meta property="og:locale" content="en_US" />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content={canonicalUrl} />
-    <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={shareImageUrl} />
-
-    <!-- Additional SEO -->
-    <link rel="canonical" href={canonicalUrl} />
-    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
 
     <!-- Structured Data -->
     <script type="application/ld+json" set:html={JSON.stringify(siteGraph())} />

@@ -21,7 +21,7 @@ const assetPatterns = [
   /srcset="([^"]+)"/g,
   /url\(['"]?(\/[^'")]+)['"]?\)/g,
   // Our own absolute URLs to files: og:image/twitter:image and JSON-LD images/logos
-  /"https:\/\/rol\.church(\/[^"\s]+\.(?:png|jpe?g|webp|svg|txt|xml))"/g,
+  new RegExp(`"${(process.env.SITE_URL || 'https://rol.church').replace(/\/$/, '').replace(/[.]/g, '\\.')}(/[^"\\s]+\\.(?:png|jpe?g|webp|svg|txt|xml))"`, 'g'),
 ];
 
 // External patterns to ignore

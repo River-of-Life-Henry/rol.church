@@ -35,6 +35,11 @@ jobs:
 
       - name: Build Astro
         run: npm run build
+        env:
+          # The public address for canonical links, share tags, sitemap and
+          # robots.txt (src/config/church.ts). dev.rol.church until launch,
+          # because rol.church still redirects to Church Center.
+          SITE_URL: https://dev.rol.church
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

@@ -61,7 +61,7 @@ const unlisted = UNLISTED_GROUPS.includes(group.slug);
 const photos = groupPhotos(group.slug);
 ---
 
-<Base title={group.name} description={description} noindex={unlisted} image={group.hasHeaderImage ? group.headerImage : undefined}>
+<Base title={group.name} description={description} noindex={unlisted}>
   <PageHero title={group.name} image={group.hasHeaderImage ? `${group.headerImage}${cacheVersion}` : null} focus="center" />
 
   <section class="group-content">
