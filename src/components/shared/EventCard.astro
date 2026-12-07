@@ -406,6 +406,19 @@ const eventEndTime = event.endsAt || event.startsAt;
     opacity: 0.85;
   }
 
+  /* Past events show the month too (Past Events spans months): the badge
+     grows to fit three lines at every size */
+  .event-card.is-past .event-date-badge {
+    height: auto;
+    min-height: 60px;
+    padding: 0.4rem 0.5rem;
+  }
+
+  .event-card.is-past .event-month {
+    font-size: 0.75rem;
+    margin-bottom: 0.1rem;
+  }
+
   /* ---------- Text ---------- */
   .event-details {
     position: relative;
