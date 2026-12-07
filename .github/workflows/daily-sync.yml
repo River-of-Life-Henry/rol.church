@@ -156,62 +156,46 @@ jobs:
           fi
 
           echo "Pushing to remote..."
-          # Retry push up to 3 times in case of race conditions
-          for i in 1 2 3; do
+          # Someone else may push while the sync runs (a person, another task, a
+          # deploy). Don't re-run the whole sync: rebase our one data commit on
+          # top of theirs and push again. On a conflict in a synced data file,
+          # keep OUR copy (-X theirs = the commit being replayed = fresh data).
+          for i in 1 2 3 4 5 6; do
             if git push; then
               echo "SUCCESS: Changes pushed to remote"
               exit 0
-            else
-              echo "WARN: Push attempt $i failed, retrying..."
-              sleep 2
-              # Fetch latest, reset to remote, then re-run sync to get fresh data
-              # This avoids merge conflicts in auto-generated JSON files
-              git fetch origin main
-              git reset --hard origin/main
-
-              # Re-run the sync to regenerate fresh data on top of latest
-              echo "Re-running sync on latest main..."
-              cd scripts
-              case "$SYNC_SOURCE" in
-                cloudflare)
-                  ruby sync_cloudflare_video.rb
-                  ;;
-                pco)
-                  ruby sync_all.rb --skip-cloudflare
-                  ;;
-                *)
-                  ruby sync_all.rb
-                  ;;
-              esac
-              cd ..
-
-              # Re-stage and commit
-              git add src/data/ public/hero/ public/team/ public/groups/ src/pages/live.astro
-              if git diff --cached --quiet; then
-                echo "No changes after re-sync, exiting successfully"
-                exit 0
-              fi
-              git commit -m "Update data from Planning Center [automated]"
+            fi
+            echo "WARN: Push attempt $i rejected (remote moved); rebasing our data commit..."
+            sleep $((i * 3))
+            git fetch origin main
+            if ! git rebase -X theirs origin/main; then
+              echo "WARN: rebase stopped; keeping our data files and continuing"
+              git checkout --theirs -- src/data/ public/hero/ public/team/ public/groups/ src/pages/live.astro 2>/dev/null || true
+              git add -A src/data/ public/hero/ public/team/ public/groups/ src/pages/live.astro
+              GIT_EDITOR=true git rebase --continue || { git rebase --abort; continue; }
+            fi
+            if git diff --quiet origin/main HEAD; then
+              echo "Nothing left to push (the same data is already on main)"
+              exit 0
             fi
           done
 
-          echo "ERROR: Failed to push after 3 attempts"
+          echo "ERROR: Failed to push after 6 attempts"
           exit 1
 
       - name: Verify push succeeded
         if: steps.git-check.outputs.changes == 'true'
         run: |
           # Verify the push succeeded by checking local and remote are in sync
+          # Our commit must be ON main (main may already have moved past it)
           git fetch origin main
           LOCAL=$(git rev-parse HEAD)
-          REMOTE=$(git rev-parse origin/main)
-
-          if [ "$LOCAL" != "$REMOTE" ]; then
-            echo "ERROR: Local ($LOCAL) and remote ($REMOTE) are out of sync after push"
+          if ! git merge-base --is-ancestor "$LOCAL" origin/main; then
+            echo "ERROR: Our commit $LOCAL is not on origin/main after push"
             exit 1
           fi
 
-          echo "SUCCESS: Verified push - local and remote at $LOCAL"
+          echo "SUCCESS: Verified push - $LOCAL is on main"
 
       - name: Trigger deploy workflow
         if: steps.git-check.outputs.changes == 'true'
