@@ -116,6 +116,13 @@ jobs:
             fi
           fi
 
+      - name: Cloudflare live start/stop notifications
+        working-directory: webhooks
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: ruby scripts/setup_cloudflare_live.rb --stage ${{ steps.deploy.outputs.stage }}
+
       - name: Redeploy Lambda with Cloudflare secret (if updated)
         if: steps.verify-webhooks.outputs.cf_secret_updated == 'true'
         working-directory: webhooks
