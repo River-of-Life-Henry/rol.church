@@ -113,7 +113,10 @@ Live page buttons and the home `HeroCards` buttons.
 
 `components/ui/StarRating.astro`: five stars filled to the exact rating (4.4 =
 four gold stars and a fifth 40% gold; never rounded). Screen readers hear
-"Rated 4.4 out of 5".
+"Rated 4.4 out of 5", or the `label` you pass. The home "What People Are
+Saying" row shows five full stars at 34px with no numbers (`rating={5}`,
+`label="5-star reviews from Google and Facebook"`; the 4.4 / 100% line was
+removed at David's request, Dec 2026).
 
 | Prop | Type | Default | |
 |---|---|---|---|

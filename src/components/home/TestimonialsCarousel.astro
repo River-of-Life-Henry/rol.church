@@ -33,19 +33,12 @@ const columns = [
   allReviews.filter((_, i) => i % 3 === 2),
 ].filter(col => col.length > 0);
 
-// Get summary data
+// Review links (Google, Facebook)
 const googleSummary = reviewsData.summary?.google;
 const facebookSummary = reviewsData.summary?.facebook;
 
-// Build rating text
-let ratingText = '';
-if (googleSummary?.rating) {
-  ratingText = `${googleSummary.rating} on Google`;
-}
-if (facebookSummary?.recommendation_percent) {
-  if (ratingText) ratingText += ' • ';
-  ratingText += `${facebookSummary.recommendation_percent}% recommend on Facebook`;
-}
+// Summary row: five full gold stars, no numbers (David, Dec 2026). The reviews
+// shown are all 5-star, so the label says "5-star reviews", not a rating.
 
 ---
 
@@ -57,8 +50,7 @@ if (facebookSummary?.recommendation_percent) {
   <div class="container">
     <div class="testimonials-header">
       <div class="google-rating">
-        <StarRating rating={googleSummary?.rating ?? 5} size={22} />
-        <span class="rating-text">{ratingText || '4.7 on Google • 100% recommend on Facebook'}</span>
+        <StarRating rating={5} size={34} label="5-star reviews from Google and Facebook" />
       </div>
       <h2>What People Are Saying</h2>
     </div>
@@ -210,11 +202,6 @@ if (facebookSummary?.recommendation_percent) {
 
 
 
-  .rating-text {
-    font-size: 0.9rem;
-    color: var(--color-text-light);
-    font-weight: 500;
-  }
 
   .testimonials-header h2 {
     color: var(--color-navy);
@@ -364,9 +351,6 @@ if (facebookSummary?.recommendation_percent) {
     }
     .testimonials-header h2 {
       font-size: 1.1rem;
-    }
-    .rating-text {
-      font-size: 0.75rem;
     }
     .testimonials-carousel {
       grid-template-columns: 1fr;

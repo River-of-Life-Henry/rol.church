@@ -13,6 +13,7 @@
  * Props:
  *   rating - 0 to 5 (decimals allowed)
  *   size   - star size in px (default 18)
+ *   label  - what screen readers hear instead of "Rated X out of 5"
  *   ...attrs - other attributes, including the caller's style scope
  */
 import Icon from './Icon.astro';
@@ -20,13 +21,14 @@ import Icon from './Icon.astro';
 interface Props {
   rating: number;
   size?: number;
+  label?: string;
   [attr: string]: unknown;
 }
 
-const { rating, size = 18, ...attrs } = Astro.props;
+const { rating, size = 18, label: customLabel, ...attrs } = Astro.props;
 const value = Math.max(0, Math.min(5, Number(rating) || 0));
 const fills = [0, 1, 2, 3, 4].map(i => Math.round(Math.max(0, Math.min(1, value - i)) * 100));
-const label = `Rated ${Number.isInteger(value) ? value : value.toFixed(1)} out of 5`;
+const label = customLabel ?? `Rated ${Number.isInteger(value) ? value : value.toFixed(1)} out of 5`;
 ---
 
 <span class="star-rating" role="img" aria-label={label} style={`--star:${size}px`} {...attrs}>
