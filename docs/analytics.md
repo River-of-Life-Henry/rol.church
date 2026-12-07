@@ -29,6 +29,13 @@ forms, conversions) reaches **every enabled tool** through one function,
   click), `data-track-label`, `data-track-section`, `data-track-hover`,
   `data-track-ignore` (see the top of `interactions.ts`).
 
+### Checking it works
+
+`node tools/visual-diff/tracking-audit.js` (or with `http://localhost:4329`
+for a local build; Meta only on the deployed site) does every kind of
+interaction in Chrome and prints what each tool would have received; nothing
+is sent. 2026-12-07: every event type reached GA4, Clarity and Meta.
+
 ## IDs and where to look
 
 | Tool | ID in the code | Where the data is | Access |
