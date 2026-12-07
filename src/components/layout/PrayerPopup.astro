@@ -149,6 +149,16 @@ import { PASTOR } from '../../utils/pastor';
     text-align: center;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
     color: var(--color-navy);
+    max-height: calc(100dvh - 1rem);
+    overflow-y: auto;
+  }
+
+  /* Short screens (laptops with a small window): tighter */
+  @media (max-height: 500px) {
+    .prayer-popup { padding-top: calc(1rem + var(--box-slant)); padding-bottom: calc(0.75rem + var(--box-slant)); }
+    .prayer-popup :global(.prayer-popup-photo) { width: 56px; height: 56px; }
+    .prayer-popup .prayer-popup-title { margin-top: 0.5rem; font-size: 1.25rem; }
+    .prayer-popup p { margin-bottom: 0.75rem; }
   }
 
   .prayer-popup[open] {

@@ -70,4 +70,12 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+  // A photo given face data after load (e.g. the form pop-up's photo):
+  // el.dispatchEvent(new Event('rol:face-frame', { bubbles: true }))
+  document.addEventListener('rol:face-frame', (e) => {
+    const el = e.target as HTMLElement;
+    frame(el);
+    observer.observe(el);
+  });
 </script>

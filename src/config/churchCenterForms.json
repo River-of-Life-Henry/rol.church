@@ -1,0 +1,38 @@
+{
+  "$comment": "How Church Center lays out a form page, measured 2026-12-07 (tools/visual-diff/measure-forms.js re-measures and rewrites this file). Its form card is always 480px wide, 50px from the top, with a 1px border and 6px rounded corners; FormModal crops the margin and border away and sizes the frame to the whole card, so the pop-up scrolls as one page. 'card' = the card's height in px at 480 wide. 'fill': no fixed height (giving: its steps change height), the frame fills the pop-up and scrolls itself. Add a form here when the site links a new one; an unlisted form uses defaultCard.",
+  "cardWidth": 480,
+  "cardTop": 50,
+  "border": 1,
+  "defaultCard": 1200,
+  "forms": {
+    "1102408": {
+      "name": "Plan Your Visit",
+      "card": 939
+    },
+    "1102413": {
+      "name": "Foundations Class",
+      "card": 1200
+    },
+    "1102414": {
+      "name": "Baptism",
+      "card": 1346
+    },
+    "1102447": {
+      "name": "Volunteer Signup",
+      "card": 1711
+    },
+    "1102449": {
+      "name": "Send us a Message",
+      "card": 1178
+    },
+    "1112381": {
+      "name": "How can I pray for you?",
+      "card": 858
+    },
+    "giving": {
+      "name": "Give",
+      "fill": true
+    }
+  },
+  "radius": 6
+}

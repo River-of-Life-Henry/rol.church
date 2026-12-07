@@ -6,23 +6,27 @@
 # ==============================================================================
 #
 # Purpose:
-#   Fetches upcoming events from Planning Center Calendar API and generates
-#   JSON data files for the website. Also identifies the next "Featured"
-#   event for the hello bar notification.
+#   Fetches events from Planning Center Calendar API, from PAST_DAYS (90)
+#   days ago to 12 weeks ahead, and generates JSON data files for the
+#   website: upcoming events, and the past 90 days ("Past Events" on /events
+#   and group pages: shows a busy church with something for everyone). Also
+#   identifies the next "Featured" event for the hello bar notification.
 #
 # Usage:
 #   ruby sync_events.rb
 #   bundle exec ruby sync_events.rb
 #
 # Output Files:
-#   src/data/events.json          - All upcoming events (next 12 weeks)
+#   src/data/events.json          - Events from 90 days ago to 12 weeks ahead
+#                                   (the site splits past/upcoming by end time
+#                                   at build: utils/eventFilters.ts)
 #   src/data/featured_event.json  - Next featured event for hello bar
 #
 # Performance:
 #   - Fetches event instances first (paginated, 100 per page)
 #   - Deduplicates event IDs to minimize API calls
 #   - Fetches event details in parallel (8 threads)
-#   - Asks only for the next 12 weeks (where[starts_at][lte]): 1 page of instances
+#   - Asks only for the window (where[starts_at][gte]/[lte]): ~2-3 pages of instances
 #   - Typical runtime: a few seconds (was ~22s when every future instance was paged)
 #
 # Filtering:
@@ -105,6 +109,9 @@ def select_church_calendars(api, calendar_ids)
   end
 end
 
+# How far back past events go (the site shows them under the upcoming ones)
+PAST_DAYS = 90
+
 def sync_events
   puts "INFO: Starting events sync from Planning Center Calendar"
 
@@ -115,8 +122,9 @@ def sync_events
   begin
     now = Time.now
     twelve_weeks_later = now + (12 * 7 * 24 * 60 * 60)
+    window_start = now - (PAST_DAYS * 24 * 60 * 60)
 
-    puts "INFO: Fetching future events (next 12 weeks)..."
+    puts "INFO: Fetching events (past #{PAST_DAYS} days and next 12 weeks)..."
 
     # Step 1: Fetch all event instances with included event data (paginated)
     # Include event data so we can filter by calendar
@@ -131,11 +139,12 @@ def sync_events
         response = api.calendar.v2.event_instances.get(
           per_page: 100,
           offset: offset,
-          filter: "future,church_center_visible",
-          # Only the 12 weeks the site shows. Without this upper bound every
-          # future instance (recurring events run years out) was paged
-          # through and thrown away: ~20s of the sync. Same filter as
-          # webhooks/lib/change_watch.rb.
+          filter: "church_center_visible",
+          # Only the window the site shows: PAST_DAYS back (Past Events) to
+          # 12 weeks ahead. Without the upper bound every future instance
+          # (recurring events run years out) was paged through and thrown
+          # away: ~20s of the sync.
+          "where[starts_at][gte]": window_start.utc.iso8601,
           "where[starts_at][lte]": twelve_weeks_later.utc.iso8601,
           order: "starts_at",
           # Event (description, image, featured, ...) and tags come with the
@@ -174,7 +183,7 @@ def sync_events
 
         offset += 100
         break unless response.dig("links", "next")
-        break if candidates.length >= 300 # Limit
+        break if candidates.length >= 900 # Limit
       rescue => e
         # A missing page would publish a partial list: fail the whole sync
         # instead (the previous events.json stays as it is).
@@ -189,7 +198,7 @@ def sync_events
     candidates.each do |calendar_id, instance|
       all_instances << instance if keep_calendars.include?(calendar_id)
     end
-    all_instances = all_instances.first(100)
+    all_instances = all_instances.first(400)
     puts "INFO: Found #{all_instances.length} event instances, fetching details in parallel..."
 
     # Step 2: Get unique event IDs to fetch (avoid duplicate API calls)
@@ -283,7 +292,8 @@ def sync_events
     # Sort by start date
     events.sort_by! { |e| e[:startsAt] }
 
-    puts "SUCCESS: Found #{events.length} upcoming events"
+    upcoming = events.count { |e| Time.parse(e[:endsAt] || e[:startsAt]) >= now }
+    puts "SUCCESS: Found #{upcoming} upcoming events and #{events.length - upcoming} from the past #{PAST_DAYS} days"
 
     # Report any errors encountered
     if errors.any?
@@ -292,7 +302,8 @@ def sync_events
     end
 
     # Find the next featured event (first one in sorted list that is featured)
-    featured_event = events.find { |e| e[:featured] }
+    # (upcoming only: events.json now also holds the past PAST_DAYS days)
+    featured_event = events.find { |e| e[:featured] && Time.parse(e[:endsAt] || e[:startsAt]) >= now }
     if featured_event
       puts "INFO: Featured event found: #{featured_event[:name]}"
 

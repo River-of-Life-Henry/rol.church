@@ -42,7 +42,7 @@ lanes 1-4 without Facebook (hero images only).
 | Script | Purpose | Runtime | Output |
 |--------|---------|---------|--------|
 | `sync_all.rb` | Orchestrates all scripts | ~4s (2026-12-07; was 47s) | Email report |
-| `sync_events.rb` | Syncs calendar events | ~2s | `events.json`, `featured_event.json` |
+| `sync_events.rb` | Syncs calendar events: the past 90 days (`PAST_DAYS`, shown as Past Events) to 12 weeks ahead | ~3s | `events.json`, `featured_event.json` |
 | `sync_groups.rb` | Syncs ministry groups | ~3s | `groups.json`, images |
 | `sync_hero_images.rb` | Syncs hero slider images; no duplicate photos (skips Planning Center copies of our own Facebook uploads, then `photo_fingerprint.rb` drops look-alike copies) | ~1s (reuses unchanged images) | `hero_images.json`, images |
 | `photo_fingerprint.rb` | Shared: a 64-bit look fingerprint per photo (cached in `src/data/photo_fingerprints.json`); used by the Facebook and hero syncs. Test: `ruby scripts/test/photo_fingerprint_test.rb` | n/a | n/a |

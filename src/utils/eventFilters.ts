@@ -99,6 +99,26 @@ export function filterEventsForDisplay(events: Event[], now: Date = new Date()):
   });
 }
 
+/** How far back "Past Events" goes (scripts/sync_events.rb PAST_DAYS syncs the same window) */
+export const PAST_EVENTS_DAYS = 90;
+
+/** Not ended yet (featured detail pages and share cards exist only for these) */
+export function isUpcoming(event: Event, now: Date = new Date()): boolean {
+  return !hasEventEnded(event, now);
+}
+
+/**
+ * Events that have ended within the last PAST_EVENTS_DAYS days, newest first
+ * ("Past Events" under the upcoming ones on /events and group pages: shows a
+ * busy church with something for everyone).
+ */
+export function filterRecentPastEvents(events: Event[], now: Date = new Date(), days: number = PAST_EVENTS_DAYS): Event[] {
+  const since = now.getTime() - days * 24 * 60 * 60 * 1000;
+  return events
+    .filter(e => isListedOnWebsite(e) && hasEventEnded(e, now) && new Date(e.startsAt).getTime() >= since)
+    .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime());
+}
+
 /**
  * Group events by month for display.
  */

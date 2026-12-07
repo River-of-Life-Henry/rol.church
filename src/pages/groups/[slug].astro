@@ -8,6 +8,7 @@
 
 import Base from '../../layouts/Base.astro';
 import EventsFeed from '../../components/shared/EventsFeed.astro';
+import PastEvents from '../../components/shared/PastEvents.astro';
 import LeaderCard from '../../components/shared/LeaderCard.astro';
 import groupsJson from '../../data/groups.json';
 import Icon from '../../components/ui/Icon.astro';
@@ -101,6 +102,7 @@ const photos = groupPhotos(group.slug);
       <!-- Same widget and rules as /events, limited to this group; hidden when empty -->
       <div class="events-section">
         <EventsFeed group={group} title="Upcoming Events" emptyText={null} />
+        <PastEvents group={group} />
       </div>
 
       <!-- Leaders Section -->

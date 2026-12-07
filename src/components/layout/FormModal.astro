@@ -1,119 +1,160 @@
 ---
 /**
  * FormModal (site-wide, in Base.astro): Planning Center forms and giving
- * open in OUR pop-up, styled like the site (slanted, rounded box; brand
- * colors; Montserrat), with a photo across the top. It replaces Planning
- * Center's ChurchCenterModal script (one less third-party script per page;
- * theirs draws a plain card we can't style, and sends phones to a new tab).
+ * open in OUR pop-up, styled like the site: slanted, rounded box; the
+ * site's backdrop, close button and spinner; a photo across the top,
+ * framed on the faces. It replaces Planning Center's ChurchCenterModal
+ * script (one less third-party script per page; theirs draws a plain
+ * bordered card we can't style, and sends phones to a new tab).
  *
  * Opens for any link with data-open-in-church-center-modal="true" (Button
- * `form` / `churchCenter`, ActionCard, SignupSection, the prayer button), and
- * for an element with data-open-form-on-load="<url>" (the Give page).
- * The form itself is Church Center's page in a frame: its fields, fonts and
- * button color are Planning Center's (Church Center brand color setting).
+ * `form` / `churchCenter`, ActionCard, SignupSection, the prayer button and
+ * popup), and for an element with data-open-form-on-load="<url>" (Give page).
  *
- * The photo: the link's own photo, else the photo on the card it sits in,
- * else the page's header photo, else the form's photo (utils/formPhotos.ts).
- * data-form-photo="/path.jpg" on a link picks one by hand.
+ * The form: Church Center's own page in a frame (its fields, font and button
+ * color are Planning Center's: Church Center theme color setting). Church
+ * Center draws it as a 480px card with a margin and a 1px border
+ * (config/churchCenterForms.json, measured); the frame is cut to exactly the
+ * card's inside and sized to the whole form, so there's no second card, no
+ * border and no scrolling inside the form: the pop-up scrolls as one page.
+ * Narrower screens scale the form down to fit (~0.8 on a 390px phone).
+ * Giving ('fill') changes height between steps, so it fills the pop-up and
+ * scrolls inside. A form that grows (adding household members) scrolls inside
+ * past its measured height.
  *
- * Phones (≤480px): a full-height sheet. Church Center's form pages overflow below
- * FORM_MIN_WIDTH (480px; at 390px they were cut off on both sides, which is
- * why Planning Center's own pop-up gives up on phones), so a narrower frame
- * lays the form out at that width and scales it to fit (~0.8 on a phone).
- * Escape, the close button or a click outside
- * closes it (and unloads the form).
+ * The photo: data-form-photo="/x.jpg" on the link, else the link's own photo,
+ * else the card it sits in, else the page header photo, else the form's photo
+ * (utils/formPhotos.ts). Face data comes along (data-face), and FaceFrame
+ * keeps every face in view at any size.
+ *
+ * Phones (≤480px): a full-screen sheet. Escape, the close button or a click
+ * outside closes it (and unloads the form).
  */
 import { FORM_PHOTO } from '../../utils/formPhotos';
+import LAYOUT from '../../config/churchCenterForms.json';
 import Icon from '../ui/Icon.astro';
 ---
 
-<dialog id="form-modal" class="form-modal" aria-label="Form" data-photos={JSON.stringify(FORM_PHOTO)}>
+<dialog id="form-modal" class="form-modal" aria-label="Form"
+  data-photos={JSON.stringify(FORM_PHOTO)} data-layout={JSON.stringify(LAYOUT)}>
+  <button type="button" class="form-modal-close" aria-label="Close"><Icon name="close" size={22} /></button>
   <div class="form-modal-box slant-box">
-    <div class="form-modal-photo">
-      <img alt="" decoding="async" />
-      <button type="button" class="form-modal-close" aria-label="Close"><Icon name="close" size={22} /></button>
-    </div>
-    <div class="form-modal-body">
+    <div class="form-modal-photo"><img alt="" decoding="async" /></div>
+    <div class="form-modal-frame">
       <div class="form-modal-loading" aria-hidden="true"><span></span></div>
-      <div class="form-modal-frame"><iframe title="Form" allow="payment"></iframe></div>
+      <iframe title="Form" allow="payment"></iframe>
     </div>
   </div>
 </dialog>
 
 <script>
-  import { webp } from '../../utils/images';
+  type Layout = { cardWidth: number; cardTop: number; border: number; radius: number; defaultCard: number; forms: Record<string, { card?: number; fill?: boolean }> };
 
   const modal = document.getElementById('form-modal') as HTMLDialogElement | null;
+  const box = modal?.querySelector('.form-modal-box') as HTMLElement | null;
+  const holder = modal?.querySelector('.form-modal-frame') as HTMLElement | null;
   const frame = modal?.querySelector('iframe') as HTMLIFrameElement | null;
   const img = modal?.querySelector('.form-modal-photo img') as HTMLImageElement | null;
-  const photos: Record<string, string> = JSON.parse(modal?.dataset.photos || '{}');
+  const photos: Record<string, { src: string; face: string }> = JSON.parse(modal?.dataset.photos || '{}');
+  const L: Layout = JSON.parse(modal?.dataset.layout || '{}');
+  let current: { card?: number; fill?: boolean } = {};
 
-  /** A usable photo inside an element (not an icon) */
-  function photoIn(el: Element | null): string | null {
+  const formKey = (url: string) => (url.includes('/giving') ? 'giving' : url.match(/forms\/(\d+)/)?.[1] || '');
+
+  /** A photo (and its face data) in or on an element; skips icons and tiny images */
+  function photoIn(el: Element | null): { src: string; face: string } | null {
     if (!el) return null;
-    for (const i of el.querySelectorAll('img')) {
-      const src = i.currentSrc || i.src;
-      if (src && !src.endsWith('.svg') && (i.naturalWidth || i.width) >= 40) return src;
+    const own = [el, ...el.querySelectorAll('img, [data-face]')];
+    for (const e of own) {
+      if (e instanceof HTMLImageElement) {
+        const src = e.currentSrc || e.src;
+        if (src && !src.endsWith('.svg') && (e.naturalWidth || e.width) >= 40) return { src, face: e.dataset.face || '' };
+      } else {
+        const bg = getComputedStyle(e).backgroundImage.match(/url\(["']?([^"')]+)/);
+        if (bg) return { src: bg[1], face: (e as HTMLElement).dataset.face || '' };
+      }
     }
-    const bg = getComputedStyle(el as HTMLElement).backgroundImage.match(/url\(["']?([^"')]+)/);
-    return bg?.[1] || null;
+    return null;
   }
 
-  /** The photo for a form opened from `link` (see the comment at the top) */
-  function photoFor(url: string, link?: Element | null): string | null {
+  /** The photo for a form opened from `link` (order: see the comment at the top) */
+  function photoFor(url: string, link?: Element | null) {
     const own = (link as HTMLElement | null)?.dataset?.formPhoto;
-    if (own) return own;
-    if (link) {
-      const fromLink = photoIn(link);
-      if (fromLink) return fromLink;
-      const card = link.closest('[class*="card"], .slant-box, article');
-      const fromCard = card && photoIn(card);
-      if (fromCard) return fromCard;
+    if (own) return { src: own, face: '' };
+    return (link && (photoIn(link) || photoIn(link.closest('[class*="card"], .slant-box, article'))))
+      || photoIn(document.querySelector('.page-hero, .event-hero'))
+      || photos[formKey(url)] || null;
+  }
+
+  /** Cut the frame to the card's inside, scaled to the box's width */
+  function fit() {
+    if (!frame || !holder || !box || !modal?.open) return;
+    const inner = L.cardWidth - 2 * L.border;                  // 478: the card without its border
+    const scale = Math.min(1, box.clientWidth / inner);
+    const offsetTop = L.cardTop + L.border + L.radius;          // 57: margin + border + rounded corner
+    holder.style.width = `${inner * scale}px`;
+    if (current.fill) {
+      const h = Math.max(320, box.clientHeight - holder.offsetTop - parseFloat(getComputedStyle(box).paddingBottom));
+      holder.style.height = `${h}px`;
+      // room for Church Center's bottom margin, so the first step needs no scrollbar
+      frame.style.height = `${h / scale + offsetTop + L.cardTop * 2}px`;
+    } else {
+      const card = current.card || L.defaultCard;
+      holder.style.height = `${(card - 2 * L.border - 2 * L.radius) * scale}px`;
+      frame.style.height = `${card + L.cardTop}px`;
     }
-    const hero = photoIn(document.querySelector('.page-hero, .event-hero'));
-    if (hero) return hero;
-    const key = url.includes('/giving') ? 'giving' : url.match(/forms\/(\d+)/)?.[1] || '';
-    return photos[key] ? webp(photos[key]) : null;
+    frame.style.width = `${L.cardWidth}px`;
+    frame.style.transform = `scale(${scale}) translate(${-L.border}px, ${-offsetTop}px)`;
+  }
+
+  /**
+   * A strip tall enough for all the faces (with headroom), e.g. two people
+   * stacked in a square portrait: the faces' height as a share of the photo's
+   * width, times the strip's width. Between the CSS height and +100px.
+   */
+  function sizePhoto(face: string) {
+    try {
+      const [w, , faces] = JSON.parse(face) as [number, number, number[][]];
+      const top = Math.min(...faces.map((f) => f[1] - f[3] * 0.6));     // headroom above the highest face
+      const bottom = Math.max(...faces.map((f) => f[1] + f[3] * 1.3));  // chin and shoulders below the lowest
+      const base = parseFloat(getComputedStyle(modal!).getPropertyValue('--photo-h')) || 200;
+      const want = ((bottom - top) / w) * box!.clientWidth;
+      if (want > base) modal!.style.setProperty('--photo-h', `${Math.round(Math.min(want, base + 100))}px`);
+    } catch { /* keep the CSS height */ }
   }
 
   function open(url: string, link?: Element | null) {
     if (!modal || !frame || !img) { location.href = url; return; }
     document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d !== modal && d.close());
+    current = L.forms?.[formKey(url)] || {};
+    modal.classList.toggle('fill', !!current.fill);
+
     const photo = photoFor(url, link);
     modal.classList.toggle('no-photo', !photo);
-    if (photo) img.src = photo;
+    img.removeAttribute('style');
+    modal.style.removeProperty('--photo-h');
+    if (photo) {
+      img.src = photo.src;
+      if (photo.face) img.dataset.face = photo.face; else delete img.dataset.face;
+    }
     const name = (link as HTMLElement | null)?.innerText?.trim() || (url.includes('/giving') ? 'Give' : 'Form');
     modal.setAttribute('aria-label', name);
     frame.title = name;
     modal.classList.add('loading');
     frame.src = url;
     modal.showModal();
+    box!.scrollTop = 0;
+    if (photo?.face) sizePhoto(photo.face);
     fit();
-  }
-
-  /** Narrowest width Church Center's form pages fit in (measured 2026-12-07) */
-  const FORM_MIN_WIDTH = 480;
-
-  /** Lay the form out at FORM_MIN_WIDTH and scale it down when the box is narrower */
-  function fit() {
-    if (!frame || !modal?.open) return;
-    const box = frame.parentElement!;
-    const scale = Math.min(1, box.clientWidth / FORM_MIN_WIDTH);
-    Object.assign(frame.style, scale < 1
-      ? { width: `${FORM_MIN_WIDTH}px`, height: `${box.clientHeight / scale}px`, transform: `scale(${scale})` }
-      : { width: '', height: '', transform: '' });
-  }
-
-  function close() {
-    modal?.close();
+    if (photo?.face) img.dispatchEvent(new Event('rol:face-frame', { bubbles: true }));
   }
 
   if (modal && frame) {
     frame.addEventListener('load', () => modal.classList.remove('loading'));
     modal.addEventListener('close', () => { frame.src = 'about:blank'; });
-    modal.querySelector('.form-modal-close')?.addEventListener('click', close);
+    modal.querySelector('.form-modal-close')?.addEventListener('click', () => modal.close());
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
     addEventListener('resize', fit, { passive: true });
-    modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
 
     // Every form link (bubble phase: a link's own click handler runs first,
     // e.g. the prayer popup closing itself)
@@ -133,16 +174,21 @@ import Icon from '../ui/Icon.astro';
 
 <style>
   .form-modal {
+    --photo-h: 200px;
     margin: auto;
     padding: 0;
     border: 0;
     background: transparent;
-    width: min(560px, calc(100vw - 2rem));
-    height: min(860px, calc(100dvh - 2rem));
-    max-height: none;
+    width: min(540px, calc(100vw - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
     overflow: visible;
     /* the box is clipped (slant), so its shadow comes from here */
     filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.35));
+  }
+
+  .form-modal.fill {
+    height: min(900px, calc(100dvh - 2rem));
   }
 
   .form-modal::backdrop {
@@ -162,21 +208,25 @@ import Icon from '../ui/Icon.astro';
     .form-modal[open] { animation: none; }
   }
 
+  /* One scrolling page: photo, then the whole form */
   .form-modal-box {
     --box-slant: 18px;
+    max-height: calc(100dvh - 2rem);
     height: 100%;
-    display: flex;
-    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background: white;
-    overflow: hidden;
+    padding-bottom: var(--box-slant);
+    scrollbar-width: thin;
   }
 
   .form-modal-photo {
     position: relative;
-    flex: none;
-    height: 150px;
+    height: var(--photo-h);
     overflow: hidden;
     background: var(--color-navy);
+    /* FaceFrame keeps faces clear of the slanted bottom edge */
+    --face-safe-bottom: 18px;
   }
 
   .form-modal-photo img {
@@ -198,7 +248,7 @@ import Icon from '../ui/Icon.astro';
   }
 
   .form-modal.no-photo .form-modal-photo {
-    height: 64px;
+    height: 72px;
     background: linear-gradient(135deg, var(--color-teal), var(--color-teal-dark));
   }
 
@@ -206,42 +256,41 @@ import Icon from '../ui/Icon.astro';
     display: none;
   }
 
+  /* Outside the scrolling box, so it never scrolls away */
   .form-modal-close {
     position: absolute;
-    top: calc(var(--box-slant) + 0.4rem);
-    right: 0.75rem;
+    z-index: 2;
+    top: 1.5rem;
+    right: 0.9rem;
     width: var(--tap);
     height: var(--tap);
     display: grid;
     place-items: center;
-    border: 0;
+    border: 2px solid rgba(255, 255, 255, 0.85);
     border-radius: 50%;
-    background: rgba(26, 58, 74, 0.75);
+    background: var(--color-navy);
     color: white;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.2s, transform 0.2s;
   }
 
   .form-modal-close:hover,
   .form-modal-close:focus-visible {
-    background: var(--color-navy);
-  }
-
-  .form-modal-body {
-    position: relative;
-    flex: 1;
-    min-height: 0;
-    padding-bottom: var(--box-slant);
+    background: var(--color-teal-dark);
+    transform: scale(1.05);
   }
 
   .form-modal-frame {
-    height: 100%;
+    position: relative;
+    margin: 0 auto;
     overflow: hidden;
+    background: white;
   }
 
   .form-modal-frame iframe {
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
     border: 0;
     display: block;
     transform-origin: 0 0;
@@ -249,9 +298,11 @@ import Icon from '../ui/Icon.astro';
 
   .form-modal-loading {
     position: absolute;
+    z-index: 1;
     inset: 0;
     display: none;
-    place-items: center;
+    place-items: start center;
+    padding-top: 4rem;
     background: white;
   }
 
@@ -272,23 +323,35 @@ import Icon from '../ui/Icon.astro';
     to { transform: rotate(360deg); }
   }
 
-  /* Phones: a full-height sheet */
+  /* Short screens (phones in landscape): a smaller photo */
+  @media (max-height: 500px) {
+    .form-modal { --photo-h: 96px; }
+  }
+
+  /* Phones: a full-screen sheet */
   @media (max-width: 480px) {
     .form-modal {
+      --photo-h: 150px;
       width: 100vw;
-      height: 100dvh;
-      max-width: none;
+      max-height: 100dvh;
       filter: none;
+    }
+
+    .form-modal.fill {
+      height: 100dvh;
     }
 
     .form-modal-box {
       --box-slant: 10px;
+      max-height: 100dvh;
+      min-height: 100dvh;
       clip-path: none;
       border-radius: 0;
     }
 
-    .form-modal-photo {
-      height: 110px;
+    .form-modal-close {
+      top: 0.75rem;
+      right: 0.75rem;
     }
   }
 </style>

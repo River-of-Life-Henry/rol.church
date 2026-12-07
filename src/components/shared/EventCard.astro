@@ -17,8 +17,13 @@
  * - "Today / Tomorrow / This week / Happening now" badges are filled in client-side
  *   (EventList.astro) because the static build can be hours old.
  *
+ * - `past`: an event that already happened (PastEvents): no Register, details,
+ *   Add to Calendar or "fix in Planning Center" helpers, no featured styling,
+ *   and no data-event-end (EventList would hide it as ended).
+ *
  * Usage:
  *   <EventCard event={event} />
+ *   <EventCard event={event} showGroup past />
  *   <EventCard event={event} showGroup />
  *   <EventCard event={event} showGroup pinned />
  */
@@ -50,9 +55,11 @@ interface Props {
   showGroup?: boolean;
   /** The copy of a featured event pinned to the top of /events (no anchor id) */
   pinned?: boolean;
+  /** Already happened (Past Events): a plain card with no actions */
+  past?: boolean;
 }
 
-const { event, showGroup = false, pinned = false } = Astro.props;
+const { event, showGroup = false, pinned = false, past = false } = Astro.props;
 const displayGroups = event.displayGroups || [];
 
 
@@ -73,10 +80,10 @@ const dayNum = eventDate.toLocaleDateString('en-US', { day: 'numeric', timeZone:
 const dayName = eventDate.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Chicago' });
 const monthName = eventDate.toLocaleDateString('en-US', { month: 'short', timeZone: 'America/Chicago' });
 
-const isFeatured = !!event.featured;
-const hasRegistration = !!event.registrationUrl;
+const isFeatured = !past && !!event.featured;
+const hasRegistration = !past && !!event.registrationUrl;
 const detailUrl = isFeatured && event.slug ? `/events/${event.slug}/` : null;
-const titleUrl = detailUrl || event.registrationUrl || null;
+const titleUrl = past ? null : detailUrl || event.registrationUrl || null;
 // "Copy event link": the detail page, else registration, else this card on /events
 // (date in the anchor: a repeating event has one card per date)
 const cardAnchor = `event-${event.slug || event.id}-${eventDate.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' })}`;
@@ -86,14 +93,14 @@ const fullDescription = event.description
   ? event.description.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
   : '';
 // Missing/odd Planning Center content, shown as red helpers on the dev site
-const contentIssues = eventIssues(event);
+const contentIssues = past ? [] : eventIssues(event);
 const cleanDescription = fullDescription.length > 150 ? fullDescription.substring(0, 150).trim() + '…' : fullDescription;
 
 // Photo panel: the event's header image, else (showGroup) the first connected group with a header image
 const groupPhoto = showGroup ? (displayGroups.find(g => g.image)?.image || null) : null;
 const photo = event.imageUrl || groupPhoto;
 // The group photo is Planning Center's stock pattern: flag it on the card it fades into
-const stockGroupPhoto = !event.imageUrl && isStockGroupHeader(groupPhoto);
+const stockGroupPhoto = !past && !event.imageUrl && isStockGroupHeader(groupPhoto);
 const groupKeys = displayGroups.map(g => g.key).filter(Boolean).join(' ');
 
 const eventEndTime = event.endsAt || event.startsAt;
@@ -101,9 +108,9 @@ const eventEndTime = event.endsAt || event.startsAt;
 
 <article
   id={pinned ? undefined : cardAnchor}
-  class:list={['event-card', 'slant-box', { featured: isFeatured, 'has-registration': hasRegistration, 'has-photo': !!photo }]}
-  data-event-start={event.startsAt}
-  data-event-end={eventEndTime}
+  class:list={['event-card', 'slant-box', { featured: isFeatured, 'has-registration': hasRegistration, 'has-photo': !!photo, 'is-past': past }]}
+  data-event-start={past ? undefined : event.startsAt}
+  data-event-end={past ? undefined : eventEndTime}
   data-groups={showGroup ? (groupKeys || 'tbd') : undefined}
 >
   {photo && (
@@ -113,14 +120,14 @@ const eventEndTime = event.endsAt || event.startsAt;
   )}
 
   <div class="event-date-badge" aria-hidden="true">
-    {isFeatured && <span class="event-month">{monthName}</span>}
+    {(isFeatured || past) && <span class="event-month">{monthName}</span>}
     <span class="event-day-num">{dayNum}</span>
     <span class="event-day-name">{dayName}</span>
   </div>
 
   <div class="event-details">
     <div class="event-flags">
-      <span class="when-badge" hidden></span>
+      {!past && <span class="when-badge" hidden></span>}
       {isFeatured && (
         <span class="flag flag-featured">
           <Icon name="star" size={12} />
@@ -178,7 +185,7 @@ const eventEndTime = event.endsAt || event.startsAt;
     {contentIssues.map(issue => <MissingContent spot={issue.spot} problem={issue.problem} />)}
     {stockGroupPhoto && <MissingContent spot="groupImage" problem={STOCK_PROBLEM} />}
 
-    <div class="event-actions">
+    {!past && <div class="event-actions">
       {hasRegistration && (
         <a href={event.registrationUrl} target="_blank" rel="noopener noreferrer" class="action-btn action-primary register-link">
           <Icon name="clipboardCheck" size={16} />
@@ -192,7 +199,7 @@ const eventEndTime = event.endsAt || event.startsAt;
         </a>
       )}
       <AddToCalendar link={eventLink} />
-    </div>
+    </div>}
   </div>
 </article>
 

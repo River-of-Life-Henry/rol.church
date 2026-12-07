@@ -10,6 +10,7 @@ import Base from '../../layouts/Base.astro';
 import { PAGE_HERO } from '../../utils/pagePhotos';
 import PageHero from '../../components/shared/PageHero.astro';
 import EventsFeed from '../../components/shared/EventsFeed.astro';
+import PastEvents from '../../components/shared/PastEvents.astro';
 ---
 
 <Base title="Events" description="Upcoming events at River of Life in Henry, IL: kids, youth, Hyphen young adults, ladies' and men's gatherings and more. Everyone is welcome.">
@@ -18,6 +19,7 @@ import EventsFeed from '../../components/shared/EventsFeed.astro';
   <section class="events-content">
     <div class="container">
       <EventsFeed filters spotlight />
+      <PastEvents />
     </div>
   </section>
 </Base>

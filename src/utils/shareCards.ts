@@ -23,7 +23,7 @@
 import eventsJson from '../data/events.json';
 import groupsJson from '../data/groups.json';
 import { PHOTOS, PAGE_HERO, groupPhotos } from './pagePhotos';
-import { isListedOnWebsite } from './eventFilters';
+import { isListedOnWebsite, isUpcoming } from './eventFilters';
 import { resolveEventLocation } from './locations';
 import { CHURCH } from '../config/church';
 
@@ -111,7 +111,7 @@ const SEASONAL_PHOTOS: [RegExp, string][] = [
 function eventCards(): ShareCard[] {
   const groups = groupsJson.groups;
   return eventsJson.events
-    .filter(e => e.featured && isListedOnWebsite(e))
+    .filter(e => e.featured && isListedOnWebsite(e) && isUpcoming(e))
     .map(e => {
       const day = chicago(e.startsAt, { weekday: 'long', month: 'long', day: 'numeric' });
       const time = e.allDay ? '' : chicago(e.startsAt, { hour: 'numeric', minute: '2-digit' }).replace(':00', '');

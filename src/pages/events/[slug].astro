@@ -13,7 +13,7 @@ import { resolveEventLocation, HENRY, postalAddress } from '../../utils/location
 import AddToCalendar from '../../components/shared/AddToCalendar.astro';
 import Icon from '../../components/ui/Icon.astro';
 import { CHURCH } from '../../config/church';
-import { isListedOnWebsite } from '../../utils/eventFilters';
+import { isListedOnWebsite, isUpcoming } from '../../utils/eventFilters';
 import { faceAttrs } from '../../utils/faceData';
 import { absoluteUrl, ids, metaDescription } from '../../utils/seo';
 import MissingContent from '../../components/ui/MissingContent.astro';
@@ -38,8 +38,9 @@ export async function getStaticPaths() {
     return [];
   }
 
-  // Only create pages for featured events
-  const featuredEvents = events.filter(e => e.featured && isListedOnWebsite(e));
+  // Only create pages for upcoming featured events (events.json also holds
+  // the past 90 days; a past and an upcoming date share a slug)
+  const featuredEvents = events.filter(e => e.featured && isListedOnWebsite(e) && isUpcoming(e));
 
   return featuredEvents.map(event => ({
     params: { slug: event.slug },

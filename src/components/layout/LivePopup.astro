@@ -15,7 +15,7 @@ import Icon from '../ui/Icon.astro';
  */
 ---
 
-<dialog id="live-popup" class="live-popup" aria-labelledby="live-popup-title">
+<dialog id="live-popup" class="live-popup slant-box" aria-labelledby="live-popup-title">
   <div class="live-popup-badge"><span class="live-popup-dot"></span> LIVE NOW</div>
   <p id="live-popup-title" class="live-popup-title">We're live!</p>
   <p>River of Life is starting now. Want to watch the service live?</p>
@@ -99,8 +99,10 @@ import Icon from '../ui/Icon.astro';
     /* The global reset zeroes margins; auto margins center a modal <dialog> */
     margin: auto;
     border: 0;
-    border-radius: 1rem;
-    padding: 2rem 2rem 1.75rem;
+    --box-slant: 14px;
+    padding: calc(2rem + var(--box-slant)) 2rem calc(1.75rem + var(--box-slant));
+    max-height: calc(100dvh - 1rem);
+    overflow-y: auto;
     width: min(420px, calc(100vw - 2rem));
     text-align: center;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
