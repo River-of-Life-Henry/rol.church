@@ -74,6 +74,20 @@ class SyncGoogleCalendarTest < Minitest::Test
     assert_equal [fp["id"]], plan(d, [{ "id" => fp["id"], "status" => "cancelled" }, nayc])[:restore].map { |b| b["id"] }
   end
 
+  # Google gives times back with an offset; a hand edit in Google is undone
+  def test_compares_real_content_not_our_note
+    fp, = desired.values
+    as_google = lambda do |t|
+      t["date"] ? t : { "dateTime" => t["dateTime"] + M.central_offset(Time.parse("#{t['dateTime']}Z")), "timeZone" => t["timeZone"] }
+    end
+    stored = fp.merge("start" => as_google.(fp["start"]), "end" => as_google.(fp["end"]))
+    assert_equal [fp["id"]], plan({ fp["id"] => fp }, [stored])[:keep]
+    [{ "summary" => "renamed by hand" }, { "location" => "" }, { "attendees" => [{ "email" => "a@b.c" }] },
+     { "start" => { "dateTime" => "2020-01-01T00:00:00-06:00" } }].each do |edit|
+      assert_equal [fp["id"]], plan({ fp["id"] => fp }, [stored.merge(edit)])[:update].map { |b| b["id"] }, edit.inspect
+    end
+  end
+
   def test_everything_else_in_the_window_goes_history_stays
     current = [
       { "id" => "old", "status" => "confirmed", "start" => { "date" => "2026-10-01" } },                       # before window: kept

@@ -145,6 +145,32 @@ module GoogleCalendarMirror
     { "dateTime" => iso, "timeZone" => t[:tzid] || TIME_ZONE }
   end
 
+  # Does the event in Google show exactly what the feed says? Compares what is
+  # really in the event (not a note of what we last wrote), so an edit made by
+  # hand in Google is put back on the next run.
+  #
+  # @param have [Hash] event as Google returns it
+  # @param body [Hash] event as desired_events builds it
+  # @return [Boolean]
+  def same_content?(have, body)
+    %w[summary description location].all? { |f| have[f].to_s == body[f].to_s } &&
+      same_time?(have["start"], body["start"]) && same_time?(have["end"], body["end"]) &&
+      have.dig("source", "url") == body.dig("source", "url") &&
+      Array(have["attendees"]).empty? && have["recurrence"].nil?
+  end
+
+  # @param have [Hash, nil] Google start/end ({"date"} or {"dateTime" with offset})
+  # @param want [Hash] desired start/end (local dateTime + timeZone, or date)
+  # @return [Boolean]
+  def same_time?(have, want)
+    return false unless have
+    return have["date"] == want["date"] if want["date"]
+    return false unless have["dateTime"]
+    w = want["dateTime"]
+    w += central_offset(Time.parse("#{w}Z")) unless w.end_with?("Z")
+    Time.parse(have["dateTime"]) == Time.parse(w)
+  end
+
   def content_hash(body)
     Digest::SHA256.hexdigest(JSON.generate(body.slice("summary", "description", "location", "start", "end", "source")))[0, 16]
   end
@@ -165,7 +191,7 @@ module GoogleCalendarMirror
       have = by_id[id]
       if have.nil? then r[:insert] << body
       elsif have["status"] == "cancelled" then r[:restore] << body
-      elsif have.dig("extendedProperties", "private", "hash") != body.dig("extendedProperties", "private", "hash")
+      elsif !same_content?(have, body)
         r[:update] << body
       else r[:keep] << id
       end
