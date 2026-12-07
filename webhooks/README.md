@@ -71,7 +71,7 @@ Services plans), and PCO-triggered syncs were switched off in code.
 | GitHub disabled the workflow (60 days without commits, public repo; this stopped all syncs Aug–Dec 2026) | Dispatch re-enables it and retries; `poll` also checks hourly |
 | A check message is lost or early | Early → rescheduled; lost → `flush_stale` |
 | One ChangeWatch check fails | Keeps its old value (no false sync), logged to Bugsnag; the others still run |
-| Bad/forged webhook | PCO: HMAC-SHA256 of the body with that subscription's secret (`X-PCO-Webhooks-Authenticity`); Cloudflare live: `cf-webhook-auth` secret; Stream: signed `Webhook-Signature`. Rejected with 401 |
+| Bad/forged webhook | PCO: HMAC-SHA256 of the body with that subscription's secret (`X-PCO-Webhooks-Authenticity`; the event name is `X-PCO-Webhooks-Name`, while `X-PCO-Webhooks-Event` is the delivery UUID); Cloudflare live: confirmed against the stream's lifecycle status; Stream: signed `Webhook-Signature`. Rejected with 401 |
 | Two checks at once | Impossible: `dispatch` has reserved concurrency 1, and clearing a burst is a conditional write |
 
 ### Cost (per month, approximate)
@@ -80,6 +80,38 @@ Lambda ~9,000 poll runs + a few thousand webhook/dispatch runs (free tier,
 otherwise ~$0.05); API Gateway ~1,000 requests (~$0.004); DynamoDB on-demand
 (~$0.02); SQS (free tier); CloudWatch logs kept 30 days (~$0.05). Total well
 under **$1/month**. GitHub Actions minutes are free (public repo).
+
+## Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/webhook/pco` | POST | Planning Center webhooks |
+| `/webhook/cloudflare` | POST | Cloudflare Stream webhook (video ready) |
+| `/webhook/cloudflare-live` | POST | Cloudflare Notifications: Stream Live Input (connected/disconnected) |
+| `/health` | GET | Health check |
+
+## Stages
+
+| Stage | URL | Behavior |
+|-------|-----|----------|
+| prod | `https://7mirffknzi.execute-api.us-east-1.amazonaws.com/prod` | Registered with PCO and Cloudflare; dispatches GitHub |
+| dev | `https://r7wo20yad1.execute-api.us-east-1.amazonaws.com/dev` | **Dry run** (`SYNC_DRY_RUN=true`, logs "would dispatch"); not registered anywhere; for tests |
+
+The `webhooks.api.rol.church` custom domains are not set up (DNS/ACM).
+
+## Cloudflare live start/stop (Notifications)
+
+Cloudflare dashboard → Notifications: a webhook destination "ROL website" with
+URL `…/prod/webhook/cloudflare-live` (no secret), and a "Stream Live Input"
+notification for live input `7b2cc63f97205c30dfa1b6c1ed7c8a93`, events
+connected + disconnected. (Included with Stream; webhooks are on all plans.)
+
+Each notification is **confirmed with Cloudflare** before use: it must name our
+live input, and the input's public lifecycle status must match (connected →
+live, disconnected → not live; 3 tries, 2 s apart). So no shared secret is
+needed, and a forged request can't change anything. Setting
+`CLOUDFLARE_LIVE_WEBHOOK_SECRET` (and the same secret on the destination)
+switches to the `cf-webhook-auth` check instead.
 
 ## Endpoints
 

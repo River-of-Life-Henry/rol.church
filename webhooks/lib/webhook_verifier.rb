@@ -14,6 +14,7 @@
 # ==============================================================================
 
 require "openssl"
+require_relative "sync_rules"
 require "securerandom"
 require "json"
 require "net/http"
@@ -33,7 +34,7 @@ module WebhookVerifier
       when "cloudflare"
         verify_cloudflare(body, headers)
       when "cloudflare-live"
-        verify_cloudflare_live(headers)
+        verify_cloudflare_live(body, headers)
       else
         puts "WARN: Unknown webhook source: #{source}"
         false
@@ -57,9 +58,10 @@ module WebhookVerifier
     # @return [Boolean] true if webhook is authentic
     def verify_pco(body, headers)
       signature = headers["x-pco-webhooks-authenticity"]
-      event = headers["x-pco-webhooks-event"] || headers["x-pco-webhooks-name"]
+      # The event NAME (X-PCO-Webhooks-Event is the delivery UUID)
+      event = headers["x-pco-webhooks-name"] || (JSON.parse(body).dig("data", 0, "attributes", "name") rescue nil)
       unless signature && event
-        puts "WARN: Missing X-PCO-Webhooks-Authenticity / -Event header"
+        puts "WARN: Missing X-PCO-Webhooks-Authenticity / -Name header"
         return false
       end
       payload = JSON.parse(body) rescue nil
@@ -85,12 +87,48 @@ module WebhookVerifier
       secure_compare(OpenSSL::HMAC.hexdigest("sha256", secret, body), signature.to_s.downcase)
     end
 
-    # Cloudflare Notifications (Stream Live Input) send the destination's
-    # secret back, unchanged, in the cf-webhook-auth header.
-    def verify_cloudflare_live(headers)
+    # Cloudflare Notifications (Stream Live Input).
+    #
+    # With CLOUDFLARE_LIVE_WEBHOOK_SECRET set, the destination's secret must
+    # come back in cf-webhook-auth. Without one (how prod is set up), the
+    # notification is CONFIRMED with Cloudflare itself: it must name our live
+    # input, and the input's public lifecycle status must match the event
+    # (connected → live, disconnected → not live). A forged request can't
+    # change anything: at worst it re-checks a state that's already true.
+    #
+    # @param body [String]
+    # @param headers [Hash]
+    # @param lifecycle [#call] () → {"live" => bool}; injectable for tests
+    def verify_cloudflare_live(body, headers, lifecycle: method(:stream_lifecycle))
       secret = ENV["CLOUDFLARE_LIVE_WEBHOOK_SECRET"].to_s
-      return false if secret.empty?
-      secure_compare(headers["cf-webhook-auth"].to_s, secret)
+      return secure_compare(headers["cf-webhook-auth"].to_s, secret) unless secret.empty?
+
+      data = (JSON.parse(body)["data"] rescue nil) || {}
+      return false unless data["input_id"] == LIVE_INPUT_ID
+      want_live = case data["event_type"]
+                  when "live_input.connected" then true
+                  when "live_input.disconnected" then false
+                  else return true # errored etc.: logged, never acted on
+                  end
+      # Cloudflare's status can lag the notification by a moment
+      3.times do |i|
+        sleep 2 if i.positive?
+        return true if lifecycle.call["live"] == want_live
+      end
+      puts "WARN: live notification not confirmed by Cloudflare (#{data['event_type']})"
+      false
+    end
+
+    LIVE_INPUT_ID = "7b2cc63f97205c30dfa1b6c1ed7c8a93"
+    LIFECYCLE_URL = "https://customer-ysn6m98an1n31qj6.cloudflarestream.com/#{LIVE_INPUT_ID}/lifecycle"
+
+    def stream_lifecycle
+      uri = URI(LIFECYCLE_URL)
+      res = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 5) { |h| h.request(Net::HTTP::Get.new(uri)) }
+      JSON.parse(res.body)
+    rescue => e
+      puts "WARN: lifecycle check failed: #{e.message}"
+      {}
     end
 
     # Verify Cloudflare webhook signature

@@ -5,6 +5,7 @@ require "minitest/autorun"
 require_relative "fakes"
 require_relative "../lib/sync_queue"
 require_relative "../lib/change_watch"
+require_relative "../lib/webhook_verifier"
 
 class SyncQueueTest < Minitest::Test
   def setup
@@ -124,6 +125,57 @@ class SyncQueueTest < Minitest::Test
 
   def test_idle_when_nothing_pending
     assert_equal :idle, @q.process(at: 0)
+  end
+end
+
+class PcoEventNameTest < Minitest::Test
+  # Headers exactly as a real PCO delivery sent them (2026-12-07)
+  def test_uses_the_name_header_not_the_delivery_uuid
+    headers = { "x-pco-webhooks-event" => "c1d7e378-9e4d-4bd3-8d98-44bf8290812c",
+                "x-pco-webhooks-name" => "people.v2.events.person.updated" }
+    assert_equal "people.v2.events.person.updated", SyncRules.pco_event_name(headers, {})
+    assert_equal "pco", SyncRules.sync_source_for("pco", SyncRules.pco_event_name(headers, {}))
+  end
+
+  def test_falls_back_to_the_body
+    payload = { "data" => [{ "attributes" => { "name" => "groups.v2.events.group.updated" } }] }
+    assert_equal "groups.v2.events.group.updated", SyncRules.pco_event_name({}, payload)
+  end
+end
+
+class CloudflareLiveTest < Minitest::Test
+  ID = "7b2cc63f97205c30dfa1b6c1ed7c8a93"
+
+  def body(event, id = ID)
+    JSON.generate({ data: { notification_name: "Stream Live Input", input_id: id, event_type: event } })
+  end
+
+  def verify(b, live:, headers: {})
+    WebhookVerifier.send(:verify_cloudflare_live, b, headers, lifecycle: -> { { "live" => live } })
+  end
+
+  def setup
+    ENV.delete("CLOUDFLARE_LIVE_WEBHOOK_SECRET")
+    WebhookVerifier.define_singleton_method(:sleep) { |_| nil }
+  end
+
+  def test_confirmed_by_cloudflare_status
+    assert verify(body("live_input.connected"), live: true)
+    assert verify(body("live_input.disconnected"), live: false)
+  end
+
+  def test_forged_or_stale_is_rejected
+    refute verify(body("live_input.connected"), live: false)
+    refute verify(body("live_input.disconnected"), live: true)
+    refute verify(body("live_input.connected", "someone-elses-input"), live: true)
+  end
+
+  def test_secret_mode_when_configured
+    ENV["CLOUDFLARE_LIVE_WEBHOOK_SECRET"] = "s3cret"
+    assert verify(body("live_input.connected"), live: false, headers: { "cf-webhook-auth" => "s3cret" })
+    refute verify(body("live_input.connected"), live: true, headers: { "cf-webhook-auth" => "nope" })
+  ensure
+    ENV.delete("CLOUDFLARE_LIVE_WEBHOOK_SECRET")
   end
 end
 

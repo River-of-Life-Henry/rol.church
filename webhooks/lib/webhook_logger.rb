@@ -329,7 +329,7 @@ class WebhookLogger
     case source.to_s.downcase
     when "pco"
       # Planning Center includes event type in payload or headers
-      headers["x-pco-webhooks-event"] ||
+      headers["x-pco-webhooks-name"] ||
         payload.dig("data", 0, "attributes", "name") ||
         payload.dig("meta", "event") ||
         headers["x-pco-event"] ||

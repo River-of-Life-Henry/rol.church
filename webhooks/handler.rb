@@ -270,7 +270,7 @@ end
 # Event name for a webhook (used for SyncRules and the run title)
 def webhook_event_type(source, payload, headers)
   case source
-  when "pco" then headers["x-pco-webhooks-event"] || payload.dig("data", 0, "attributes", "name") || "unknown"
+  when "pco" then SyncRules.pco_event_name(headers, payload) || "unknown"
   when "cloudflare" then "video.#{payload.dig('status', 'state') || 'unknown'}"
   when "cloudflare-live" then payload.dig("data", "event_type") || "unknown"
   end

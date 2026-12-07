@@ -58,6 +58,19 @@ module SyncRules
   LIVE_DISCONNECTED = "live_input.disconnected"
 
   class << self
+    # The event name of a Planning Center delivery. Verified on a real
+    # delivery (2026-12-07): X-PCO-Webhooks-Name is the event name
+    # ("people.v2.events.person.updated"); X-PCO-Webhooks-Event is the
+    # delivery's UUID, NOT the name. The body's data[0].attributes.name is
+    # the fallback.
+    #
+    # @param headers [Hash] lowercase keys
+    # @param payload [Hash]
+    # @return [String, nil]
+    def pco_event_name(headers, payload)
+      headers["x-pco-webhooks-name"] || payload.dig("data", 0, "attributes", "name")
+    end
+
     # @param source [String] "pco", "cloudflare" or "cloudflare-live"
     # @param event_type [String] e.g. "groups.v2.events.group.updated"
     # @param payload [Hash] parsed body
