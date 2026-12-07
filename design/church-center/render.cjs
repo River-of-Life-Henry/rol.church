@@ -245,9 +245,9 @@ let frameOnFaces;
   }
   // Mockups of the proposed pages, built from the images above
   if (!only && fs.existsSync(path.join(__dirname, 'mockup.html'))) {
-    for (const [name, width, dark] of [['desktop-light', 1280, false], ['phone-light', 390, false], ['phone-dark', 390, true]]) {
-      const p = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: width < 500 ? 2 : 1, colorScheme: dark ? 'dark' : 'light' });
-      await p.goto('file://' + path.join(__dirname, 'mockup.html'), { waitUntil: 'networkidle' });
+    for (const [name, width, query] of [['desktop-dark', 1280, ''], ['phone-dark', 390, ''], ['desktop-light', 1280, '?theme=light'], ['phone-light', 390, '?theme=light']]) {
+      const p = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: width < 500 ? 2 : 1 });
+      await p.goto('file://' + path.join(__dirname, 'mockup.html') + query, { waitUntil: 'networkidle' });
       await p.evaluate(() => document.fonts.ready);
       await p.screenshot({ path: path.join(OUT, `mockup-${name}.jpg`), fullPage: true, type: 'jpeg', quality: 85 });
       await p.close();

@@ -104,28 +104,39 @@ footer .script{font-size:34px}
 
 <section class="band" id="church-center">
   <div class="wrap">
-    <div class="head"><div><span class="script">The app and site members use</span><h2>Church Center</h2></div></div>
+    <div class="head">
+      <div><span class="script">The app and site members use</span><h2>Church Center</h2></div>
+      <div style="display:flex;gap:8px">
+        <button class="toggle cc-theme" type="button" aria-pressed="true" data-theme="">Dark</button>
+        <button class="toggle cc-theme" type="button" aria-pressed="false" data-theme="?theme=light">Light</button>
+      </div>
+    </div>
+    <p>This is a working demo: scroll it, tap the tiles (Next Steps opens the new page). Dark is what most members see today; Light is the same design in light mode.</p>
+    <div class="frame" style="margin:18px 0 26px">
+      <div class="bar"><i></i><i></i><i></i> rolhenry.churchcenter.com/home · on a computer</div>
+      <iframe class="cc" src="church-center.html" title="Church Center demo on a computer" style="display:block;width:100%;height:min(860px,80vh);border:0;background:#121212"></iframe>
+    </div>
     <div class="grid2">
-      <div class="phones">
-        <figure class="phone" style="margin:0"><img src="img/mockup-phone-light.jpg" alt="Proposed Church Center home on a phone, light mode"><figcaption>Phone, light</figcaption></figure>
-        <figure class="phone" style="margin:0"><img src="img/mockup-phone-dark.jpg" alt="Proposed Church Center home on a phone, dark mode"><figcaption>Phone, dark</figcaption></figure>
-        <figure class="phone" style="margin:0;border-color:#cfd8dc;border-radius:14px"><img src="img/mockup-desktop-light.jpg" alt="Proposed Church Center home on desktop"><figcaption>Desktop</figcaption></figure>
+      <div style="display:flex;justify-content:center">
+        <div class="phone" style="width:min(406px,100%);border-width:8px;border-radius:44px;background:#000">
+          <iframe class="cc" src="church-center.html" title="Church Center app demo on a phone" style="display:block;width:100%;height:844px;border:0;border-radius:36px;background:#121212"></iframe>
+        </div>
       </div>
       <div class="specs">
         <h3>What changes</h3>
         <dl>
-          <dt>Theme color</dt><dd>#1a7ba8 light, #2d9cca dark (white text passes contrast; today's #14A0C3 does not)</dd>
-          <dt>Menu</dt><dd>Home · Events · Give · Groups · More</dd>
-          <dt>Home page</dt><dd>Welcome header, times and address as text, one big "Plan Your Visit", six photo tiles, events, signups, Google review</dd>
+          <dt>Theme color</dt><dd>#2d9cca in dark mode, #1a7ba8 in light (white text passes contrast; today's #14A0C3 does not)</dd>
+          <dt>Menu</dt><dd>Home · Events · Give · Groups · More (Signups, Watch Live, Facebook Group)</dd>
+          <dt>Home page</dt><dd>Welcome header, service times as text, one big "Plan Your Visit", six photo tiles, upcoming events, signups, location, Google review</dd>
           <dt>New page</dt><dd>Next Steps: Foundations, Baptism, Volunteer</dd>
         </dl>
         <h3>How to apply</h3>
         <ol>
           <li>Publishing → Customize: theme colors and menu.</li>
-          <li>Pages → Home: add the blocks in order, upload the images, set alt text and links, Save draft, preview in the app (light and dark), Publish.</li>
+          <li>Pages → Home: add the blocks in this order, upload the images, set alt text and links, Save draft, preview in the app (light and dark), Publish.</li>
           <li>Add the Next Steps page.</li>
         </ol>
-        <p class="note">Church Center allows no custom fonts or code, so the brand lives in the images. Header photos crop by device, so the graphics go in Image blocks, which never crop.</p>
+        <p class="note">Church Center allows no custom fonts or code, so the brand lives in the images. They go in Image blocks, which never crop.</p>
       </div>
     </div>
   </div>
@@ -262,7 +273,13 @@ footer .script{font-size:34px}
     `<figure><img src="img/${esc(f)}" alt="${esc(t)} link preview" loading="lazy"><figcaption><b>${esc(t)}</b>1200×630 link preview</figcaption></figure>`).join('');
   document.getElementById('gallery').innerHTML = files.map(([f, t, u]) =>
     `<figure><img src="img/${esc(f)}" alt="${esc(t)}" loading="lazy"><figcaption><b>${esc(t)}</b>${esc(u)}</figcaption></figure>`).join('');
-  for (const b of document.querySelectorAll('.toggle')) {
+  for (const b of document.querySelectorAll('.cc-theme')) {
+    b.addEventListener('click', () => {
+      for (const o of document.querySelectorAll('.cc-theme')) o.setAttribute('aria-pressed', String(o === b));
+      for (const f of document.querySelectorAll('iframe.cc')) f.src = 'church-center.html' + b.dataset.theme;
+    });
+  }
+  for (const b of document.querySelectorAll('.toggle:not(.cc-theme)')) {
     b.addEventListener('click', () => {
       const on = b.getAttribute('aria-pressed') !== 'true';
       b.setAttribute('aria-pressed', String(on));

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<!--
+  Live demo of the proposed Church Center (rolhenry.churchcenter.com), built to
+  look like the real thing as captured on 2026-12-06: dark theme (#121212 page,
+  #1f1f1f bars, #212121 cards), system font, a ~640px centered column on the
+  web, a colored header + bottom tab bar in the app. Only blocks Church Center
+  Publishing has: Image, Text, Button, Collection, Calendar, Registrations,
+  Location, Social, Contact.
+
+  - Wide (≥ 700px): Church Center on the web (top menu).
+  - Narrow: the Church Center app (header, tab bar).
+  - Dark by default; ?theme=light for light mode.
+  - Pages: #home (default) and #next-steps (the new custom page).
+
+  Images are the rendered graphics in out/ (render.cjs). render.cjs also
+  screenshots this page to out/mockup-*.jpg; design/social/build.sh copies it
+  to the website as /preview/social/church-center.html (images → img/).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Church Center demo: River of Life</title>
+<style>
+  :root {
+    /* Proposed theme colors: dark #2d9cca, light #1a7ba8 (site teal) */
+    --theme: #2d9cca; --on-theme: #fff;
+    --bg: #121212; --bar: #1f1f1f; --card: #212121; --card2: #2a2a2a;
+    --text: #f2f2f2; --muted: #a8a8a8; --line: #2e2e2e; --date-bg: #f4f4f4; --date-ink: #3b3b3b;
+  }
+  :root.light {
+    --theme: #1a7ba8; --bg: #ffffff; --bar: #ffffff; --card: #f6f7f8; --card2: #eceff1;
+    --text: #1c1c1e; --muted: #5f6b73; --line: #e3e7ea;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+  html { background: var(--bg); }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--text); background: var(--bg); }
+  a { color: var(--theme); text-decoration: none; }
+  img { display: block; max-width: 100%; }
+
+  /* Web header (like the real one: logo left, links right) */
+  .web-head { position: sticky; top: 0; z-index: 10; background: var(--bar); border-bottom: 1px solid var(--line); }
+  .web-head .in { max-width: 1040px; margin: 0 auto; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+  .web-head .logo { width: 44px; height: 44px; border-radius: 50%; }
+  .web-head nav { display: flex; gap: 22px; font-size: 14px; font-weight: 500; }
+  .web-head nav a { color: var(--muted); }
+  .web-head nav a.on { color: var(--text); font-weight: 700; }
+
+  /* App chrome (narrow): status bar, colored header, tab bar */
+  .app-head, .tabbar { display: none; }
+  .status { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font: 600 15px system-ui; color: #fff; background: var(--theme); }
+  .app-head { position: sticky; top: 0; z-index: 10; background: var(--theme); color: var(--on-theme); }
+  .app-head .row { height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+  .app-head b { font-size: 17px; }
+  .app-head .me { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.25); display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+  .tabbar { position: sticky; bottom: 0; z-index: 10; background: var(--bar); border-top: 1px solid var(--line); height: 78px; padding-bottom: 20px; justify-content: space-around; align-items: center; }
+  .tabbar a { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; color: var(--muted); min-width: 56px; }
+  .tabbar a.on { color: var(--theme); }
+  .tabbar svg { width: 24px; height: 24px; fill: currentColor; }
+
+  @media (max-width: 699px) {
+    .web-head { display: none; }
+    .app-head { display: block; }
+    .tabbar { display: flex; }
+  }
+
+  /* Page column (the real one is ~640px) */
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 40px; }
+  .block { margin-bottom: 26px; }
+  .img-block img { width: 100%; border-radius: 8px; }
+  h2 { font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 14px; }
+  .text { text-align: center; }
+  .text h1 { font-size: 18px; font-weight: 700; line-height: 1.35; margin-bottom: 14px; }
+  .text p { margin-bottom: 4px; }
+  .text .day { font-weight: 700; margin-top: 12px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 18px; border-radius: 999px; background: var(--theme); color: var(--on-theme); font-weight: 700; font-size: 14px; }
+  .btn.outline { background: transparent; color: var(--theme); border: 1.5px solid var(--theme); min-height: 32px; font-size: 13px; }
+  .center { text-align: center; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 699px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .grid a img { border-radius: 8px; width: 100%; }
+
+  /* Calendar block, list layout (as on the real home page) */
+  .events .ev { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .events .ev:last-of-type { border-bottom: 0; }
+  .events .ev a { font-weight: 600; font-size: 15px; }
+  .events .when { font-size: 13px; }
+  .events .where { font-size: 11px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+  .star { display: inline-block; font-size: 11px; font-weight: 700; color: #3d2e00; background: #f5c542; border-radius: 4px; padding: 0 6px; margin-left: 6px; vertical-align: 2px; }
+
+  /* Registrations block (cards with the date range on top, like the real one) */
+  .regs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .reg { background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .reg .dates { background: var(--date-bg); color: var(--date-ink); aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+  .reg .dates b { display: block; font-size: 26px; font-weight: 400; line-height: 1; }
+  .reg .dates small { font-size: 13px; letter-spacing: .05em; }
+  .reg .info { padding: 8px 10px 10px; font-size: 13px; }
+  .reg .info strong { display: block; font-size: 13.5px; }
+  .reg .info span { color: var(--muted); font-size: 12px; }
+
+  /* Location block */
+  .loc img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; }
+  .loc .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 13px; }
+
+  .social { display: flex; justify-content: center; gap: 12px; }
+  .social a { width: 42px; height: 42px; border-radius: 50%; background: var(--card2); display: grid; place-items: center; color: var(--theme); font-weight: 800; }
+  .contact { display: flex; justify-content: center; gap: 22px; font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .contact a { color: var(--muted); }
+  footer.legal { border-top: 1px solid var(--line); padding: 12px 16px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+  @media (max-width: 699px) { footer.legal { display: none; } }
+
+  .page { display: none; }
+  .page.on { display: block; }
+  .crumb { font-size: 13px; margin-bottom: 12px; display: inline-block; }
+  .stack a { display: block; margin-bottom: 12px; }
+  .stack img { width: 100%; border-radius: 8px; }
+</style>
+</head>
+<body>
+  <header class="web-head"><div class="in">
+    <a href="#home"><img class="logo" src="img/favicon.png" alt="River of Life"></a>
+    <nav><a href="#home" class="on">Home</a><a href="#events">Events</a><a href="#give">Give</a><a href="#groups">Groups</a><a href="#more">More ▾</a><a href="#login">Log in</a></nav>
+  </div></header>
+
+  <header class="app-head">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="row"><b id="app-title">Home</b><span class="me">ME</span></div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section class="page on" id="page-home">
+      <div class="block img-block"><a href="#plan"><img src="img/home-header.jpg" alt="Welcome home to River of Life. Sundays 10 AM and 11 AM, Wednesdays 7 PM, 425 University Ave, Henry, Illinois."></a></div>
+
+      <div class="block text">
+        <h1>River of Life is a loving community of Christ-followers dedicated to serving people on their spiritual journey.</h1>
+        <p class="day">Sunday</p>
+        <p>Christian Education · 10:00 AM</p>
+        <p>Worship Service · 11:00 AM</p>
+        <p class="day">Wednesday</p>
+        <p>Bible Study · 7:00 PM</p>
+      </div>
+
+      <div class="block img-block"><a href="#plan"><img src="img/plan-your-visit.jpg" alt="New here? Plan your visit."></a></div>
+
+      <div class="block grid">
+        <a href="#live"><img src="img/tile-watch-live.jpg" alt="Watch live"></a>
+        <a href="#events"><img src="img/tile-events.jpg" alt="Events"></a>
+        <a href="#groups"><img src="img/tile-groups.jpg" alt="Groups"></a>
+        <a href="#give"><img src="img/tile-give.jpg" alt="Give online"></a>
+        <a href="#prayer"><img src="img/tile-prayer.jpg" alt="Share a prayer request"></a>
+        <a href="#next-steps"><img src="img/tile-next-steps.jpg" alt="Next steps"></a>
+      </div>
+
+      <div class="block events" id="events-list">
+        <h2>Upcoming Events</h2>
+        <div class="ev"><a href="#events">Christmas Program</a><span class="star">★ Featured</span><div class="when">Sunday, December 20</div><div class="where">River of Life - Henry</div></div>
+        <div class="ev"><a href="#events">Ladies Christmas Party</a><div class="when">Thursday, December 10, 5:30–7:30pm</div><div class="where">Swanee's</div></div>
+        <div class="ev"><a href="#events">Hyphen Christmas Party</a><div class="when">Saturday, December 12, 5–9pm</div><div class="where">Ummel's Residence</div></div>
+        <div class="ev"><a href="#events">Children's Christmas Party/Practice</a><div class="when">Saturday, December 19, 4–6pm</div><div class="where">River of Life - Henry</div></div>
+        <p class="center" style="margin-top:8px"><a href="#events">View all</a></p>
+      </div>
+
+      <div class="block">
+        <h2>Current Registrations</h2>
+        <div class="regs">
+          <div class="reg"><div class="dates"><div><small>MAR</small><b>24</b></div>→<div><small>MAR</small><b>27</b></div></div><div class="info"><strong>IYC 2027 – Illinois Youth Convention</strong><span>March 24–27, 2027</span><br><span class="star" style="margin-left:0">★ Featured</span></div></div>
+          <div class="reg"><div class="dates"><div><small>JUL</small><b>28</b></div>→<div><small>JUL</small><b>31</b></div></div><div class="info"><strong>NAYC 2027 – North American Youth Congress</strong><span>July 28–31, 2027</span></div></div>
+        </div>
+      </div>
+
+      <div class="block loc">
+        <h2>We are located at…</h2>
+        <img src="img/building.jpg" alt="The River of Life building in Henry, Illinois">
+        <div class="row"><span>425 University Ave<br>Henry, IL 61537</span><a class="btn outline" href="#directions">Get directions</a></div>
+      </div>
+
+      <div class="block img-block"><a href="#review"><img src="img/google-review.jpg" alt="Loved your visit? Leave River of Life a Google review."></a></div>
+
+      <div class="block social"><a href="#fb" aria-label="Facebook">f</a><a href="#yt" aria-label="YouTube">▶</a></div>
+      <div class="block contact"><a href="#phone">☎ Phone</a><a href="#email">✉ Email</a><a href="#web">◎ Website</a></div>
+    </section>
+
+    <!-- NEXT STEPS (new custom page) -->
+    <section class="page" id="page-next-steps">
+      <a class="crumb" href="#home">‹ Home</a>
+      <div class="block img-block"><img src="img/next-steps-header.jpg" alt="Your next step: Foundations, Baptism, Volunteer."></div>
+      <div class="block text"><p>Wherever you are in your walk with God, there's a next step. Start with the Foundations class, follow Jesus in baptism, and find a place to serve.</p></div>
+      <div class="block stack">
+        <a href="#foundations"><img src="img/step-foundations.jpg" alt="Step 1: Foundations Class. Sign up."></a>
+        <a href="#baptism"><img src="img/step-baptism.jpg" alt="Step 2: Baptism. I'm ready."></a>
+        <a href="#volunteer"><img src="img/step-volunteer.jpg" alt="Step 3: Volunteer. Serve with us."></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="legal"><span>Terms of Service · Privacy Policy</span><span>River of Life | pastor@rol.church | (309) 364-3165</span><span>Get QR code</span></footer>
+
+  <nav class="tabbar">
+    <a href="#home" class="on"><svg viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>Home</a>
+    <a href="#events"><svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11z"/></svg>Events</a>
+    <a href="#give"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Give</a>
+    <a href="#groups"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Groups</a>
+    <a href="#more"><svg viewBox="0 0 24 24"><path d="M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>More</a>
+  </nav>
+
+<script>
+{
+  // Theme: dark unless ?theme=light
+  if (new URLSearchParams(location.search).get('theme') === 'light') document.documentElement.classList.add('light');
+  // Two pages: #next-steps; every other link stays on Home (demo only)
+  const show = () => {
+    const ns = location.hash === '#next-steps';
+    document.getElementById('page-home').classList.toggle('on', !ns);
+    document.getElementById('page-next-steps').classList.toggle('on', ns);
+    document.getElementById('app-title').textContent = ns ? 'Next Steps' : 'Home';
+    if (location.hash === '#events') document.getElementById('events-list').scrollIntoView({ behavior: 'smooth' });
+    else window.scrollTo(0, 0);
+  };
+  window.addEventListener('hashchange', show);
+  show();
+}
+</script>
+</body>
+</html>
