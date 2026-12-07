@@ -265,9 +265,13 @@ Bugsnag is integrated across all components of the system.
 **Health Check:** `GET /health`
 
 ### Endpoints
-- `POST /webhook/pco` - Planning Center webhooks (logged only, not triggering workflows)
-- `POST /webhook/cloudflare` - Cloudflare Stream webhooks (triggers sync)
+- `POST /webhook/pco` - Planning Center webhooks (16 site-relevant events)
+- `POST /webhook/cloudflare` - Cloudflare Stream webhook (video ready)
+- `POST /webhook/cloudflare-live` - Cloudflare Notifications: live input started/stopped
 - `GET /health` - Health check
+- Every relevant signal is **debounced**: one GitHub sync 3 minutes after the last change
+  (15 minutes max), plus a 5-minute poll for Calendar and hero photos (no PCO webhooks).
+  Full map, timing, failure handling and cost: `webhooks/README.md`.
 
 ### Infrastructure
 - **Runtime:** Ruby 3.4

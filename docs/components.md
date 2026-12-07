@@ -469,7 +469,7 @@ Mounted by `layouts/Base.astro` (or the Footer); you don't add these to pages.
 |---|---|
 | `Header` | Logo, nav (Watch Live with live dot, Next Steps ▾, Groups ▾ from `groups.json`, Events, About ▾; Chillicothe is deliberately not listed), the gold **Plan a Visit** pill (after the menu on desktop, beside the hamburger ≤1024, hidden while the menu panel is open), hamburger menu on mobile. Dropdowns and the mobile panel are slanted with rounded corners. The live dot uses `utils/liveSchedule.ts`. |
 | `HelloBar` | Gold bar at the top announcing the featured event (`featured_event.json`); hides after the event ends. Slanted bottom edge. |
-| `LivePopup` | "We're live!" dialog on any page the moment a service starts (schedule only, no stream polling). "Not now" holds for that service. On `/live`, "Watch Live" switches the player in place. |
+| `LivePopup` | "We're live!" dialog on any page the moment a service starts (the service schedule or the stream actually on air, `utils/liveSchedule.ts`). "Not now" holds for that service. On `/live`, "Watch Live" switches the player in place. |
 | `Footer` | `VisitInvite` on top, then service times (`SERVICE_TIMES`), location (`HENRY`), contact (`CHURCH.phone`), social links (`SOCIAL_LINKS`). Slanted top. Mounts `PrayerRequestButton`. |
 | `VisitInvite` | "New here? We'd love to meet you." + times/address line + Plan Your Visit / Get Directions, at the top of every footer except on `NO_VISIT_INVITE` pages (Plan Your Visit itself, content check, previews; `layouts/Base.astro`). |
 | `PrayerRequestButton` | Floating "How can I pray for you?" button with the pastor's photo; opens the `prayer` form. |
