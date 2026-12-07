@@ -1,9 +1,10 @@
 /**
  * Page photos — hand-picked smiling-faces photos for each page's hero/banner.
  *
- * Always reference the stable Facebook-sync filenames (/hero/fb_*.jpg). The numbered
- * /hero/1.jpg, 2.jpg… files are regenerated from Planning Center Media on every sync
- * and can change which photo they are.
+ * Always reference the stable Facebook-sync filenames (/hero/fb_*.jpg). Numbered
+ * /hero/1.jpg, 2.jpg… files (photos added straight to Planning Center Media) are
+ * renumbered on every sync. When two files are the same photo, the sync keeps the
+ * one named here (scripts/photo_fingerprint.rb).
  *
  * Goal: every page shows real, smiling River of Life people, from the last 3 years. Avoid photos of the
  * backs of heads, slides/graphics, or no visible faces.

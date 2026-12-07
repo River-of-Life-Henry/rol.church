@@ -80,6 +80,7 @@ require "securerandom"
 require "ostruct"
 
 require_relative "image_utils"
+require_relative "photo_fingerprint"
 require_relative "pco_client"
 
 # Set timezone to Central Time
@@ -297,7 +298,9 @@ class FacebookPhotoSync
         result = save_photo(photo)
 
         mutex.synchronize do
-          if result
+          if result&.key?(:duplicate)
+            # reported by save_photo
+          elsif result
             puts "  ✓ [#{index + 1}/#{qualifying_photos.length}] Saved: #{result[:filename]}"
           else
             puts "  ✗ [#{index + 1}/#{qualifying_photos.length}] Save failed"
@@ -309,7 +312,9 @@ class FacebookPhotoSync
 
       # Collect results
       results.each do |r|
-        if r[:result]
+        if r[:result]&.key?(:duplicate)
+          @newly_uploaded_ids << r[:photo]['id'] # handled: don't look at it again
+        elsif r[:result]
           saved_count += 1
           new_images << r[:result]
           @newly_uploaded_ids << r[:photo]['id']
@@ -320,8 +325,9 @@ class FacebookPhotoSync
     # Update hero_images.json
     if new_images.any?
       update_hero_images_json(new_images)
-      save_scores(results.select { |r| r[:result] })
+      save_scores(results.select { |r| r[:result] && !r[:result].key?(:duplicate) })
     end
+    PhotoFingerprint.save!(dirs: [HERO_DIR])
 
     # Save sync state
     save_state
@@ -509,6 +515,22 @@ class FacebookPhotoSync
         @deleted_post_ids.add(post_id)
         puts "INFO: Detected deleted photo (post #{post_id}) - will not re-sync"
       end
+    end
+  end
+
+  # Whether a just-cropped photo is the same picture as one we have
+  # (PhotoFingerprint). If not, it joins the set, so two copies saved in the
+  # same run (parallel threads) are caught too.
+  #
+  # @param jpg_path [String]
+  # @return [String, nil] the photo it duplicates
+  def claim_unique_photo(jpg_path)
+    @photo_pool_mutex ||= Mutex.new
+    @photo_pool_mutex.synchronize do
+      @photo_pool ||= Dir.glob(File.join(HERO_DIR, "fb_*.jpg")) - [jpg_path]
+      twin = @photo_pool.find { |other| PhotoFingerprint.same?(jpg_path, other) }
+      @photo_pool << jpg_path unless twin
+      twin
     end
   end
 
@@ -1120,6 +1142,14 @@ class FacebookPhotoSync
     # Smart crop based on face positions, then optimize
     face_boxes = photo.dig(:analysis, :face_boxes) || []
     smart_crop_and_optimize(temp_path, jpg_path, face_boxes)
+
+    # The same picture already on the site (e.g. posted twice)? Then skip it:
+    # no file, no Planning Center upload, and the post counts as synced.
+    if (twin = claim_unique_photo(jpg_path))
+      FileUtils.rm_f(jpg_path)
+      puts "  - Same photo as #{File.basename(twin)}, skipping: #{jpg_filename}"
+      return { duplicate: twin }
+    end
 
     # Generate WebP version (generate_webp automatically creates .webp from input path)
     ImageUtils.generate_webp(jpg_path)

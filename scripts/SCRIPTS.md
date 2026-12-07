@@ -44,7 +44,8 @@ lanes 1-4 without Facebook (hero images only).
 | `sync_all.rb` | Orchestrates all scripts | ~4s (2026-12-07; was 47s) | Email report |
 | `sync_events.rb` | Syncs calendar events | ~2s | `events.json`, `featured_event.json` |
 | `sync_groups.rb` | Syncs ministry groups | ~3s | `groups.json`, images |
-| `sync_hero_images.rb` | Syncs hero slider images | ~1s (reuses unchanged images) | `hero_images.json`, images |
+| `sync_hero_images.rb` | Syncs hero slider images; no duplicate photos (skips Planning Center copies of our own Facebook uploads, then `photo_fingerprint.rb` drops look-alike copies) | ~1s (reuses unchanged images) | `hero_images.json`, images |
+| `photo_fingerprint.rb` | Shared: a 64-bit look fingerprint per photo (cached in `src/data/photo_fingerprints.json`); used by the Facebook and hero syncs. Test: `ruby scripts/test/photo_fingerprint_test.rb` | n/a | n/a |
 | `sync_team.rb` | Syncs team profiles | ~1.5s | `team.json`, images |
 | `sync_cloudflare_video.rb` | Syncs latest video | 2-4s | `cloudflare_video.json`, `live.astro` |
 | `sync_facebook_photos.rb` | Syncs FB photos | 30-120s | `fb_*.jpg`, `facebook_sync_state.json` |

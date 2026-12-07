@@ -30,6 +30,18 @@
 #   fb_*.jpg               - Facebook-sourced images (preserved, not deleted)
 #                            Created by sync_facebook_photos.rb
 #
+# No duplicate photos (the same picture never shows twice):
+#   1. By origin: sync_facebook_photos.rb uploads each Facebook photo to the
+#      same Planning Center Media item (so staff can see and use it). Those
+#      come back as attachments named fb_*.jpg; we already have that photo
+#      (as public/hero/fb_*.jpg, face-cropped), so they are never downloaded.
+#   2. By look: every photo in the pool gets a fingerprint (PhotoFingerprint,
+#      cached in src/data/photo_fingerprints.json). Copies of one photo (the
+#      same picture posted twice on Facebook, or uploaded to Planning Center
+#      under another name) keep only the newest, or the one a page names by
+#      hand (src/**: e.g. utils/pagePhotos.ts). Planning Center copies that
+#      lose are deleted; Facebook copies are only left out of the pool.
+#
 # Performance:
 #   - Reuses images it already has: src/data/hero_sources.json records which
 #     Planning Center attachment (id, updated_at, file_size, filename) each
@@ -56,6 +68,7 @@
 require_relative "pco_client"
 require_relative "data_file"
 require_relative "image_utils"
+require_relative "photo_fingerprint"
 require "json"
 require "net/http"
 require "uri"
@@ -162,6 +175,17 @@ def download_attachment(api, attachment_id, filename)
   end
 end
 
+# Hero photos the site's code names by hand (e.g. src/utils/pagePhotos.ts):
+# when two files are the same photo, keep the one a page asks for.
+#
+# @return [Set<String>] file names like "fb_2025….jpg"
+def photos_named_in_source
+  src = File.join(__dir__, "..", "src")
+  Dir.glob(File.join(src, "**", "*.{ts,astro,mdx,md}")).each_with_object(Set.new) do |file, names|
+    File.read(file).scan(%r{/hero/([\w.-]+\.jpg)|fb\('(fb_\w+)'\)}) { |a, b| names << (a || "#{b}.jpg") }
+  end
+end
+
 def download_hero_images
   puts "INFO: Starting download_hero_images function"
 
@@ -226,6 +250,13 @@ def download_hero_images
     end
 
     # Slider images (numbered 1.jpg, 2.jpg, etc.)
+    # Our own Facebook uploads: we already have each one (rule 1 above)
+    from_facebook, slider_attachments = slider_attachments.partition do |attachment|
+      name = attachment.dig('attributes', 'filename').to_s
+      name.start_with?('fb_') && File.exist?(File.join(HERO_DIR, name))
+    end
+    puts "INFO: Skipping #{from_facebook.length} Planning Center copies of Facebook photos we already have" if from_facebook.any?
+
     slider_attachments.each_with_index do |attachment, index|
       attachment_id = attachment['id']
       original_filename = attachment.dig('attributes', 'filename') || "hero-#{index}.jpg"
@@ -351,8 +382,23 @@ def download_hero_images
     # PCO-sourced slider images (numbered 1.jpg, 2.jpg, etc.)
     pco_slider_paths = valid_slider_files.sort_by { |f| f.scan(/\d+/).first.to_i }.map { |f| "/hero/#{f}" }
 
-    # Combine: Facebook photos first (newest), then PCO photos
-    all_slider_paths = fb_slider_paths + pco_slider_paths
+    # Combine: Facebook photos first (newest), then PCO photos; one of each
+    # photo (rule 2 above)
+    referenced = photos_named_in_source
+    kept, dropped = PhotoFingerprint.unique(
+      (fb_slider_paths + pco_slider_paths).map { |p| File.join(HERO_DIR, File.basename(p)) },
+      prefer: ->(path) { referenced.include?(File.basename(path)) },
+    )
+    dropped.each do |copy, original|
+      puts "INFO: Duplicate photo #{File.basename(copy)} = #{File.basename(original)}; left out"
+      next if File.basename(copy).start_with?('fb_')
+      hero_pair(File.basename(copy)).each { |f| FileUtils.rm_f(File.join(HERO_DIR, f)) }
+      valid_slider_files.delete(File.basename(copy))
+    end
+    all_slider_paths = kept.map { |p| "/hero/#{File.basename(p)}" }
+    pco_slider_paths -= dropped.keys.map { |p| "/hero/#{File.basename(p)}" }
+    fb_slider_paths -= dropped.keys.map { |p| "/hero/#{File.basename(p)}" }
+    PhotoFingerprint.save!(dirs: [HERO_DIR])
 
     # Remember where each kept PCO file came from (only files that passed checks)
     kept = valid_slider_files + valid_header_files

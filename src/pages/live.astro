@@ -5,8 +5,11 @@
  * Cloudflare Stream player: the live input when live (utils/liveSchedule.ts:
  * a service window OR the stream actually on air, so one-off streams work),
  * otherwise the
- * latest recording (cloudflare_video.json). Before a service a countdown bar
- * shows d/h/m/s to the next start and switches the player the moment it starts.
+ * latest recording (cloudflare_video.json). Above the player, one status bar
+ * of FIXED height (so nothing below it ever moves; it was the page's layout
+ * shift, CLS 0.12): the service times (the built page, no JavaScript), then
+ * a d/h/m/s countdown to the next start, or LIVE NOW. data-state on the bar
+ * picks which one shows. The player switches the moment a service starts.
  * The site-wide LivePopup asks "Watch live?" and, on this page, switches the
  * player in place (rol:watch-live event; dataset.watchingLive marks the mode).
  * Also: schedule, YouTube archive link, "Watching from home?" card, PhoneLive
@@ -18,7 +21,7 @@ import Base from '../layouts/Base.astro';
 import { PHOTOS } from '../utils/pagePhotos';
 import videoData from '../data/cloudflare_video.json';
 import Icon from '../components/ui/Icon.astro';
-import { CHURCH, SOCIAL, FEATURES } from '../config/church';
+import { CHURCH, SOCIAL, FEATURES, dayTimes } from '../config/church';
 import Photo from '../components/ui/Photo.astro';
 import { ids } from '../utils/seo';
 import { STREAM } from '../utils/liveSchedule';
@@ -59,18 +62,14 @@ const videoSchema = videoData?.video_id ? {
 
   <!-- Stream Video Section -->
   <section class="theater-section">
-    <!-- Countdown Banner (hidden by default, shown by JS when applicable) -->
-    <div id="countdown-banner" class="countdown-banner" style="display: none;">
-      <div class="countdown-content">
-        <span class="countdown-label">Next Service Starts In:</span>
+    <!-- Status bar: always there, one height; data-state = times | countdown | live -->
+    <div id="live-status" class="live-status" data-state="times">
+      <p class="live-status-times">Live Sundays {dayTimes('Sunday').split(' & ').pop()} &amp; Wednesdays {dayTimes('Wednesday')} Central</p>
+      <p class="live-status-countdown">
+        <span class="countdown-label">Next service in</span>
         <span id="countdown-timer" class="countdown-timer"></span>
-      </div>
-    </div>
-
-    <!-- Live Indicator (hidden by default, shown when live) -->
-    <div id="live-indicator" class="live-indicator" style="display: none;">
-      <span class="live-dot"></span>
-      <span class="live-text">LIVE NOW</span>
+      </p>
+      <p class="live-status-live"><span class="live-dot"></span><span class="live-text">LIVE NOW</span></p>
     </div>
     <div class="video-wrapper">
       <div id="stream-container" data-poster-url={POSTER_URL}>
@@ -105,7 +104,7 @@ const videoSchema = videoData?.video_id ? {
     <div class="container">
       <div class="info-grid">
         <div class="info-card slant-box">
-          <h3>Live Stream Schedule</h3>
+          <h2>Live Stream Schedule</h2>
           <p><strong>Sunday</strong></p>
           <p>9:55 AM - 12:30 PM</p>
           <p><strong>Wednesday</strong></p>
@@ -113,7 +112,7 @@ const videoSchema = videoData?.video_id ? {
         </div>
 
         <div class="info-card slant-box">
-          <h3>Can't Watch Live?</h3>
+          <h2>Can't Watch Live?</h2>
           <p>All our services are recorded and available on our <a href={YOUTUBE_CHANNEL_URL} target="_blank">YouTube channel</a>. Watch anytime!</p>
         </div>
       </div>
@@ -121,7 +120,7 @@ const videoSchema = videoData?.video_id ? {
       <div class="in-person slant-box">
         <Photo src={PHOTOS.familyGroup} alt="Smiling River of Life church family gathered outdoors" />
         <div class="in-person-text">
-          <h3>Watching from home? We'd love to meet you.</h3>
+          <h2>Watching from home? We'd love to meet you.</h2>
           <p>Join us in person Sundays at 11 AM and Wednesdays at 7 PM in Henry. Everyone is welcome.</p>
           <a href="/next-steps/visit/" class="btn">
             <Icon name="pin" size={18} />
@@ -202,8 +201,9 @@ const videoSchema = videoData?.video_id ? {
   const streamPlayer = document.getElementById('stream-player');
   const noVideoMessage = document.getElementById('no-video-message');
   const loadingMessage = document.getElementById('loading-message');
-  const liveIndicator = document.getElementById('live-indicator');
-  const countdownBanner = document.getElementById('countdown-banner');
+  const liveStatus = document.getElementById('live-status');
+  /** Status bar: 'times' | 'countdown' | 'live' (CSS shows the matching line) */
+  const setStatus = (state) => { if (liveStatus) liveStatus.dataset.state = state; };
 
   // Show/hide UI elements
   function showPlayer() {
@@ -229,12 +229,8 @@ const videoSchema = videoData?.video_id ? {
   function setLiveState(live) {
     const wasLive = isLive;
     isLive = live;
-    if (liveIndicator) {
-      liveIndicator.style.display = live ? 'flex' : 'none';
-    }
-    if (countdownBanner && live) {
-      countdownBanner.style.display = 'none';
-    }
+    if (live) setStatus('live');
+    else if (liveStatus?.dataset.state === 'live') setStatus('times');
 
     // Track when stream goes live (only once per session)
     if (live && !wasLive && !hasTrackedLiveView) {
@@ -299,7 +295,7 @@ const videoSchema = videoData?.video_id ? {
 
   // Update the countdown display
   function updateCountdown() {
-    if (!countdownBanner) return;
+    if (!liveStatus) return;
     const timer = document.getElementById('countdown-timer');
     if (!timer) return;
 
@@ -307,13 +303,13 @@ const videoSchema = videoData?.video_id ? {
     // (this runs every second), flip the LIVE badge on.
     if (isLive || isDuringService()) {
       if (!isLive) checkLiveStatus();
-      countdownBanner.style.display = 'none';
+      if (!isLive) setStatus('times');
       return;
     }
 
     const nextService = getNextService();
     if (!nextService) {
-      countdownBanner.style.display = 'none';
+      setStatus('times');
       return;
     }
 
@@ -321,13 +317,13 @@ const videoSchema = videoData?.video_id ? {
     const diff = nextService.getTime() - now.getTime();
 
     if (diff <= 0) {
-      countdownBanner.style.display = 'none';
+      setStatus('times');
       checkLiveStatus();
       return;
     }
 
     timer.textContent = formatCountdown(diff);
-    countdownBanner.style.display = 'flex';
+    setStatus('countdown');
   }
 
   // Load Cloudflare Stream player
@@ -537,23 +533,41 @@ const videoSchema = videoData?.video_id ? {
 </script>
 
 <style>
-  /* Countdown Banner */
-  .countdown-banner {
+  /* Status bar: one fixed height whatever it says (no layout shift). The
+     three lines share one grid cell; data-state shows one of them. */
+  .live-status {
+    --live-status-h: 3.5rem;
+    display: grid;
+    height: var(--live-status-h);
     background: linear-gradient(135deg, var(--color-teal), var(--color-teal-dark));
     color: white;
-    padding: 1rem 2rem;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
+    transition: background 0.3s;
   }
 
-  .countdown-content {
+  .live-status[data-state='live'] {
+    background: var(--color-navy);
+  }
+
+  .live-status > p {
+    grid-area: 1 / 1;
+    margin: 0;
+    padding: 0 1rem;
     display: flex;
-    align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
+    gap: 0.75rem;
+    white-space: nowrap;
+    visibility: hidden;
+  }
+
+  .live-status[data-state='times'] .live-status-times,
+  .live-status[data-state='countdown'] .live-status-countdown,
+  .live-status[data-state='live'] .live-status-live {
+    visibility: visible;
+  }
+
+  .live-status-times {
+    font-weight: 600;
   }
 
   .countdown-label {
@@ -561,23 +575,12 @@ const videoSchema = videoData?.video_id ? {
   }
 
   .countdown-timer {
-    font-size: 1.5rem;
+    font-size: 1.35rem;
     font-weight: 700;
-    font-family: var(--font-mono, monospace);
+    font-variant-numeric: tabular-nums; /* digits don't jiggle each second */
     background: rgba(255,255,255,0.2);
-    padding: 0.25rem 0.75rem;
+    padding: 0.15rem 0.7rem;
     border-radius: 0.375rem;
-  }
-
-  /* Live Indicator */
-  .live-indicator {
-    background: var(--color-navy);
-    color: white;
-    padding: 0.75rem 2rem;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5rem;
   }
 
   .live-dot {
@@ -596,7 +599,7 @@ const videoSchema = videoData?.video_id ? {
   .live-text {
     font-weight: 700;
     letter-spacing: 0.05em;
-    color: #ff0000;
+    color: #ff7a7a; /* red text on navy: 4.8:1 (pure red was 3.0:1) */
   }
 
   /* Theater Mode Video Section */
@@ -797,7 +800,7 @@ const videoSchema = videoData?.video_id ? {
     align-items: flex-start;
   }
 
-  .in-person-text h3 {
+  .in-person-text h2 {
     color: var(--color-navy);
     font-size: 1.4rem;
     margin: 0 0 0.5rem;
@@ -837,8 +840,9 @@ const videoSchema = videoData?.video_id ? {
     justify-content: center;
   }
 
-  .info-card h3 {
+  .info-card h2 {
     color: var(--color-navy);
+    font-size: 1.25rem;
     margin-bottom: 1rem;
   }
 
@@ -942,8 +946,17 @@ const videoSchema = videoData?.video_id ? {
       padding: 2rem 1.5rem;
     }
 
+    .live-status {
+      --live-status-h: 3rem;
+      font-size: 0.9rem;
+    }
+
+    .live-status-times {
+      font-size: 0.8rem;
+    }
+
     .countdown-timer {
-      font-size: 1.25rem;
+      font-size: 1.1rem;
     }
   }
 </style>

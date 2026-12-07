@@ -13,15 +13,22 @@ export const ANALYTICS = {
   ga4: { enabled: true, id: 'G-1MTDYTX4L7', skipEvents: [] },
   /** Microsoft Clarity: heatmaps and session recordings */
   clarity: { enabled: true, id: 'uby5dkdz7o', skipEvents: [] },
-  /** Meta (Facebook) Pixel: ad audiences and conversions */
-  metaPixel: { enabled: true, id: '1073250371492877', skipEvents: [] },
+  /**
+   * Meta (Facebook) Pixel: ad audiences and conversions. Gets clicks, page
+   * views, conversions and real engagement (scroll, time, page summary), not
+   * the high-volume impression/hover detail: Meta is for audiences and ads,
+   * and Google Analytics + Clarity keep that detail.
+   */
+  metaPixel: {
+    enabled: true,
+    id: '1073250371492877',
+    skipEvents: ['ui_hover', 'cta_view', 'section_view', 'ui_toggle', 'copy_text'],
+  },
 } as const satisfies Record<string, { enabled: boolean; id: string; skipEvents: readonly string[] }>;
 
 /*
  * `skipEvents`: event names one tool should NOT receive (every tool gets
- * every event by default). E.g. to keep Meta to conversions and clicks:
- *   metaPixel: { ..., skipEvents: ['ui_hover', 'cta_view', 'section_view', 'scroll_depth'] }
- * The event catalog is docs/analytics.md.
+ * every event by default). The event catalog is docs/analytics.md.
  */
 
 /**

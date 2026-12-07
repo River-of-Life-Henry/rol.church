@@ -59,7 +59,9 @@ leave `localhost` out of reports for earlier dates). The Meta Pixel never sends 
 
 Every event goes to GA4 (as an event with its parameters), Clarity (a custom
 event, plus a tag with its label) and Meta (`trackCustom`), unless that tool's
-`skipEvents` lists it. Common parameters: `event_label` (what the person saw),
+`skipEvents` lists it. Meta skips `ui_hover`, `cta_view`, `section_view`,
+`ui_toggle` and `copy_text` (decided 2026-12-07: Meta is for ad audiences;
+GA4 and Clarity keep that detail). Common parameters: `event_label` (what the person saw),
 `section` (header / footer / nav / the page section), `element`,
 `element_class`, `link_url`, `link_type` (internal, outbound, phone, email,
 sms, in_page, download, church_center_form, giving, church_center,

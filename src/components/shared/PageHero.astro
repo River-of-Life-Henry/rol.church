@@ -14,6 +14,7 @@
  *           PHOTO_FOCUS for the photo, else "center 30%")
  */
 import heroData from '../../data/hero_images.json';
+import { PHOTOS } from '../../utils/pagePhotos';
 import { PHOTO_FOCUS } from '../../utils/pagePhotos';
 import { isCurrentPhoto, bgImage, webp, isLocal } from '../../utils/images';
 import { faceAttrs } from '../../utils/faceData';
@@ -26,6 +27,9 @@ interface Props {
 }
 
 const { title, subtitle, image, focus } = Astro.props;
+
+/** If the photo pool is ever empty */
+const FALLBACK = PHOTOS.familyGroup;
 
 // Simple hash function for deterministic page-to-image mapping
 function hashCode(str: string): number {
@@ -50,10 +54,10 @@ function getHeroImage(): string | null {
   // They should always pass an explicit image prop
   if (path.startsWith('/groups/')) {
     // Fallback for groups without images - use page background pool
-    const allImages = (heroData.images || ['/hero/1.jpg']).filter(src => isCurrentPhoto(src));
+    const allImages = (heroData.images || [FALLBACK]).filter(src => isCurrentPhoto(src));
     const pageBackgrounds = allImages.slice(5); // Skip first 5 (used by home slider)
     if (pageBackgrounds.length === 0) {
-      return allImages[0] || '/hero/1.jpg';
+      return allImages[0] || FALLBACK;
     }
     const index = hashCode(path) % pageBackgrounds.length;
     return pageBackgrounds[index];
@@ -74,12 +78,12 @@ function getHeroImage(): string | null {
 
   // Page backgrounds: Use images after the first 5 (which are reserved for home slider)
   // Each page gets a deterministic but unique background based on its path
-  const allImages = (heroData.images || ['/hero/1.jpg']).filter(src => isCurrentPhoto(src));
+  const allImages = (heroData.images || [FALLBACK]).filter(src => isCurrentPhoto(src));
   const pageBackgrounds = allImages.slice(5); // Skip first 5 (used by home slider)
 
   // If not enough images, fall back to all images
   if (pageBackgrounds.length === 0) {
-    return allImages[hashCode(path) % allImages.length] || '/hero/1.jpg';
+    return allImages[hashCode(path) % allImages.length] || FALLBACK;
   }
 
   // Deterministic selection based on page path (so each page always gets same image)

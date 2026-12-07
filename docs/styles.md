@@ -31,8 +31,9 @@ Use the variable, never the hex value.
 
 | Variable | Value | Use |
 |---|---|---|
-| `--color-teal` | `#2d9cca` | Primary buttons, icons, links on hover |
-| `--color-teal-dark` | `#1a7ba8` | Link color, button hover, subscribe button |
+| `--color-teal` | `#22779a` | Primary buttons, icons, links on hover. Deepened 2026-12-07 from the logo's `#2d9cca` (white on it was 3.1:1; now 5.0:1, WCAG AA) |
+| `--color-teal-dark` | `#1b5d79` | Link color, button hover, subscribe button (white on it 7.3:1) |
+| `--color-teal-light` | `#54b2d9` | Teal text on navy (footer, dark panels): 5.0:1 |
 | `--color-gold` | `#f5c542` | Accent: featured events, hello bar, gold buttons, stripes |
 | `--color-navy` | `#1a3a4a` | Headings, dark panels, footer, header (scrolled) |
 | `--color-navy-light` | `#2a4a5a` | Mobile menu gradient, secondary dark panels |
