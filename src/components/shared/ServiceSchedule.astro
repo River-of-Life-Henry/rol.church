@@ -1,0 +1,212 @@
+---
+/**
+ * ServiceSchedule — the weekly schedule a first-time guest needs at a glance:
+ * one navy panel per day (config/church.ts SERVICE_TIMES) with each gathering's
+ * time, name, a line on what it is (`about`) and a link to learn more (`link`,
+ * e.g. Kids, Youth), the day's usual end time; then a "Where" panel with the
+ * address (links to /directions), parking and Get Directions / Watch Online.
+ *
+ *   <ServiceSchedule />
+ *
+ * Layout: three columns on desktop (Sunday, Wednesday, Where), stacked ≤768.
+ * Used on Plan Your Visit.
+ */
+import Icon from '../ui/Icon.astro';
+import Button from '../ui/Button.astro';
+import { SERVICE_TIMES } from '../../config/church';
+import { HENRY } from '../../utils/locations';
+---
+
+<div class="schedule">
+  {SERVICE_TIMES.map(day => (
+    <section class="day slant-box" aria-label={`${day.day} schedule`}>
+      <h3 class="day-name">{day.day}s</h3>
+      <ol class="gatherings">
+        {day.services.map(s => (
+          <li class="gathering">
+            <span class="time">{s.time}</span>
+            <div class="what">
+              <p class="name">{s.name}</p>
+              {s.about && <p class="about">{s.about}</p>}
+              {s.link && <a href={s.link.href} class="more tap-target">{s.link.label} &rarr;</a>}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="ends"><Icon name="clock" size={16} /> Usually wraps up around {day.ends}</p>
+    </section>
+  ))}
+
+  <section class="where slant-box" aria-label="Where">
+    <h3 class="day-name">Where</h3>
+    <a href={HENRY.directionsUrl} class="address">
+      <Icon name="pin" size={20} />
+      <span><strong>{HENRY.label}</strong><br />{HENRY.street}<br />{HENRY.cityStateZip}</span>
+    </a>
+    <p class="parking"><Icon name="car" size={20} /> <span>Free parking in the lot behind the building. Come in the main doors.</span></p>
+    <div class="where-actions">
+      <Button href={HENRY.directionsUrl} icon="pin">Get Directions</Button>
+      <a href="/live/" class="more tap-target">Or watch online first &rarr;</a>
+    </div>
+  </section>
+</div>
+
+<style>
+  .schedule {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1fr;
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  .day,
+  .where {
+    padding: calc(1.75rem + var(--box-slant)) 1.5rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .day {
+    background: var(--color-navy);
+    color: white;
+  }
+
+  .where {
+    background: var(--color-bg-alt);
+    color: var(--color-navy);
+  }
+
+  .day-name {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--color-gold);
+    margin: 0 0 1.25rem;
+  }
+
+  .where .day-name {
+    color: var(--color-teal-dark);
+  }
+
+  .gatherings {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .gathering {
+    display: grid;
+    grid-template-columns: 4.75rem 1fr;
+    gap: 0.75rem;
+    align-items: start;
+  }
+
+  .time {
+    display: inline-block;
+    text-align: center;
+    background: var(--color-gold);
+    color: var(--color-navy);
+    font-weight: 800;
+    font-size: 1rem;
+    border-radius: 999px;
+    padding: 0.3rem 0.5rem;
+    white-space: nowrap;
+  }
+
+  .name {
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin: 0 0 0.25rem;
+  }
+
+  .about {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .more {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--color-gold);
+    text-decoration: none;
+  }
+
+  .where .more {
+    color: var(--color-teal-dark);
+  }
+
+  .more:hover {
+    text-decoration: underline;
+  }
+
+  .ends {
+    margin: auto 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.75);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .address,
+  .parking {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    line-height: 1.55;
+    margin: 0 0 1rem;
+  }
+
+  .address {
+    color: var(--color-navy);
+    text-decoration: none;
+  }
+
+  .address:hover strong {
+    color: var(--color-teal);
+  }
+
+  .address :global(svg),
+  .parking :global(svg) {
+    color: var(--color-teal);
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  .parking {
+    color: var(--color-text-light);
+    font-size: 0.95rem;
+  }
+
+  .where-actions {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 1024px) {
+    .schedule {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .where {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .schedule {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

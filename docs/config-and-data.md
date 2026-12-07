@@ -60,8 +60,11 @@ People Ask" accordion (and its JSON-LD) and in `/llms.txt`.
 `FIRST_SUNDAY` (the steps of a first Sunday, from `SERVICE_TIMES`/`HENRY`; the
 FirstSunday widget) and `VISIT_FACTS` (`{ q, answer, icon }`: guest questions
 the church must answer: accessibility, nursery, kids' safety, where to go).
-`answer: null` = unknown: hidden on the live site, a red helper (spot
-`visitFact`) on dev and on /content-check/. **Never guess an answer.**
+`answer: null` = unknown: hidden on the live site; on dev its `sample` (copy
+that reads naturally) shows under a red "sample text, confirm or replace"
+helper (spot `visitFact`), also on /content-check/. **A sample is never shown
+as fact.** `SERVICE_TIMES` services also carry `about` and `link` (the
+ServiceSchedule lines).
 Research: `docs/research/first-time-visitors.md`.
 
 ## `src/utils/groupImages.ts`: real photo or stock pattern

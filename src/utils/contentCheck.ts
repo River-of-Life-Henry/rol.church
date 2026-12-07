@@ -28,7 +28,7 @@ import { photoDate, PHOTO_MAX_AGE_YEARS } from './images';
  */
 export const SHOW_CONTENT_HELPERS = import.meta.env.PUBLIC_CONTENT_HELPERS !== 'false';
 
-export type Problem = 'missing' | 'too short' | 'too long' | 'looks like placeholder text' | 'turns 3 years old soon' | 'best guess, confirm or replace' | 'stock Planning Center pattern, not a real photo';
+export type Problem = 'missing' | 'too short' | 'too long' | 'looks like placeholder text' | 'turns 3 years old soon' | 'best guess, confirm or replace' | 'stock Planning Center pattern, not a real photo' | 'sample text, confirm or replace';
 
 export interface Spot {
   /** What the content is, e.g. "Event description" */
@@ -245,7 +245,7 @@ export function collectContentIssues(): ContentIssue[] {
 
   // Questions first-time guests ask that the church hasn't answered yet (config/visit.ts)
   for (const fact of VISIT_FACTS) {
-    if (!fact.answer) issues.push({ area: 'Plan Your Visit', item: fact.q, spot: 'visitFact', problem: 'missing', url: '/next-steps/visit/' });
+    if (!fact.answer) issues.push({ area: 'Plan Your Visit', item: fact.q, spot: 'visitFact', problem: fact.sample ? 'sample text, confirm or replace' : 'missing', current: fact.sample, url: '/next-steps/visit/' });
   }
 
   // Site photos that will break the 3-year rule within 90 days

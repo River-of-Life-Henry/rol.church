@@ -162,6 +162,10 @@ export interface Service {
   /** Short time as listed, e.g. "10 AM" */
   time: string;
   name: string;
+  /** One line on what it is (Plan Your Visit schedule) */
+  about?: string;
+  /** Where to learn more, e.g. the Kids group page */
+  link?: { href: string; label: string };
 }
 
 /** Youth (ages 12-18) meet during Wednesday Bible Study (Youth group page; FAQ). */
@@ -179,14 +183,14 @@ export const SERVICE_TIMES: ServiceDay[] = [
   {
     day: 'Sunday',
     services: [
-      { time: '10 AM', name: 'Christian Education' },
-      { time: '11 AM', name: 'Worship Service' },
+      { time: '10 AM', name: 'Christian Education', about: 'Sunday School classes, including kids through age 11.', link: { href: '/groups/kids/', label: 'Kids' } },
+      { time: '11 AM', name: 'Worship Service', about: "Lively worship and a practical message from God's Word, about 90 minutes." },
     ],
     ends: '12:30 PM',
   },
   {
     day: 'Wednesday',
-    services: [{ time: '7 PM', name: 'Bible Study' }],
+    services: [{ time: '7 PM', name: 'Bible Study', about: `Midweek Bible study. Youth (12–18) meet ${YOUTH_TIME.replace('Wednesdays ', '')}.`, link: { href: '/groups/youth/', label: 'Youth' } }],
     ends: '8 PM',
   },
 ];

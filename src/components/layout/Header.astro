@@ -62,7 +62,7 @@ try {
         </ul>
       </li>
       <li><a href="/events/">Events</a></li>
-      <li class="has-dropdown">
+      <li class="has-dropdown dropdown-end">
         <a href="/about/">About</a>
         <ul class="dropdown">
           <li><a href="/about/">About ROL</a></li>
@@ -70,10 +70,12 @@ try {
           <li><a href="/about/contact/">Contact</a></li>
         </ul>
       </li>
+      <!-- Phones/tablets (≤1024): Plan a Visit is the menu's last item, a gold button -->
+      <li class="nav-menu-cta"><a href="/next-steps/visit/" class="menu-cta">Plan a Visit</a></li>
     </ul>
 
-    <!-- The one button always in view: Plan a Visit (gold), the first-time guest's
-         next step on every page and screen size -->
+    <!-- Desktop: Plan a Visit (gold pill) after the menu, the first-time guest's
+         next step on every page -->
     <a href="/next-steps/visit/" class="nav-cta" aria-current={Astro.url.pathname.startsWith('/next-steps/visit') ? 'page' : undefined}>Plan a Visit</a>
 
     <button class="hamburger" aria-label="Toggle menu" aria-expanded="false">
@@ -256,6 +258,11 @@ try {
     transition: background 0.2s, transform 0.2s;
   }
 
+  /* The in-menu copy is for the mobile panel only */
+  .nav-menu-cta {
+    display: none;
+  }
+
   .nav-cta:hover {
     background: #e0a420;
     color: var(--color-navy);
@@ -404,7 +411,8 @@ try {
     color: var(--color-teal);
   }
 
-  .has-dropdown:last-child .dropdown {
+  /* About (the last dropdown) opens to the left so it stays on screen */
+  .has-dropdown.dropdown-end .dropdown {
     left: auto;
     right: 0;
     transform: none;
@@ -460,16 +468,30 @@ try {
       display: flex;
     }
 
-    /* Plan a Visit sits beside the hamburger; hidden while the menu panel is open */
+    /* Plan a Visit moves into the menu panel (its last item, a gold button) */
     .nav-cta {
-      margin-left: 0;
-      margin-right: 0.5rem;
-      padding: 0 1rem;
-      font-size: 0.85rem;
+      display: none;
     }
 
-    header:has(.nav-menu.active) .nav-cta {
-      visibility: hidden;
+    .nav-menu > li.nav-menu-cta {
+      display: block;
+      border-bottom: none;
+      padding-top: 1.5rem;
+    }
+
+    .nav-menu > li.nav-menu-cta > a.menu-cta {
+      justify-content: center;
+      min-height: var(--tap);
+      padding: 0.85rem 1.5rem;
+      border-radius: 999px;
+      background: var(--color-gold);
+      color: var(--color-navy);
+      font-weight: 700;
+    }
+
+    .nav-menu > li.nav-menu-cta > a.menu-cta:hover {
+      background: #e0a420;
+      color: var(--color-navy);
     }
 
     .nav-menu {
@@ -481,8 +503,13 @@ try {
       background: linear-gradient(180deg, var(--color-navy) 0%, var(--color-navy-light) 100%);
       flex-direction: column;
       align-items: flex-start;
-      padding: 10rem 2rem 2rem;
+      /* bottom: room to scroll the last item clear of the floating prayer button */
+      padding: 10rem 2rem 7rem;
       gap: 0;
+      /* Short screens (a phone held sideways): the panel scrolls, so the last
+         item (Plan a Visit) is always reachable */
+      overflow-y: auto;
+      overscroll-behavior: contain;
       transition: right 0.3s ease;
       box-shadow: -5px 0 30px rgba(0,0,0,0.3);
       /* Slanted left edge with a rounded corner (the panel is full height) */

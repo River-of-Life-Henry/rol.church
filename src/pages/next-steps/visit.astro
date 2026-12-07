@@ -3,12 +3,18 @@
  * Plan Your Visit (/next-steps/visit)
  *
  * The first-time guest page, in the order guests look for answers
- * (docs/research/first-time-visitors.md): welcome; service times, location and
- * parking cards with Plan My Visit (FORMS.visit) + Get Directions right under
- * them; PhotoPair; FirstSunday (step by step); what to expect; "Good to know"
- * (config/visit.ts VISIT_FACTS: only confirmed answers show, the rest are red
- * helpers on dev); kids; PastorWelcome; the FAQ (config/faq.ts, shown as an
- * accordion and emitted as FAQPage JSON-LD); the Plan My Visit card.
+ * (docs/research/first-time-visitors.md):
+ *   welcome + Plan My Visit (FORMS.visit) / Get Directions
+ *   When & Where       ServiceSchedule (SERVICE_TIMES with what each is, end
+ *                      times, Kids/Youth links; address, parking, directions)
+ *   PhotoPair          real families
+ *   FirstSunday        a first Sunday, step by step
+ *   What to Expect     wear, length, style, being singled out, welcome
+ *   Bringing the Kids  Sunday School, youth, links
+ *   Good to Know       config/visit.ts VISIT_FACTS: confirmed answers; on dev the
+ *                      unconfirmed ones show their sample under a red helper
+ *                      (hidden on the live site until confirmed)
+ *   PastorWelcome, FAQ (config/faq.ts: accordion + FAQPage JSON-LD), Plan My Visit card
  */
 import Base from '../../layouts/Base.astro';
 import { PHOTOS, PAGE_HERO } from '../../utils/pagePhotos';
@@ -16,7 +22,8 @@ import PhotoPair from '../../components/shared/PhotoPair.astro';
 import { HENRY } from '../../utils/locations';
 import PageHero from '../../components/shared/PageHero.astro';
 import Icon from '../../components/ui/Icon.astro';
-import { SERVICE_TIMES, YOUTH_TIME } from '../../config/church';
+import { YOUTH_TIME } from '../../config/church';
+import ServiceSchedule from '../../components/shared/ServiceSchedule.astro';
 import Button from '../../components/ui/Button.astro';
 import { VISIT_FAQ, faqSchema } from '../../config/faq';
 import { VISIT_FACTS } from '../../config/visit';
@@ -25,7 +32,8 @@ import PastorWelcome from '../../components/shared/PastorWelcome.astro';
 import MissingContent from '../../components/ui/MissingContent.astro';
 import { SHOW_CONTENT_HELPERS } from '../../utils/contentCheck';
 
-// "Good to know" cards: confirmed answers always; unanswered ones only as red helpers on dev
+// "Good to know" cards: confirmed answers always; unconfirmed ones only on dev,
+// showing their sample answer under a red "confirm or replace" helper
 const facts = VISIT_FACTS.filter(f => f.answer || SHOW_CONTENT_HELPERS);
 
 // Plain-text Q&A for search engines and AI assistants (config/faq.ts; mirrors the page copy)
@@ -40,48 +48,19 @@ const visitFaqSchema = faqSchema(VISIT_FAQ);
       <!-- Welcome Message -->
       <div class="welcome-message">
         <h2>We Can't Wait to Meet You!</h2>
-        <p>Whether you're exploring faith for the first time or looking for a new church home, you're welcome here. We know visiting a new church can feel uncertain—that's why we want to make your first experience as comfortable as possible.</p>
+        <p>Visiting a new church is a big step, so here's everything you'll want to know before Sunday: when to come, where to park, what happens and what we have for your kids. Come as you are. You're welcome here.</p>
       </div>
 
-      <!-- Quick Info Cards -->
-      <div class="quick-info">
-        <div class="info-card highlight slant-box">
-          <div class="info-icon">
-            <Icon name="schedule" size={32} />
-          </div>
-          <h3>Service Times</h3>
-          {SERVICE_TIMES.map(d => (
-            <div class="service-day">
-              <p class="day-label">{d.day}</p>
-              {d.services.map(s => <p class="service-line"><span class="time-main">{s.time}</span> {s.name}</p>)}
-            </div>
-          ))}
-        </div>
-        <div class="info-card slant-box">
-          <div class="info-icon">
-            <Icon name="pin" size={32} />
-          </div>
-          <h3>Location</h3>
-          <a href={HENRY.directionsUrl} class="address-link">
-            <p class="time-main">{HENRY.label}</p>
-            <p class="time-detail">{HENRY.street}</p>
-            <p class="time-detail">{HENRY.cityStateZip}</p>
-          </a>
-        </div>
-        <div class="info-card slant-box">
-          <div class="info-icon">
-            <Icon name="car" size={32} />
-          </div>
-          <h3>Parking</h3>
-          <p class="time-main">Free Parking</p>
-          <p class="time-detail">Lot behind the building<br/>Enter through main doors</p>
-        </div>
-      </div>
-
-      <!-- The ask, right under the facts: tell us you're coming, or just get directions -->
+      <!-- The ask, up front: tell us you're coming, or just get directions -->
       <div class="top-actions">
         <Button form="visit" size="cta" color="gold" icon="contactCard">Plan My Visit</Button>
         <Button href={HENRY.directionsUrl} size="cta" icon="pin">Get Directions</Button>
+      </div>
+
+      <!-- When & Where: the weekly schedule, redesigned (ServiceSchedule) -->
+      <div class="info-section">
+        <h2>When &amp; Where</h2>
+        <ServiceSchedule />
       </div>
 
       <PhotoPair photos={[
@@ -145,22 +124,6 @@ const visitFaqSchema = faqSchema(VISIT_FAQ);
         </div>
       </div>
 
-      <!-- Good to know: the church's answers to common guest questions (config/visit.ts) -->
-      {facts.length > 0 && (
-        <div class="info-section good-to-know">
-          <h2>Good to Know</h2>
-          <div class="expect-grid">
-            {facts.map(f => (
-              <div class="expect-item slant-box">
-                <div class="expect-icon"><Icon name={f.icon} size={28} /></div>
-                <h3>{f.q}</h3>
-                {f.answer ? <p>{f.answer}</p> : <MissingContent spot="visitFact" problem="missing" />}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       <!-- Kids Section -->
       <div class="kids-section slant-box">
         <div class="kids-content">
@@ -169,11 +132,34 @@ const visitFaqSchema = faqSchema(VISIT_FAQ);
           </div>
           <div class="kids-text">
             <h2>Bringing the Kids?</h2>
-            <p>We love kids! Sunday School for children through age 11 meets at <strong>10 AM</strong> every Sunday. Our caring volunteers provide age-appropriate lessons in a safe, fun environment. Just look for our welcome team—they'll help you get checked in and show your kids where to go.</p>
-            <p class="kids-note">Youth ages 12-18 meet {YOUTH_TIME} for their own special gathering!</p>
+            <p>We love kids! Sunday School for children through age 11 meets at <strong>10 AM</strong> every Sunday, with age-appropriate lessons in a safe, fun room. Our welcome team will help you check in and show your kids where to go.</p>
+            <p class="kids-note">Youth ages 12–18 meet {YOUTH_TIME} for their own gathering.</p>
+            <p class="kids-links"><a href="/groups/kids/" class="tap-target">Kids ministry &rarr;</a> <a href="/groups/youth/" class="tap-target">Youth ministry &rarr;</a></p>
           </div>
         </div>
       </div>
+
+      <!-- Good to know: the church's answers to common guest questions (config/visit.ts) -->
+      {facts.length > 0 && (
+        <div class="info-section good-to-know">
+          <h2>Good to Know</h2>
+          <p class="section-lead">The little questions people wonder about before their first visit.</p>
+          <div class="expect-grid">
+            {facts.map(f => (
+              <div class="expect-item slant-box">
+                <div class="expect-icon"><Icon name={f.icon} size={28} /></div>
+                <h3>{f.q}</h3>
+                {f.answer ? <p>{f.answer}</p> : (
+                  <Fragment>
+                    <MissingContent spot="visitFact" problem={f.sample ? 'sample text, confirm or replace' : 'missing'} />
+                    {f.sample && <p class="sample">{f.sample}</p>}
+                  </Fragment>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <!-- Who's preaching: the pastors' faces and welcome -->
       <div class="pastor-wrap">
@@ -254,7 +240,7 @@ const visitFaqSchema = faqSchema(VISIT_FAQ);
     justify-content: center;
     gap: 1rem;
     flex-wrap: wrap;
-    margin: -2rem 0 3rem;
+    margin: 0 0 3.5rem;
   }
 
   .first-sunday-wrap,
@@ -307,129 +293,33 @@ const visitFaqSchema = faqSchema(VISIT_FAQ);
     margin: 0 0 1rem;
   }
 
-  /* Quick Info Cards */
-  .quick-info {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-    margin-bottom: 4rem;
-    align-items: stretch;
-  }
-
-  .info-card {
-    background: var(--color-bg-alt);
-    padding: 1.5rem 1.25rem;
-    border-radius: 0.75rem;
+  .section-lead {
     text-align: center;
-    transition: transform 0.2s, box-shadow 0.2s;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .info-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-  }
-
-  .info-card.highlight {
-    background: var(--color-navy);
-    color: white;
-  }
-
-  .info-card.highlight h3 {
-    color: var(--color-gold);
-  }
-
-  .info-card.highlight .time-main {
-    color: white;
-  }
-
-  .info-card.highlight .time-detail {
-    color: rgba(255,255,255,0.8);
-  }
-
-  .info-card.highlight .info-icon {
-    color: var(--color-gold);
-  }
-
-  .service-day {
-    margin-bottom: 0.75rem;
-  }
-
-  .service-day:last-child {
-    margin-bottom: 0;
-  }
-
-  .day-label {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    opacity: 0.7;
-    margin-bottom: 0.1rem;
-  }
-
-  .info-card.highlight .day-label {
-    color: var(--color-gold);
-    opacity: 1;
-  }
-
-  .service-line {
-    font-size: 0.95rem;
-    color: rgba(255,255,255,0.85);
-    margin-bottom: 0.25rem;
-  }
-
-  .service-line .time-main {
-    font-size: 1rem;
-    font-weight: 700;
-    color: white;
-    margin-right: 0.5rem;
-    margin-bottom: 0;
-    display: inline;
-  }
-
-  .info-icon {
-    color: var(--color-teal);
-    margin-bottom: 0.5rem;
-  }
-
-  .info-card h3 {
-    color: var(--color-navy);
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.5rem;
-  }
-
-  .time-main {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--color-navy);
-    margin-bottom: 0.25rem;
-  }
-
-  .time-detail {
-    font-size: 0.9rem;
     color: var(--color-text-light);
-    line-height: 1.5;
+    margin: -1.25rem auto 2rem;
+    max-width: 600px;
   }
 
-  .info-card .address-link {
-    display: block;
-    color: inherit;
+  /* An unconfirmed sample answer (dev only, under its red helper) */
+  .expect-item p.sample {
+    font-style: italic;
+  }
+
+  .kids-links {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin: 0.75rem 0 0 !important;
+  }
+
+  .kids-links a {
+    color: var(--color-teal-dark);
+    font-weight: 600;
     text-decoration: none;
   }
 
-  .info-card .address-link.campus-secondary {
-    margin-top: 0.75rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid rgba(0,0,0,0.08);
-  }
-
-  .info-card .address-link:hover .time-main,
-  .info-card .address-link:hover .time-detail {
-    color: var(--color-teal);
+  .kids-links a:hover {
+    text-decoration: underline;
   }
 
   /* What to Expect Section */
@@ -467,7 +357,8 @@ const visitFaqSchema = faqSchema(VISIT_FAQ);
     margin-bottom: 0.5rem;
   }
 
-  .expect-item p {
+  /* (not the red MissingContent helper, which carries this page's style scope) */
+  .expect-item p:not(.missing-content) {
     color: var(--color-text-light);
     font-size: 0.95rem;
     line-height: 1.7;
@@ -597,12 +488,6 @@ const visitFaqSchema = faqSchema(VISIT_FAQ);
   }
 
   /* Responsive */
-  @media (max-width: 768px) {
-    .quick-info {
-      grid-template-columns: 1fr;
-    }
-  }
-
   @media (max-width: 480px) {
     .top-actions {
       flex-direction: column;
