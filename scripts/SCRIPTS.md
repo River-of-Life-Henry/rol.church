@@ -17,42 +17,22 @@ bundle exec ruby sync_hero_images.rb
 ## Architecture Overview
 
 ```
-                    ┌─────────────────┐
-                    │   sync_all.rb   │
-                    │  (orchestrator) │
-                    └────────┬────────┘
-                             │
-         ┌───────────────────┼───────────────────┐
-         │                   │                   │
-         ▼                   ▼                   ▼
-   ┌──────────┐        ┌──────────┐        ┌──────────┐
-   │ Group 1  │        │ Group 1  │        │ Group 1  │
-   │ Parallel │        │ Parallel │        │ Parallel │
-   └────┬─────┘        └────┬─────┘        └────┬─────┘
-        │                   │                   │
-        ▼                   ▼                   ▼
-  sync_events.rb    sync_groups.rb    sync_facebook_photos.rb
-  sync_team.rb      sync_cloudflare_video.rb
-        │                   │                   │
-        └───────────────────┼───────────────────┘
-                            │
-                            ▼
-                    ┌──────────────┐
-                    │   Group 2    │
-                    │ (sequential) │
-                    └──────┬───────┘
-                           │
-                           ▼
-                   sync_hero_images.rb
-                           │
-                           ▼
-                    ┌──────────────┐
-                    │   Outputs    │
-                    └──────────────┘
-                           │
-        ┌──────────────────┼──────────────────┐
-        ▼                  ▼                  ▼
-   src/data/*.json   public/hero/*    public/groups/*
+sync_all.rb runs "lanes" in parallel; each lane runs its scripts in order.
+A script that needs another goes in that script's lane, so it starts the
+moment that one finishes (not when every script has finished).
+
+  lane 1  sync_events.rb
+  lane 2  sync_groups.rb
+  lane 3  sync_facebook_photos.rb ─▶ sync_hero_images.rb  (hero keeps fb_* files)
+  lane 4  sync_team.rb
+  lane 5  sync_reviews.rb                 (not with --planning-center-only)
+  lane 6  sync_cloudflare_video.rb        (not with --skip-cloudflare / --planning-center-only)
+                    │
+                    ▼
+   src/data/*.json (DataFile.write_json)   public/hero/*   public/groups/*   public/team/*
+
+--planning-center-only: a Planning Center webhook / ChangeWatch sync. Runs
+lanes 1-4 without Facebook (hero images only).
 ```
 
 ## Scripts Reference
@@ -61,11 +41,11 @@ bundle exec ruby sync_hero_images.rb
 
 | Script | Purpose | Runtime | Output |
 |--------|---------|---------|--------|
-| `sync_all.rb` | Orchestrates all scripts | 30-60s | Email report |
-| `sync_events.rb` | Syncs calendar events | 3-5s | `events.json`, `featured_event.json` |
-| `sync_groups.rb` | Syncs ministry groups | 10-30s | `groups.json`, images |
-| `sync_hero_images.rb` | Syncs hero slider images | 5-15s | `hero_images.json`, images |
-| `sync_team.rb` | Syncs team profiles | 2-5s | `team.json`, images |
+| `sync_all.rb` | Orchestrates all scripts | ~4s (2026-12-07; was 47s) | Email report |
+| `sync_events.rb` | Syncs calendar events | ~2s | `events.json`, `featured_event.json` |
+| `sync_groups.rb` | Syncs ministry groups | ~3s | `groups.json`, images |
+| `sync_hero_images.rb` | Syncs hero slider images | ~1s (reuses unchanged images) | `hero_images.json`, images |
+| `sync_team.rb` | Syncs team profiles | ~1.5s | `team.json`, images |
 | `sync_cloudflare_video.rb` | Syncs latest video | 2-4s | `cloudflare_video.json`, `live.astro` |
 | `sync_facebook_photos.rb` | Syncs FB photos | 30-120s | `fb_*.jpg`, `facebook_sync_state.json` |
 
@@ -146,10 +126,10 @@ ROL_PLANNING_CENTER_SECRET       # Planning Center Personal Access Token Secret
 
 | Script | Threads | What's Parallelized |
 |--------|---------|---------------------|
-| `sync_all.rb` | 5 | Group 1 scripts |
-| `sync_events.rb` | 8 | Event detail API calls |
+| `sync_all.rb` | one per lane | Lanes (see diagram) |
+| `sync_events.rb` | 8 | Event connections (groups) |
 | `sync_groups.rb` | 6 | Group processing |
-| `sync_groups.rb` | 4 | Person detail fetches (per group) |
+| `sync_groups.rb` | 4 | Leader fetches (PeopleDirectory, cached per run) |
 | `sync_hero_images.rb` | 4 | Image downloads |
 | `sync_facebook_photos.rb` | 4 | Photo analysis |
 | `sync_facebook_photos.rb` | 4 | Photo saving |
@@ -157,9 +137,31 @@ ROL_PLANNING_CENTER_SECRET       # Planning Center Personal Access Token Secret
 ### API Call Optimization
 
 - **Deduplication**: Event IDs are deduplicated before fetching details
+- **Planning Center's limit is 100 requests per 20s for ALL scripts together.**
+  Going over makes every script wait ~20s, so keep requests low:
+  - `sync_events.rb`: only the next 12 weeks (`where[starts_at][lte]`), event
+    details and tags included with the page (`include=event,tags`); per event
+    only its connections (~33 requests)
+  - `PeopleDirectory` (people_directory.rb): one request per person
+    (`include=field_data`), cached for the run (groups + team)
+  - `sync_hero_images.rb`: 1 request; unchanged images are reused
+    (`src/data/hero_sources.json`)
 - **Include relationships**: Uses `include:` param to batch related data
 - **Pagination**: Fetches 100 items per page (API maximum)
 - **Skip duplicates**: Facebook photos skip already-synced posts before API calls
+
+## Writing data files
+
+Every script writes its JSON with `DataFile.write_json` (data_file.rb):
+- unchanged data leaves the file byte-for-byte as it was (the `updated_at`
+  stamp is kept), so a sync with no real change makes no commit and no deploy
+- `never_empty: "events"` refuses to replace a list that had items with an
+  empty one (a failed fetch must never blank a page); the old file stays and
+  an ERROR fails the run
+- a failed page fetch fails the script (exit 1) instead of writing a partial list
+
+The report email goes out when something changed or failed; alert-only
+reports (standing to-dos) once a day on the 12:00 UTC scheduled run.
 
 ## Error Handling
 

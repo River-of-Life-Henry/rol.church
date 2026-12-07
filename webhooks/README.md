@@ -17,11 +17,11 @@ $1/month. Prod: `https://7mirffknzi.execute-api.us-east-1.amazonaws.com/prod`
                                               │        no → status "ignored"
                                               ▼        yes
  EventBridge every 5 min ─▶ poll (Lambda)   SyncQueue#enqueue (lib/sync_queue.rb)
-   ChangeWatch: Calendar events/times/        DynamoDB "pending" burst + SQS msg, 180 s delay
+   ChangeWatch: Calendar events/times/        DynamoDB "pending" burst + SQS msg, 60 s delay 
    deletions, home hero photos (no webhooks)    │
-   hourly: re-enable the GitHub workflow,       ▼   3 min later
+   hourly: re-enable the GitHub workflow,       ▼   60 s later 
    flush a stuck burst                       dispatch (Lambda, 1 at a time)
-                                              quiet 3 min, or burst older than 15 min?
+                                              quiet 60 s, or burst older than 15 min?
                                                no  → drop (a newer check is coming)
                                                yes → GitHub workflow_dispatch daily-sync.yml
                                                       │ (one running + one waiting, max)
@@ -55,9 +55,10 @@ Services plans), and PCO-triggered syncs were switched off in code.
 
 ### Timing and limits
 
-- **3 minutes** after the last change in a burst, one sync starts; a steady
-  stream of edits still syncs every **15 minutes**. Then ~2–4 minutes for the
-  sync and ~1 minute for the deploy.
+- **60 seconds** after the last change in a burst, one sync starts; a steady
+  stream of edits still syncs every **15 minutes**. Then ~20 seconds for the
+  sync job and ~1 minute for the deploy (2026-12-07; it was 3 minutes + ~75s
+  before the sync got faster).
 - Replay of the real 90-day history (`ruby test/replay.rb items.json`): 469
   relevant webhooks → **69 syncs** (0.8/day, busiest day 11).
 - Calendar edits: seen within 5 minutes (15 overnight, 11 PM–5 AM Central).

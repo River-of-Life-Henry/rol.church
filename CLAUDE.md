@@ -216,7 +216,9 @@ Bugsnag is integrated across all components of the system.
 - **What's tracked:** JavaScript errors on the live website
 - Automatically detects production vs development based on hostname (`rol.church` = production)
 - Does not collect user IP addresses
-- **Important:** Script loads via `onload` callback to ensure `Bugsnag.start()` runs after library loads
+- Loaded after the page has loaded (never blocks first paint); errors from
+  before that are kept and reported once it starts. Key and settings:
+  `ERROR_MONITORING` in `src/config/analytics.ts`
 
 ### Ruby Sync Scripts
 - **Location:** `scripts/sync_all.rb`
@@ -271,7 +273,7 @@ Bugsnag is integrated across all components of the system.
 - `POST /webhook/cloudflare` - Cloudflare Stream webhook (video ready)
 - `POST /webhook/cloudflare-live` - Cloudflare Notifications: live input started/stopped
 - `GET /health` - Health check
-- Every relevant signal is **debounced**: one GitHub sync 3 minutes after the last change
+- Every relevant signal is **debounced**: one GitHub sync 60 seconds after the last change
   (15 minutes max), plus a 5-minute poll for Calendar and hero photos (no PCO webhooks).
   Full map, timing, failure handling and cost: `webhooks/README.md`.
 

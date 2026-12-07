@@ -200,5 +200,8 @@ rewrites that file's selectors to require it. So:
 
 ## Fonts
 
-Loaded in `Base.astro` from Google Fonts: Montserrat (400–700) and Dancing
-Script. Headings are Montserrat 600 by default.
+Self-hosted (`src/styles/fonts.css`, files in `public/fonts/`): Montserrat
+(variable, 400–700) and Dancing Script (400–500), one woff2 per alphabet,
+`font-display: swap`. `Base.astro` preloads `montserrat-latin.woff2`. (Google
+Fonts blocked the first paint ~0.85s on a phone.) Headings are Montserrat 600
+by default.
