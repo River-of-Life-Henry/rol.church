@@ -37,8 +37,8 @@ const columns = [
 const googleSummary = reviewsData.summary?.google;
 const facebookSummary = reviewsData.summary?.facebook;
 
-// Summary row: five full gold stars, no numbers (David, Dec 2026). The reviews
-// shown are all 5-star, so the label says "5-star reviews", not a rating.
+// No summary row above the heading (no stars, no "4.4 on Google · 100% on
+// Facebook"): removed at David's request, Dec 2026. Each review keeps its stars.
 
 ---
 
@@ -49,9 +49,6 @@ const facebookSummary = reviewsData.summary?.facebook;
   </div>
   <div class="container">
     <div class="testimonials-header">
-      <div class="google-rating">
-        <StarRating rating={5} size={34} label="5-star reviews from Google and Facebook" />
-      </div>
       <h2>What People Are Saying</h2>
     </div>
     <div class="testimonials-carousel" id="testimonials-carousel">
@@ -191,13 +188,6 @@ const facebookSummary = reviewsData.summary?.facebook;
     margin-bottom: 3rem;
   }
 
-  .google-rating {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-  }
 
 
 
