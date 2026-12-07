@@ -163,13 +163,15 @@
     <!-- NEXT STEPS (new custom page) -->
     <section class="page" id="page-next-steps">
       <a class="crumb" href="#home">‹ Home</a>
-      <div class="block img-block"><img src="out/next-steps-header.jpg" alt="Your next step: Foundations, Baptism, Volunteer."></div>
-      <div class="block text"><p>Wherever you are in your walk with God, there's a next step. Start with the Foundations class, follow Jesus in baptism, and find a place to serve.</p></div>
+      <div class="block img-block"><img src="out/next-steps-header.jpg" alt="Your next step. Wherever you are in your walk with God, there's a next step."></div>
       <div class="block stack">
         <a href="#plan"><img src="out/plan-your-visit.jpg" alt="New here? Plan your visit."></a>
         <a href="#foundations"><img src="out/step-foundations.jpg" alt="Step 1: Foundations Class. Sign up."></a>
         <a href="#baptism"><img src="out/step-baptism.jpg" alt="Step 2: Baptism. I'm ready."></a>
         <a href="#volunteer"><img src="out/step-volunteer.jpg" alt="Step 3: Volunteer. Serve with us."></a>
+        <img src="out/service-times.jpg" alt="Join us. Service times: Sundays 10 AM and 11 AM, Wednesdays 7 PM.">
+        <a href="#directions"><img src="out/find-us.jpg" alt="Come see us: 425 University Ave, Henry, IL. Get directions."></a>
+        <a href="#contact"><img src="out/contact-us.jpg" alt="Questions? We're happy to help. Contact us."></a>
       </div>
     </section>
   </main>
@@ -195,7 +197,7 @@
     document.getElementById('page-home').classList.toggle('on', !ns);
     document.getElementById('page-next-steps').classList.toggle('on', ns);
     document.getElementById('app-title').textContent = ns ? 'Next Steps' : 'Home';
-    if (location.hash === '#events') document.getElementById('events-list').scrollIntoView({ behavior: 'smooth' });
+    if (location.hash === '#events') document.getElementById('events-list')?.scrollIntoView({ behavior: 'smooth' });
     else if (!document.documentElement.classList.contains('embedded')) window.scrollTo(0, 0);
   };
   window.addEventListener('hashchange', show);

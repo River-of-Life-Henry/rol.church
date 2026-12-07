@@ -1,0 +1,36 @@
+---
+/**
+ * /subscribe/apple/ — one-tap Apple Calendar subscribe, for links that can't use
+ * webcal:// themselves. Church Center (Planning Center Publishing) rejects
+ * webcal: in Buttons and strips it from links, so its "iPhone & iPad" graphic on
+ * the Subscribe To ROL Calendar page links here; this page forwards to
+ * CHURCH_CALENDAR.apple at once (iPhone/iPad/Mac then ask "Subscribe to
+ * calendar?"), with a button in case the browser doesn't forward.
+ * Unlisted (UNLISTED_PAGES), noindex. See design/church-center/API.md.
+ */
+import Base from '../../layouts/Base.astro';
+import Button from '../../components/ui/Button.astro';
+import { CHURCH_CALENDAR } from '../../utils/calendar';
+---
+
+<Base title="Subscribe in Apple Calendar" description="Add the River of Life calendar to Apple Calendar on your iPhone, iPad or Mac. New events and changes show up on their own." noindex>
+  <section class="subscribe-apple">
+    <h1>Subscribe to the River of Life calendar</h1>
+    <p>Opening Apple Calendar. Tap <strong>Subscribe</strong> when it asks.</p>
+    <Button href={CHURCH_CALENDAR.apple} size="cta" icon="calendarEvent">Subscribe in Apple Calendar</Button>
+  </section>
+</Base>
+
+<script is:inline define:vars={{ feed: CHURCH_CALENDAR.apple }}>
+  window.location.href = feed;
+</script>
+
+<style>
+  .subscribe-apple {
+    padding: calc(var(--header-offset) + 4rem) 2rem 4rem;
+    text-align: center;
+  }
+  .subscribe-apple p {
+    margin: 1rem 0 2rem;
+  }
+</style>

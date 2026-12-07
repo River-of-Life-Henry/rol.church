@@ -179,9 +179,10 @@
       "script": "Your next step",
       "title": "Next Steps",
       "lines": [
-        "Foundations · Baptism · Volunteer"
+        "Wherever you are in your walk",
+        "with God, there's a next step."
       ],
-      "alt": "Your next step: Foundations, Baptism, Volunteer.",
+      "alt": "Your next step. Wherever you are in your walk with God, there's a next step.",
       "use": "Next Steps page → Image block (top)"
     },
     {
@@ -219,6 +220,123 @@
       "icon": "pin",
       "alt": "Come see us: River of Life, 425 University Ave, Henry, IL 61537. Get directions.",
       "use": "Home → Image block (replaces the Location map). Link: https://www.google.com/maps/dir/?api=1&destination=425+University+Ave%2C+Henry%2C+IL+61537. Map © OpenStreetMap contributors (photos/map_20261207_henry.jpg, made from OSM tiles with a logo pin)"
+    },
+    {
+      "file": "service-times.jpg",
+      "kind": "banner",
+      "size": [
+        1920,
+        720
+      ],
+      "photo": "/hero/fb_20260315_147553505345372_1208179184810342_p1208178558143738.jpg",
+      "accent": "gold",
+      "script": "Join us",
+      "title": "Service Times",
+      "lines": [
+        "Sundays 10 AM & 11 AM",
+        "Wednesdays 7 PM"
+      ],
+      "alt": "Join us. Service times: Sundays 10 AM (Christian Education) and 11 AM (Worship Service), Wednesdays 7 PM (Bible Study).",
+      "use": "Next Steps → Image block. No link."
+    },
+    {
+      "file": "contact-us.jpg",
+      "kind": "banner",
+      "size": [
+        1920,
+        720
+      ],
+      "photo": "/hero/fb_20261029_147553505345372_1398537739107818.jpg",
+      "accent": "gold",
+      "script": "Questions?",
+      "title": "We're happy to help",
+      "button": "Contact us",
+      "icon": "chat",
+      "alt": "Questions? We're happy to help. Contact us.",
+      "use": "Next Steps → Image block. Link: contact form https://rolhenry.churchcenter.com/people/forms/1102449"
+    },
+    {
+      "file": "subscribe-header.jpg",
+      "kind": "header",
+      "size": [
+        1920,
+        1080
+      ],
+      "photo": "/hero/fb_20261110_147553505345372_1411108361184089_p1411107301184195.jpg",
+      "script": "Never miss a thing",
+      "title": "Subscribe",
+      "lines": [
+        "Every River of Life event in",
+        "your phone's calendar. Changes",
+        "update on their own."
+      ],
+      "alt": "Never miss a thing. Subscribe: every River of Life event in your phone's calendar; changes update on their own.",
+      "use": "Subscribe To ROL Calendar → Image block (top). No link."
+    },
+    {
+      "file": "subscribe-apple.jpg",
+      "kind": "choice",
+      "size": [
+        1920,
+        400
+      ],
+      "icon": "smartphone",
+      "title": "iPhone & iPad",
+      "script": "Apple Calendar",
+      "alt": "iPhone and iPad: subscribe in Apple Calendar",
+      "use": "Subscribe page → Image block. Link: https://dev.rol.church/subscribe/apple/ (forwards to webcal://; Church Center can't link webcal: itself)"
+    },
+    {
+      "file": "subscribe-google.jpg",
+      "kind": "choice",
+      "size": [
+        1920,
+        400
+      ],
+      "icon": "calendar",
+      "title": "Google Calendar",
+      "script": "Android & Gmail",
+      "alt": "Google Calendar: subscribe on Android or Gmail",
+      "use": "Subscribe page → Image block. Link: CHURCH_CALENDAR.google"
+    },
+    {
+      "file": "subscribe-outlook.jpg",
+      "kind": "choice",
+      "size": [
+        1920,
+        400
+      ],
+      "icon": "email",
+      "title": "Outlook",
+      "script": "Outlook.com & Windows",
+      "alt": "Outlook: subscribe in Outlook",
+      "use": "Subscribe page → Image block. Link: CHURCH_CALENDAR.outlook"
+    },
+    {
+      "file": "subscribe-other.jpg",
+      "kind": "choice",
+      "size": [
+        1920,
+        400
+      ],
+      "icon": "share",
+      "title": "Other apps",
+      "script": "Tap & hold to copy the link",
+      "alt": "Other calendar apps: tap and hold to copy the calendar link",
+      "use": "Subscribe page → Image block. Link: CHURCH_CALENDAR.https (the feed itself)"
+    },
+    {
+      "file": "see-all-events.jpg",
+      "kind": "choice",
+      "size": [
+        1920,
+        400
+      ],
+      "icon": "calendarEvent",
+      "title": "See all events",
+      "script": "Everything coming up",
+      "alt": "See all River of Life events",
+      "use": "Subscribe page → Image block. Link: https://rolhenry.churchcenter.com/calendar"
     },
     {
       "file": "google-review.jpg",

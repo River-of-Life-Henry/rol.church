@@ -140,7 +140,7 @@ export const SHORT_LINKS: Record<string, string> = {
   'im-new': '/next-steps/visit/',
 };
 
-export const UNLISTED_PAGES = ['/chillicothe/', '/content-check/', ...UNLISTED_GROUPS.map(slug => `/groups/${slug}/`), ...Object.keys(SHORT_LINKS).map(s => `/${s}/`)];
+export const UNLISTED_PAGES = ['/chillicothe/', '/content-check/', '/subscribe/apple/', ...UNLISTED_GROUPS.map(slug => `/groups/${slug}/`), ...Object.keys(SHORT_LINKS).map(s => `/${s}/`)];
 
 /** Planning Center People forms (open in the Church Center modal). */
 export const FORMS = {

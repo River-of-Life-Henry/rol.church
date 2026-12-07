@@ -23,6 +23,7 @@
  *   tile    1080×1080         photo + bottom slanted band: icon, title, script line
  *   cover   any (+ safe)      Facebook page/group cover, YouTube banner: text panel inside the
  *                             platform's safe area, people framed beside it
+ *   choice  1920×400          option card (no photo): gold icon circle, title, script line, arrow
  *
  * Then mockup.html (the proposed Church Center home + Next Steps pages, built
  * from these images) is screenshotted to out/mockup-*.jpg at desktop and phone
@@ -164,9 +165,9 @@ ${edgeSlash({ y0: 0, y1: 720, topX: 1200, botX: 1056, w: 26, color: accent, W: 1
   <div class="script" style="font-size:110px; margin-bottom:18px">${esc(g.script)}</div>
   <div class="title" style="font-size:${g.title.length > 18 ? 104 : 128}px; margin-bottom:${g.lines ? 20 : 48}px">${esc(g.title)}</div>
   ${(g.lines || []).map((l, i, all) => `<div style="font-size:56px; font-weight:600; line-height:1.3; white-space:nowrap; margin-bottom:${i === all.length - 1 ? 44 : 0}px">${esc(l)}</div>`).join('')}
-  <div style="align-self:flex-start; display:inline-flex; align-items:center; gap:22px; padding:26px 52px; border-radius:999px; background:${accent}; color:${btnText}; font-size:62px; font-weight:700">
+  ${g.button ? `<div style="align-self:flex-start; display:inline-flex; align-items:center; gap:22px; padding:26px 52px; border-radius:999px; background:${accent}; color:${btnText}; font-size:62px; font-weight:700">
     ${icon(g.icon, 64, btnText)}${esc(g.button)}
-  </div>
+  </div>` : ''}
 </div>
 `, g.size);
 }
@@ -227,7 +228,30 @@ ${(() => {
 `, g.size);
 }
 
-const KINDS = { header, banner, tile, cover };
+/**
+ * choice: a tappable option card (1920×400), for lists of choices on a page
+ * (calendar apps, "See all events"): gold icon circle, title, script line,
+ * and a gold arrow on a slanted gold edge. No photo: it sits under a header
+ * graphic that has the people.
+ */
+function choice(g) {
+  const [W, H] = g.size;
+  return page(`
+<div style="position:absolute; inset:0; background:var(--color-navy)"></div>
+<div style="position:absolute; inset:0; width:${W}px; height:${H}px; background:var(--color-teal-dark); clip-path:polygon(${W - 250}px 0, ${W}px 0, ${W}px ${H}px, ${W - 330}px ${H}px)"></div>
+${edgeSlash({ y0: 0, y1: H, topX: W - 250, botX: W - 330, w: 22, color: 'var(--color-gold)', W, H })}
+<div style="position:absolute; right:70px; top:0; bottom:0; display:flex; align-items:center">${icon('arrowRight', 130, 'white')}</div>
+<div style="position:absolute; left:90px; top:0; bottom:0; display:flex; align-items:center; gap:64px; width:${W - 520}px">
+  <div style="flex:none; width:230px; height:230px; border-radius:50%; background:var(--color-gold); display:flex; align-items:center; justify-content:center">${icon(g.icon, 140, 'var(--color-navy)')}</div>
+  <div>
+    <div class="title" style="font-size:${g.title.length > 16 ? 104 : 120}px; white-space:nowrap">${esc(g.title)}</div>
+    ${g.script ? `<div class="script" style="font-size:84px; margin-top:16px; white-space:nowrap">${esc(g.script)}</div>` : ''}
+  </div>
+</div>
+`, g.size);
+}
+
+const KINDS = { header, banner, tile, cover, choice };
 
 let frameOnFaces;
 

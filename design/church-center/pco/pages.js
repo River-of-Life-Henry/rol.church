@@ -1,7 +1,7 @@
 /*
  * River of Life · Church Center pages as code (Planning Center Publishing)
  * =======================================================================
- * Builds the Church Center pages (Home, Next Steps, Subscribe To ROL Calendar) and SAVES THEM AS DRAFTS. It never publishes:
+ * Builds the Church Center pages (Home, Next Steps, Subscribe To ROL Calendar), images only, and SAVES THEM AS DRAFTS. It never publishes:
  * publishing is a human step in Publishing → Content → Pages → (page) → Publish.
  *
  * Full reference: design/church-center/API.md
@@ -41,6 +41,9 @@
     youtube: 'https://www.youtube.com/@rol-henry',
     googleReview: 'https://g.page/r/CdJKOcIPSdp8EAE/review',
     directions: 'https://www.google.com/maps/dir/?api=1&destination=425+University+Ave%2C+Henry%2C+IL+61537',
+    // Website page that forwards to the webcal:// feed (src/pages/subscribe/apple.astro).
+    // dev.rol.church until the website launches on rol.church; update it then.
+    appleSubscribe: 'https://dev.rol.church/subscribe/apple/',
   };
 
   // Uploaded images: file name → active_storage_blob_id (uploaded 2026-12-07 from
@@ -62,6 +65,14 @@
     'step-baptism.jpg': 2409352,
     'step-volunteer.jpg': 2409354,
     'find-us.jpg': 2409364,
+    'service-times.jpg': null, // set after upload
+    'contact-us.jpg': null,
+    'subscribe-header.jpg': null,
+    'subscribe-apple.jpg': null,
+    'subscribe-google.jpg': null,
+    'subscribe-outlook.jpg': null,
+    'subscribe-other.jpg': null,
+    'see-all-events.jpg': null,
   };
 
   const TIMES = '<strong>Sunday</strong><br>Christian Education · 10:00 AM<br>Worship Service · 11:00 AM<br><br><strong>Wednesday</strong><br>Bible Study · 7:00 PM';
@@ -190,31 +201,33 @@
       B.image('google-review.jpg', 'Loved your visit? Leave River of Life a Google review.', LINKS.googleReview),
     ]],
 
-    // Next Steps = Plan Your Visit (step 1 for guests) + Foundations, Baptism, Volunteer
+    // EVERY page we build is IMAGES ONLY (David, 2026-12-07): no Text or Button blocks.
+    // Words go into graphics (graphics.json); a page only links out to Planning Center's
+    // own pages and forms, Google Maps, YouTube, or the calendar subscribe links.
+
+    // Next Steps = Plan Your Visit (for guests) + Foundations, Baptism, Volunteer
     // (the website's /next-steps/ with /next-steps/visit/ folded in). One page, no separate "New Here".
     'next-steps': async () => ['Next Steps', [
-      B.image('next-steps-header.jpg', 'Your next step: Foundations, Baptism, Volunteer.'),
-      B.text("<div>Wherever you are in your walk with God, there's a next step. New here? Start by letting us know you're coming. Then take the Foundations class, follow Jesus in baptism, and find a place to serve.</div>"),
+      B.image('next-steps-header.jpg', "Your next step. Wherever you are in your walk with God, there's a next step."),
       B.image('plan-your-visit.jpg', "New here? Plan your visit: let us know you're coming.", form(FORMS.visit)),
       B.image('step-foundations.jpg', 'Step 1: Foundations Class. Sign up.', form(FORMS.foundations)),
       B.image('step-baptism.jpg', "Step 2: Baptism. I'm ready.", form(FORMS.baptism)),
       B.image('step-volunteer.jpg', 'Step 3: Volunteer. Serve with us.', form(FORMS.volunteer)),
-      B.text(`<div><h1><strong>Service times</strong></h1><div>${TIMES}</div></div>`),
+      B.image('service-times.jpg', 'Join us. Service times: Sundays 10 AM (Christian Education) and 11 AM (Worship Service), Wednesdays 7 PM (Bible Study).'),
       B.image('find-us.jpg', 'Come see us: River of Life, 425 University Ave, Henry, IL 61537. Get directions.', LINKS.directions),
-      B.text("<div>Questions? We're happy to help.</div>"),
-      B.button('Contact us', form(FORMS.contact), 'medium', 'outline'),
+      B.image('contact-us.jpg', "Questions? We're happy to help. Contact us.", form(FORMS.contact)),
     ]],
 
+    // Subscribe: one header graphic + one choice card per calendar app.
+    // Apple can't be linked directly (Church Center rejects webcal:), so its card goes
+    // to the website's /subscribe/apple/ page, which forwards to the webcal:// feed.
     'subscribe-to-rol-calendar': async () => ['Subscribe To ROL Calendar', [
-      B.image('subscribe-calendar.jpg', 'Never miss a thing: subscribe to the River of Life calendar on your phone.'),
-      B.text("<div><h1><strong>Never miss a River of Life event</strong></h1><div>Subscribe once and every River of Life event shows up in your phone's calendar. New events, time changes and cancellations update on their own.<br><br><strong>Pick your calendar:</strong></div></div>"),
-      B.button('📅 Google Calendar', CAL.google),
-      B.button('📧 Outlook', CAL.outlook),
-      B.divider(),
-      // Church Center rejects webcal: in Buttons and strips it from Text links, and an
-      // https link to the feed only imports today's events on iPhone, so Apple gets steps.
-      B.text(`<div><strong>📱 iPhone or iPad</strong><br>Copy the link below, then open <strong>Settings → Apps → Calendar → Calendar Accounts → Add Account → Other → Add Subscribed Calendar</strong> and paste it.<br><br><strong>Another calendar app?</strong> Add the same link as a calendar subscription (sometimes called "From URL" or "Internet calendar"):<br><br>${CAL.https}</div>`),
-      B.button('See all events', `${CC}/calendar`, 'medium', 'outline'),
+      B.image('subscribe-header.jpg', "Never miss a thing. Subscribe: every River of Life event in your phone's calendar; changes update on their own."),
+      B.image('subscribe-apple.jpg', 'iPhone and iPad: subscribe in Apple Calendar', LINKS.appleSubscribe),
+      B.image('subscribe-google.jpg', 'Google Calendar: subscribe on Android or Gmail', CAL.google),
+      B.image('subscribe-outlook.jpg', 'Outlook: subscribe in Outlook', CAL.outlook),
+      B.image('subscribe-other.jpg', 'Other calendar apps: tap and hold to copy the calendar link', CAL.https),
+      B.image('see-all-events.jpg', 'See all River of Life events', `${CC}/calendar`),
     ]],
   };
 
