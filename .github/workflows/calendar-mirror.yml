@@ -17,6 +17,16 @@ name: Google Calendar Mirror
 # ==============================================================================
 
 on:
+  # Called by the Daily Website Sync as its own job, beside the website update
+  # (a calendar problem never stops the site from syncing or deploying)
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        default: dry-run
+      bulk:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       mode:
@@ -29,10 +39,6 @@ on:
         type: boolean
         default: false
 
-concurrency:
-  group: calendar-mirror
-  cancel-in-progress: false
-
 permissions:
   contents: read
   id-token: write   # keyless Google sign-in
@@ -41,6 +47,10 @@ jobs:
   mirror:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # One mirror at a time (job-level so it also applies when called)
+    concurrency:
+      group: calendar-mirror
+      cancel-in-progress: false
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6

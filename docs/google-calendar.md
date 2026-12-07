@@ -7,10 +7,19 @@ written to; only the Google calendar is.
 
 ## How
 
-`scripts/sync_google_calendar.rb`, run by `.github/workflows/calendar-mirror.yml`
-on GitHub's servers (not anyone's Mac). It reads the feed, compares it with
-the Google calendar, and adds/updates/removes events so they match exactly.
-Dry run unless started with mode `live`.
+`scripts/sync_google_calendar.rb` (classes in `scripts/google_calendar_mirror/`:
+IcalFeed, GoogleCalendar, Plan, Mirror, CentralTime), run on GitHub's servers
+(not anyone's Mac) by `.github/workflows/calendar-mirror.yml`:
+
+- as a **separate job of the Daily Website Sync** (every 6 hours and minutes
+  after a Planning Center change, via the webhooks ChangeWatch), skipped for
+  Cloudflare-only syncs; it never stops the website from syncing or deploying
+- or by hand (Actions → Google Calendar Mirror → Run workflow).
+
+Each run reads the feed, compares it with what is really in the Google
+calendar, and adds/updates/removes events so they match exactly (a hand edit
+made in Google is put back). Writes only when the repo variable
+`GOOGLE_CALENDAR_SYNC` is `live` (hand runs: the mode input).
 
 Google access is a robot account with no password and no key file:
 
@@ -25,7 +34,7 @@ Google access is a robot account with no password and no key file:
   riveroflifeboard@gmail.com). The Master calendar is NOT shared with it.
 
 Repo settings: secret `PCO_ICAL_FEED_URL`; variables `GOOGLE_CALENDAR_ID`
-(the test calendar), `GCP_WORKLOAD_IDENTITY_PROVIDER`,
+(the test calendar), `GOOGLE_CALENDAR_SYNC` (`live`), `GCP_WORKLOAD_IDENTITY_PROVIDER`,
 `GCP_CALENDAR_SERVICE_ACCOUNT`.
 
 ### Going live on the Master calendar (not done)
@@ -34,7 +43,7 @@ Repo settings: secret `PCO_ICAL_FEED_URL`; variables `GOOGLE_CALENDAR_ID`
    Share with specific people → add the robot's email, "Make changes to events".
 2. Set `GOOGLE_CALENDAR_ID` to the Master id.
 3. Dry run, read the plan (every removal is printed with a JSON backup).
-4. Live run with `bulk` once; then add a schedule / ChangeWatch dispatch.
+4. Live hand run with `bulk` once; after that the sync keeps it matched.
 
 ## Options considered (2026-12-07)
 
@@ -54,3 +63,13 @@ Repo settings: secret `PCO_ICAL_FEED_URL`; variables `GOOGLE_CALENDAR_ID`
   a few long all-day events (year-long reminders) start earlier.
 - Fields: SUMMARY, DESCRIPTION, LOCATION, URL (some), GEO, UID,
   DTSTART/DTEND as local `TZID=America/Chicago` times or all-day DATEs.
+
+## Validation on the test calendar (2026-12-07)
+
+- First live run: 498 inserted, 0 errors. Field-by-field check of every
+  event against the feed (title, description, location, start/end, link):
+  498 = 498, nothing extra, 0 differences.
+- Second run: keep 498, nothing changed.
+- Tamper test: a made-up event was deleted; a title renamed by hand in
+  Google was NOT put back, because only a stored note was compared. Fixed: it
+  now compares the real contents (and times in Central, not the server's UTC).

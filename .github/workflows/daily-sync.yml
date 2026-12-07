@@ -212,3 +212,20 @@ jobs:
         run: |
           echo "ERROR: One or more sync scripts failed (see 'Run sync scripts' log). Data from the others was still committed."
           exit 1
+
+  # ------------------------------------------------------------------
+  # Planning Center iCal feed → Google calendar, exact copy
+  # (scripts/sync_google_calendar.rb, docs/google-calendar.md). A separate
+  # job: it runs beside the website sync and never stops it from syncing or
+  # deploying (a calendar failure shows as this job failing).
+  # Writes only when the repo variable GOOGLE_CALENDAR_SYNC is "live".
+  # ------------------------------------------------------------------
+  calendar-mirror:
+    if: (inputs.sync_source || 'all') != 'cloudflare'
+    uses: ./.github/workflows/calendar-mirror.yml
+    with:
+      mode: ${{ vars.GOOGLE_CALENDAR_SYNC == 'live' && 'live' || 'dry-run' }}
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
