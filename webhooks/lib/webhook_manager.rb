@@ -151,8 +151,17 @@ module WebhookManager
         request.body = JSON.generate(body)
       end
 
-      response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true) do |http|
-        http.request(request)
+      # PCO allows 100 requests per 20 s per app (shared with the site sync);
+      # on 429 wait as told (Retry-After) and try again, up to 5 times.
+      response = nil
+      5.times do
+        response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true) do |http|
+          http.request(request)
+        end
+        break unless response.code == "429"
+        wait = [response["Retry-After"].to_i, 1].max + 1
+        puts "    (Planning Center rate limit; waiting #{wait}s)"
+        sleep wait
       end
 
       case response

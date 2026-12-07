@@ -92,7 +92,9 @@ jobs:
           STAGE="${{ steps.deploy.outputs.stage }}"
           echo "Verifying webhooks for stage: $STAGE"
 
-          # Run the verification script and capture output
+          # Run the verification script and capture output (pipefail: a failure
+          # in the script fails the step even through tee)
+          set -o pipefail
           ruby scripts/verify_and_setup_webhooks.rb --stage $STAGE | tee /tmp/webhook_output.txt
 
           # Check if a new Cloudflare secret was generated
