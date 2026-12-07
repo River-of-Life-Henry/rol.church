@@ -95,7 +95,7 @@ under **$1/month**. GitHub Actions minutes are free (public repo).
 | Stage | URL | Behavior |
 |-------|-----|----------|
 | prod | `https://7mirffknzi.execute-api.us-east-1.amazonaws.com/prod` | Registered with PCO and Cloudflare; dispatches GitHub |
-| dev | `https://r7wo20yad1.execute-api.us-east-1.amazonaws.com/dev` | **Dry run** (`SYNC_DRY_RUN=true`, logs "would dispatch"); not registered anywhere; for tests |
+| dev | (temporary; deploy to test, then remove) | **Dry run** (`SYNC_DRY_RUN=true`, logs "would dispatch"); never registered with PCO/Cloudflare. Remove after testing (`npx serverless@3 remove --stage dev`): its poll calls Planning Center every 5 minutes |
 
 The `webhooks.api.rol.church` custom domains are not set up (DNS/ACM).
 
@@ -112,35 +112,6 @@ live, disconnected → not live; 3 tries, 2 s apart). So no shared secret is
 needed, and a forged request can't change anything. Setting
 `CLOUDFLARE_LIVE_WEBHOOK_SECRET` (and the same secret on the destination)
 switches to the `cf-webhook-auth` check instead.
-
-## Endpoints
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/webhook/pco` | POST | Planning Center webhooks |
-| `/webhook/cloudflare` | POST | Cloudflare Stream webhook (video ready) |
-| `/webhook/cloudflare-live` | POST | Cloudflare Notifications: Stream Live Input (connected/disconnected) |
-| `/health` | GET | Health check |
-
-## Stages
-
-| Stage | URL | Behavior |
-|-------|-----|----------|
-| prod | `https://7mirffknzi.execute-api.us-east-1.amazonaws.com/prod` | Registered with PCO and Cloudflare; dispatches GitHub |
-| dev | `https://r7wo20yad1.execute-api.us-east-1.amazonaws.com/dev` | **Dry run** (`SYNC_DRY_RUN=true`, logs "would dispatch"); not registered anywhere; for tests |
-
-The `webhooks.api.rol.church` custom domains are not set up (DNS/ACM).
-
-## Cloudflare live start/stop (Notifications)
-
-Set up once in the Cloudflare dashboard (not the API token's scope):
-Notifications → Destinations → Webhooks → Create: name "ROL website",
-URL `…/prod/webhook/cloudflare-live`, secret = GitHub secret
-`CLOUDFLARE_LIVE_WEBHOOK_SECRET` (sent back in `cf-webhook-auth`). Then
-Notifications → Add → Stream → "Stream Live Input", live input
-`7b2cc63f97205c30dfa1b6c1ed7c8a93`, events connected + disconnected,
-destination "ROL website". (Included with a Stream subscription; webhooks are
-on all plans.)
 
 ## Prerequisites
 
@@ -213,7 +184,6 @@ sls deploy --stage prod
 ```bash
 ruby webhooks/test/sync_queue_test.rb          # debounce + ChangeWatch (no AWS, no gems)
 ruby webhooks/test/replay.rb items.json        # replay real history (see "Timing")
-curl https://r7wo20yad1.execute-api.us-east-1.amazonaws.com/dev/health
 aws lambda invoke --profile rol --function-name rol-webhooks-dev-poll \
   --payload '{"force":true}' --cli-binary-format raw-in-base64-out /dev/stdout
 ```
