@@ -221,8 +221,8 @@
       "date": "2026-07-26T21:34:22+0000",
       "people": 7,
       "smiling": 5,
-      "width": 1920,
-      "height": 1080,
+      "width": 2048,
+      "height": 1152,
       "recropped": true
     },
     "/hero/fb_20260706_147553505345372_1299624472332479_p1299624295665830.jpg": {
@@ -868,8 +868,8 @@
       "post_id": "147553505345372_570443608583906",
       "date": "2023-07-10T02:10:59+0000",
       "people": 4,
-      "smiling": 1,
-      "width": 1080,
+      "smiling": 0,
+      "width": 1079,
       "height": 607,
       "recropped": true
     },
@@ -1004,7 +1004,7 @@
       "date": "2021-12-12T22:07:29+0000",
       "people": 14,
       "smiling": 1,
-      "width": 1080,
+      "width": 1079,
       "height": 607,
       "recropped": true
     },
@@ -1265,7 +1265,7 @@
       "date": "2020-06-15T01:49:48+0000",
       "people": 5,
       "smiling": 1,
-      "width": 360,
+      "width": 359,
       "height": 202,
       "recropped": true
     },
@@ -2406,7 +2406,7 @@
     "/hero/fb_20181216_147553505345372_1588968384537203.jpg": {
       "post_id": "147553505345372_1588968384537203",
       "date": "2018-12-16T15:58:26+0000",
-      "people": 15,
+      "people": 16,
       "smiling": 1,
       "width": 960,
       "height": 540,
@@ -2429,7 +2429,7 @@
       "recropped": true
     },
     "/hero/fb_20250125_147553505345372_898235835804680.jpg": {
-      "people": 18,
+      "people": 19,
       "smiling": 16,
       "width": 1920,
       "height": 1080,
@@ -2444,14 +2444,14 @@
     },
     "/hero/fb_20250527_147553505345372_983535903941339.jpg": {
       "people": 4,
-      "smiling": 0,
+      "smiling": 1,
       "width": 1536,
       "height": 864,
       "recropped": true
     },
     "/hero/fb_20250803_147553505345372_1034749692153293.jpg": {
       "people": 7,
-      "smiling": 2,
+      "smiling": 1,
       "width": 1536,
       "height": 864,
       "recropped": true
@@ -2478,7 +2478,7 @@
       "recropped": true
     },
     "/hero/fb_20260110_147553505345372_1158397826455145.jpg": {
-      "people": 5,
+      "people": 6,
       "smiling": 1,
       "width": 1536,
       "height": 864,
@@ -2534,7 +2534,7 @@
       "recropped": true
     },
     "/hero/fb_20261108_147553505345372_1409048868056705.jpg": {
-      "people": 8,
+      "people": 9,
       "smiling": 1,
       "width": 1536,
       "height": 864,
@@ -2548,5 +2548,5 @@
       "recropped": true
     }
   },
-  "updated_at": "2026-12-06T07:20:14-06:00"
+  "updated_at": "2026-12-07T00:44:28-06:00"
 }
