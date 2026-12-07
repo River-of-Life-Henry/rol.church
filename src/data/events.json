@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T00:53:34-06:00",
+  "updated_at": "2026-12-07T01:07:44-06:00",
   "events": [
     {
       "id": "244514772",
@@ -161,7 +161,7 @@
         }
       ],
       "featured": true,
-      "imageUrl": null,
+      "imageUrl": "https://images.planningcenterusercontent.com/v1/transform?bucket=resources-production&disposition=inline&expires_at=1798786799&key=uploads%2F186045%2Fgeiwf18tgwo3yk8q17x9954cvbrq&thumb=960x540%23&signature=28277c54c4a39f5eb2a40205b6d29dda59c2170144910b00768426fe45453959",
       "registrationUrl": null
     },
     {
