@@ -86,8 +86,8 @@ backs of heads, no slides. Pick from `src/utils/pagePhotos.ts`; to add one see
 
 - The church location is always "River of Life - Henry".
 - Chillicothe appears only on `/chillicothe` (the campus page); it is not in the
-  menu or sitemap, no other page mentions it, and events mentioning it are kept off
-  the site (`isListedOnWebsite()` in `utils/eventFilters.ts`).
+  menu or sitemap, and no other page mentions it, except events: Chillicothe
+  events (e.g. Chillicothe Life Group) are listed like any other event.
 - Every subscribe/Add to Calendar button subscribes to the **whole** River of
   Life calendar, whatever its label says.
 

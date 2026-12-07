@@ -152,9 +152,10 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
    - **One location for now: River of Life - Henry** (425 University Ave, Henry, IL 61537). Always call it
      "River of Life - Henry" when naming the location (events, footer, Directions, Visit, About, Contact).
    - **Chillicothe is mentioned only on `/chillicothe`** (Dec 2026, David's request): not a listed
-     location, not in the menu, not in the sitemap, and events whose name/location/tags mention it
-     are kept off the site (`OFF_SITE_WORDS` / `isListedOnWebsite()` in `utils/eventFilters.ts`;
-     they stay in Planning Center and the calendar feed). The page itself stays live by direct link.
+     location, not in the menu, not in the sitemap. The page itself stays live by direct link.
+     **Chillicothe events ARE listed** like any other event (David, 2026-12-07: "do not hide
+     Chillicothe events"); `OFF_SITE_WORDS` in `utils/eventFilters.ts` is empty, and
+     `check-seo.mjs` allows the word inside event cards and event pages.
    - Event locations: `resolveEventLocation()` shows the church as "River of Life - Henry".
 
 9. **Smiling faces on every page:** Every page should show real, smiling River of Life people.

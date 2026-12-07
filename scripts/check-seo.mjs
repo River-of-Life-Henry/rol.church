@@ -7,7 +7,8 @@
  *     mid-word), a canonical on SITE_URL (default https://rol.church) with a trailing slash,
  *     og:image, and valid JSON-LD
  *   - titles and descriptions are unique across indexable pages
- *   - "Chillicothe" appears only on /chillicothe/ (pages, llms.txt, sitemap)
+ *   - "Chillicothe" appears only on /chillicothe/ (pages, llms.txt, sitemap),
+ *     except in events (event cards and /events/<slug>/ pages), which are listed
  *   - the church is never called "Apostolic"
  */
 import { readdir, readFile, stat } from 'fs/promises';
@@ -87,7 +88,12 @@ for (const file of await files(dist, ['.html'])) {
   }
 
   const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
-  if (page !== '/chillicothe/' && /chillicothe/i.test(text)) err('mentions Chillicothe (only /chillicothe/ may)');
+  // Events may mention Chillicothe (Chillicothe Life Group): ignore event cards and event pages
+  const textOutsideEvents = text.replace(/<article[^>]*class="[^"]*\bevent-card\b[\s\S]*?<\/article>/g, '');
+  const isEventPage = page.startsWith('/events/') && page !== '/events/';
+  // Internal pages (content check: lists every event, blocked for crawlers) may too
+  const isInternal = page.startsWith('/content-check/');
+  if (page !== '/chillicothe/' && !isEventPage && !isInternal && /chillicothe/i.test(textOutsideEvents)) err('mentions Chillicothe (only /chillicothe/ may)');
   if (/\bapostolic\b/i.test(text)) err('says "Apostolic" (say "Pentecostal")');
 
   if (!noindex) {
@@ -98,7 +104,9 @@ for (const file of await files(dist, ['.html'])) {
 
 for (const file of await files(dist, ['.txt', '.xml'])) {
   const body = await readFile(file, 'utf8');
-  if (/chillicothe/i.test(body)) problems.push(`/${relative(dist, file)}: mentions Chillicothe`);
+  // An event page URL or title may mention it (/events/chillicothe-…); nothing else may
+  const outsideEvents = body.split('\n').filter(l => !/\/events\/[^/\s<]*chillicothe/i.test(l)).join('\n');
+  if (!/content-check/.test(file) && /chillicothe/i.test(outsideEvents)) problems.push(`/${relative(dist, file)}: mentions Chillicothe`);
 }
 
 // Internal files: blocked for crawlers/AI, never listed, and no docs in the build

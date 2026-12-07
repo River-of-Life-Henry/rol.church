@@ -60,11 +60,12 @@ export function filterPastEvents(events: Event[], now: Date = new Date()): Event
 
 /**
  * Words that keep an event off the website entirely (name, location or tag,
- * case-insensitive). Chillicothe is only mentioned on /chillicothe for now
- * (Dec 2026), so its events stay in Planning Center and the calendar feed but
- * are not listed here. Remove a word to list those events again.
+ * case-insensitive); such events stay in Planning Center and the calendar feed.
+ * Empty for now. History: 'chillicothe' was here 2026-12-06 and was removed
+ * the next day at David's request, so Chillicothe events (e.g. Chillicothe
+ * Life Group) are listed like any other event. Add a word to hide events again.
  */
-export const OFF_SITE_WORDS = ['chillicothe'];
+export const OFF_SITE_WORDS: string[] = [];
 
 /** Whether an event may appear anywhere on the website (lists, detail pages, hello bar). */
 export function isListedOnWebsite(event: Pick<Event, 'name'> & { location?: string | null; tags?: string[] }): boolean {

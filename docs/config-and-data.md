@@ -159,8 +159,8 @@ Events in use: `cta_click`, `form_open`, `outbound_click`, `phone_call`,
 ## `src/utils/eventFilters.ts` and `eventGroups.ts`: event rules
 
 - `isListedOnWebsite(event)`: false for events mentioning an `OFF_SITE_WORDS`
-  word (currently "chillicothe") in name, location or tags; used by the lists,
-  event pages and the hello bar.
+  word in name, location or tags; used by the lists, event pages and the
+  hello bar. The list is empty: Chillicothe events are listed (2026-12-07).
 - `filterEventsForDisplay(events)`: listed on the website, not ended; starts within 6 weeks, or 12
   weeks for featured events. `groupEventsByMonth()`.
 - `getEventGroupsForDisplay(event, groups)`: an event's groups for display
