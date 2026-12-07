@@ -102,26 +102,25 @@ footer .script{font-size:34px}
   <a href="#church-center">Church Center</a><a href="#facebook-page">Facebook page</a><a href="#facebook-group">Facebook group</a><a href="#youtube">YouTube</a><a href="#previews">Link previews</a><a href="#files">All files</a>
 </nav>
 
-<section class="band" id="church-center">
-  <div class="wrap">
-    <div class="head">
-      <div><span class="script">The app and site members use</span><h2>Church Center</h2></div>
-      <div style="display:flex;gap:8px">
-        <button class="toggle cc-theme" type="button" aria-pressed="true" data-theme="">Dark</button>
-        <button class="toggle cc-theme" type="button" aria-pressed="false" data-theme="?theme=light">Light</button>
-      </div>
-    </div>
-    <p>This is a working demo: scroll it, tap the tiles (Next Steps opens the new page). Dark is what most members see today; Light is the same design in light mode.</p>
-    <div class="frame" style="margin:18px 0 26px">
-      <div class="bar"><i></i><i></i><i></i> rolhenry.churchcenter.com/home · on a computer</div>
-      <iframe class="cc" src="church-center.html" title="Church Center demo on a computer" style="display:block;width:100%;height:min(860px,80vh);border:0;background:#121212"></iframe>
-    </div>
-    <div class="grid2">
-      <div style="display:flex;justify-content:center">
-        <div class="phone" style="width:min(406px,100%);border-width:8px;border-radius:44px;background:#000">
-          <iframe class="cc" src="church-center.html" title="Church Center app demo on a phone" style="display:block;width:100%;height:844px;border:0;border-radius:36px;background:#121212"></iframe>
+<section id="church-center">
+  <div class="band" style="padding-bottom:18px">
+    <div class="wrap">
+      <div class="head" style="margin-bottom:8px">
+        <div><span class="script">The app and site members use</span><h2>Church Center</h2></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="toggle cc-theme" type="button" aria-pressed="true" data-theme="">Dark</button>
+          <button class="toggle cc-theme" type="button" aria-pressed="false" data-theme="?theme=light">Light</button>
+          <a class="toggle" href="church-center.html" style="text-decoration:none">Open full screen</a>
         </div>
       </div>
+      <p>A working demo of the new Church Center home page: scroll it and tap the tiles (Next Steps opens the new page). On a phone it looks like the Church Center app.</p>
+    </div>
+  </div>
+  <!-- The demo itself, edge to edge and as tall as its content (no frame, no
+       inner scrolling: it grows to fit and scrolls with this page) -->
+  <iframe class="cc" id="cc-demo" src="church-center.html" title="Church Center demo" scrolling="no" style="display:block;width:100%;height:100vh;border:0;background:#121212;overflow:hidden"></iframe>
+  <div class="band alt">
+    <div class="wrap">
       <div class="specs">
         <h3>What changes</h3>
         <dl>
@@ -142,7 +141,7 @@ footer .script{font-size:34px}
   </div>
 </section>
 
-<section class="band alt" id="facebook-page">
+<section class="band" id="facebook-page">
   <div class="wrap">
     <div class="head">
       <div><span class="script">facebook.com/rolhenry</span><h2>Facebook page cover</h2></div>
@@ -172,7 +171,7 @@ footer .script{font-size:34px}
   </div>
 </section>
 
-<section class="band" id="facebook-group">
+<section class="band alt" id="facebook-group">
   <div class="wrap">
     <div class="head">
       <div><span class="script">River of Life Henry group</span><h2>Facebook group cover</h2></div>
@@ -198,7 +197,7 @@ footer .script{font-size:34px}
   </div>
 </section>
 
-<section class="band alt" id="youtube">
+<section class="band" id="youtube">
   <div class="wrap">
     <div class="head">
       <div><span class="script">@rol-henry</span><h2>YouTube banner</h2></div>
@@ -273,6 +272,27 @@ footer .script{font-size:34px}
     `<figure><img src="img/${esc(f)}" alt="${esc(t)} link preview" loading="lazy"><figcaption><b>${esc(t)}</b>1200×630 link preview</figcaption></figure>`).join('');
   document.getElementById('gallery').innerHTML = files.map(([f, t, u]) =>
     `<figure><img src="img/${esc(f)}" alt="${esc(t)}" loading="lazy"><figcaption><b>${esc(t)}</b>${esc(u)}</figcaption></figure>`).join('');
+  // Grow the demo to its full height (same site, so we can measure it)
+  const demo = document.getElementById('cc-demo');
+  const fit = () => {
+    try {
+      const d = demo.contentDocument;
+      if (d && d.body) demo.style.height = d.documentElement.scrollHeight + 'px';
+    } catch (e) { /* keep the screen-tall fallback */ }
+  };
+  const watch = () => {
+    fit();
+    try {
+      const w = demo.contentWindow;
+      new ResizeObserver(fit).observe(w.document.body);
+      w.addEventListener('hashchange', () => { setTimeout(fit, 50); demo.scrollIntoView({ block: 'start' }); });
+      for (const img of w.document.images) img.addEventListener('load', fit);
+    } catch (e) {}
+  };
+  // The demo may finish loading before this script runs (cached): handle both
+  demo.addEventListener('load', watch);
+  if (demo.contentDocument && demo.contentDocument.readyState === 'complete') watch();
+  window.addEventListener('resize', fit);
   for (const b of document.querySelectorAll('.cc-theme')) {
     b.addEventListener('click', () => {
       for (const o of document.querySelectorAll('.cc-theme')) o.setAttribute('aria-pressed', String(o === b));
