@@ -21,24 +21,17 @@ interface Props {
   } | null;
 }
 
+import { eventDate } from '../../utils/dates';
+
 const { event } = Astro.props;
 
-function formatFeaturedDate(dateStr: string): string {
-  const date = new Date(dateStr);
-  return date.toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'America/Chicago'
-  });
-}
 ---
 
 {event && (
   <a href={`/events/${event.slug}/`} class="hello-bar" data-ends-at={event.endsAt}>
     <div class="hello-bar-content">
       <span class="hello-bar-text">
-        <strong>{event.name}</strong> — {formatFeaturedDate(event.startsAt)}
+        <strong>{event.name}</strong> — {eventDate(event.startsAt)}
       </span>
       <span class="hello-bar-arrow">→</span>
     </div>

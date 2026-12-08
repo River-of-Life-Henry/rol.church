@@ -37,6 +37,7 @@ import Photo from '../ui/Photo.astro';
 import MissingContent from '../ui/MissingContent.astro';
 import { eventIssues } from '../../utils/contentCheck';
 import { showsAsFeatured } from '../../utils/eventFeed';
+import { chicago, chicagoDay, eventTime } from '../../utils/dates';
 import { isStockGroupHeader, STOCK_PROBLEM } from '../../utils/groupImages';
 
 interface Props {
@@ -67,22 +68,12 @@ const { event, showGroup = false, pinned = false, past = false } = Astro.props;
 const displayGroups = event.displayGroups || [];
 
 
-function formatEventTime(dateStr: string, allDay: boolean): string {
-  if (allDay) return 'TBD';
-  return new Date(dateStr).toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'America/Chicago'
-  });
-}
-
 // Location: the church shows as "River of Life - Henry" and links to /directions
 const loc = resolveEventLocation(event.location);
 
-const eventDate = new Date(event.startsAt);
-const dayNum = eventDate.toLocaleDateString('en-US', { day: 'numeric', timeZone: 'America/Chicago' });
-const dayName = eventDate.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Chicago' });
-const monthName = eventDate.toLocaleDateString('en-US', { month: 'short', timeZone: 'America/Chicago' });
+const dayNum = chicago(event.startsAt, { day: 'numeric' });
+const dayName = chicago(event.startsAt, { weekday: 'short' });
+const monthName = chicago(event.startsAt, { month: 'short' });
 
 const isFeatured = showsAsFeatured(event, past);
 const hasRegistration = !past && !!event.registrationUrl;
@@ -90,7 +81,7 @@ const detailUrl = isFeatured && event.slug ? `/events/${event.slug}/` : null;
 const titleUrl = past ? null : detailUrl || event.registrationUrl || null;
 // "Copy event link": the detail page, else registration, else this card on /events
 // (date in the anchor: a repeating event has one card per date)
-const cardAnchor = `event-${event.slug || event.id}-${eventDate.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' })}`;
+const cardAnchor = `event-${event.slug || event.id}-${chicagoDay(event.startsAt)}`;
 const eventLink = titleUrl || `/events/#${cardAnchor}`;
 
 const fullDescription = event.description
@@ -154,7 +145,7 @@ const eventEndTime = event.endsAt || event.startsAt;
     <div class="event-meta">
       <span class="event-time">
         <Icon name="clock" size={16} />
-        {formatEventTime(event.startsAt, event.allDay || false)}
+        {eventTime(event.startsAt, event.allDay)}
       </span>
 
       {loc ? (

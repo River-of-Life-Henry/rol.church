@@ -10,21 +10,14 @@
  *   upcomingEvents(group)       // only that group's
  *   pastEvents(group?)          // ended in the last PAST_EVENTS_DAYS, newest first
  *   showsAsFeatured(event, past)
+ *   featuredEventPages()        // the featured events that get /events/<slug>/ and a share card
  */
 import eventsJson from '../data/events.json';
-import groupsJson from '../data/groups.json';
-import { filterEventsForDisplay, filterRecentPastEvents, type Event } from './eventFilters';
+import { filterEventsForDisplay, filterRecentPastEvents, isListedOnWebsite, isUpcoming, type Event } from './eventFilters';
+import { GROUP_REFS } from './groups';
 import { eventMatchesGroup, getEventGroupsForDisplay, type EventGroupDisplay, type GroupRef } from './eventGroups';
 
 export type FeedEvent = Event & { displayGroups: EventGroupDisplay[]; groups?: { id: string; name: string }[] | null };
-
-/** Every group on the site, as event matching needs it */
-export const GROUP_REFS: GroupRef[] = (groupsJson.groups || []).map(g => ({
-  id: g.id,
-  name: g.name,
-  slug: g.slug,
-  image: g.hasHeaderImage ? g.headerImage : null,
-}));
 
 const ALL_EVENTS = ((eventsJson as { events?: Event[] }).events || []) as Event[];
 
@@ -50,4 +43,13 @@ export function pastEvents(group?: GroupRef, now: Date = new Date()): FeedEvent[
  */
 export function showsAsFeatured(event: Pick<Event, 'featured'>, past = false): boolean {
   return !past && !!event.featured;
+}
+
+/**
+ * Featured events with their own page (/events/<slug>/) and share card:
+ * upcoming only (events.json also holds the past 90 days, and a past and an
+ * upcoming date can share a slug).
+ */
+export function featuredEventPages(now: Date = new Date()): (Event & Record<string, any>)[] {
+  return ALL_EVENTS.filter(e => e.featured && isListedOnWebsite(e) && isUpcoming(e, now));
 }

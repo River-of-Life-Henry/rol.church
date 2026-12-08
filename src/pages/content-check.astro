@@ -12,10 +12,11 @@ import PageHero from '../components/shared/PageHero.astro';
 import Section from '../components/ui/Section.astro';
 import SectionIntro from '../components/ui/SectionIntro.astro';
 import { collectContentIssues, SPOTS } from '../utils/contentCheck';
+import { chicago } from '../utils/dates';
 
 const issues = collectContentIssues();
 const areas = [...new Set(issues.map(i => i.area))];
-const built = new Date().toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'medium', timeStyle: 'short' });
+const built = chicago(Date.now(), { dateStyle: 'medium', timeStyle: 'short' });
 ---
 
 <Base title="Content to Update" description="Admin list of website content that is missing or needs a second look in Planning Center." noindex>

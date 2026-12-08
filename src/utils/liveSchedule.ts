@@ -19,6 +19,8 @@
  * notifications; stopping re-syncs the "latest service" recording.
  */
 
+import { TIME_ZONE } from './dates';
+
 /** Cloudflare Stream account and the church's live input (also used by live.astro) */
 export const STREAM = {
   customerCode: 'ysn6m98an1n31qj6',
@@ -95,7 +97,7 @@ export const SERVICES: ServiceWindow[] = [
 
 /** The current wall-clock time in Chicago, as a local Date (for getDay/getHours). */
 export function getChicagoTime(): Date {
-  return new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' }));
+  return new Date(new Date().toLocaleString('en-US', { timeZone: TIME_ZONE }));
 }
 
 /** The service window we're in right now, or null. */

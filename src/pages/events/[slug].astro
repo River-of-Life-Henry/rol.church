@@ -13,91 +13,32 @@ import { resolveEventLocation, HENRY, postalAddress } from '../../utils/location
 import AddToCalendar from '../../components/shared/AddToCalendar.astro';
 import Icon from '../../components/ui/Icon.astro';
 import { CHURCH } from '../../config/church';
-import { isListedOnWebsite, isUpcoming } from '../../utils/eventFilters';
+import { featuredEventPages } from '../../utils/eventFeed';
+import { chicago, chicagoDay, eventDate as formatEventDate, eventTime } from '../../utils/dates';
 import { faceAttrs } from '../../utils/faceData';
 import { absoluteUrl, ids, metaDescription } from '../../utils/seo';
 import MissingContent from '../../components/ui/MissingContent.astro';
-import { checkText } from '../../utils/contentCheck';
+import { eventIssues } from '../../utils/contentCheck';
 
-// Load events data
-let events = [];
-try {
-  const eventsData = await import('../../data/events.json');
-  events = eventsData.events || [];
-} catch (e) {
-  console.log('Events data not yet generated');
-}
-
-// Get only featured events for static paths
-export async function getStaticPaths() {
-  let events = [];
-  try {
-    const eventsData = await import('../../data/events.json');
-    events = eventsData.events || [];
-  } catch (e) {
-    return [];
-  }
-
-  // Only create pages for upcoming featured events (events.json also holds
-  // the past 90 days; a past and an upcoming date share a slug)
-  const featuredEvents = events.filter(e => e.featured && isListedOnWebsite(e) && isUpcoming(e));
-
-  return featuredEvents.map(event => ({
-    params: { slug: event.slug },
-    props: { event }
-  }));
+export function getStaticPaths() {
+  return featuredEventPages().map(event => ({ params: { slug: event.slug }, props: { event } }));
 }
 
 const { event } = Astro.props;
 
-// Format date for display
-function formatEventDate(dateStr: string): string {
-  const date = new Date(dateStr);
-  return date.toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'America/Chicago'
-  });
-}
-
-function formatEventTime(dateStr: string, allDay: boolean): string {
-  if (allDay) return 'All Day';
-  const date = new Date(dateStr);
-  return date.toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'America/Chicago'
-  });
-}
-
-// Location display: the church shows as "River of Life - Henry" and links to /directions
-const resolvedLocation = resolveEventLocation(event.location);
-function getEventLocation(_location: string): string {
-  return resolvedLocation ? resolvedLocation.name : '';
-}
-function parseLocation(_location: string): { name: string; address: string } {
-  return resolvedLocation ? { name: resolvedLocation.name, address: resolvedLocation.address } : { name: '', address: '' };
-}
-function getLocationUrl(_location: string): string {
-  return resolvedLocation ? resolvedLocation.url : '';
-}
-function isExternalLocation(_location: string): boolean {
-  return resolvedLocation ? resolvedLocation.external : false;
-}
-
+// Location: the church shows as "River of Life - Henry" and links to /directions
+const loc = resolveEventLocation(event.location);
 
 // Use event image or fallback to a hero image
 const heroImage = event.imageUrl || PAGE_HERO.eventFallback;
 const eventText = (event.summary || event.description?.replace(/<[^>]*>/g, '') || '').trim();
-const eventDate = new Date(event.startsAt).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+const eventDate = formatEventDate(event.startsAt, { year: true });
 const description = metaDescription(eventText.length >= 80
   ? eventText
   : `${eventText ? eventText + ' ' : ''}${event.name} at River of Life, 425 University Ave, Henry, IL, on ${eventDate}. Free and open to everyone.`);
-// All-day events: date-only start/end (Chicago), not midnight-to-23:59 times
-const shortDate = new Date(event.startsAt).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric' });
-const chicagoDate = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+const shortDate = chicago(event.startsAt, { month: 'short', day: 'numeric' });
+// Missing/odd Planning Center content: the same checks as the event's card
+const contentIssues = eventIssues(event);
 
 
 // Build ReligiousEvent schema for SEO/AI
@@ -107,21 +48,22 @@ const eventSchema = {
   "eventStatus": "https://schema.org/EventScheduled",
   "name": event.name,
   "description": description,
-  "startDate": event.allDay ? chicagoDate(event.startsAt) : event.startsAt,
-  "endDate": event.allDay ? chicagoDate(event.endsAt || event.startsAt) : event.endsAt,
+  // All-day events: date-only start/end (Chicago), not midnight-to-23:59 times
+  "startDate": event.allDay ? chicagoDay(event.startsAt) : event.startsAt,
+  "endDate": event.allDay ? chicagoDay(event.endsAt || event.startsAt) : event.endsAt,
   // Only the event's own image (never the generic fallback photo)
   "image": event.imageUrl || undefined,
   "url": absoluteUrl(`/events/${event.slug}/`),
   "location": (() => {
     // Structured address: church campus from our locations; otherwise the PCO location as text
-    const campus = resolvedLocation?.campus;
+    const campus = loc?.campus;
     if (campus) {
       return { "@type": "Place", "@id": ids.church, "name": campus.label, "address": postalAddress(campus) };
     }
     return {
       "@type": "Place",
-      "name": resolvedLocation?.name || HENRY.label,
-      "address": resolvedLocation?.address || HENRY.full
+      "name": loc?.name || HENRY.label,
+      "address": loc?.address || HENRY.full
     };
   })(),
   "organizer": { "@type": "Organization", "@id": ids.organization, "name": CHURCH.name, "url": absoluteUrl('/') },
@@ -154,8 +96,7 @@ const { style: heroFacePosition, ...heroFace } = faceAttrs(heroImage, { backgrou
     <div class="container">
       <div class="event-details-grid">
         <div class="event-main">
-          <MissingContent spot="eventDescription" problem={checkText(event.description, 'eventDescription')} />
-          <MissingContent spot="eventImage" problem={event.imageUrl ? null : 'missing'} />
+          {contentIssues.map(issue => <MissingContent spot={issue.spot} problem={issue.problem} />)}
           {(event.summary || event.description) ? (
             <div class="event-description">
               <h2>About This Event</h2>
@@ -166,7 +107,7 @@ const { style: heroFacePosition, ...heroFace } = faceAttrs(heroImage, { backgrou
             <div class="event-description">
               <h2>About This Event</h2>
               <p class="summary">
-                Join us for {event.name}{resolvedLocation ? ` at ${resolvedLocation.name}` : ''}.
+                Join us for {event.name}{loc ? ` at ${loc.name}` : ''}.
                 Everyone is welcome, so bring a friend!
               </p>
               <p>Questions? Call us at <a href={CHURCH.phoneHref}>{CHURCH.phone}</a> or <a href="/about/contact/">send us a message</a>.</p>
@@ -191,7 +132,7 @@ const { style: heroFacePosition, ...heroFace } = faceAttrs(heroImage, { backgrou
               </div>
               <div class="detail-info">
                 <span class="detail-label">Date</span>
-                <span class="detail-value">{formatEventDate(event.startsAt)}</span>
+                <span class="detail-value">{formatEventDate(event.startsAt, { year: true })}</span>
               </div>
             </div>
 
@@ -201,25 +142,25 @@ const { style: heroFacePosition, ...heroFace } = faceAttrs(heroImage, { backgrou
               </div>
               <div class="detail-info">
                 <span class="detail-label">Time</span>
-                <span class="detail-value">{formatEventTime(event.startsAt, event.allDay)}</span>
+                <span class="detail-value">{eventTime(event.startsAt, event.allDay)}</span>
               </div>
             </div>
 
-            {getEventLocation(event.location) && (
+            {loc && (
               <a
-                href={getLocationUrl(event.location)}
+                href={loc.url}
                 class="detail-item location-item"
-                target={isExternalLocation(event.location) ? "_blank" : undefined}
-                rel={isExternalLocation(event.location) ? "noopener noreferrer" : undefined}
+                target={loc.external ? "_blank" : undefined}
+                rel={loc.external ? "noopener noreferrer" : undefined}
               >
                 <div class="detail-icon">
                   <Icon name="pin" size={24} />
                 </div>
                 <div class="detail-info">
                   <span class="detail-label">Location</span>
-                  <span class="location-name">{parseLocation(event.location).name}</span>
-                  {parseLocation(event.location).address && (
-                    <span class="location-address">{parseLocation(event.location).address}</span>
+                  <span class="location-name">{loc.name}</span>
+                  {loc.address && (
+                    <span class="location-address">{loc.address}</span>
                   )}
                 </div>
                 <Icon name="arrowRight" size={16} class="location-arrow" />

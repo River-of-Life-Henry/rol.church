@@ -19,6 +19,7 @@ import groupsJson from '../data/groups.json';
 import teamJson from '../data/team.json';
 import { filterEventsForDisplay, filterRecentPastEvents } from './eventFilters';
 import { showsAsFeatured } from './eventFeed';
+import { chicago } from './dates';
 import { PHOTOS, GROUP_PHOTOS, groupPhotos } from './pagePhotos';
 import { photoDate, PHOTO_MAX_AGE_YEARS } from './images';
 
@@ -212,7 +213,7 @@ export function collectContentIssues(): ContentIssue[] {
     ...filterRecentPastEvents(eventsJson.events).map(event => ({ event, past: true })),
   ];
   for (const { event, past } of listed) {
-    const date = new Date(event.startsAt).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric' });
+    const date = chicago(event.startsAt, { month: 'short', day: 'numeric' });
     for (const { spot, problem } of eventIssues(event, past)) {
       issues.push({
         area: past ? 'Events (past)' : 'Events',

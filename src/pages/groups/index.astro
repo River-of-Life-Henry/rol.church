@@ -10,17 +10,10 @@ import { PAGE_HERO } from '../../utils/pagePhotos';
 import PageHero from '../../components/shared/PageHero.astro';
 import GroupCard from '../../components/shared/GroupCard.astro';
 import SectionIntro from '../../components/ui/SectionIntro.astro';
-import { UNLISTED_GROUPS } from '../../config/church';
+import { LISTED_GROUPS } from '../../utils/groups';
 
-// Load groups data
-let groups = [];
-try {
-  const groupsData = await import('../../data/groups.json');
-  // Filter to only show ministry groups (exclude administrative groups)
-  groups = (groupsData.groups || []).filter(g => !UNLISTED_GROUPS.includes(g.slug));
-} catch (e) {
-  console.log('Groups data not yet generated');
-}
+// Ministry groups (not the administrative ones): utils/groups.ts
+const groups = LISTED_GROUPS;
 ---
 
 <Base title="Groups & Ministries" description="Groups for every age at River of Life in Henry, IL: kids, youth (12-18), Hyphen young adults, ladies and men. Find your people.">

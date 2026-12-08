@@ -20,10 +20,10 @@
  * Rendering is in utils/shareCardImage.ts (satori + resvg + sharp, build only).
  * Tags are written by layouts/Base.astro. Docs: docs/research/social-sharing.md.
  */
-import eventsJson from '../data/events.json';
-import groupsJson from '../data/groups.json';
 import { PHOTOS, PAGE_HERO, groupPhotos } from './pagePhotos';
-import { isListedOnWebsite, isUpcoming } from './eventFilters';
+import { featuredEventPages } from './eventFeed';
+import { ALL_GROUPS } from './groups';
+import { chicago } from './dates';
 import { resolveEventLocation } from './locations';
 import { CHURCH } from '../config/church';
 
@@ -97,10 +97,6 @@ function finish(input: CardInput): ShareCard {
   return { ...input, key, alt, path: `/og/${key}-${h}.jpg` };
 }
 
-function chicago(date: string, opts: Intl.DateTimeFormatOptions) {
-  return new Date(date).toLocaleString('en-US', { timeZone: 'America/Chicago', ...opts });
-}
-
 /** Event-name keywords → a fitting photo for that event's card. */
 const SEASONAL_PHOTOS: [RegExp, string][] = [
   [/christmas/i, PHOTOS.christmasFamily],
@@ -109,9 +105,8 @@ const SEASONAL_PHOTOS: [RegExp, string][] = [
 
 /** Cards for featured events (the events that have their own page). */
 function eventCards(): ShareCard[] {
-  const groups = groupsJson.groups;
-  return eventsJson.events
-    .filter(e => e.featured && isListedOnWebsite(e) && isUpcoming(e))
+  const groups = ALL_GROUPS;
+  return featuredEventPages()
     .map(e => {
       const day = chicago(e.startsAt, { weekday: 'long', month: 'long', day: 'numeric' });
       const time = e.allDay ? '' : chicago(e.startsAt, { hour: 'numeric', minute: '2-digit' }).replace(':00', '');
@@ -134,7 +129,7 @@ function eventCards(): ShareCard[] {
 
 /** Cards for every group page. */
 function groupCards(): ShareCard[] {
-  return groupsJson.groups.map(g => {
+  return ALL_GROUPS.map(g => {
     const schedule = (g.schedule || '').replace(/\s+/g, ' ').trim()
       .replace(/(\d)\s*-\s*(\d)/g, '$1–$2')
       .replace(/\s*(am|pm)\b/gi, (_, m) => ` ${m.toUpperCase()}`);

@@ -1,5 +1,5 @@
 ---
-import { UNLISTED_GROUPS } from '../../config/church';
+import { LISTED_GROUPS } from '../../utils/groups';
 /**
  * Header Component
  *
@@ -20,14 +20,8 @@ interface Props {
 
 const { scrolled = false } = Astro.props;
 
-// Load groups for navigation dropdown
-let groups: Array<{ slug: string; name: string }> = [];
-try {
-  const groupsData = await import('../../data/groups.json');
-  groups = (groupsData.groups || []).filter((g: { slug: string }) => !UNLISTED_GROUPS.includes(g.slug));
-} catch (e) {
-  console.log('Groups data not yet generated');
-}
+// Groups for the navigation dropdown
+const groups = LISTED_GROUPS;
 ---
 
 <header class={scrolled ? 'scrolled' : ''}>

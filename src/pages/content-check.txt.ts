@@ -5,12 +5,13 @@
 import type { APIRoute } from 'astro';
 import { collectContentIssues, SPOTS } from '../utils/contentCheck';
 import { absoluteUrl } from '../utils/seo';
+import { chicago } from '../utils/dates';
 
 export const GET: APIRoute = () => {
   const issues = collectContentIssues();
   const lines = [
     `River of Life website: ${issues.length} things to update in Planning Center`,
-    `(checked ${new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' })} Central)`,
+    `(checked ${chicago(Date.now(), {})} Central)`,
     '',
   ];
   for (const area of new Set(issues.map(i => i.area))) {

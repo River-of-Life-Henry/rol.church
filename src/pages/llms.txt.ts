@@ -7,12 +7,12 @@
  * Never mention Chillicothe here (it is only on /chillicothe).
  */
 import type { APIRoute } from 'astro';
-import { CHURCH, SERVICE_TIMES, SOCIAL, UNLISTED_GROUPS, YOUTH_TIME, FEATURES } from '../config/church';
+import { CHURCH, SERVICE_TIMES, SOCIAL, YOUTH_TIME, FEATURES } from '../config/church';
 import { VISIT_FAQ } from '../config/faq';
 import { absoluteUrl } from '../utils/seo';
-import groupsJson from '../data/groups.json';
+import { LISTED_GROUPS } from '../utils/groups';
 
-const groups = (groupsJson.groups || []).filter(g => !UNLISTED_GROUPS.includes(g.slug));
+const groups = LISTED_GROUPS;
 
 const pages: [string, string, string][] = [
   ['Plan Your Visit', '/next-steps/visit/', 'service times, parking, kids, what to expect'],

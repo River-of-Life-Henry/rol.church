@@ -5,6 +5,8 @@
  * All filtering uses Central Time (America/Chicago).
  */
 
+import { chicago } from './dates';
+
 export interface Event {
   id: string;
   name: string;
@@ -126,12 +128,7 @@ export function groupEventsByMonth(events: Event[]): Record<string, Event[]> {
   const grouped: Record<string, Event[]> = {};
 
   events.forEach(event => {
-    const date = new Date(event.startsAt);
-    const monthKey = date.toLocaleDateString('en-US', {
-      month: 'long',
-      year: 'numeric',
-      timeZone: 'America/Chicago'
-    });
+    const monthKey = chicago(event.startsAt, { month: 'long', year: 'numeric' });
 
     if (!grouped[monthKey]) {
       grouped[monthKey] = [];

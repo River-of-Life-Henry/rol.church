@@ -52,6 +52,7 @@ const { events, title, showGroup = false, past = false } = Astro.props;
 
 <script>
   import { track } from '../../utils/analytics';
+  import { chicagoDay } from '../../utils/dates';
 
   // Register clicks (Add to Calendar tracks itself in AddToCalendar.astro)
   document.querySelectorAll<HTMLElement>('.event-card .register-link').forEach(el => {
@@ -63,7 +64,6 @@ const { events, title, showGroup = false, past = false } = Astro.props;
   });
 
   // "Happening now" / "Today" / "Tomorrow" / "This week" badges (Chicago time)
-  const chicagoDay = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
   const dayDiff = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
   function updateWhenBadges() {
