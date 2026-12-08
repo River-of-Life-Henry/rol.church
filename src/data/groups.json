@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T14:50:29-06:00",
+  "updated_at": "2026-12-07T20:25:54-06:00",
   "groups": [
     {
       "id": "2895651",
@@ -38,7 +38,7 @@
       "name": "Hyphen",
       "slug": "hyphen",
       "description": "<div>age 18 to 30, as long as you are single and never married!</div>",
-      "schedule": "Monthly",
+      "schedule": "Meets monthly, normally during the weekend.",
       "contactEmail": null,
       "headerImage": "/groups/hyphen_header.jpg",
       "hasHeaderImage": true,
@@ -142,7 +142,7 @@
       "name": "Ladies",
       "slug": "ladies",
       "description": "<div>all females age 10 and over</div>",
-      "schedule": "Every other monthly.",
+      "schedule": "Meets every other month, normally on an evening or weekend.",
       "contactEmail": null,
       "headerImage": "/groups/ladies_header.jpg",
       "hasHeaderImage": true,
@@ -218,7 +218,7 @@
       "name": "Men",
       "slug": "men",
       "description": "<div>all males age 10 and over</div>",
-      "schedule": "Monthly on a Saturday morning.",
+      "schedule": "Meets monthly, normally on a Saturday morning for breakfast.",
       "contactEmail": null,
       "headerImage": "/groups/men_header.jpg",
       "hasHeaderImage": true,
