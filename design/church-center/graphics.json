@@ -483,14 +483,15 @@
         1920,
         720
       ],
-      "photo": "/hero/fb_20260110_147553505345372_1158397826455145_p1158396516455276.jpg",
+      "photo": "photos/picnic_20260726_couple.jpg",
       "accent": "teal",
       "script": "Ages 55 & up",
       "title": "Sages",
       "button": "Learn more",
       "icon": "group",
       "alt": "Sages: Ages 55 & up. Learn more.",
-      "use": "Groups → Image block 7. Link: /groups/life-stages/sages. Photo: GROUP_PHOTOS.sages in src/utils/pagePhotos.ts (none yet: best guess, swap when Sages has photos). Source of truth for blocks/links: pco/pages.js"
+      "use": "Groups → Image block 7. Link: /groups/life-stages/sages. Photo: GROUP_PHOTOS.sages in src/utils/pagePhotos.ts (none yet; this is photos/picnic_20260726_couple.jpg, the right part of the July 2026 outdoor-service picnic photo (older couple): swap for a Sages photo when there is one). Source of truth for blocks/links: pco/pages.js",
+      "fill": 0.4
     },
     {
       "file": "groups-see-all.jpg",

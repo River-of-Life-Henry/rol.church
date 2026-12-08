@@ -294,12 +294,12 @@ contact-us 2409588, subscribe-header 2409602, subscribe-apple 2409599, subscribe
 subscribe-outlook 2409604, subscribe-other 2409603, see-all-events 2409594,
 events-subscribe 2411918, events-groups 2411919, groups-header 2412363, group-kids 2412364,
 group-youth 2412365, group-hyphen 2412366, group-ladies 2412367, group-men 2412368,
-group-sages 2412369, groups-see-all 2412370.
+group-sages 2412594, groups-see-all 2412370.
 
 Clean Events cards (2026-12-08): `events-subscribe.jpg` 2411913, `events-groups.jpg` 2411914.
 Clean Groups page (2026-12-08): `groups-header.jpg` 2412355, `group-kids.jpg` 2412356,
 `group-youth.jpg` 2412357, `group-hyphen.jpg` 2412358, `group-ladies.jpg` 2412359,
-`group-men.jpg` 2412360, `group-sages.jpg` 2412361, `groups-see-all.jpg` 2412362.
+`group-men.jpg` 2412360, `group-sages.jpg` 2412593, `groups-see-all.jpg` 2412362.
 
 **Giving block** (tested 2026-12-08, not used): `alignment, headline, headline_enabled, fund_id`
 (required; Offering (General) = 5952), `size, style, text` (button text, required),

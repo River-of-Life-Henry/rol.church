@@ -71,7 +71,7 @@
     'group-hyphen.jpg': 2412358,
     'group-ladies.jpg': 2412359,
     'group-men.jpg': 2412360,
-    'group-sages.jpg': 2412361,
+    'group-sages.jpg': 2412593,
     'groups-see-all.jpg': 2412362,
     'google-review.jpg': 2409349,
     'next-steps-header.jpg': 2409365, // 2026-12-07 v2 (sentence in the graphic)
@@ -115,7 +115,7 @@
     'group-hyphen.jpg': 2412366,
     'group-ladies.jpg': 2412367,
     'group-men.jpg': 2412368,
-    'group-sages.jpg': 2412369,
+    'group-sages.jpg': 2412594,
     'groups-see-all.jpg': 2412370,
     'subscribe-google.jpg': 2409601,
     'subscribe-header.jpg': 2409602,
