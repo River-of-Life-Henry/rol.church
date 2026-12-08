@@ -17,10 +17,12 @@
  * - "Today / Tomorrow / This week / Happening now" badges are filled in client-side
  *   (EventList.astro) because the static build can be hours old.
  *
- * - `past`: an event that already happened (PastEvents): no Register, details,
- *   Add to Calendar or "fix in Planning Center" helpers, no featured styling,
- *   and no data-event-end (EventList would hide it as ended). Otherwise the
- *   same card, badge included (PastEvents' month headings give the month).
+ * - `past`: an event that already happened (PastEvents). The same card: same
+ *   badge, photo, details and red "fix in Planning Center" helpers. Only what
+ *   no longer applies goes: Register, View Details, Add to Calendar, the
+ *   "Today" badge and data-event-end (EventList would hide it as ended). A
+ *   featured event that has happened is an ordinary past card
+ *   (showsAsFeatured in utils/eventFeed.ts), checks included.
  *
  * Usage:
  *   <EventCard event={event} />
@@ -34,6 +36,7 @@ import Icon from '../ui/Icon.astro';
 import Photo from '../ui/Photo.astro';
 import MissingContent from '../ui/MissingContent.astro';
 import { eventIssues } from '../../utils/contentCheck';
+import { showsAsFeatured } from '../../utils/eventFeed';
 import { isStockGroupHeader, STOCK_PROBLEM } from '../../utils/groupImages';
 
 interface Props {
@@ -56,7 +59,7 @@ interface Props {
   showGroup?: boolean;
   /** The copy of a featured event pinned to the top of /events (no anchor id) */
   pinned?: boolean;
-  /** Already happened (Past Events): a plain card with no actions */
+  /** Already happened (Past Events): the same card without actions or featured styling */
   past?: boolean;
 }
 
@@ -81,7 +84,7 @@ const dayNum = eventDate.toLocaleDateString('en-US', { day: 'numeric', timeZone:
 const dayName = eventDate.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/Chicago' });
 const monthName = eventDate.toLocaleDateString('en-US', { month: 'short', timeZone: 'America/Chicago' });
 
-const isFeatured = !past && !!event.featured;
+const isFeatured = showsAsFeatured(event, past);
 const hasRegistration = !past && !!event.registrationUrl;
 const detailUrl = isFeatured && event.slug ? `/events/${event.slug}/` : null;
 const titleUrl = past ? null : detailUrl || event.registrationUrl || null;
@@ -94,14 +97,14 @@ const fullDescription = event.description
   ? event.description.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
   : '';
 // Missing/odd Planning Center content, shown as red helpers on the dev site
-const contentIssues = past ? [] : eventIssues(event);
+const contentIssues = eventIssues(event, past);
 const cleanDescription = fullDescription.length > 150 ? fullDescription.substring(0, 150).trim() + '…' : fullDescription;
 
 // Photo panel: the event's header image, else (showGroup) the first connected group with a header image
 const groupPhoto = showGroup ? (displayGroups.find(g => g.image)?.image || null) : null;
 const photo = event.imageUrl || groupPhoto;
 // The group photo is Planning Center's stock pattern: flag it on the card it fades into
-const stockGroupPhoto = !past && !event.imageUrl && isStockGroupHeader(groupPhoto);
+const stockGroupPhoto = !event.imageUrl && isStockGroupHeader(groupPhoto);
 const groupKeys = displayGroups.map(g => g.key).filter(Boolean).join(' ');
 
 const eventEndTime = event.endsAt || event.startsAt;

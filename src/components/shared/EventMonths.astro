@@ -1,0 +1,59 @@
+---
+/**
+ * EventMonths: events grouped under month headings ("December 2026"), each
+ * month an EventList of EventCards. The one month layout for upcoming
+ * (EventsFeed) and past (PastEvents) events, so both lists look the same.
+ *
+ * Usage:
+ *   <EventMonths events={events} />                       (month headings are h2)
+ *   <EventMonths events={events} heading="h3" past />     (under a section h2)
+ *
+ * Props:
+ *   events    - already filtered and in display order (utils/eventFeed.ts)
+ *   heading   - month heading level: 'h2' (default) or 'h3' under a titled section
+ *   past      - events that already happened (EventCard `past`)
+ *   showGroup - show each event's group(s) (default true)
+ *
+ * Each month is a `.month-group`: EventsFeed hides one whose events have all
+ * ended (client side).
+ */
+import EventList from './EventList.astro';
+import { groupEventsByMonth } from '../../utils/eventFilters';
+import type { FeedEvent } from '../../utils/eventFeed';
+
+interface Props {
+  events: FeedEvent[];
+  heading?: 'h2' | 'h3';
+  past?: boolean;
+  showGroup?: boolean;
+}
+
+const { events, heading = 'h2', past = false, showGroup = true } = Astro.props;
+const Heading = heading;
+const months = groupEventsByMonth(events) as Record<string, FeedEvent[]>;
+---
+
+{Object.entries(months).map(([month, monthEvents]) => (
+  <div class="month-group">
+    <Heading class="month-header">{month}</Heading>
+    <EventList events={monthEvents} showGroup={showGroup} past={past} />
+  </div>
+))}
+
+<style>
+  .month-group {
+    margin-bottom: 3rem;
+  }
+
+  .month-group[hidden] {
+    display: none;
+  }
+
+  .month-header {
+    color: var(--color-navy);
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--color-gold);
+  }
+</style>

@@ -1,13 +1,18 @@
 ---
 /**
  * PastEvents: what happened in the last PAST_EVENTS_DAYS (90) days, newest
- * first, grouped by month. Sits under EventsFeed on /events and on every
- * group page: it shows a busy church with something for everyone.
+ * first. Sits under EventsFeed on /events and on every group page: it shows a
+ * busy church with something for everyone.
  *
- * Data: the same events.json as EventsFeed (scripts/sync_events.rb syncs from
- * 90 days back to 12 weeks ahead, so past events stay in step with Planning
- * Center: renamed, moved or deleted there, changed here at the next sync).
- * Cards are EventCard `past` (no actions). Renders nothing when there are none.
+ * The same widget as the upcoming list: pastEvents() (utils/eventFeed.ts, the
+ * twin of upcomingEvents) → EventMonths → EventList → EventCard `past`. Same
+ * month headings, same cards, same red "fix in Planning Center" helpers. A
+ * featured event that has happened is an ordinary past card
+ * (showsAsFeatured). Past cards have no Register, details or Add to Calendar.
+ * Renders nothing when there are none.
+ *
+ * Data: the same events.json (scripts/sync_events.rb syncs from 90 days back
+ * to 12 weeks ahead, so past events stay in step with Planning Center).
  *
  * Usage:
  *   <PastEvents />                         (events page)
@@ -18,11 +23,10 @@
  *   title - heading (default "Past 90 Days")
  *   intro - line under the heading
  */
-import EventCard from './EventCard.astro';
-import { filterRecentPastEvents, groupEventsByMonth, PAST_EVENTS_DAYS } from '../../utils/eventFilters';
-import { eventMatchesGroup, getEventGroupsForDisplay, type GroupRef } from '../../utils/eventGroups';
-import groupsJson from '../../data/groups.json';
-import eventsJson from '../../data/events.json';
+import EventMonths from './EventMonths.astro';
+import { PAST_EVENTS_DAYS } from '../../utils/eventFilters';
+import { pastEvents } from '../../utils/eventFeed';
+import type { GroupRef } from '../../utils/eventGroups';
 
 interface Props {
   group?: GroupRef;
@@ -36,31 +40,14 @@ const {
   intro = group ? `What ${group.name} has been up to.` : "A look back at what we've been up to. There's something for everyone!",
 } = Astro.props;
 
-let events = filterRecentPastEvents((eventsJson as { events?: any[] }).events || []);
-if (group) events = events.filter(event => eventMatchesGroup(event, group));
-
-const groups: GroupRef[] = (groupsJson.groups || []).map(g => ({
-  id: g.id,
-  name: g.name,
-  slug: g.slug,
-  image: g.hasHeaderImage ? g.headerImage : null,
-}));
-events = events.map(event => ({ ...event, displayGroups: getEventGroupsForDisplay(event, groups) }));
-const months = groupEventsByMonth(events);
+const events = pastEvents(group);
 ---
 
 {events.length > 0 && (
   <section class="past-events" aria-labelledby="past-events-title" data-track-section="past_events">
     <h2 id="past-events-title" class="past-events-title">{title}</h2>
     <p class="past-events-intro script-font">{intro}</p>
-    {Object.entries(months).map(([month, monthEvents]) => (
-      <div class="past-month">
-        <h3 class="past-month-header">{month}</h3>
-        <div class="past-list">
-          {monthEvents.map(event => <EventCard event={event} showGroup={!group} past />)}
-        </div>
-      </div>
-    ))}
+    <EventMonths events={events} heading="h3" past />
   </section>
 )}
 
@@ -83,23 +70,5 @@ const months = groupEventsByMonth(events);
     color: var(--color-teal-dark);
     font-size: 1.5rem;
     margin-bottom: 2rem;
-  }
-
-  .past-month + .past-month {
-    margin-top: 2rem;
-  }
-
-  .past-month-header {
-    color: var(--color-text-light);
-    font-size: 1rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin-bottom: 1rem;
-  }
-
-  .past-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
   }
 </style>

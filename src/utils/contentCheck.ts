@@ -17,7 +17,8 @@ import { CHURCH } from '../config/church';
 import eventsJson from '../data/events.json';
 import groupsJson from '../data/groups.json';
 import teamJson from '../data/team.json';
-import { filterEventsForDisplay } from './eventFilters';
+import { filterEventsForDisplay, filterRecentPastEvents } from './eventFilters';
+import { showsAsFeatured } from './eventFeed';
 import { PHOTOS, GROUP_PHOTOS, groupPhotos } from './pagePhotos';
 import { photoDate, PHOTO_MAX_AGE_YEARS } from './images';
 
@@ -183,15 +184,19 @@ export interface EventFields {
   imageUrl?: string | null;
 }
 
-/** An event's problems (description, time, location, group; image if featured). */
-export function eventIssues(event: EventFields): { spot: SpotKey; problem: Problem }[] {
+/**
+ * An event's problems (description, time, location, group; image if it shows
+ * as featured). Upcoming and past cards get the same checks; a past featured
+ * event is an ordinary past event (showsAsFeatured), so no image check.
+ */
+export function eventIssues(event: EventFields, past = false): { spot: SpotKey; problem: Problem }[] {
   const out: { spot: SpotKey; problem: Problem }[] = [];
   const desc = checkText(event.description, 'eventDescription');
   if (desc) out.push({ spot: 'eventDescription', problem: desc });
   if (event.allDay) out.push({ spot: 'eventTime', problem: 'missing' });
   if (plainText(event.location).length < 3) out.push({ spot: 'eventLocation', problem: 'missing' });
   if (!event.groups || event.groups.length === 0) out.push({ spot: 'eventGroup', problem: 'missing' });
-  if (event.featured && !event.imageUrl) out.push({ spot: 'eventImage', problem: 'missing' });
+  if (showsAsFeatured(event, past) && !event.imageUrl) out.push({ spot: 'eventImage', problem: 'missing' });
   return out;
 }
 
@@ -200,17 +205,22 @@ export function collectContentIssues(): ContentIssue[] {
   const issues: ContentIssue[] = [];
   const clip = (s: string) => (s.length > 80 ? s.slice(0, 77) + '…' : s);
 
-  // The events the site actually shows (same window as the events page)
-  for (const event of filterEventsForDisplay(eventsJson.events)) {
+  // The events the site actually shows: upcoming (same window as the events
+  // page) and past (Past 90 Days), with the same checks as their cards
+  const listed = [
+    ...filterEventsForDisplay(eventsJson.events).map(event => ({ event, past: false })),
+    ...filterRecentPastEvents(eventsJson.events).map(event => ({ event, past: true })),
+  ];
+  for (const { event, past } of listed) {
     const date = new Date(event.startsAt).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric' });
-    for (const { spot, problem } of eventIssues(event)) {
+    for (const { spot, problem } of eventIssues(event, past)) {
       issues.push({
-        area: 'Events',
+        area: past ? 'Events (past)' : 'Events',
         item: `${event.name} (${date})`,
         spot,
         problem,
         current: spot === 'eventDescription' && plainText(event.description) ? clip(plainText(event.description)) : undefined,
-        url: event.featured ? `/events/${event.slug}/` : '/events/',
+        url: showsAsFeatured(event, past) ? `/events/${event.slug}/` : past ? '/events/#past-events-title' : '/events/',
       });
     }
   }

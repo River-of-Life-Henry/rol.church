@@ -5,9 +5,10 @@
  * Reusable container for displaying a list of events with proper spacing,
  * registration click tracking and the client-side date badges.
  *
- * Usage:
+ * Usage (normally through EventMonths):
  *   <EventList events={events} />
  *   <EventList events={events} title="Upcoming Events" />
+ *   <EventList events={events} past />      (events that already happened)
  */
 
 import EventCard from './EventCard.astro';
@@ -31,9 +32,11 @@ interface Props {
   title?: string;
   /** Show each event's group link ("TBD" when no group) */
   showGroup?: boolean;
+  /** Events that already happened (EventCard `past`) */
+  past?: boolean;
 }
 
-const { events, title, showGroup = false } = Astro.props;
+const { events, title, showGroup = false, past = false } = Astro.props;
 ---
 
 {events.length > 0 && (
@@ -41,7 +44,7 @@ const { events, title, showGroup = false } = Astro.props;
     {title && <h2 class="event-list-title">{title}</h2>}
     <div class="events-list">
       {events.map((event) => (
-        <EventCard event={event} showGroup={showGroup} />
+        <EventCard event={event} showGroup={showGroup} past={past} />
       ))}
     </div>
   </div>

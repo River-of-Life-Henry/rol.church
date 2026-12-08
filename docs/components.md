@@ -9,7 +9,7 @@ change a component, update both.
     [SectionIntro](#sectionintro) · [SignupSection](#signupsection) ·
     [CardGrid](#cardgrid) · [ActionCard](#actioncard)
 - [Site widgets (`components/shared/`)](#site-widgets)
-  - [PageHero](#pagehero) · [PhotoPair](#photopair) · [EventsFeed](#eventsfeed) ·
+  - [PageHero](#pagehero) · [PhotoPair](#photopair) · [EventsFeed](#eventsfeed) · [EventMonths](#eventsfeed) ·
     [EventList](#eventlist) · [EventCard](#eventcard) · [AddToCalendar](#addtocalendar) ·
     [GroupCard](#groupcard) · [LeaderCard](#leadercard)
 - [Every-page pieces (`components/layout/`)](#every-page-pieces)
@@ -343,11 +343,21 @@ Used by Start Here, Plan a Visit, Baptism, Foundations and Volunteer.
 
 ### EventsFeed
 
-`components/shared/EventsFeed.astro`, **the** events widget. Loads
-`events.json` + `groups.json`, applies the display window (6 weeks; featured
-events 12), attaches each event's groups, groups by month and renders
-`EventList` → `EventCard`. Every events list on the site is an `EventsFeed`, so
-an event looks the same everywhere.
+`components/shared/EventsFeed.astro`, **the** upcoming-events widget. Events
+come from `upcomingEvents(group?)` (`utils/eventFeed.ts`: display window 6
+weeks, featured 12, each event's groups attached) and render as
+`EventMonths` → `EventList` → `EventCard`. `PastEvents` is the same chain with
+`pastEvents(group?)` and `past`, so upcoming and past events look the same.
+
+**Event pieces, one of each:**
+
+| Piece | Where | Job |
+|---|---|---|
+| `upcomingEvents` / `pastEvents` | `utils/eventFeed.ts` | Pick the window, keep a group's events, attach `displayGroups` |
+| `showsAsFeatured(event, past)` | `utils/eventFeed.ts` | Featured treatment only while upcoming (card, badge month, detail link, image check) |
+| `eventIssues(event, past)` | `utils/contentCheck.ts` | Red helpers on every card, upcoming and past; `/content-check/` lists both |
+| `EventMonths` | `components/shared` | Month headings + an `EventList` per month (`heading`, `past`, `showGroup`) |
+| `EventList` / `EventCard` | `components/shared` | The list and the one event card |
 
 | Prop | Type | Default | |
 |---|---|---|---|
@@ -381,6 +391,7 @@ used only through `EventsFeed`.
 | `events` | event[] | Already filtered/sorted |
 | `title` | `string` | Optional heading |
 | `showGroup` | `boolean` | Show each event's group(s) |
+| `past` | `boolean` | Events that already happened (passed to `EventCard`) |
 
 ### EventCard
 
@@ -403,6 +414,7 @@ actions: Register, View Details, `AddToCalendar`.
 | `event` | event | required | From `events.json` (+ `displayGroups` from EventsFeed) |
 | `showGroup` | `boolean` | `false` | Show group(s) and allow the group photo |
 | `pinned` | `boolean` | `false` | The copy pinned at the top of `/events` (no anchor id, to avoid duplicates) |
+| `past` | `boolean` | `false` | Already happened: the same card and red helpers, minus Register / View Details / Add to Calendar / "Today" badge; a featured event is an ordinary past card |
 
 ### AddToCalendar
 
@@ -481,7 +493,7 @@ Mounted by `layouts/Base.astro` (or the Footer); you don't add these to pages.
 | `Footer` | `VisitInvite` on top, then service times (`SERVICE_TIMES`), location (`HENRY`), contact (`CHURCH.phone`), social links (`SOCIAL_LINKS`). Slanted top. Mounts `PrayerRequestButton`. |
 | `VisitInvite` | "New here? We'd love to meet you." + times/address line + Plan Your Visit / Get Directions, at the top of every footer except on `NO_VISIT_INVITE` pages (Plan Your Visit itself, content check, previews; `layouts/Base.astro`). |
 | `PrayerRequestButton` | Floating "How can I pray for you?" button with the pastor's photo; opens the `prayer` form. |
-| `PastEvents` | "Past 90 Days" under the upcoming events on /events and each group page (`group` prop): events that ended in the last `PAST_EVENTS_DAYS`, newest first, by month, as `EventCard past` (no Register / Details / Add to Calendar). Same `events.json` as `EventsFeed`. |
+| `PastEvents` | "Past 90 Days" under the upcoming events on /events and each group page (`group` prop): events that ended in the last `PAST_EVENTS_DAYS`, newest first: `pastEvents()` → `EventMonths past`, the same months, cards and red helpers as `EventsFeed` (no Register / Details / Add to Calendar; featured past events are ordinary past cards). |
 | `FormModal` | Our pop-up for Planning Center forms and giving (replaces Church Center's modal script): slanted rounded box, photo across the top (the link's/card's photo, else the page header photo, else `utils/formPhotos.ts`), the form in a frame (scaled to fit on phones). Any `data-open-in-church-center-modal="true"` link; `data-open-form-on-load` opens one on load (Give page). Warm-up: a form starts loading when its link is hovered (100ms), touched or focused, and pages with a form link preconnect to Church Center, so it opens almost instantly; never all forms up front (page weight, and each load counts a view in Planning Center form analytics). |
 | `PrayerPopup` | "May we pray for you?" exit popup: desktop only, after engagement, once per visit / 30 days, never after the prayer form was opened, 50/50 holdout for measuring. Settings: `PRAYER_POPUP` in `config/church.ts`. |
 | `Analytics` | Starts the analytics tools listed in `config/analytics.ts` (loaded after the page) and Bugsnag (head). |

@@ -2,10 +2,10 @@
 /**
  * EventsFeed Component
  *
- * The one events widget for the site. It loads events.json and groups.json,
- * applies the display window (filterEventsForDisplay: 6 weeks, featured 12),
- * attaches each event's group(s), groups by month and renders the same
- * EventCards everywhere. The /events page and every group page call this, so
+ * The one upcoming-events widget for the site. Events come from
+ * upcomingEvents() (utils/eventFeed.ts: 6 weeks, featured 12, each event's
+ * group(s) attached), shown by month with EventMonths → EventList → EventCard,
+ * the same layout PastEvents uses. The /events page and every group page call this, so
  * an event looks the same and appears under the same rules on both.
  *
  * Usage:
@@ -21,12 +21,11 @@
  *   title     - heading above the feed
  *   emptyText - message when there are no events; null renders nothing instead
  */
-import EventList from './EventList.astro';
+import EventMonths from './EventMonths.astro';
 import AddToCalendar from './AddToCalendar.astro';
 import EventCard from './EventCard.astro';
-import { filterEventsForDisplay, groupEventsByMonth } from '../../utils/eventFilters';
-import { eventMatchesGroup, getEventGroupsForDisplay, type GroupRef } from '../../utils/eventGroups';
-import groupsJson from '../../data/groups.json';
+import { upcomingEvents } from '../../utils/eventFeed';
+import type { GroupRef } from '../../utils/eventGroups';
 
 interface Props {
   group?: GroupRef;
@@ -44,26 +43,7 @@ const {
   emptyText = 'No upcoming events at this time. Check back soon!',
 } = Astro.props;
 
-let events: any[] = [];
-try {
-  const eventsData = await import('../../data/events.json');
-  events = filterEventsForDisplay(eventsData.events || []);
-} catch (e) {
-  console.log('Events data not yet generated');
-}
-
-if (group) events = events.filter(event => eventMatchesGroup(event, group));
-
-// Each event's group(s) for display (empty → shown as "TBD")
-const groups: GroupRef[] = (groupsJson.groups || []).map(g => ({
-  id: g.id,
-  name: g.name,
-  slug: g.slug,
-  image: g.hasHeaderImage ? g.headerImage : null,
-}));
-events = events.map(event => ({ ...event, displayGroups: getEventGroupsForDisplay(event, groups) }));
-
-const groupedEvents = groupEventsByMonth(events);
+const events = upcomingEvents(group);
 const spotlightEvents = spotlight ? events.filter(e => e.featured) : [];
 
 // Group chips: every group with an upcoming event and a page on the site (links there)
@@ -76,8 +56,6 @@ const groupChips = filters
 const hideWhenEmpty = emptyText === null;
 // Same whole River of Life calendar either way; only the wording follows the group
 const subscribeLabel = group ? `Subscribe to ${group.name} Events Calendar` : 'Subscribe to the River of Life Calendar';
-// Month headings sit under the title when there is one
-const MonthHeading = title ? 'h3' : 'h2';
 ---
 
 {(events.length > 0 || !hideWhenEmpty) && (
@@ -121,12 +99,8 @@ const MonthHeading = title ? 'h3' : 'h2';
       </p>
     )}
 
-    {Object.entries(groupedEvents).map(([month, monthEvents]) => (
-      <div class="month-group">
-        <MonthHeading class="month-header">{month}</MonthHeading>
-        <EventList events={monthEvents} showGroup />
-      </div>
-    ))}
+    {/* Month headings sit under the title when there is one */}
+    <EventMonths events={events} heading={title ? 'h3' : 'h2'} />
   </div>
 )}
 
@@ -174,7 +148,6 @@ const MonthHeading = title ? 'h3' : 'h2';
 
   .events-feed[hidden],
   .feed-spotlight[hidden],
-  .month-group[hidden],
   .no-events[hidden] {
     display: none;
   }
@@ -196,10 +169,6 @@ const MonthHeading = title ? 'h3' : 'h2';
     color: var(--color-text-light);
     font-size: 1.1rem;
     padding: 3rem;
-  }
-
-  .month-group {
-    margin-bottom: 3rem;
   }
 
 
@@ -298,12 +267,4 @@ const MonthHeading = title ? 'h3' : 'h2';
     color: var(--color-teal-dark);
   }
 
-
-  .month-header {
-    color: var(--color-navy);
-    font-size: 1.5rem;
-    margin-bottom: 1.5rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid var(--color-gold);
-  }
 </style>
