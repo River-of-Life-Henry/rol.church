@@ -13,7 +13,8 @@ import LeaderCard from '../../components/shared/LeaderCard.astro';
 import groupsJson from '../../data/groups.json';
 import Icon from '../../components/ui/Icon.astro';
 import PageHero from '../../components/shared/PageHero.astro';
-import { UNLISTED_GROUPS } from '../../config/church';
+import { UNLISTED_GROUPS, JOIN_GROUP_OPTIONS } from '../../config/church';
+import Button from '../../components/ui/Button.astro';
 import { metaDescription } from '../../utils/seo';
 import { groupImageProblem } from '../../utils/groupImages';
 import MissingContent from '../../components/ui/MissingContent.astro';
@@ -61,6 +62,8 @@ const description = metaDescription(groupText.length >= 80
   : `${group.name} at River of Life, a Pentecostal church in Henry, IL.${groupSentence || " See when and where the group meets and how to get involved."}`);
 const unlisted = UNLISTED_GROUPS.includes(group.slug);
 const photos = groupPhotos(group.slug);
+/** This group's answer in the Join a Group form (null: not offered there) */
+const joinAs = JOIN_GROUP_OPTIONS[group.slug] ?? null;
 ---
 
 <Base title={group.name} description={description} noindex={unlisted}>
@@ -117,16 +120,28 @@ const photos = groupPhotos(group.slug);
         </div>
       )}
 
-      <!-- Contact / Join Section -->
+      <!-- Join: the "Join a Group" form (leadership tracks every request),
+           or Contact Us for groups that form doesn't list -->
       <div class="join-section slant-box">
         <h2>Want to Join?</h2>
-        <p>We'd love to have you! Reach out to connect with this group.</p>
-        <div class="join-actions">
-          <a href="/about/contact/" class="btn">
-            <Icon name="email" size={18} />
-            Contact Us
-          </a>
-        </div>
+        {joinAs ? (
+          <>
+            <p>We'd love to have you! Pick <strong>{joinAs}</strong> in the form and a leader will reach out to welcome you.</p>
+            <div class="join-actions">
+              <Button form="joinGroup" icon="group">Join {group.name}</Button>
+            </div>
+          </>
+        ) : (
+          <>
+            <p>We'd love to have you! Reach out to connect with this group.</p>
+            <div class="join-actions">
+              <a href="/about/contact/" class="btn">
+                <Icon name="email" size={18} />
+                Contact Us
+              </a>
+            </div>
+          </>
+        )}
       </div>
 
       <!-- Back to Groups -->

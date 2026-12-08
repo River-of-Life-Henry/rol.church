@@ -176,7 +176,26 @@ export const FORMS = {
   volunteer: '1102447',
   contact: '1102449',
   prayer: '1112381',
+  joinGroup: '1384870',
 } as const;
+
+/**
+ * Groups people ask to join through the "Join a Group" form (FORMS.joinGroup),
+ * by group slug → that form's "Which group would you like to join?" answer
+ * (keep in step with the form's options in Planning Center People → Forms).
+ * Requests come through the form, not Church Center's request-to-join, so
+ * leadership sees and follows up on every one (Submissions, plus the form's
+ * notification list). Church Center can't pre-fill an answer from the link,
+ * so the group page names the answer to pick. Other groups' pages offer
+ * Contact Us.
+ */
+export const JOIN_GROUP_OPTIONS: Record<string, string> = {
+  men: 'Men',
+  ladies: 'Ladies',
+  kids: 'Kids',
+  youth: 'Youth',
+  hyphen: 'Hyphen (singles 18-30)',
+};
 
 export type FormKey = keyof typeof FORMS;
 

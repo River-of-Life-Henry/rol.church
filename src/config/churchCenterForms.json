@@ -29,6 +29,10 @@
       "name": "How can I pray for you?",
       "card": 858
     },
+    "1384870": {
+      "name": "Join a Group",
+      "card": 986
+    },
     "giving": {
       "name": "Give",
       "fill": true

@@ -21,5 +21,6 @@ export const FORM_PHOTO: Record<string, { src: string; face: string }> = {
   [FORMS.volunteer]: photo(PAGE_HERO.volunteer),
   [FORMS.contact]: photo(PAGE_HERO.contact),
   [FORMS.prayer]: photo(PASTOR.photo),
+  [FORMS.joinGroup]: photo(PAGE_HERO.groups),
   giving: photo(PAGE_HERO.give),
 };

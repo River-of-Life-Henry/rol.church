@@ -5,7 +5,8 @@
  * form. One Church Center request per form, spaced out (be gentle: Planning
  * Center blocks the church's login after too many requests).
  *
- *   node tools/visual-diff/measure-forms.js
+ *   node tools/visual-diff/measure-forms.js            # every form
+ *   node tools/visual-diff/measure-forms.js 1384870    # just these (fewer Church Center requests)
  */
 const fs = require('fs');
 const path = require('path');
@@ -17,7 +18,8 @@ const CONFIG = JSON.parse(fs.readFileSync(FILE, 'utf8'));
   const b = await chromium.launch({ executablePath: chromePath() });
   const p = await (await b.newContext({ viewport: { width: 1200, height: 900 } })).newPage();
   const out = {};
-  const urls = Object.keys(CONFIG.forms).filter(k => !CONFIG.forms[k].fill).map(id => [id, `https://rolhenry.churchcenter.com/people/forms/${id}`]);
+  const only = process.argv.slice(2);
+  const urls = Object.keys(CONFIG.forms).filter(k => !CONFIG.forms[k].fill && (!only.length || only.includes(k))).map(id => [id, `https://rolhenry.churchcenter.com/people/forms/${id}`]);
   for (const [k, url] of urls) {
     await p.setContent(`<iframe id=f style="width:480px;height:900px;border:0" src="${url}"></iframe>`);
     await p.waitForTimeout(4500);
