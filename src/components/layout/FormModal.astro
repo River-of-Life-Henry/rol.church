@@ -48,6 +48,8 @@ import Icon from '../ui/Icon.astro';
 </dialog>
 
 <script>
+  import { CHURCH_CENTER_URL } from '../../config/church';
+
   type Layout = { cardWidth: number; cardTop: number; border: number; radius: number; defaultCard: number; forms: Record<string, { card?: number; fill?: boolean }> };
 
   const modal = document.getElementById('form-modal') as HTMLDialogElement | null;
@@ -58,6 +60,15 @@ import Icon from '../ui/Icon.astro';
   const photos: Record<string, { src: string; face: string }> = JSON.parse(modal?.dataset.photos || '{}');
   const L: Layout = JSON.parse(modal?.dataset.layout || '{}');
   let current: { card?: number; fill?: boolean } = {};
+  /** The form the frame holds (or is loading), and the one it has finished loading */
+  let frameUrl = 'about:blank';
+  let loadedUrl = '';
+
+  function load(url: string) {
+    frameUrl = url;
+    loadedUrl = '';
+    frame!.src = url;
+  }
 
   const formKey = (url: string) => (url.includes('/giving') ? 'giving' : url.match(/forms\/(\d+)/)?.[1] || '');
 
@@ -167,8 +178,9 @@ import Icon from '../ui/Icon.astro';
     const name = (link as HTMLElement | null)?.innerText?.trim() || (url.includes('/giving') ? 'Give' : 'Form');
     modal.setAttribute('aria-label', name);
     frame.title = name;
-    modal.classList.add('loading');
-    frame.src = url;
+    // Already loading or loaded (warmed by a hover or touch): keep it
+    if (frameUrl !== url) load(url);
+    modal.classList.toggle('loading', loadedUrl !== url);
     modal.showModal();
     box!.scrollTop = 0;
     if (photo?.face) sizePhoto(photo.face);
@@ -177,8 +189,43 @@ import Icon from '../ui/Icon.astro';
   }
 
   if (modal && frame) {
-    frame.addEventListener('load', () => modal.classList.remove('loading'));
-    modal.addEventListener('close', () => { frame.src = 'about:blank'; });
+    frame.addEventListener('load', () => {
+      loadedUrl = frameUrl;
+      if (modal.open) modal.classList.remove('loading');
+    });
+    // Closing unloads the form (a fresh, empty form next time)
+    modal.addEventListener('close', () => load('about:blank'));
+
+    // Warm-up: start loading a form as soon as someone is about to open it
+    // (mouse over, touch, or keyboard focus on its link), so it's ready, or
+    // nearly, by the click (a form takes ~0.8s on fast wifi, more on a
+    // phone). Only the form they're reaching for: preloading every form on
+    // every page would slow pages and count a "view" in Planning Center's
+    // form analytics for each. Not with Data Saver on.
+    const saveData = (navigator as any).connection?.saveData === true;
+    const linkOf = (e: Event) =>
+      (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[data-open-in-church-center-modal="true"]') || null;
+    const warmLink = (link: HTMLAnchorElement | null) => {
+      if (link && !saveData && !modal.open && frameUrl !== link.href) load(link.href);
+    };
+    const warm = (e: Event) => warmLink(linkOf(e));
+    // A mouse only after resting on the link a moment (not one passing over it)
+    let hoverTimer = 0;
+    document.addEventListener('pointerover', (e) => {
+      const link = linkOf(e);
+      clearTimeout(hoverTimer);
+      if (link) hoverTimer = window.setTimeout(() => { if (link.matches(':hover')) warmLink(link); }, 100);
+    }, { passive: true });
+    document.addEventListener('pointerdown', warm, { passive: true });
+    document.addEventListener('focusin', warm);
+
+    // Connect to Church Center early on pages that have a form link
+    if (document.querySelector('a[data-open-in-church-center-modal="true"], [data-open-form-on-load]')) {
+      const hint = document.createElement('link');
+      hint.rel = 'preconnect';
+      hint.href = new URL(CHURCH_CENTER_URL).origin;
+      document.head.append(hint);
+    }
     modal.querySelector('.form-modal-close')?.addEventListener('click', () => modal.close());
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
     addEventListener('resize', fit, { passive: true });
