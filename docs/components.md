@@ -358,6 +358,11 @@ weeks, featured 12, each event's groups attached) and render as
 | `eventIssues(event, past)` | `utils/contentCheck.ts` | Red helpers on every card, upcoming and past; `/content-check/` lists both |
 | `EventMonths` | `components/shared` | Month headings + an `EventList` per month (`heading`, `past`, `showGroup`) |
 | `EventList` / `EventCard` | `components/shared` | The list and the one event card |
+| `featuredEventPages()` | `utils/eventFeed.ts` | Which featured events get `/events/<slug>/` and a share card |
+| `chicago` / `chicagoDay` / `eventDate` / `eventTime` | `utils/dates.ts` | Every date and time on the site, in Central time; all-day events read "TBD" |
+| `LISTED_GROUPS` / `GROUP_REFS` | `utils/groups.ts` | Groups visitors see (nav, /groups, llms.txt); every group for event matching |
+
+The event detail page shows the same red helpers as the event's card (`eventIssues`).
 
 | Prop | Type | Default | |
 |---|---|---|---|
