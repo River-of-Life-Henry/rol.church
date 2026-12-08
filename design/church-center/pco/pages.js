@@ -1,8 +1,8 @@
 /*
  * River of Life · Church Center pages as code (Planning Center Publishing)
  * =======================================================================
- * Builds the Church Center pages (Home, Next Steps, Subscribe To ROL Calendar),
- * graphics only, and SAVES THEM AS DRAFTS. It never publishes:
+ * Builds the Church Center pages (Home, Next Steps, Subscribe To ROL Calendar, Events),
+ * graphics only (Events also has Planning Center's live Registrations and Calendar blocks), and SAVES THEM AS DRAFTS. It never publishes:
  * publishing is a human step in Publishing → Content → Pages → (page) → Publish.
  *
  * Full reference: design/church-center/API.md
@@ -63,6 +63,8 @@
     'tile-prayer.jpg': 2409359,
     'tile-next-steps.jpg': 2409358,
     'subscribe-calendar.jpg': 2409355,
+    'events-subscribe.jpg': 2411913,
+    'events-groups.jpg': 2411914,
     'google-review.jpg': 2409349,
     'next-steps-header.jpg': 2409365, // 2026-12-07 v2 (sentence in the graphic)
     'step-foundations.jpg': 2409353,
@@ -97,6 +99,8 @@
     'step-volunteer.jpg': 2409598,
     'subscribe-apple.jpg': 2409599,
     'subscribe-calendar.jpg': 2409600,
+    'events-subscribe.jpg': 2411918,
+    'events-groups.jpg': 2411919,
     'subscribe-google.jpg': 2409601,
     'subscribe-header.jpg': 2409602,
     'subscribe-other.jpg': 2409603,
@@ -108,6 +112,13 @@
     'tile-prayer.jpg': 2409609,
     'tile-watch-live.jpg': 2409610,
   };
+
+  // Events page lists (Planning Center's live blocks; see PAGES.events)
+  const REG_COUNT = 6; // sign-ups shown before "View all" (6 is the most Planning Center allows)
+  // The CalendarEvents block shows at most 6 events: the API stores a larger limit_count as 6, the
+  // editor offers 1-6, and with limit_by 'days' it still fetches only 6. An Iframe block can't replace
+  // it (see B.iframe). So: the next 6 events (each recurring event once), then "See all events" → /calendar.
+  const CAL_LIMIT = { by: 'count', count: 6, days: 7 };
 
   const TIMES = '<strong>Sunday</strong><br>Christian Education · 10:00 AM<br>Worship Service · 11:00 AM<br><br><strong>Wednesday</strong><br>Bible Study · 7:00 PM';
 
@@ -206,6 +217,18 @@
     /** Button block: text ≤ 22 chars; http(s) links only (no webcal:). */
     button: (text, url, size = 'large', style = 'filled') => ({ id: uid(), type: 'Button', attributes: { text, link_target: '_self', link_url: url, size, style, position: 'center' } }),
     divider: () => ({ id: uid(), type: 'Divider', attributes: {} }),
+    /** Registrations (Signups) block: every open sign-up, newest first. Hidden by Church Center when there are none. */
+    registrations: (headline = 'Sign Up') => ({ id: uid(), type: 'Registrations', attributes: {
+      headline, headline_enabled: !!headline, headline_alignment: 'left',
+      limit_by: 'count', limit_count: REG_COUNT, limit_days: 7, event_times_scope: 'all',
+      only_featured: false, campus_tag_id: null, category_tag_id: null, view_all_enabled: true } }),
+    /** CalendarEvents block: upcoming events as a list (layout 'list' | 'gallery'). */
+    calendar: (headline = 'Upcoming Events') => ({ id: uid(), type: 'CalendarEvents', attributes: {
+      headline, headline_enabled: !!headline, headline_alignment: 'left', layout: 'list',
+      limit_by: CAL_LIMIT.by, limit_count: CAL_LIMIT.count, limit_days: CAL_LIMIT.days,
+      only_featured: false, only_next_instance: true, campus_tag_id: null, category_tag_id: null, view_all_enabled: true } }),
+    /** Iframe (embed) block: the API keeps only `url` (no height), so it renders as a small 300×150 box. Not used. */
+    iframe: (url) => ({ id: uid(), type: 'Iframe', attributes: { url } }),
     /** Collection of image tiles. layout_type 'custom' allows 3 desktop columns ('grid' must be 2). */
     tiles: (items, columnsDesktop = 3, columnsMobile = 2) => {
       const id = uid();
@@ -236,7 +259,7 @@
       B.tiles([
         // Watch Live goes straight to YouTube (no Church Center page), like the old "Watch ROL Live" button
         ['tile-watch-live.jpg', 'Watch Live: Sundays and Wednesdays', LINKS.youtube],
-        ['tile-events.jpg', "Events: what's coming up", `${CC}/calendar`],
+        ['tile-events.jpg', "Events: what's coming up", page('events')],
         ['tile-groups.jpg', 'Groups: find your people', `${CC}/groups`],
         ['tile-give.jpg', 'Give: online, anytime', LINKS.give],
         ['tile-prayer.jpg', 'Prayer: how can we pray?', form(FORMS.prayer)],
@@ -273,6 +296,20 @@
       B.image('subscribe-google.jpg', 'Google Calendar: subscribe on Android or Gmail', CAL.google),
       B.image('subscribe-outlook.jpg', 'Outlook: subscribe in Outlook', CAL.outlook),
       B.image('subscribe-other.jpg', 'Other calendar apps: tap and hold to copy the calendar link', CAL.https),
+      B.image('see-all-events.jpg', 'See all River of Life events', page('events')),
+    ]],
+
+    // Events (David, 2026-12-08): our own calendar page instead of Church Center's /calendar.
+    // Top to bottom: sign-ups (Registrations; Church Center shows nothing when there are none),
+    // Subscribe card, Events by Group card, the next 6 events (CalendarEvents, list), then a
+    // "See all events" card to Church Center's full calendar (/calendar; see CAL_LIMIT for why).
+    // The two live blocks are the only non-image blocks we use: they can't be pictures.
+    // Home's Events tile, the Subscribe page's "See all events" card and the menu link here.
+    events: async () => ['Events', [
+      B.registrations(),
+      B.image('events-subscribe.jpg', 'Subscribe to the River of Life calendar', page('subscribe-to-rol-calendar')),
+      B.image('events-groups.jpg', "Events by group: see each group's events", `${CC}/groups`),
+      B.calendar(),
       B.image('see-all-events.jpg', 'See all River of Life events', `${CC}/calendar`),
     ]],
   };

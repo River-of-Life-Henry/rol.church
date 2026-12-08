@@ -23,6 +23,7 @@ Network while you click Save draft, and update this file.
 | Home | `home` → https://rolhenry.churchcenter.com/home | Published (old) + **new draft: images only** | `pages.js` → `home` |
 | Next Steps | `next-steps` → /pages/next-steps | **Draft** (new), images only: header, Plan Your Visit, Foundations, Baptism, Volunteer, Service times, Find us, Contact us | `next-steps` |
 | Subscribe To ROL Calendar | `subscribe-to-rol-calendar` → /pages/subscribe-to-rol-calendar | **Draft**, images only: header + one card each for iPhone & iPad, Google, Outlook, Other apps, See all events | `subscribe-to-rol-calendar` |
+| Events | `events` → /pages/events | **Published 2026-12-08 with only the Calendar widget** (Link only), at David's request. **Draft**: Registrations ("Sign Up") → `events-subscribe.jpg` (→ Subscribe page) → `events-groups.jpg` (→ /groups) → CalendarEvents ("Upcoming Events", list, next 6, each recurring event once) → `see-all-events.jpg` (→ /calendar) | `events` |
 | Live Stream | `live-stream` | Published, in the menu, **empty and redirects to /home** (not YouTube) | by hand: fix or remove it from the menu |
 
 **Archived 2026-12-07** (Pages → Active ▾ → Archived to restore; their URLs redirect to Home):
@@ -36,6 +37,8 @@ Location or Contact blocks. Words go into a graphic (`graphics.json` →
 `render.cjs`); a page only links out to Planning Center's own pages and forms
 (Calendar, Groups, Give, Signups, People forms), Google Maps, YouTube or the
 calendar subscribe links. New content = a new branded graphic.
+**Exception, Events (David, 2026-12-08):** our own calendar page keeps Planning Center's live
+**Registrations** and **CalendarEvents** blocks (they can't be pictures); its buttons are graphics.
 | Give, Groups, Signups, Calendar, Me, Check-In, Announcements | built-in | Published | Planning Center |
 
 Customize (done 2026-12-07, live): theme `#1A7BA8` light and dark, app header
@@ -61,6 +64,10 @@ pick the copies, then `await ROLCC.uploadFiles(document.getElementById('f'))` �
 put the returned ids in `IMAGES_LABELED` → `ROLCC.useImages(ROLCC.IMAGES_LABELED); await ROLCC.saveAll()`.
 
 ### Menu (Customize → Navigation), 2026-12-07
+
+The menu's **Calendar** item points to `/pages/events` (2026-12-08), also a Customize draft.
+The menu is Church Center's only "Calendar" link (it is the tab bar on phones); the website's
+footer "Subscribe to Calendar" opens the subscribe options, not Church Center.
 
 The menu's **Give** item now points to `/giving/to/offering-general?recurring=monthly`
 (Offering (General) + Monthly), saved as a **Customize draft**: press **Publish** in
@@ -273,7 +280,15 @@ tile-groups 2409607, tile-give 2409606, tile-prayer 2409609, tile-next-steps 240
 subscribe-calendar 2409600, find-us 2409589, google-review 2409590, next-steps-header 2409592,
 step-foundations 2409597, step-baptism 2409596, step-volunteer 2409598, service-times 2409595,
 contact-us 2409588, subscribe-header 2409602, subscribe-apple 2409599, subscribe-google 2409601,
-subscribe-outlook 2409604, subscribe-other 2409603, see-all-events 2409594.
+subscribe-outlook 2409604, subscribe-other 2409603, see-all-events 2409594,
+events-subscribe 2411918, events-groups 2411919.
+
+Clean Events cards (2026-12-08): `events-subscribe.jpg` 2411913, `events-groups.jpg` 2411914.
+
+**Uploaded images are deleted when no saved version uses them any more.** Saving a draft
+without an image (e.g. the calendar-only version) made the first labeled Events cards
+(2411915, 2411916) return 404. If `loadImages` fails with "reading 'attributes'", re-upload
+that image and update its id here and in `pages.js`.
 
 ### Customize (theme and logos)
 
@@ -336,11 +351,18 @@ callout_text_color (light|dark), height (regular|tall), mobile_full_bleed_enable
 
 **CalendarEvents** (Calendar): `headline, headline_enabled, headline_alignment, layout,
 limit_by (count|days), limit_count, limit_days, only_featured, only_next_instance,
-campus_tag_id, category_tag_id, view_all_enabled`.
+campus_tag_id, category_tag_id, view_all_enabled`. `layout`: `list|gallery`.
+**At most 6 events:** the API stores a larger `limit_count` as 6, the editor offers 1–6, and
+with `limit_by: days` Church Center still fetches only 6. "View all" goes to `/calendar`.
+`only_next_instance: true` lists a recurring event once.
+
+**Iframe**: only `url` is kept (no height or width; extra fields are dropped), so it renders
+as a small 300×150 box. `/calendar?embed=true` (Church Center's calendar without its header;
+framing is allowed on the same site) looked right on its own but unusable in the block.
 
 **Registrations** (Signups): `headline, headline_enabled, headline_alignment, limit_by,
 limit_count, limit_days, event_times_scope, only_featured, campus_tag_id,
-category_tag_id, view_all_enabled`.
+category_tag_id, view_all_enabled`. Also at most 6 (`limit_count` is stored as 6).
 
 **Location**: `street, city, state, zip, country, displayed_address, latitude, longitude,
 location_type, google_map_enabled, google_maps_directions_url, google_static_map_url`.

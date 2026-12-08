@@ -62,7 +62,7 @@
       "title": "Events",
       "script": "What's coming up",
       "alt": "Events",
-      "use": "Home → Collection tile 2. Link: /calendar. Source of truth for blocks/links: pco/pages.js"
+      "use": "Home → Collection tile 2. Link: Events page (/pages/events). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "tile-groups.jpg",
@@ -336,7 +336,33 @@
       "title": "See all events",
       "script": "Everything coming up",
       "alt": "See all River of Life events",
-      "use": "Subscribe → Image block 6 (last). Link: /calendar. Source of truth for blocks/links: pco/pages.js"
+      "use": "Subscribe → Image block 6 (last). Link: Events page (/pages/events). Events → last Image block. Link: /calendar. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "events-subscribe.jpg",
+      "kind": "choice",
+      "size": [
+        1920,
+        400
+      ],
+      "icon": "calendarEvent",
+      "title": "Subscribe",
+      "script": "Every event, right in your phone",
+      "alt": "Subscribe to the River of Life calendar",
+      "use": "Events → Image block 1 (after Registrations). Link: Subscribe To ROL Calendar page (/pages/subscribe-to-rol-calendar). Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "events-groups.jpg",
+      "kind": "choice",
+      "size": [
+        1920,
+        400
+      ],
+      "icon": "group",
+      "title": "Events by Group",
+      "script": "See what your group is doing",
+      "alt": "Events by group: see each group's events",
+      "use": "Events → Image block 2 (above the Calendar). Link: /groups. Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "google-review.jpg",
