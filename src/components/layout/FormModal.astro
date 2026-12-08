@@ -20,7 +20,7 @@
  * Narrower screens scale the form down to fit (~0.8 on a 390px phone).
  * Giving ('fill') changes height between steps, so it fills the pop-up and
  * scrolls inside. A form that grows (adding household members) scrolls inside
- * past its measured height.
+ * past its measured height: up and down only, never sideways (see fit()).
  *
  * The photo: data-form-photo="/x.jpg" on the link, else the link's own photo,
  * else the card it sits in, else the page header photo, else the form's photo
@@ -86,10 +86,37 @@ import Icon from '../ui/Icon.astro';
       || photos[formKey(url)] || null;
   }
 
-  /** Cut the frame to the card's inside, scaled to the box's width */
+  /**
+   * The width of a classic scrollbar on this computer (0 where scrollbars
+   * overlay the page: phones, Macs with a trackpad). The form page uses the
+   * same setting.
+   */
+  const scrollbar = (() => {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:absolute;top:-999px;width:100px;height:100px;overflow:scroll';
+    document.body.append(d);
+    const w = d.offsetWidth - d.clientWidth;
+    d.remove();
+    return w;
+  })();
+
+  /**
+   * Cut the frame to the card's inside, scaled to the box's width.
+   *
+   * Never sideways: the frame is a scrollbar wider than the card, so if the
+   * form outgrows its frame (an added child) and the form page gets its own
+   * scrollbar, the card still fits across. The card is centered, so it
+   * moves left by half a scrollbar when that happens; the window shown
+   * leaves out that half scrollbar at the left (the card's padding) and the
+   * scrollbar itself at the right, so both positions look the same. The
+   * half scrollbar is a half pixel (7.5px), so the window keeps 2px clear of
+   * the border on each side, or its blurred edge shows.
+   */
   function fit() {
     if (!frame || !holder || !box || !modal?.open) return;
-    const inner = L.cardWidth - 2 * L.border;                  // 478: the card without its border
+    const clear = scrollbar ? 2 : 0;
+    const left = Math.ceil(scrollbar / 2) + L.border + clear;  // where the window starts in the frame
+    const inner = L.cardWidth - L.border - clear - left;        // 478 (466 with a 15px scrollbar)
     const scale = Math.min(1, box.clientWidth / inner);
     const offsetTop = L.cardTop + L.border + L.radius;          // 57: margin + border + rounded corner
     holder.style.width = `${inner * scale}px`;
@@ -103,8 +130,8 @@ import Icon from '../ui/Icon.astro';
       holder.style.height = `${(card - 2 * L.border - 2 * L.radius) * scale}px`;
       frame.style.height = `${card + L.cardTop}px`;
     }
-    frame.style.width = `${L.cardWidth}px`;
-    frame.style.transform = `scale(${scale}) translate(${-L.border}px, ${-offsetTop}px)`;
+    frame.style.width = `${L.cardWidth + scrollbar}px`;
+    frame.style.transform = `scale(${scale}) translate(${-left}px, ${-offsetTop}px)`;
   }
 
   /**
