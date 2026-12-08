@@ -66,6 +66,14 @@ put the returned ids in `IMAGES_LABELED` → `ROLCC.useImages(ROLCC.IMAGES_LABEL
 
 ### Menu (Customize → Navigation), 2026-12-07
 
+**Hard rule (David, 2026-12-08): nothing new reaches current visitors without the preview.**
+Edit the menu freely, but save it only with **Publish ▾ → Save draft** (never Save & Publish,
+which also publishes the theme and anything else pending). New pages stay drafts and never go
+into the live menu. Drafts are seen only in draft preview (block editor → Preview, or
+Customize → Publish ▾ → Preview draft). After any change, check the live state is unchanged:
+`church_center_menus?filter=current_published` and
+`pages?filter=current_published&where[slug]=<slug>` (empty = never published).
+
 The menu's **Calendar** item points to `/pages/events` and **Groups** to `/pages/groups`
 (2026-12-08), both in the Customize draft (Publish ▾ → Save draft; the live menu still has
 `/calendar` and `/groups`).
