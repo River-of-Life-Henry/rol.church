@@ -194,7 +194,7 @@ export const JOIN_GROUP_OPTIONS: Record<string, string> = {
   ladies: 'Ladies',
   kids: 'Kids',
   youth: 'Youth',
-  hyphen: 'Hyphen (singles 18-30)',
+  hyphen: 'Hyphen',
 };
 
 export type FormKey = keyof typeof FORMS;
