@@ -65,6 +65,14 @@
     'subscribe-calendar.jpg': 2409355,
     'events-subscribe.jpg': 2411913,
     'events-groups.jpg': 2411914,
+    'groups-header.jpg': 2412355,
+    'group-kids.jpg': 2412356,
+    'group-youth.jpg': 2412357,
+    'group-hyphen.jpg': 2412358,
+    'group-ladies.jpg': 2412359,
+    'group-men.jpg': 2412360,
+    'group-sages.jpg': 2412361,
+    'groups-see-all.jpg': 2412362,
     'google-review.jpg': 2409349,
     'next-steps-header.jpg': 2409365, // 2026-12-07 v2 (sentence in the graphic)
     'step-foundations.jpg': 2409353,
@@ -101,6 +109,14 @@
     'subscribe-calendar.jpg': 2409600,
     'events-subscribe.jpg': 2411918,
     'events-groups.jpg': 2411919,
+    'groups-header.jpg': 2412363,
+    'group-kids.jpg': 2412364,
+    'group-youth.jpg': 2412365,
+    'group-hyphen.jpg': 2412366,
+    'group-ladies.jpg': 2412367,
+    'group-men.jpg': 2412368,
+    'group-sages.jpg': 2412369,
+    'groups-see-all.jpg': 2412370,
     'subscribe-google.jpg': 2409601,
     'subscribe-header.jpg': 2409602,
     'subscribe-other.jpg': 2409603,
@@ -112,6 +128,16 @@
     'tile-prayer.jpg': 2409609,
     'tile-watch-live.jpg': 2409610,
   };
+
+  // Groups page cards, in order: [slug, Church Center group type, alt text]
+  const GROUPS = [
+    ['kids', 'life-stages', 'Kids: nursery and up, Sundays 10 AM. Learn more.'],
+    ['youth', 'life-stages', 'Youth: ages 12 to 18, Wednesdays 7:15 PM. Learn more.'],
+    ['hyphen', 'life-stages', 'Hyphen: single young adults, ages 18 to 30, monthly. Learn more.'],
+    ['ladies', 'unique', 'Ladies: women of every age, every other month. Learn more.'],
+    ['men', 'unique', 'Men: men and young men, monthly Saturday breakfast. Learn more.'],
+    ['sages', 'life-stages', 'Sages: ages 55 and up. Learn more.'],
+  ];
 
   // Events page lists (Planning Center's live blocks; see PAGES.events)
   const REG_COUNT = 6; // sign-ups shown before "View all" (6 is the most Planning Center allows)
@@ -260,7 +286,7 @@
         // Watch Live goes straight to YouTube (no Church Center page), like the old "Watch ROL Live" button
         ['tile-watch-live.jpg', 'Watch Live: Sundays and Wednesdays', LINKS.youtube],
         ['tile-events.jpg', "Events: what's coming up", page('events')],
-        ['tile-groups.jpg', 'Groups: find your people', `${CC}/groups`],
+        ['tile-groups.jpg', 'Groups: find your people', page('groups')],
         ['tile-give.jpg', 'Give: online, anytime', LINKS.give],
         ['tile-prayer.jpg', 'Prayer: how can we pray?', form(FORMS.prayer)],
         ['tile-next-steps.jpg', 'Next Steps: grow with us', page('next-steps')],
@@ -308,9 +334,21 @@
     events: async () => ['Events', [
       B.registrations(),
       B.image('events-subscribe.jpg', 'Subscribe to the River of Life calendar', page('subscribe-to-rol-calendar')),
-      B.image('events-groups.jpg', "Events by group: see each group's events", `${CC}/groups`),
+      B.image('events-groups.jpg', "Events by group: see each group's events", page('groups')),
       B.calendar(),
       B.image('see-all-events.jpg', 'See all River of Life events', `${CC}/calendar`),
+    ]],
+
+    // Groups (David, 2026-12-08): our own group list instead of Church Center's /groups (which
+    // shows group TYPES first: Life Stages, Unique). One photo card per open group (photos =
+    // GROUP_PHOTOS in src/utils/pagePhotos.ts) → that group's Church Center page (about, events,
+    // Request to join). Same groups as the website's /groups/ (UNLISTED_GROUPS hidden: Maintenance).
+    // A new group in Planning Center needs a card here (graphics.json + render + upload).
+    groups: async () => ['Groups', [
+      B.image('groups-header.jpg', "Find your people. Groups: there's a place for everyone at River of Life."),
+      ...GROUPS.map(([slug, type, alt]) => B.image(`group-${slug}.jpg`, alt, `${CC}/groups/${type}/${slug}`)),
+      B.image('groups-see-all.jpg', "See all River of Life groups, including the groups you're in", `${CC}/groups`),
+      B.image('contact-us.jpg', "Questions? We're happy to help. Contact us.", form(FORMS.contact)),
     ]],
   };
 

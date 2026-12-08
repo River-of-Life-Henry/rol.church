@@ -23,7 +23,8 @@ Network while you click Save draft, and update this file.
 | Home | `home` → https://rolhenry.churchcenter.com/home | Published (old) + **new draft: images only** | `pages.js` → `home` |
 | Next Steps | `next-steps` → /pages/next-steps | **Draft** (new), images only: header, Plan Your Visit, Foundations, Baptism, Volunteer, Service times, Find us, Contact us | `next-steps` |
 | Subscribe To ROL Calendar | `subscribe-to-rol-calendar` → /pages/subscribe-to-rol-calendar | **Draft**, images only: header + one card each for iPhone & iPad, Google, Outlook, Other apps, See all events | `subscribe-to-rol-calendar` |
-| Events | `events` → /pages/events | **Published 2026-12-08 with only the Calendar widget** (Link only), at David's request. **Draft**: Registrations ("Sign Up") → `events-subscribe.jpg` (→ Subscribe page) → `events-groups.jpg` (→ /groups) → CalendarEvents ("Upcoming Events", list, next 6, each recurring event once) → `see-all-events.jpg` (→ /calendar) | `events` |
+| Events | `events` → /pages/events | **Published 2026-12-08 with only the Calendar widget** (Link only), at David's request. **Draft**: Registrations ("Sign Up") → `events-subscribe.jpg` (→ Subscribe page) → `events-groups.jpg` (→ Groups page) → CalendarEvents ("Upcoming Events", list, next 6, each recurring event once) → `see-all-events.jpg` (→ /calendar) | `events` |
+| Groups | `groups` → /pages/groups | **Draft** (new 2026-12-08), images only: header, one photo card per open group (Kids, Youth, Hyphen, Ladies, Men, Sages → that group's Church Center page), See all groups (→ /groups), Contact us. Linked from Home's Groups tile, the Events page's "Events by Group" card and the menu (drafts) | `groups` (cards: `GROUPS`) |
 | Live Stream | `live-stream` | Published, in the menu, **empty and redirects to /home** (not YouTube) | by hand: fix or remove it from the menu |
 
 **Archived 2026-12-07** (Pages → Active ▾ → Archived to restore; their URLs redirect to Home):
@@ -65,7 +66,9 @@ put the returned ids in `IMAGES_LABELED` → `ROLCC.useImages(ROLCC.IMAGES_LABEL
 
 ### Menu (Customize → Navigation), 2026-12-07
 
-The menu's **Calendar** item points to `/pages/events` (2026-12-08), also a Customize draft.
+The menu's **Calendar** item points to `/pages/events` and **Groups** to `/pages/groups`
+(2026-12-08), both in the Customize draft (Publish ▾ → Save draft; the live menu still has
+`/calendar` and `/groups`).
 The menu is Church Center's only "Calendar" link (it is the tab bar on phones); the website's
 footer "Subscribe to Calendar" opens the subscribe options, not Church Center.
 
@@ -281,9 +284,20 @@ subscribe-calendar 2409600, find-us 2409589, google-review 2409590, next-steps-h
 step-foundations 2409597, step-baptism 2409596, step-volunteer 2409598, service-times 2409595,
 contact-us 2409588, subscribe-header 2409602, subscribe-apple 2409599, subscribe-google 2409601,
 subscribe-outlook 2409604, subscribe-other 2409603, see-all-events 2409594,
-events-subscribe 2411918, events-groups 2411919.
+events-subscribe 2411918, events-groups 2411919, groups-header 2412363, group-kids 2412364,
+group-youth 2412365, group-hyphen 2412366, group-ladies 2412367, group-men 2412368,
+group-sages 2412369, groups-see-all 2412370.
 
 Clean Events cards (2026-12-08): `events-subscribe.jpg` 2411913, `events-groups.jpg` 2411914.
+Clean Groups page (2026-12-08): `groups-header.jpg` 2412355, `group-kids.jpg` 2412356,
+`group-youth.jpg` 2412357, `group-hyphen.jpg` 2412358, `group-ladies.jpg` 2412359,
+`group-men.jpg` 2412360, `group-sages.jpg` 2412361, `groups-see-all.jpg` 2412362.
+
+**Giving block** (tested 2026-12-08, not used): `alignment, headline, headline_enabled, fund_id`
+(required; Offering (General) = 5952), `size, style, text` (button text, required),
+`suggested_amounts, suggested_amounts_enabled, suggested_amounts_other_enabled`. It is only a
+headline + button (+ amount buttons) linking to `/giving/to/<fund_id>`: it can't embed the
+giving form or preselect Monthly. A test draft page `give` exists (never published).
 
 **Uploaded images are deleted when no saved version uses them any more.** Saving a draft
 without an image (e.g. the calendar-only version) made the first labeled Events cards

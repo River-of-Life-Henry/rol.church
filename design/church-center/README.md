@@ -108,7 +108,7 @@ live demo at https://dev.rol.church/preview/social/church-center.html.
 | Theme color, light **and** dark mode | **`#1A7BA8`** (site `--color-teal-dark`), Auto off | White button text 4.73:1 ("Great contrast" in light mode; "Moderate" in dark mode, where it's also checked against the dark background). Brighter teals (`#14A0C3`, `#2d9cca`, `#39acc9`) fail the white-text check |
 | App header color | Theme | Brand color across the top |
 | Logo | `brand/church-center/logo-light.png` / `logo-dark.png` | Transparent corners (the old upload had a white square); dark version has a white rim |
-| Navigation (to do when publishing) | **Home · Events (Calendar → `/pages/events`, saved as a Customize draft 2026-12-08) · Give · Groups · More** (Next Steps, Subscribe to Calendar, Signups, Facebook Group). Give → `/giving/to/offering-general?recurring=monthly` (saved as a Customize draft 2026-12-07) | Events and Groups are what guests look for |
+| Navigation (to do when publishing) | **Home · Events (Calendar → `/pages/events`, saved as a Customize draft 2026-12-08) · Give · Groups (→ `/pages/groups`, Customize draft 2026-12-08) · More** (Next Steps, Subscribe to Calendar, Signups, Facebook Group). Give → `/giving/to/offering-general?recurring=monthly` (saved as a Customize draft 2026-12-07) | Events and Groups are what guests look for |
 
 ### Home page (top to bottom): draft, images only
 
@@ -119,7 +119,7 @@ live demo at https://dev.rol.church/preview/social/church-center.html.
 |---|---|---|---|
 | 1 | Image | `home-header.jpg` | Next Steps page |
 | 2 | Image | `plan-your-visit.jpg` | Visit form |
-| 3 | Collection (custom, 3 desktop / 2 mobile, square) | 6 tiles | YouTube, Events page (/pages/events), /groups, /giving/to/offering-general?recurring=monthly, prayer form, Next Steps page |
+| 3 | Collection (custom, 3 desktop / 2 mobile, square) | 6 tiles | YouTube, Events page (/pages/events), Groups page (/pages/groups), /giving/to/offering-general?recurring=monthly, prayer form, Next Steps page |
 | 4 | Image | `subscribe-calendar.jpg` | Subscribe To ROL Calendar page |
 | 5 | Image | `find-us.jpg` (branded map) | Google Maps directions |
 | 6 | Image | `google-review.jpg` | Google review link |
@@ -132,7 +132,8 @@ old logo Collection, stock section headers, text, calendar, registrations, map, 
 Every page we build is graphics only (David, 2026-12-07), not just Home.
 
 - **Next Steps** (`next-steps`): `next-steps-header.jpg` (with "Wherever you are in your walk with God, there's a next step."), Plan Your Visit, `step-foundations` / `step-baptism` / `step-volunteer` → their People forms, `service-times.jpg`, `find-us.jpg`, `contact-us.jpg` → contact form.
-- **Events** (/pages/events, our calendar page): Sign Up (Registrations block), `events-subscribe.jpg` (→ Subscribe page), `events-groups.jpg` (→ /groups), Upcoming Events (CalendarEvents block, next 6), `see-all-events.jpg` (→ /calendar). Published with only the Calendar widget; the full layout is a draft. Its two live blocks are the one exception to graphics only.
+- **Events** (/pages/events, our calendar page): Sign Up (Registrations block), `events-subscribe.jpg` (→ Subscribe page), `events-groups.jpg` (→ Groups page), Upcoming Events (CalendarEvents block, next 6), `see-all-events.jpg` (→ /calendar). Published with only the Calendar widget; the full layout is a draft. Its two live blocks are the one exception to graphics only.
+- **Groups** (/pages/groups, our group list; draft): `groups-header.jpg`, one photo card per open group (`group-<slug>.jpg`: Kids, Youth, Hyphen, Ladies, Men, Sages → `/groups/<type>/<slug>` on Church Center), `groups-see-all.jpg` (→ /groups, which also shows "my groups"), `contact-us.jpg`. Photos are the website's `GROUP_PHOTOS`; Sages has none yet (best guess: a trivia-night photo). A new group needs a card (graphics.json, render, upload, `GROUPS` in pages.js).
 - **Subscribe To ROL Calendar**: `subscribe-header.jpg`, then `choice` cards: iPhone & iPad (→ dev.rol.church/subscribe/apple/, which forwards to webcal), Google, Outlook, Other apps (→ the feed link: tap & hold to copy), See all events (→ the Events page, /pages/events).
 - Archived: Watch Live (tile → YouTube), New Here (merged into Next Steps), Chillicothe.
 

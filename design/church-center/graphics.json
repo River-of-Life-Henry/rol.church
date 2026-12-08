@@ -76,7 +76,7 @@
       "title": "Groups",
       "script": "Find your people",
       "alt": "Groups",
-      "use": "Home → Collection tile 3. Link: /groups. Source of truth for blocks/links: pco/pages.js"
+      "use": "Home → Collection tile 3. Link: Groups page (/pages/groups). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "tile-give.jpg",
@@ -253,7 +253,7 @@
       "button": "Contact us",
       "icon": "chat",
       "alt": "Questions? We're happy to help. Contact us.",
-      "use": "Next Steps → Image block 8 (last). Link: Contact form (/people/forms/1102449). Source of truth for blocks/links: pco/pages.js"
+      "use": "Next Steps → Image block 8 (last); Groups → last Image block. Link: Contact form (/people/forms/1102449). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "subscribe-header.jpg",
@@ -362,7 +362,148 @@
       "title": "Events by Group",
       "script": "See what your group is doing",
       "alt": "Events by group: see each group's events",
-      "use": "Events → Image block 2 (above the Calendar). Link: /groups. Source of truth for blocks/links: pco/pages.js"
+      "use": "Events → Image block 2 (above the Calendar). Link: Groups page (/pages/groups). Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "groups-header.jpg",
+      "kind": "header",
+      "size": [
+        1920,
+        1080
+      ],
+      "photo": "/hero/fb_20260525_147553505345372_1264905272471066_p1264904715804455.jpg",
+      "script": "Find your people",
+      "title": "Groups",
+      "lines": [
+        "There's a place for everyone",
+        "at River of Life."
+      ],
+      "alt": "Find your people. Groups: there's a place for everyone at River of Life.",
+      "use": "Groups → Image block 1. No link. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "group-kids.jpg",
+      "kind": "banner",
+      "size": [
+        1920,
+        720
+      ],
+      "photo": "/hero/fb_20250805_147553505345372_1036209485340647_p1036207095340886.jpg",
+      "accent": "gold",
+      "script": "Nursery & up",
+      "title": "Kids",
+      "lines": [
+        "Sundays 10 AM"
+      ],
+      "button": "Learn more",
+      "icon": "group",
+      "alt": "Kids: Nursery & up, Sundays 10 AM. Learn more.",
+      "use": "Groups → Image block 2. Link: /groups/life-stages/kids. Photo: GROUP_PHOTOS.kids in src/utils/pagePhotos.ts. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "group-youth.jpg",
+      "kind": "banner",
+      "size": [
+        1920,
+        720
+      ],
+      "photo": "/hero/fb_20260315_147553505345372_1208179184810342_p1208178601477067.jpg",
+      "accent": "teal",
+      "script": "Ages 12 to 18",
+      "title": "Youth",
+      "lines": [
+        "Wednesdays 7:15 PM"
+      ],
+      "button": "Learn more",
+      "icon": "group",
+      "alt": "Youth: Ages 12 to 18, Wednesdays 7:15 PM. Learn more.",
+      "use": "Groups → Image block 3. Link: /groups/life-stages/youth. Photo: GROUP_PHOTOS.youth in src/utils/pagePhotos.ts. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "group-hyphen.jpg",
+      "kind": "banner",
+      "size": [
+        1920,
+        720
+      ],
+      "photo": "/hero/fb_20260809_147553505345372_1327870692841190_p1327869939507932.jpg",
+      "accent": "gold",
+      "script": "Single young adults",
+      "title": "Hyphen",
+      "lines": [
+        "Ages 18 to 30, monthly"
+      ],
+      "button": "Learn more",
+      "icon": "group",
+      "alt": "Hyphen: Single young adults, Ages 18 to 30, monthly. Learn more.",
+      "use": "Groups → Image block 4. Link: /groups/life-stages/hyphen. Photo: GROUP_PHOTOS.hyphen in src/utils/pagePhotos.ts. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "group-ladies.jpg",
+      "kind": "banner",
+      "size": [
+        1920,
+        720
+      ],
+      "photo": "/hero/fb_20250125_147553505345372_898235835804680_p898235669138030.jpg",
+      "accent": "teal",
+      "script": "Women of every age",
+      "title": "Ladies",
+      "lines": [
+        "Every other month"
+      ],
+      "button": "Learn more",
+      "icon": "group",
+      "alt": "Ladies: Women of every age, Every other month. Learn more.",
+      "use": "Groups → Image block 5. Link: /groups/unique/ladies. Photo: GROUP_PHOTOS.ladies in src/utils/pagePhotos.ts. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "group-men.jpg",
+      "kind": "banner",
+      "size": [
+        1920,
+        720
+      ],
+      "photo": "/hero/fb_20251012_147553505345372_1090114143283514_p1090116309949964.jpg",
+      "accent": "gold",
+      "script": "Men & young men",
+      "title": "Men",
+      "lines": [
+        "Monthly Saturday breakfast"
+      ],
+      "button": "Learn more",
+      "icon": "group",
+      "alt": "Men: Men & young men, Monthly Saturday breakfast. Learn more.",
+      "use": "Groups → Image block 6. Link: /groups/unique/men. Photo: GROUP_PHOTOS.men in src/utils/pagePhotos.ts. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "group-sages.jpg",
+      "kind": "banner",
+      "size": [
+        1920,
+        720
+      ],
+      "photo": "/hero/fb_20260110_147553505345372_1158397826455145_p1158396516455276.jpg",
+      "accent": "teal",
+      "script": "Ages 55 & up",
+      "title": "Sages",
+      "button": "Learn more",
+      "icon": "group",
+      "alt": "Sages: Ages 55 & up. Learn more.",
+      "use": "Groups → Image block 7. Link: /groups/life-stages/sages. Photo: GROUP_PHOTOS.sages in src/utils/pagePhotos.ts (none yet: best guess, swap when Sages has photos). Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "groups-see-all.jpg",
+      "kind": "choice",
+      "size": [
+        1920,
+        400
+      ],
+      "icon": "people",
+      "title": "See all groups",
+      "script": "And the groups you're in",
+      "alt": "See all River of Life groups, including the groups you're in",
+      "use": "Groups → Image block 8. Link: /groups (Church Center's own list). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "google-review.jpg",
