@@ -181,12 +181,12 @@ export const FORMS = {
 
 /**
  * Groups people ask to join through the "Join a Group" form (FORMS.joinGroup),
- * by group slug → that form's "Which group would you like to join?" answer
+ * by group slug → that form's "Which groups would you like to join?" checkbox
  * (keep in step with the form's options in Planning Center People → Forms).
  * Requests come through the form, not Church Center's request-to-join, so
  * leadership sees and follows up on every one (Submissions, plus the form's
  * notification list). Church Center can't pre-fill an answer from the link,
- * so the group page names the answer to pick. Other groups' pages offer
+ * so the group page names the box to check. Other groups' pages offer
  * Contact Us.
  */
 export const JOIN_GROUP_OPTIONS: Record<string, string> = {
