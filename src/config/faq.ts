@@ -4,7 +4,7 @@
  * and /llms.txt. Times and the address come from the central facts, so the
  * answers can't drift from the rest of the site.
  */
-import { CHURCH, SERVICE_TIMES, YOUTH_TIME } from './church';
+import { AGES, CHURCH, SERVICE_TIMES, YOUTH_TIME } from './church';
 
 const sunday = SERVICE_TIMES.find(d => d.day === 'Sunday')!;
 const wednesday = SERVICE_TIMES.find(d => d.day === 'Wednesday')!;
@@ -38,7 +38,7 @@ export const VISIT_FAQ: Faq[] = [
   },
   {
     q: 'Is there something for kids?',
-    a: `Yes. Sunday School for children through age 11 meets at ${at(sunday, 'Christian Education')} every Sunday, and youth ages 12-18 meet ${YOUTH_TIME}.`,
+    a: `Yes. Sunday School for children ${AGES.kids} meets at ${at(sunday, 'Christian Education')} every Sunday, and youth ages ${AGES.youth} meet ${YOUTH_TIME}.`,
   },
   {
     q: 'When should I arrive?',

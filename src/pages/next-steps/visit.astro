@@ -22,7 +22,7 @@ import PhotoPair from '../../components/shared/PhotoPair.astro';
 import { HENRY } from '../../utils/locations';
 import PageHero from '../../components/shared/PageHero.astro';
 import Icon from '../../components/ui/Icon.astro';
-import { YOUTH_TIME } from '../../config/church';
+import { AGES, YOUTH_TIME } from '../../config/church';
 import ServiceSchedule from '../../components/shared/ServiceSchedule.astro';
 import Button from '../../components/ui/Button.astro';
 import { VISIT_FAQ, faqSchema } from '../../config/faq';
@@ -132,8 +132,8 @@ const visitFaqSchema = faqSchema(VISIT_FAQ);
           </div>
           <div class="kids-text">
             <h2>Bringing the Kids?</h2>
-            <p>We love kids! Sunday School for children through age 11 meets at <strong>10 AM</strong> every Sunday, with age-appropriate lessons in a safe, fun room. Our welcome team will help you check in and show your kids where to go.</p>
-            <p class="kids-note">Youth ages 12–18 meet {YOUTH_TIME} for their own gathering.</p>
+            <p>We love kids! Sunday School for children {AGES.kids} meets at <strong>10 AM</strong> every Sunday, with age-appropriate lessons in a safe, fun room. Our welcome team will help you check in and show your kids where to go.</p>
+            <p class="kids-note">Youth ages {AGES.youth} meet {YOUTH_TIME} for their own gathering.</p>
             <p class="kids-links"><a href="/groups/kids/" class="tap-target">Kids ministry &rarr;</a> <a href="/groups/youth/" class="tap-target">Youth ministry &rarr;</a></p>
           </div>
         </div>

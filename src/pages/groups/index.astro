@@ -11,12 +11,13 @@ import PageHero from '../../components/shared/PageHero.astro';
 import GroupCard from '../../components/shared/GroupCard.astro';
 import SectionIntro from '../../components/ui/SectionIntro.astro';
 import { LISTED_GROUPS } from '../../utils/groups';
+import { AGES } from '../../config/church';
 
 // Ministry groups (not the administrative ones): utils/groups.ts
 const groups = LISTED_GROUPS;
 ---
 
-<Base title="Groups & Ministries" description="Groups for every age at River of Life in Henry, IL: kids, youth (12-18), Hyphen young adults, ladies and men. Find your people.">
+<Base title="Groups & Ministries" description={`Groups for every age at River of Life in Henry, IL: kids (${AGES.kids}), youth (${AGES.youth}), Hyphen young adults, ladies and men. Find your people.`}>
   <PageHero title="Groups" image={PAGE_HERO.groups} />
 
   <section class="groups-content">

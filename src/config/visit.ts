@@ -14,7 +14,7 @@
  *                  (MissingContent, spot "visitFact"), also listed on
  *                  /content-check/. Never present a guess as fact.
  */
-import { SERVICE_TIMES, YOUTH_TIME } from './church';
+import { AGES, SERVICE_TIMES, YOUTH_TIME } from './church';
 import { HENRY } from '../utils/locations';
 import type { IconName } from '../utils/icons';
 
@@ -46,7 +46,7 @@ export const FIRST_SUNDAY: VisitStep[] = [
   {
     when: at('Christian Education'),
     title: 'Sunday School',
-    text: 'Christian Education classes, including Sunday School for kids through age 11.',
+    text: `Christian Education classes, including Sunday School for kids ${AGES.kids}.`,
     icon: 'stroller',
   },
   {
@@ -117,7 +117,7 @@ export const VISIT_FACTS: VisitFact[] = [
   },
   {
     q: 'What about my teenager?',
-    answer: `Youth (ages 12–18) have their own gathering ${YOUTH_TIME}, during Wednesday Bible Study.`,
+    answer: `Youth (ages ${AGES.youth}) have their own gathering ${YOUTH_TIME}, during Wednesday Bible Study.`,
     icon: 'people',
   },
 ];

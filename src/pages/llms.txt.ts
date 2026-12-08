@@ -7,7 +7,7 @@
  * Never mention Chillicothe here (it is only on /chillicothe).
  */
 import type { APIRoute } from 'astro';
-import { CHURCH, SERVICE_TIMES, SOCIAL, YOUTH_TIME, FEATURES } from '../config/church';
+import { AGES, CHURCH, SERVICE_TIMES, SOCIAL, YOUTH_TIME, FEATURES } from '../config/church';
 import { VISIT_FAQ } from '../config/faq';
 import { absoluteUrl } from '../utils/seo';
 import { LISTED_GROUPS } from '../utils/groups';
@@ -52,7 +52,8 @@ export const GET: APIRoute = () => {
     '## Service times (Central Time)',
     '',
     ...SERVICE_TIMES.flatMap(d => d.services.map(s => `- ${d.day} ${s.time}: ${s.name}`)),
-    `- Youth (ages 12-18): ${YOUTH_TIME}`,
+    `- Kids (${AGES.kids}): Sunday School during Christian Education`,
+    `- Youth (ages ${AGES.youth}): ${YOUTH_TIME}`,
     `- Watch live: ${absoluteUrl('/live/')} (Sundays and Wednesdays)${FEATURES.phoneLive ? `; listen by phone at ${CHURCH.phone}` : ''}`,
     '',
     '## Visiting: questions and answers',

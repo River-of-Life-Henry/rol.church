@@ -213,7 +213,21 @@ export interface Service {
   link?: { href: string; label: string };
 }
 
-/** Youth (ages 12-18) meet during Wednesday Bible Study (Youth group page; FAQ). */
+/**
+ * Who each age group is for: every page, FAQ answer and llms.txt line reads
+ * these. Keep the Kids and Youth group descriptions in Planning Center
+ * (Groups → the group → Settings) saying the same.
+ */
+export const AGES = {
+  /** Kids group, Sunday School: "birth to 11" */
+  kids: 'birth to 11',
+  /** The oldest kid: Sunday School is "through age 11" */
+  kidsThrough: 11,
+  /** Youth group: "12–18" */
+  youth: '12–18',
+} as const;
+
+/** Youth (AGES.youth) meet during Wednesday Bible Study (Youth group page; FAQ). */
 export const YOUTH_TIME = 'Wednesdays 7:15–8:15 PM';
 
 export interface ServiceDay {
@@ -228,7 +242,7 @@ export const SERVICE_TIMES: ServiceDay[] = [
   {
     day: 'Sunday',
     services: [
-      { time: '10 AM', name: 'Christian Education', about: 'Sunday School classes, including kids through age 11.', link: { href: '/groups/kids/', label: 'Kids' } },
+      { time: '10 AM', name: 'Christian Education', about: `Sunday School classes, including kids through age ${AGES.kidsThrough}.`, link: { href: '/groups/kids/', label: 'Kids' } },
       { time: '11 AM', name: 'Worship Service', about: "Lively worship and a practical message from God's Word, about 90 minutes." },
     ],
     ends: '12:30 PM',
