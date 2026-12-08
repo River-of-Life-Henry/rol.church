@@ -19,7 +19,8 @@
  *
  * - `past`: an event that already happened (PastEvents): no Register, details,
  *   Add to Calendar or "fix in Planning Center" helpers, no featured styling,
- *   and no data-event-end (EventList would hide it as ended).
+ *   and no data-event-end (EventList would hide it as ended). Otherwise the
+ *   same card, badge included (PastEvents' month headings give the month).
  *
  * Usage:
  *   <EventCard event={event} />
@@ -120,7 +121,7 @@ const eventEndTime = event.endsAt || event.startsAt;
   )}
 
   <div class="event-date-badge" aria-hidden="true">
-    {(isFeatured || past) && <span class="event-month">{monthName}</span>}
+    {isFeatured && <span class="event-month">{monthName}</span>}
     <span class="event-day-num">{dayNum}</span>
     <span class="event-day-name">{dayName}</span>
   </div>
@@ -404,20 +405,6 @@ const eventEndTime = event.endsAt || event.startsAt;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     opacity: 0.85;
-  }
-
-  /* Past events show the month too (Past Events spans months): the badge
-     grows to fit three lines at every size */
-  .event-card.is-past .event-date-badge {
-    height: auto;
-    align-self: flex-start;
-    min-height: 60px;
-    padding: 0.4rem 0.5rem;
-  }
-
-  .event-card.is-past .event-month {
-    font-size: 0.75rem;
-    margin-bottom: 0.1rem;
   }
 
   /* ---------- Text ---------- */
