@@ -62,8 +62,28 @@ top and bottom edges rising left to right, two rounded corners
 python3 design/church-center/shape.py              # after render.cjs
 ```
 
-The Home set is uploaded (`IMAGES_SHAPED` in `pco/pages.js`) on the draft-only test page
-`shape-test` ("Shape test (delete me)"). No real page uses them yet.
+**Option 1, installed 2026-12-09:** all 33 are uploaded (`IMAGES_SHAPED` in `pco/pages.js`) and
+every draft (Home, Next Steps, Subscribe, Events, Groups) uses them. Not published.
+
+**Clear background? Compared on the draft-only page `shape-test` ("Shape test (delete me)").**
+One image shows on both the white (light mode) and near-black (dark mode) page, and Church
+Center can't swap it per mode, so words need their own background. Three looks, same six
+graphics each (`render.cjs` `STYLE=…`, then `shape.py --style …`):
+
+| Option | Look | `STYLE` |
+|---|---|---|
+| 1 (installed) | Navy panel with the words, photo beside it, clear slanted rounded edges | (none) |
+| 2 | Photo fills the shape; words on a small navy card or band over it | `photo` |
+| 3 | No navy at all (transparent); white words with a dark outline | `clear` |
+
+Uploaded mockup ids (shape-test only): photo 2414332-2414337, clear 2414338-2414343, in the
+order header, plan-your-visit, tile-watch-live, tile-events, tile-groups, subscribe-apple.
+Option 2 leaves the choice cards (no photo) as they are in option 1.
+
+```bash
+L=home-header.jpg,plan-your-visit.jpg,tile-watch-live.jpg,tile-events.jpg,tile-groups.jpg,subscribe-apple.jpg
+STYLE=photo ONLY=$L node design/church-center/render.cjs && python3 design/church-center/shape.py --style photo
+```
 
 **Dark background always: not possible.** Church Center on the web follows each device's
 light/dark setting (no setting to lock it); in the app each member can pick Light, Dark or
@@ -133,8 +153,8 @@ live demo at https://dev.rol.church/preview/social/church-center.html.
 
 ### Home page (top to bottom): draft, images only
 
-> The current drafts use the **size-labeled review copies** (for the pastor). Restore the
-> clean images before publishing: [API.md → "Current drafts show sizes"](API.md).
+> The current drafts use the **shaped** graphics (`IMAGES_SHAPED`, 2026-12-09): see
+> [API.md → "Current drafts use the shaped graphics"](API.md).
 
 | # | Block | Content | Link |
 |---|---|---|---|

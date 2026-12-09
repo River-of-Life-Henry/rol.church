@@ -45,17 +45,16 @@ calendar subscribe links. New content = a new branded graphic.
 Customize (done 2026-12-07, live): theme `#1A7BA8` light and dark, app header
 "Theme", logos `brand/church-center/logo-light.png` / `logo-dark.png`.
 
-### Current drafts show sizes (review copies, 2026-12-07)
+### Current drafts use the shaped graphics (2026-12-09)
 
-The current drafts of **Home, Next Steps and Subscribe** use **size-labeled review
-copies** of every graphic: a dark label in the top-right corner reads e.g.
-"1920 × 1080 px · 16:9 / home-header.jpg", so the pastor can see how each page
-is built (headers 1920×1080 16:9, banners 1920×720 8:3, home tiles 1080×1080
-1:1, subscribe choice cards 1920×400 24:5). Their blob ids are `IMAGES_LABELED`
-in `pages.js`; the clean ones stay in `IMAGES`.
+All five drafts (**Home, Next Steps, Subscribe, Events, Groups**) use the **shaped**
+graphics: cut to the website's slant-box shape with transparent corners (README →
+"Shaped graphics"). Their blob ids are `IMAGES_SHAPED` in `pages.js` (the default set);
+they carry no size labels, so the drafts are ready to publish.
 
-**Before publishing, put the clean graphics back** (console, after pasting `pages.js`):
-`ROLCC.useImages(ROLCC.IMAGES); await ROLCC.saveAll()`. Never publish a labeled draft.
+The older **size-labeled review copies** (square, a dark label in the top-right corner
+like "1920 × 1080 px · 16:9 / home-header.jpg") are `IMAGES_LABELED`; the square clean
+ones are `IMAGES`. Never publish a labeled draft.
 
 To make labeled copies again (e.g. after changing graphics):
 `python3 design/church-center/label-sizes.py <folder>` (reads `out/`, writes the
@@ -86,7 +85,7 @@ Customize to make it live. (Customize's Publish also publishes anything else pen
 
 ### To go live (by a person)
 
-0. **First swap the labeled review images for the clean ones** (above).
+0. Check no draft has labeled review images (they use `IMAGES_SHAPED` since 2026-12-09; above).
 1. Open each draft in the block editor (`https://publishing.planningcenteronline.com/pages/block-editor/<slug>`), check it, then **Publish**.
    Publish Next Steps and Subscribe **before** Home: Home links to them.
 2. On both set visibility to **Link only** (the dropdown next to Save draft).

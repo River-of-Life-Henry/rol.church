@@ -50,7 +50,7 @@
     appleSubscribe: 'https://dev.rol.church/subscribe/apple/',
   };
 
-  // Uploaded images: file name → active_storage_blob_id (uploaded 2026-12-07 from
+  // Uploaded images, SQUARE (the first set): file name → active_storage_blob_id (uploaded 2026-12-07 from
   // design/church-center/out/ via dev.rol.church/preview/social/img/).
   // To change a graphic: re-render it, deploy, ROLCC.uploadImage(url) → put the new id here.
   const IMAGES = {
@@ -89,19 +89,27 @@
     'see-all-events.jpg': 2409373,
   };
 
-  // REVIEW COPIES (2026-12-07): the same graphics with "W × H px · ratio / file name" stamped
-  // in the top-right corner (label-sizes.py), so the pastor can see how each page is built.
-  // The current drafts of Home, Next Steps and Subscribe use THESE. Before publishing, put the
-  // Shaped like the website's .slant-box (shape.py → out/shaped/*.webp, transparent corners),
-  // uploaded 2026-12-09 for the "shape-test" draft page (Home layout). Not used by any real
-  // page yet: to switch, upload the rest and ROLCC.useImages(ROLCC.IMAGES_SHAPED).
+  // SHAPED (2026-12-09, option 1, David: "install in draft mode"): every graphic cut to the website's
+  // .slant-box shape (shape.py → out/shaped/*.webp, transparent outside the shape), uploaded from
+  // dev.rol.church/preview/cc-upload/shaped/. ALL FIVE DRAFTS (Home, Next Steps, Subscribe, Events,
+  // Groups) use these now. Clean (no size labels), so they're ready to publish.
+  // A full rebuild with these: ROLCC.useImages(ROLCC.IMAGES_SHAPED); await ROLCC.saveAll()
   const IMAGES_SHAPED = {
     'home-header.jpg': 2414214, 'plan-your-visit.jpg': 2414205, 'tile-watch-live.jpg': 2414211,
     'tile-events.jpg': 2414206, 'tile-groups.jpg': 2414208, 'tile-give.jpg': 2414207,
     'tile-prayer.jpg': 2414210, 'tile-next-steps.jpg': 2414209, 'subscribe-calendar.jpg': 2414212,
     'find-us.jpg': 2414204, 'google-review.jpg': 2414213,
+    'events-subscribe.jpg': 2414307, 'events-groups.jpg': 2414308, 'groups-header.jpg': 2414309,
+    'group-kids.jpg': 2414310, 'group-youth.jpg': 2414311, 'group-hyphen.jpg': 2414312,
+    'group-ladies.jpg': 2414313, 'group-men.jpg': 2414314, 'group-sages.jpg': 2414315,
+    'groups-see-all.jpg': 2414316, 'next-steps-header.jpg': 2414317, 'step-foundations.jpg': 2414318,
+    'step-baptism.jpg': 2414319, 'step-volunteer.jpg': 2414320, 'service-times.jpg': 2414321,
+    'contact-us.jpg': 2414322, 'subscribe-header.jpg': 2414323, 'subscribe-apple.jpg': 2414324,
+    'subscribe-google.jpg': 2414325, 'subscribe-outlook.jpg': 2414326, 'subscribe-other.jpg': 2414327,
+    'see-all-events.jpg': 2414329,
   };
-  // clean ones back: ROLCC.useImages(ROLCC.IMAGES); await ROLCC.saveAll()
+  // REVIEW COPIES (2026-12-07): the same graphics, square, with "W × H px · ratio / file name" stamped
+  // in the top-right corner (label-sizes.py). No draft uses them any more (replaced by IMAGES_SHAPED).
   const IMAGES_LABELED = {
     'contact-us.jpg': 2409588,
     'find-us.jpg': 2409589,
@@ -234,7 +242,7 @@
   // Field names/limits: see API.md → "Block types".
   const uid = () => crypto.randomUUID();
   let F = {}; // filename → { id, src, srcset, sizes } (filled by loadImages)
-  let ACTIVE = IMAGES; // which image set saveDraft uses (useImages(IMAGES_LABELED) for review drafts)
+  let ACTIVE = IMAGES_SHAPED; // which image set (shaped since 2026-12-09) saveDraft uses (useImages(IMAGES_LABELED) for review drafts)
   /** Switch image sets: ROLCC.useImages(ROLCC.IMAGES_LABELED) or ROLCC.useImages(ROLCC.IMAGES). */
   function useImages(map) { ACTIVE = map; F = {}; }
   async function loadImages() {
