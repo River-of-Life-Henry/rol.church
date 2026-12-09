@@ -8,15 +8,16 @@
         1920,
         1080
       ],
-      "photo": "/hero/fb_20251012_147553505345372_1090757146552547.jpg",
+      "photo": "/hero/fb_20261029_147553505345372_1398537739107818.jpg",
       "script": "Welcome home",
       "title": "River of Life",
       "lines": [
         "Sundays 10 AM & 11 AM",
         "Wednesdays 7 PM",
+        "",
         "425 University Ave, Henry, IL"
       ],
-      "alt": "Welcome home to River of Life. Sundays 10 AM and 11 AM, Wednesdays 7 PM, 425 University Ave, Henry, Illinois.",
+      "alt": "Welcome home to River of Life, with Pastor Andrew and Chelsea Coffield and their boys. Sundays 10 AM and 11 AM, Wednesdays 7 PM, 425 University Ave, Henry, Illinois.",
       "use": "Home → Image block 1 (top). Link: Next Steps page (/pages/next-steps). Source of truth for blocks/links: pco/pages.js"
     },
     {
@@ -192,7 +193,7 @@
         1920,
         720
       ],
-      "photo": "/hero/fb_20261110_147553505345372_1411108361184089_p1411107301184195.jpg",
+      "photo": "/hero/fb_20251012_147553505345372_1090114143283514_p1090113906616871.jpg",
       "accent": "gold",
       "script": "Never miss a thing",
       "title": "Subscribe to our Calendar",
@@ -513,7 +514,7 @@
         1920,
         720
       ],
-      "photo": "/hero/fb_20250623_147553505345372_1003430335285229_p1003427668618829.jpg",
+      "photo": "/hero/fb_20241013_147553505345372_828078592820405_p828076629487268.jpg",
       "accent": "gold",
       "script": "Loved your visit?",
       "title": "Leave us a Google review",

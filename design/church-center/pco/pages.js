@@ -280,7 +280,7 @@
     // Home is IMAGES ONLY (David, 2026-12-07): branded Image blocks + the tile Collection.
     // No text, buttons, calendar, registrations, map or contact blocks: those live behind the tiles.
     home: async () => ['Home', [
-      B.image('home-header.jpg', 'Welcome home to River of Life. Sundays 10 AM and 11 AM, Wednesdays 7 PM, 425 University Ave, Henry, Illinois.', page('next-steps')),
+      B.image('home-header.jpg', 'Welcome home to River of Life, with Pastor Andrew and Chelsea Coffield and their boys. Sundays 10 AM and 11 AM, Wednesdays 7 PM, 425 University Ave, Henry, Illinois.', page('next-steps')),
       B.image('plan-your-visit.jpg', "New here? Plan your visit: let us know you're coming.", form(FORMS.visit)),
       B.tiles([
         // Watch Live goes straight to YouTube (no Church Center page), like the old "Watch ROL Live" button

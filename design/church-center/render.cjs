@@ -140,6 +140,9 @@ function edgeSlash({ y0, y1, topX, botX, w, color, W, H }) {
   return `<div style="position:absolute; inset:0; width:${W}px; height:${H}px; background:${color}; clip-path:polygon(${topX - h}px ${y0}px, ${topX + h}px ${y0}px, ${botX + h}px ${y1}px, ${botX - h}px ${y1}px)"></div>`;
 }
 
+/** An empty string in `lines` is a gap (e.g. between the times and the address) */
+const GAP = '<div style="height:34px"></div>';
+
 function header(g) {
   return page(`
 ${framedPhoto(g.photo, { x: 960, y: 0, w: 960, h: 1080 }, 1470, 470, g.fill ?? 0.7, g.zoom)}
@@ -149,7 +152,7 @@ ${edgeSlash({ y0: 0, y1: 1080, topX: 1240, botX: 1066, w: 30, color: 'var(--colo
 <div style="position:absolute; left:110px; top:280px; width:1000px">
   <div class="script" style="font-size:120px; margin-bottom:18px; white-space:nowrap">${esc(g.script)}</div>
   <div class="title" style="font-size:${g.title.length > 12 ? 118 : 136}px; margin-bottom:40px; white-space:nowrap">${esc(g.title)}</div>
-  ${(g.lines || []).map(l => `<div style="font-size:52px; font-weight:600; line-height:1.34; white-space:nowrap">${esc(l)}</div>`).join('')}
+  ${(g.lines || []).map(l => l === '' ? GAP : `<div style="font-size:52px; font-weight:600; line-height:1.34; white-space:nowrap">${esc(l)}</div>`).join('')}
 </div>
 `, g.size);
 }
@@ -164,7 +167,7 @@ ${edgeSlash({ y0: 0, y1: 720, topX: 1200, botX: 1056, w: 26, color: accent, W: 1
 <div style="position:absolute; left:110px; top:0; bottom:0; display:flex; flex-direction:column; justify-content:center; width:1000px">
   <div class="script" style="font-size:110px; margin-bottom:18px">${esc(g.script)}</div>
   <div class="title" style="font-size:${g.title.length > 18 ? 104 : 128}px; margin-bottom:${g.lines ? 20 : 48}px">${esc(g.title)}</div>
-  ${(g.lines || []).map((l, i, all) => `<div style="font-size:56px; font-weight:600; line-height:1.3; white-space:nowrap; margin-bottom:${i === all.length - 1 ? 44 : 0}px">${esc(l)}</div>`).join('')}
+  ${(g.lines || []).map((l, i, all) => l === '' ? GAP : `<div style="font-size:56px; font-weight:600; line-height:1.3; white-space:nowrap; margin-bottom:${i === all.length - 1 ? 44 : 0}px">${esc(l)}</div>`).join('')}
   ${g.button ? `<div style="align-self:flex-start; display:inline-flex; align-items:center; gap:22px; padding:26px 52px; border-radius:999px; background:${accent}; color:${btnText}; font-size:62px; font-weight:700">
     ${icon(g.icon, 64, btnText)}${esc(g.button)}
   </div>` : ''}
