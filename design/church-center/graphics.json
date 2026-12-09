@@ -263,7 +263,7 @@
         1920,
         1080
       ],
-      "photo": "/hero/fb_20261110_147553505345372_1411108361184089_p1411107301184195.jpg",
+      "photo": "/hero/fb_20260706_147553505345372_1299624472332479.jpg",
       "script": "Never miss a thing",
       "title": "Subscribe",
       "lines": [
@@ -272,7 +272,8 @@
         "update on their own."
       ],
       "alt": "Never miss a thing. Subscribe: every River of Life event in your phone's calendar; changes update on their own.",
-      "use": "Subscribe To ROL Calendar → Image block 1 (top). No link. Source of truth for blocks/links: pco/pages.js"
+      "use": "Subscribe To ROL Calendar → Image block 1 (top). No link. Source of truth for blocks/links: pco/pages.js",
+      "fill": 0.5
     },
     {
       "file": "subscribe-apple.jpg",
@@ -391,14 +392,14 @@
       ],
       "photo": "/hero/fb_20250805_147553505345372_1036209485340647_p1036207095340886.jpg",
       "accent": "gold",
-      "script": "Nursery & up",
+      "script": "Birth to 11",
       "title": "Kids",
       "lines": [
         "Sundays 10 AM"
       ],
       "button": "Learn more",
       "icon": "group",
-      "alt": "Kids: Nursery & up, Sundays 10 AM. Learn more.",
+      "alt": "Kids: birth to 11, Sundays 10 AM. Learn more.",
       "use": "Groups → Image block 2. Link: /groups/life-stages/kids. Photo: GROUP_PHOTOS.kids in src/utils/pagePhotos.ts. Source of truth for blocks/links: pco/pages.js"
     },
     {

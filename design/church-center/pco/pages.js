@@ -131,7 +131,7 @@
 
   // Groups page cards, in order: [slug, Church Center group type, alt text]
   const GROUPS = [
-    ['kids', 'life-stages', 'Kids: nursery and up, Sundays 10 AM. Learn more.'],
+    ['kids', 'life-stages', 'Kids: birth to 11, Sundays 10 AM. Learn more.'],
     ['youth', 'life-stages', 'Youth: ages 12 to 18, Wednesdays 7:15 PM. Learn more.'],
     ['hyphen', 'life-stages', 'Hyphen: single young adults, ages 18 to 30, monthly. Learn more.'],
     ['ladies', 'unique', 'Ladies: women of every age, every other month. Learn more.'],
