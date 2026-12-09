@@ -56,7 +56,7 @@ transparency** in uploaded PNG and WebP images (checked in an Image block and a 
 tile, on the dark and the light background, in the real Church Center draft preview). So
 `shape.py` cuts every graphic (not the social covers) to the website's `.slant-box` shape:
 top and bottom edges rising left to right, two rounded corners
-(slant 4.5% of the width since 2026-12-09, was 3%; radius 2.4%), written to `out/shaped/<name>.webp` (~100-150 KB each).
+(slant 4.5% of the width since 2026-12-09, was 3%; radius 2.4%; all four corners rounded since 2026-12-09, `ROUND_TIPS`), written to `out/shaped/<name>.webp` (~100-150 KB each).
 
 ```bash
 python3 design/church-center/shape.py              # after render.cjs

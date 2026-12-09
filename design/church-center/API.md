@@ -48,15 +48,22 @@ Customize (done 2026-12-07, live): theme `#1A7BA8` light and dark, app header
 ### Current drafts use option 1, slant 4.5% (2026-12-09)
 
 All five drafts (**Home, Next Steps, Subscribe, Events, Groups**) use **option 1**: each graphic
-cut to the website's slant-box shape (slant 4.5%, rounded corners, transparent outside). Blob ids:
+cut to the website's slant-box shape (slant 4.5%, all four corners rounded, transparent outside). Blob ids:
 `IMAGES_SHAPED` in `pages.js` (the default set). No size labels, so the drafts are ready to publish.
 David tried option 2 (feathered photo + slanted card, `IMAGES_PHOTO`) and went back to this.
 
 Every set is kept as a backup, files in `versions/` (see `versions/README.md`), ids in
-`pages.js`: `IMAGES_PHOTO`, `IMAGES_SHAPED_3PCT`, `IMAGES` (square), `MOCKS`. The "shape-test"
+`pages.js`: `IMAGES_SHAPED_SHARP_TIPS`, `IMAGES_PHOTO`, `IMAGES_SHAPED_3PCT`, `IMAGES` (square), `MOCKS`. The "shape-test"
 comparison page is **archived** (restorable in Publishing; its blocks are in
 `versions/shape-test-page.json`). Planning Center's API refuses to delete a page (403);
 archiving is the editor's Actions → Archive.
+
+**Draft check (2026-12-09):** published Home is still the old layout (none of our images);
+Next Steps, Subscribe and Groups have never been published; `/pages/events` has a published
+version from when the page was created (2026-12-08): only Planning Center's Upcoming Events list,
+linked from nothing published; archiving it would also archive the draft, so it stays. The
+archived shape-test page redirects to /home. People forms have no drafts: the Connect Card
+form's changes are live at its URL, but no published page links to it yet.
 
 ### Connect Card (2026-12-09)
 

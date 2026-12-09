@@ -89,6 +89,23 @@
     'see-all-events.jpg': 2409373,
   };
 
+  // CURRENT (on all five drafts): option 1, slant 4.5%, ALL FOUR corners rounded (David 2026-12-09:
+  // round the two sharp slant tips too; shape.py ROUND_TIPS), re-rendered from graphics.json (latest
+  // photos and framing). Uploaded from dev.rol.church/preview/cc-upload/shaped/. Ready to publish.
+  const IMAGES_SHAPED = {
+    'home-header.jpg': 2414508, 'plan-your-visit.jpg': 2414509, 'tile-watch-live.jpg': 2414510,
+    'tile-events.jpg': 2414511, 'tile-groups.jpg': 2414512, 'tile-give.jpg': 2414513,
+    'tile-prayer.jpg': 2414514, 'tile-next-steps.jpg': 2414515, 'subscribe-calendar.jpg': 2414516,
+    'find-us.jpg': 2414517, 'google-review.jpg': 2414518, 'events-subscribe.jpg': 2414519,
+    'events-groups.jpg': 2414520, 'groups-header.jpg': 2414521, 'group-kids.jpg': 2414522,
+    'group-youth.jpg': 2414523, 'group-hyphen.jpg': 2414524, 'group-ladies.jpg': 2414525,
+    'group-men.jpg': 2414526, 'group-sages.jpg': 2414527, 'groups-see-all.jpg': 2414528,
+    'next-steps-header.jpg': 2414529, 'step-foundations.jpg': 2414530, 'step-baptism.jpg': 2414531,
+    'step-volunteer.jpg': 2414532, 'service-times.jpg': 2414533, 'contact-us.jpg': 2414534,
+    'subscribe-header.jpg': 2414535, 'subscribe-apple.jpg': 2414536, 'subscribe-google.jpg': 2414537,
+    'subscribe-outlook.jpg': 2414538, 'subscribe-other.jpg': 2414539, 'see-all-events.jpg': 2414540,
+    'connect-card.jpg': 2414541,
+  };
   // BACKUP: OPTION 2 (2026-12-09, on the drafts briefly; David: "I don't like that, go back"): a plain
   // rectangular photo whose edges fade to transparent, words on a slanted navy card (render.cjs
   // STYLE=photo). Every set is kept (files: design/church-center/versions/); switch with
@@ -128,10 +145,10 @@
   };
   // BACKUP: SHAPED (2026-12-09, option 1, David: "install in draft mode"): every graphic cut to the website's
   // .slant-box shape (shape.py → out/shaped/*.webp, transparent outside the shape), uploaded from
-  // dev.rol.church/preview/cc-upload/shaped/. ON ALL FIVE DRAFTS (the chosen look, David 2026-12-09,
-  // after trying option 2). Clean (no size labels), ready to publish.
+  // dev.rol.church/preview/cc-upload/shaped/. BACKUP: on the drafts 2026-12-09 until the slant tips
+  // got rounded too (IMAGES_SHAPED below). Some renders here were older than graphics.json.
   // Re-uploaded 2026-12-09 with the steeper slant (shape.py SLANT 4.5%; the 3% set was 2414204-2414329).
-  const IMAGES_SHAPED = {
+  const IMAGES_SHAPED_SHARP_TIPS = {
     'home-header.jpg': 2414367, 'plan-your-visit.jpg': 2414368, 'tile-watch-live.jpg': 2414369,
     'tile-events.jpg': 2414370, 'tile-groups.jpg': 2414371, 'tile-give.jpg': 2414372,
     'tile-prayer.jpg': 2414373, 'tile-next-steps.jpg': 2414374, 'subscribe-calendar.jpg': 2414375,
@@ -281,7 +298,7 @@
   // Field names/limits: see API.md → "Block types".
   const uid = () => crypto.randomUUID();
   let F = {}; // filename → { id, src, srcset, sizes } (filled by loadImages)
-  let ACTIVE = IMAGES_SHAPED; // which image set: option 1, slant 4.5% (David went back to it 2026-12-09; others are backups) saveDraft uses (useImages(IMAGES_LABELED) for review drafts)
+  let ACTIVE = IMAGES_SHAPED; // which image set: option 1, slant 4.5%, four rounded corners (others are backups) saveDraft uses (useImages(IMAGES_LABELED) for review drafts)
   /** Switch image sets: ROLCC.useImages(ROLCC.IMAGES_LABELED) or ROLCC.useImages(ROLCC.IMAGES). */
   function useImages(map) { ACTIVE = map; F = {}; }
   async function loadImages() {
@@ -421,6 +438,6 @@
     return out;
   }
 
-  window.ROLCC = { api, uploadImage, uploadFiles, useImages, IMAGES_PHOTO, IMAGES_SHAPED, IMAGES_SHAPED_3PCT, MOCKS, IMAGES_LABELED, md5, saveDraft, saveAll, PAGES, IMAGES, FORMS, CAL, LINKS, B, keep, loadImages };
+  window.ROLCC = { api, uploadImage, uploadFiles, useImages, IMAGES_PHOTO, IMAGES_SHAPED, IMAGES_SHAPED_SHARP_TIPS, IMAGES_SHAPED_3PCT, MOCKS, IMAGES_LABELED, md5, saveDraft, saveAll, PAGES, IMAGES, FORMS, CAL, LINKS, B, keep, loadImages };
   console.log('ROLCC ready: await ROLCC.saveDraft("home") | await ROLCC.saveAll()  (drafts only, never publishes)');
 })();
