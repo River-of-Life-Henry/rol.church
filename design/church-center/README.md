@@ -44,6 +44,7 @@ One entry per graphic in `graphics[]`. `render.cjs` writes `out/<file>`.
 | `accent` | banner | `gold` = gold button with navy text; default = teal button with white text |
 | `fill` | photo kinds | 0.2–0.9: how much of the photo window the group of faces fills (smaller = wider shot) |
 | `zoom` | photo kinds | Force a zoom (× "cover"), overriding `fill` |
+| `focus` | photo kinds | `[x, y]` in graphic pixels: where the center of the faces lands (default per kind, e.g. header `[1470, 470]`). Larger x moves the people right |
 | `safe` | cover | `[w, h]` centered safe area the text must stay inside |
 | `alt` | all | Alt text (use the same in `pages.js`) |
 | `use` | all | Note: where it goes and what it links to (`pages.js` is the source of truth) |

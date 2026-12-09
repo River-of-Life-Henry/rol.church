@@ -95,6 +95,9 @@ const FACES = (() => {
  *   - `zoom` (× cover, from graphics.json) overrides the automatic zoom
  * Without face data it falls back to a centered crop, 1/3 from the top.
  */
+/** Where a graphic's faces should land: its `focus` [x, y] (graphic px), else the kind's default */
+const aim = (g, x, y) => [g.focus?.[0] ?? x, g.focus?.[1] ?? y];
+
 function framedPhoto(photo, win, cx, cy, fill = 0.6, zoom = null) {
   const file = checkPhoto(photo);
   const data = FACES[path.resolve(file)];
@@ -145,7 +148,7 @@ const GAP = '<div style="height:34px"></div>';
 
 function header(g) {
   return page(`
-${framedPhoto(g.photo, { x: 960, y: 0, w: 960, h: 1080 }, 1470, 470, g.fill ?? 0.7, g.zoom)}
+${framedPhoto(g.photo, { x: 960, y: 0, w: 960, h: 1080 }, ...aim(g, 1470, 470), g.fill ?? 0.7, g.zoom)}
 ${slantPanel({ y0: 0, y1: 1080, topX: 1240, botX: 1066, W: 1920, H: 1080 })}
 ${edgeSlash({ y0: 0, y1: 1080, topX: 1240, botX: 1066, w: 30, color: 'var(--color-gold)', W: 1920, H: 1080 })}
 <img src="file://${PUBLIC}/favicon.png" style="position:absolute; left:110px; top:90px; width:150px; height:150px; border-radius:50%">
@@ -161,7 +164,7 @@ function banner(g) {
   const accent = g.accent === 'gold' ? 'var(--color-gold)' : 'var(--color-teal)';
   const btnText = g.accent === 'gold' ? 'var(--color-navy)' : 'white';
   return page(`
-${framedPhoto(g.photo, { x: 1000, y: 0, w: 920, h: 720 }, 1500, 330, g.fill ?? 0.75, g.zoom)}
+${framedPhoto(g.photo, { x: 1000, y: 0, w: 920, h: 720 }, ...aim(g, 1500, 330), g.fill ?? 0.75, g.zoom)}
 ${slantPanel({ y0: 0, y1: 720, topX: 1200, botX: 1056, W: 1920, H: 720 })}
 ${edgeSlash({ y0: 0, y1: 720, topX: 1200, botX: 1056, w: 26, color: accent, W: 1920, H: 720 })}
 <div style="position:absolute; left:110px; top:0; bottom:0; display:flex; flex-direction:column; justify-content:center; width:1000px">
@@ -177,7 +180,7 @@ ${edgeSlash({ y0: 0, y1: 720, topX: 1200, botX: 1056, w: 26, color: accent, W: 1
 
 function tile(g) {
   return page(`
-${framedPhoto(g.photo, { x: 0, y: 0, w: 1080, h: 1080 }, 560, 300, g.fill ?? 0.62, g.zoom)}
+${framedPhoto(g.photo, { x: 0, y: 0, w: 1080, h: 1080 }, ...aim(g, 560, 300), g.fill ?? 0.62, g.zoom)}
 <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(26,58,74,.15) 0%, rgba(26,58,74,.05) 35%, rgba(26,58,74,.75) 62%, var(--color-navy) 100%)"></div>
 ${(() => {
   // The navy band's top edge is ONE line, from (0, 720) up to (1080, 650);
@@ -209,7 +212,7 @@ function cover(g) {
   const k = Math.min(sh / 560, sw / 1240); // type scale: fits the safe area's height AND width
   const panelW = Math.round(sw * 0.64);
   return page(`
-${framedPhoto(g.photo, { x: 0, y: 0, w: W, h: H }, sx + sw * 0.8, sy + sh * 0.45, g.fill ?? 0.3, g.zoom)}
+${framedPhoto(g.photo, { x: 0, y: 0, w: W, h: H }, ...aim(g, sx + sw * 0.8, sy + sh * 0.45), g.fill ?? 0.3, g.zoom)}
 <div style="position:absolute; inset:0; background:linear-gradient(90deg, rgba(26,58,74,.92) 0%, rgba(26,58,74,.75) ${((sx + panelW) / W * 100).toFixed(0)}%, rgba(26,58,74,.1) ${((sx + sw * 0.75) / W * 100).toFixed(0)}%, rgba(26,58,74,0) 100%)"></div>
 ${(() => {
   // Top and bottom rise left→right by s; the right edge leans back by d.

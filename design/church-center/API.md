@@ -282,8 +282,8 @@ Uploaded so far (`IMAGES` in `pages.js`):
 | see-all-events.jpg | 2409373 | 1600×333 |
 
 The v2 images (2026-12-09) were uploaded full size from
-`https://dev.rol.church/preview/social/img/upload/<file>` (clean) and `<file>-labeled.jpg`, and
-swapped into the drafts in place (the rest of each draft untouched): Home (header, subscribe,
+`https://dev.rol.church/preview/cc-upload/<file>` (clean) and `<file>-labeled.jpg`, and
+swapped into the drafts in place (`public/preview/cc-upload/` is outside `design/social/build.sh`, which rebuilds `/preview/social/` from scratch) (the rest of each draft untouched): Home (header, subscribe,
 review), Subscribe (header), Groups (Kids card, clean id 2414179). David asked not to
 appear in any Church Center photo: check new photos for him before using them.
 

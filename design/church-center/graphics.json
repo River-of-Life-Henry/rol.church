@@ -18,7 +18,12 @@
         "425 University Ave, Henry, IL"
       ],
       "alt": "Welcome home to River of Life, with Pastor Andrew and Chelsea Coffield and their boys. Sundays 10 AM and 11 AM, Wednesdays 7 PM, 425 University Ave, Henry, Illinois.",
-      "use": "Home → Image block 1 (top). Link: Next Steps page (/pages/next-steps). Source of truth for blocks/links: pco/pages.js"
+      "use": "Home → Image block 1 (top). Link: Next Steps page (/pages/next-steps). Source of truth for blocks/links: pco/pages.js",
+      "focus": [
+        1540,
+        500
+      ],
+      "fill": 0.55
     },
     {
       "file": "plan-your-visit.jpg",
