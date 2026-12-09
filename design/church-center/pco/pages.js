@@ -92,7 +92,24 @@
   // CURRENT (on all five drafts): option 1, slant 4.5%, ALL FOUR corners rounded (David 2026-12-09:
   // round the two sharp slant tips too; shape.py ROUND_TIPS), re-rendered from graphics.json (latest
   // photos and framing). Uploaded from dev.rol.church/preview/cc-upload/shaped/. Ready to publish.
+  // 2026-12-09 (David: "ensure we have padding after the slant"): every word, logo and button sits
+  // 3% of the width inside the cut shape (render.cjs checks it); choice cards 1920×480.
   const IMAGES_SHAPED = {
+    'home-header.jpg': 2414636, 'plan-your-visit.jpg': 2414637, 'tile-watch-live.jpg': 2414638,
+    'tile-events.jpg': 2414639, 'tile-groups.jpg': 2414640, 'tile-give.jpg': 2414641,
+    'tile-prayer.jpg': 2414642, 'tile-next-steps.jpg': 2414643, 'subscribe-calendar.jpg': 2414645,
+    'find-us.jpg': 2414646, 'google-review.jpg': 2414647, 'events-subscribe.jpg': 2414648,
+    'events-groups.jpg': 2414649, 'groups-header.jpg': 2414650, 'group-kids.jpg': 2414651,
+    'group-youth.jpg': 2414652, 'group-hyphen.jpg': 2414653, 'group-ladies.jpg': 2414654,
+    'group-men.jpg': 2414655, 'group-sages.jpg': 2414656, 'groups-see-all.jpg': 2414658,
+    'next-steps-header.jpg': 2414659, 'step-foundations.jpg': 2414660, 'step-baptism.jpg': 2414661,
+    'step-volunteer.jpg': 2414662, 'service-times.jpg': 2414663, 'contact-us.jpg': 2414664,
+    'subscribe-header.jpg': 2414665, 'subscribe-apple.jpg': 2414666, 'subscribe-google.jpg': 2414667,
+    'subscribe-outlook.jpg': 2414668, 'subscribe-other.jpg': 2414669, 'see-all-events.jpg': 2414670,
+    'connect-card.jpg': 2414671,
+  };
+  // BACKUP: the same look before the clear-space fix (logo tight, "Come see us" clipped), 2026-12-09.
+  const IMAGES_SHAPED_TIGHT = {
     'home-header.jpg': 2414508, 'plan-your-visit.jpg': 2414509, 'tile-watch-live.jpg': 2414510,
     'tile-events.jpg': 2414511, 'tile-groups.jpg': 2414512, 'tile-give.jpg': 2414513,
     'tile-prayer.jpg': 2414514, 'tile-next-steps.jpg': 2414515, 'subscribe-calendar.jpg': 2414516,
@@ -438,6 +455,6 @@
     return out;
   }
 
-  window.ROLCC = { api, uploadImage, uploadFiles, useImages, IMAGES_PHOTO, IMAGES_SHAPED, IMAGES_SHAPED_SHARP_TIPS, IMAGES_SHAPED_3PCT, MOCKS, IMAGES_LABELED, md5, saveDraft, saveAll, PAGES, IMAGES, FORMS, CAL, LINKS, B, keep, loadImages };
+  window.ROLCC = { api, uploadImage, uploadFiles, useImages, IMAGES_PHOTO, IMAGES_SHAPED, IMAGES_SHAPED_TIGHT, IMAGES_SHAPED_SHARP_TIPS, IMAGES_SHAPED_3PCT, MOCKS, IMAGES_LABELED, md5, saveDraft, saveAll, PAGES, IMAGES, FORMS, CAL, LINKS, B, keep, loadImages };
   console.log('ROLCC ready: await ROLCC.saveDraft("home") | await ROLCC.saveAll()  (drafts only, never publishes)');
 })();

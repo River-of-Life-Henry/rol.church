@@ -5,6 +5,11 @@ built and changed: what's where, the Planning Center Publishing API the block
 editor uses, every block type's fields and limits, and the script that rebuilds
 the pages ([`pco/pages.js`](pco/pages.js)).
 
+> **After any graphic change, upload and save the drafts right away (David, 2026-12-09),** from a
+> logged-in Publishing tab: load `pages.js` (from raw.githubusercontent.com), `uploadImage` each
+> `https://dev.rol.church/preview/cc-upload/shaped/<name>.webp`, `useImages(newIds)`, `saveAll()`,
+> then record the ids here and in `pages.js`.
+>
 > **Rule: drafts only.** Scripts and Claude save **drafts**. A person publishes, in
 > Publishing → Content → Pages → (page) → **Publish**, after checking the draft.
 
@@ -49,11 +54,11 @@ Customize (done 2026-12-07, live): theme `#1A7BA8` light and dark, app header
 
 All five drafts (**Home, Next Steps, Subscribe, Events, Groups**) use **option 1**: each graphic
 cut to the website's slant-box shape (slant 4.5%, all four corners rounded, transparent outside). Blob ids:
-`IMAGES_SHAPED` in `pages.js` (the default set). No size labels, so the drafts are ready to publish.
+`IMAGES_SHAPED` in `pages.js` (the default set; re-uploaded 2026-12-09 with clear space inside the slant, 2414636-2414671; the set before is `IMAGES_SHAPED_TIGHT`). No size labels, so the drafts are ready to publish.
 David tried option 2 (feathered photo + slanted card, `IMAGES_PHOTO`) and went back to this.
 
 Every set is kept as a backup, files in `versions/` (see `versions/README.md`), ids in
-`pages.js`: `IMAGES_SHAPED_SHARP_TIPS`, `IMAGES_PHOTO`, `IMAGES_SHAPED_3PCT`, `IMAGES` (square), `MOCKS`. The "shape-test"
+`pages.js`: `IMAGES_SHAPED_TIGHT`, `IMAGES_SHAPED_SHARP_TIPS`, `IMAGES_PHOTO`, `IMAGES_SHAPED_3PCT`, `IMAGES` (square), `MOCKS`. The "shape-test"
 comparison page is **archived** (restorable in Publishing; its blocks are in
 `versions/shape-test-page.json`). Planning Center's API refuses to delete a page (403);
 archiving is the editor's Actions → Archive.
