@@ -62,12 +62,10 @@ top and bottom edges rising left to right, two rounded corners
 python3 design/church-center/shape.py              # after render.cjs
 ```
 
-**Option 2 is the chosen look (David, 2026-12-09) and on every draft** (`IMAGES_PHOTO` in
-`pco/pages.js`): the photo stays a plain rectangle whose edges fade to transparent (`.feather`,
-`FEATHER` in render.cjs), and only the navy card gets the slant + rounded corners. Build:
-`STYLE=photo node design/church-center/render.cjs && python3 design/church-center/shape.py --style photo`.
-Option 1 (whole graphic slant-cut, `IMAGES_SHAPED`) and every other version are kept as backups:
-[versions/README.md](versions/README.md).
+**Option 1 (slant 4.5%) is the chosen look and on every draft** (`IMAGES_SHAPED` in `pco/pages.js`).
+David tried option 2 (photo a plain rectangle with faded edges, only the navy card slanted:
+`STYLE=photo`, `IMAGES_PHOTO`) and went back to option 1 the same day. Every version is kept
+as a backup: [versions/README.md](versions/README.md).
 
 **Clear background? Compared on the draft-only page `shape-test` ("Shape test (delete me)",
 archived 2026-12-09).**
@@ -77,8 +75,8 @@ graphics each (`render.cjs` `STYLE=…`, then `shape.py --style …`):
 
 | Option | Look | `STYLE` |
 |---|---|---|
-| 1 (backup) | Navy panel with the words, photo beside it, clear slanted rounded edges | (none) |
-| 2 (chosen) | Rectangular photo with faded edges; words on a slanted navy card or band | `photo` |
+| 1 (chosen) | Navy panel with the words, photo beside it, clear slanted rounded edges | (none) |
+| 2 (tried, backup) | Rectangular photo with faded edges; words on a slanted navy card or band | `photo` |
 | 3 | No navy at all (transparent); white words with a dark outline | `clear` |
 
 Uploaded mockup ids (shape-test only): photo 2414332-2414337, clear 2414338-2414343, in the
@@ -158,8 +156,8 @@ live demo at https://dev.rol.church/preview/social/church-center.html.
 
 ### Home page (top to bottom): draft, images only
 
-> The current drafts use **option 2** (`IMAGES_PHOTO`, 2026-12-09): see
-> [API.md → "Current drafts use option 2"](API.md).
+> The current drafts use **option 1** (`IMAGES_SHAPED`, 2026-12-09) and a **Connect Card** card in
+> place of Plan Your Visit: see [API.md → "Connect Card"](API.md).
 
 | # | Block | Content | Link |
 |---|---|---|---|

@@ -89,11 +89,10 @@
     'see-all-events.jpg': 2409373,
   };
 
-  // PHOTO = OPTION 2, THE CHOSEN LOOK (David, 2026-12-09): a plain rectangular photo whose edges fade
-  // to transparent, words on a navy card with the site's slant + rounded corners (render.cjs STYLE=photo,
-  // shape.py --style photo → out/shaped/style-photo/, uploaded from dev.rol.church/preview/cc-upload/
-  // shaped/style-photo/). ALL FIVE DRAFTS USE THESE. Every older set below is kept as a backup
-  // (files: design/church-center/versions/); switch back with ROLCC.useImages(ROLCC.<SET>); await ROLCC.saveAll().
+  // BACKUP: OPTION 2 (2026-12-09, on the drafts briefly; David: "I don't like that, go back"): a plain
+  // rectangular photo whose edges fade to transparent, words on a slanted navy card (render.cjs
+  // STYLE=photo). Every set is kept (files: design/church-center/versions/); switch with
+  // ROLCC.useImages(ROLCC.<SET>); await ROLCC.saveAll(). THE DRAFTS USE IMAGES_SHAPED (below).
   const IMAGES_PHOTO = {
     'home-header.jpg': 2414423, 'plan-your-visit.jpg': 2414424, 'tile-watch-live.jpg': 2414425,
     'tile-events.jpg': 2414426, 'tile-groups.jpg': 2414427, 'tile-give.jpg': 2414428,
@@ -129,7 +128,8 @@
   };
   // BACKUP: SHAPED (2026-12-09, option 1, David: "install in draft mode"): every graphic cut to the website's
   // .slant-box shape (shape.py → out/shaped/*.webp, transparent outside the shape), uploaded from
-  // dev.rol.church/preview/cc-upload/shaped/. On all five drafts until option 2 replaced them.
+  // dev.rol.church/preview/cc-upload/shaped/. ON ALL FIVE DRAFTS (the chosen look, David 2026-12-09,
+  // after trying option 2). Clean (no size labels), ready to publish.
   // Re-uploaded 2026-12-09 with the steeper slant (shape.py SLANT 4.5%; the 3% set was 2414204-2414329).
   const IMAGES_SHAPED = {
     'home-header.jpg': 2414367, 'plan-your-visit.jpg': 2414368, 'tile-watch-live.jpg': 2414369,
@@ -143,6 +143,7 @@
     'step-volunteer.jpg': 2414391, 'service-times.jpg': 2414392, 'contact-us.jpg': 2414393,
     'subscribe-header.jpg': 2414394, 'subscribe-apple.jpg': 2414395, 'subscribe-google.jpg': 2414396,
     'subscribe-outlook.jpg': 2414397, 'subscribe-other.jpg': 2414398, 'see-all-events.jpg': 2414399,
+    'connect-card.jpg': 2414476, // 2026-12-09: replaces plan-your-visit on Home + Next Steps
   };
   // REVIEW COPIES (2026-12-07): the same graphics, square, with "W × H px · ratio / file name" stamped
   // in the top-right corner (label-sizes.py). No draft uses them any more (replaced by IMAGES_SHAPED).

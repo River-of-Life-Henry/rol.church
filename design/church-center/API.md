@@ -45,18 +45,46 @@ calendar subscribe links. New content = a new branded graphic.
 Customize (done 2026-12-07, live): theme `#1A7BA8` light and dark, app header
 "Theme", logos `brand/church-center/logo-light.png` / `logo-dark.png`.
 
-### Current drafts use option 2 (2026-12-09)
+### Current drafts use option 1, slant 4.5% (2026-12-09)
 
-All five drafts (**Home, Next Steps, Subscribe, Events, Groups**) use **option 2**, David's pick:
-a plain rectangular photo whose edges fade to transparent, with the words on a navy card that has
-the website's slant + rounded corners (README → "Shaped graphics"). Blob ids: `IMAGES_PHOTO` in
-`pages.js` (the default set). No size labels, so the drafts are ready to publish.
+All five drafts (**Home, Next Steps, Subscribe, Events, Groups**) use **option 1**: each graphic
+cut to the website's slant-box shape (slant 4.5%, rounded corners, transparent outside). Blob ids:
+`IMAGES_SHAPED` in `pages.js` (the default set). No size labels, so the drafts are ready to publish.
+David tried option 2 (feathered photo + slanted card, `IMAGES_PHOTO`) and went back to this.
 
-Every earlier set is kept as a backup, files in `versions/` (see `versions/README.md`), ids in
-`pages.js`: `IMAGES_SHAPED` (option 1, 4.5% slant), `IMAGES_SHAPED_3PCT`, `IMAGES` (square),
-`MOCKS`. The "shape-test" comparison page is **archived** (restorable in Publishing; its blocks
-are in `versions/shape-test-page.json`). Planning Center's API refuses to delete a page (403);
+Every set is kept as a backup, files in `versions/` (see `versions/README.md`), ids in
+`pages.js`: `IMAGES_PHOTO`, `IMAGES_SHAPED_3PCT`, `IMAGES` (square), `MOCKS`. The "shape-test"
+comparison page is **archived** (restorable in Publishing; its blocks are in
+`versions/shape-test-page.json`). Planning Center's API refuses to delete a page (403);
 archiving is the editor's Actions → Archive.
+
+### Connect Card (2026-12-09)
+
+Home and Next Steps show a **Connect Card** card (`connect-card.jpg`: "Here today? Say hi!" /
+Connect Card / "Fill it out") instead of Plan Your Visit: people on Church Center are usually
+already at church, so the card is for everyone in the room, guests and regulars (the name and
+copy follow common church practice: Planning Center's own docs, Church Answers, Subsplash, Tithe.ly).
+It opens People form **1048900 "Connect Card"**, redesigned through the People API:
+
+| # | Field | Type | Notes |
+|---|---|---|---|
+| | Name, email | (automatic) | |
+| 0 | Mobile phone | phone | optional |
+| 1 | Is this your first time at River of Life? | workflow dropdown | required: Yes, it's my first time! / I've been a few times / I call River of Life home |
+| 2 | Who's with you today? | household | optional |
+| 3 | I'd like to… | checkboxes | Learn more about Jesus, Talk with Pastor Andrew, Be baptized, Take the Foundations Class, Join a Bible study or group, Serve on a team, Update my contact info |
+| 4 | How can we pray for you? | paragraph | questions or comments too |
+| 5 | Keep my prayer request private | checkbox | "share it with the pastor only" |
+| 6 | First time? How did you hear about us? | checkboxes | Friend or family, Drove by, Facebook, Online search, Other |
+| 7 | Address | address | optional |
+
+The old version is in `versions/forms/connect-card-1048900-before-2026-12-09.json`.
+**People API notes (forms):** form `description` and a field's `label`, `description`,
+`required`, `field_type` can be PATCHed; `sequence` can't (422), but a NEW field takes
+`sequence` and is inserted there (no sequence = shown FIRST), so to move a field: delete +
+recreate. `options` can't be sent with a new field (422): create it as `text`, POST each option
+to `/fields/{id}/options`, then PATCH `field_type` to `checkboxes` / `workflow_dropdown`.
+The plain Plan Your Visit form (1102408) is unchanged (the website still uses it).
 
 The older **size-labeled review copies** (square, a dark label in the top-right corner
 like "1920 × 1080 px · 16:9 / home-header.jpg") are `IMAGES_LABELED`; the square clean
@@ -91,7 +119,7 @@ Customize to make it live. (Customize's Publish also publishes anything else pen
 
 ### To go live (by a person)
 
-0. Check no draft has labeled review images (they use `IMAGES_PHOTO` since 2026-12-09; above).
+0. Check no draft has labeled review images (they use `IMAGES_SHAPED`; above).
 1. Open each draft in the block editor (`https://publishing.planningcenteronline.com/pages/block-editor/<slug>`), check it, then **Publish**.
    Publish Next Steps and Subscribe **before** Home: Home links to them.
 2. On both set visibility to **Link only** (the dropdown next to Save draft).
