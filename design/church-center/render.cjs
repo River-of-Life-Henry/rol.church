@@ -2,7 +2,7 @@
  * Church Center graphics renderer.
  *
  *   node design/church-center/render.cjs            (every graphic → out/*.jpg, plus the mockups)
- *   ONLY=tile-give.jpg node design/church-center/render.cjs
+ *   ONLY=tile-give.jpg,tile-events.jpg node design/church-center/render.cjs
  *
  * Church Center (Planning Center Publishing) has no custom HTML, CSS or fonts,
  * so the website's brand reaches it only through images. This renders each
@@ -29,6 +29,15 @@
  * from these images) is screenshotted to out/mockup-*.jpg at desktop and phone
  * widths, light and dark mode.
  *
+ * STYLE (env) picks a look, for comparing options (2026-12-09, "clear background?"):
+ *   (unset)  option 1: navy panels (the real graphics)        → out/*.jpg
+ *   photo    option 2: photo fills the graphic, words on a small
+ *            navy card or band                                → out/style-photo/*.png
+ *   clear    option 3: no navy at all (transparent), white
+ *            words with a dark outline                        → out/style-clear/*.png
+ *   STYLE=photo ONLY=tile-give.jpg node design/church-center/render.cjs
+ * Then shape.py --style photo|clear cuts them to the slant shape.
+ *
  * Needs playwright-core (tools/visual-diff/node_modules or NODE_PATH) and a
  * Chrome (CHROME_PATH or the newest Playwright Chromium).
  */
@@ -40,6 +49,9 @@ const { chromePath } = require('../../tools/visual-diff/common');
 const ROOT = path.resolve(__dirname, '../..');
 const OUT = path.join(__dirname, 'out');
 const PUBLIC = path.join(ROOT, 'public');
+const STYLE = process.env.STYLE || ''; // '' | 'photo' | 'clear' (see the top of this file)
+if (!['', 'photo', 'clear'].includes(STYLE)) throw new Error(`Unknown STYLE "${STYLE}" (photo | clear)`);
+const PHOTO = STYLE === 'photo', CLEAR = STYLE === 'clear';
 const { graphics } = JSON.parse(fs.readFileSync(path.join(__dirname, 'graphics.json'), 'utf8'));
 
 /** Brand tokens straight from the site's tokens.css (:root block). */
@@ -116,7 +128,7 @@ function page(body, [w, h]) {
 <style>
 ${tokens()}
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { width: ${w}px; height: ${h}px; overflow: hidden; background: var(--color-navy); }
+html, body { width: ${w}px; height: ${h}px; overflow: hidden; background: ${CLEAR ? 'transparent' : 'var(--color-navy)'}; }
 body { font-family: var(--font-sans); color: white; position: relative; }
 .photo { position: absolute; inset: 0; background-size: cover; }
 .script { font-family: var(--font-script); color: var(--color-gold); font-weight: 700; line-height: 1; }
@@ -125,6 +137,11 @@ body { font-family: var(--font-sans); color: white; position: relative; }
    bottom edges rise left to right */
 .panel { position: absolute; border-radius: 36px; clip-path: polygon(0 var(--s), 100% 0, 100% calc(100% - var(--s)), 0 100%); }
 .stripe { position: absolute; background: var(--color-gold); border-radius: 12px; }
+/* option 2: the navy card the words sit on, over a full photo */
+.card { position: absolute; background: rgba(26,58,74,.93); border-radius: 40px; --s: 28px; padding: 64px 70px; clip-path: polygon(0 var(--s), 100% 0, 100% calc(100% - var(--s)), 0 100%); }
+/* option 3: no panel, so every word gets a dark outline + shadow to read on light AND dark pages */
+${CLEAR ? `.script, .title, .line { paint-order: stroke fill; -webkit-text-stroke: 0.09em #0d1f28; text-shadow: 0 0 0.12em rgba(0,0,0,.85), 0 0.05em 0.1em rgba(0,0,0,.7); }
+.arrow svg { filter: drop-shadow(0 0 6px #0d1f28) drop-shadow(0 0 2px #0d1f28); }` : ''}
 </style></head><body>${body}</body></html>`;
 }
 
@@ -136,6 +153,7 @@ body { font-family: var(--font-sans); color: white; position: relative; }
  * The slash is `w` wide, centered on the edge.
  */
 function slantPanel({ left = 0, y0, y1, topX, botX, color = 'var(--color-navy)', topLeftY = y0, botLeftY = y1, W, H }) {
+  if (CLEAR && color === 'var(--color-navy)') return ''; // option 3: no navy
   return `<div style="position:absolute; inset:0; width:${W}px; height:${H}px; background:${color}; clip-path:polygon(${left}px ${topLeftY}px, ${topX}px ${y0}px, ${botX}px ${y1}px, ${left}px ${botLeftY}px)"></div>`;
 }
 function edgeSlash({ y0, y1, topX, botX, w, color, W, H }) {
@@ -146,7 +164,26 @@ function edgeSlash({ y0, y1, topX, botX, w, color, W, H }) {
 /** An empty string in `lines` is a gap (e.g. between the times and the address) */
 const GAP = '<div style="height:34px"></div>';
 
+/** Option 2 (STYLE=photo): the photo fills the graphic (people in the top part); the words sit on a
+ *  navy band along the bottom: logo + script + title on the left, the info lines on the right */
+function headerPhoto(g) {
+  return page(`
+${framedPhoto(g.photo, { x: 0, y: 0, w: 1920, h: 1080 }, 960, 380, 0.34, g.zoom)}
+<div class="card" style="left:50px; right:50px; bottom:44px; padding:40px 64px 46px; display:flex; align-items:center; justify-content:space-between; gap:40px">
+  <div style="display:flex; align-items:center; gap:36px">
+    <img src="file://${PUBLIC}/favicon.png" style="width:130px; height:130px; border-radius:50%">
+    <div>
+      <div class="script" style="font-size:88px; white-space:nowrap">${esc(g.script)}</div>
+      <div class="title" style="font-size:104px; white-space:nowrap">${esc(g.title)}</div>
+    </div>
+  </div>
+  <div style="text-align:right">${(g.lines || []).filter(l => l !== '').map(l => `<div class="line" style="font-size:46px; font-weight:600; line-height:1.36; white-space:nowrap">${esc(l)}</div>`).join('')}</div>
+</div>
+`, g.size);
+}
+
 function header(g) {
+  if (PHOTO) return headerPhoto(g);
   return page(`
 ${framedPhoto(g.photo, { x: 960, y: 0, w: 960, h: 1080 }, ...aim(g, 1470, 470), g.fill ?? 0.7, g.zoom)}
 ${slantPanel({ y0: 0, y1: 1080, topX: 1240, botX: 1066, W: 1920, H: 1080 })}
@@ -155,7 +192,7 @@ ${edgeSlash({ y0: 0, y1: 1080, topX: 1240, botX: 1066, w: 30, color: 'var(--colo
 <div style="position:absolute; left:110px; top:280px; width:1000px">
   <div class="script" style="font-size:120px; margin-bottom:18px; white-space:nowrap">${esc(g.script)}</div>
   <div class="title" style="font-size:${g.title.length > 12 ? 118 : 136}px; margin-bottom:40px; white-space:nowrap">${esc(g.title)}</div>
-  ${(g.lines || []).map(l => l === '' ? GAP : `<div style="font-size:52px; font-weight:600; line-height:1.34; white-space:nowrap">${esc(l)}</div>`).join('')}
+  ${(g.lines || []).map(l => l === '' ? GAP : `<div class="line" style="font-size:52px; font-weight:600; line-height:1.34; white-space:nowrap">${esc(l)}</div>`).join('')}
 </div>
 `, g.size);
 }
@@ -163,6 +200,17 @@ ${edgeSlash({ y0: 0, y1: 1080, topX: 1240, botX: 1066, w: 30, color: 'var(--colo
 function banner(g) {
   const accent = g.accent === 'gold' ? 'var(--color-gold)' : 'var(--color-teal)';
   const btnText = g.accent === 'gold' ? 'var(--color-navy)' : 'white';
+  if (PHOTO) return page(`
+${framedPhoto(g.photo, { x: 0, y: 0, w: 1920, h: 720 }, ...aim(g, 1450, 330), (g.fill ?? 0.75) / 2, g.zoom)}
+<div class="card" style="left:60px; top:50%; transform:translateY(-50%); padding:50px 64px">
+  <div class="script" style="font-size:96px; margin-bottom:12px; white-space:nowrap">${esc(g.script)}</div>
+  <div class="title" style="font-size:${g.title.length > 18 ? 92 : 112}px; margin-bottom:${g.lines ? 14 : 36}px; white-space:nowrap">${esc(g.title)}</div>
+  ${(g.lines || []).map((l, i, all) => l === '' ? GAP : `<div class="line" style="font-size:50px; font-weight:600; line-height:1.3; white-space:nowrap; margin-bottom:${i === all.length - 1 ? 34 : 0}px">${esc(l)}</div>`).join('')}
+  ${g.button ? `<div style="display:inline-flex; align-items:center; gap:20px; padding:22px 46px; border-radius:999px; background:${accent}; color:${btnText}; font-size:56px; font-weight:700">
+    ${icon(g.icon, 58, btnText)}${esc(g.button)}
+  </div>` : ''}
+</div>
+`, g.size);
   return page(`
 ${framedPhoto(g.photo, { x: 1000, y: 0, w: 920, h: 720 }, ...aim(g, 1500, 330), g.fill ?? 0.75, g.zoom)}
 ${slantPanel({ y0: 0, y1: 720, topX: 1200, botX: 1056, W: 1920, H: 720 })}
@@ -170,7 +218,7 @@ ${edgeSlash({ y0: 0, y1: 720, topX: 1200, botX: 1056, w: 26, color: accent, W: 1
 <div style="position:absolute; left:110px; top:0; bottom:0; display:flex; flex-direction:column; justify-content:center; width:1000px">
   <div class="script" style="font-size:110px; margin-bottom:18px">${esc(g.script)}</div>
   <div class="title" style="font-size:${g.title.length > 18 ? 104 : 128}px; margin-bottom:${g.lines ? 20 : 48}px">${esc(g.title)}</div>
-  ${(g.lines || []).map((l, i, all) => l === '' ? GAP : `<div style="font-size:56px; font-weight:600; line-height:1.3; white-space:nowrap; margin-bottom:${i === all.length - 1 ? 44 : 0}px">${esc(l)}</div>`).join('')}
+  ${(g.lines || []).map((l, i, all) => l === '' ? GAP : `<div class="line" style="font-size:56px; font-weight:600; line-height:1.3; white-space:nowrap; margin-bottom:${i === all.length - 1 ? 44 : 0}px">${esc(l)}</div>`).join('')}
   ${g.button ? `<div style="align-self:flex-start; display:inline-flex; align-items:center; gap:22px; padding:26px 52px; border-radius:999px; background:${accent}; color:${btnText}; font-size:62px; font-weight:700">
     ${icon(g.icon, 64, btnText)}${esc(g.button)}
   </div>` : ''}
@@ -179,17 +227,28 @@ ${edgeSlash({ y0: 0, y1: 720, topX: 1200, botX: 1056, w: 26, color: accent, W: 1
 }
 
 function tile(g) {
+  const circle = `<div style="position:absolute; left:70px; top:66px; width:170px; height:170px; border-radius:50%; background:var(--color-gold); display:flex; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(0,0,0,.3)">${icon(g.icon, 104, 'var(--color-navy)')}</div>`;
+  // Option 2: the whole photo, words on a small navy band at the bottom
+  if (PHOTO) return page(`
+${framedPhoto(g.photo, { x: 0, y: 0, w: 1080, h: 1080 }, ...aim(g, 540, 420), g.fill ?? 0.62, g.zoom)}
+${circle}
+<div class="card" style="left:44px; right:44px; bottom:44px; padding:44px 56px 50px">
+  <div class="title" style="font-size:${g.title.length > 8 ? 120 : 136}px; white-space:nowrap">${esc(g.title)}</div>
+  <div class="script" style="font-size:80px; margin-top:12px; white-space:nowrap">${esc(g.script)}</div>
+</div>
+`, g.size);
   return page(`
 ${framedPhoto(g.photo, { x: 0, y: 0, w: 1080, h: 1080 }, ...aim(g, 560, 300), g.fill ?? 0.62, g.zoom)}
-<div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(26,58,74,.15) 0%, rgba(26,58,74,.05) 35%, rgba(26,58,74,.75) 62%, var(--color-navy) 100%)"></div>
+${CLEAR ? '' : `<div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(26,58,74,.15) 0%, rgba(26,58,74,.05) 35%, rgba(26,58,74,.75) 62%, var(--color-navy) 100%)"></div>`}
 ${(() => {
   // The navy band's top edge is ONE line, from (0, 720) up to (1080, 650);
   // the gold line is drawn on that same line, so it always meets the band
   const [W, H, yL, yR, h] = [1080, 1080, 720, 650, 9];
-  return `<div style="position:absolute; inset:0; background:var(--color-navy); clip-path:polygon(0 ${yL}px, ${W}px ${yR}px, ${W}px ${H}px, 0 ${H}px)"></div>`
+  // Option 3 (clear): no navy band, only the gold line; the words sit on the photo
+  return (CLEAR ? '' : `<div style="position:absolute; inset:0; background:var(--color-navy); clip-path:polygon(0 ${yL}px, ${W}px ${yR}px, ${W}px ${H}px, 0 ${H}px)"></div>`)
     + `<div style="position:absolute; inset:0; background:var(--color-gold); clip-path:polygon(0 ${yL - h}px, ${W}px ${yR - h}px, ${W}px ${yR + h}px, 0 ${yL + h}px)"></div>`;
 })()}
-<div style="position:absolute; left:70px; top:66px; width:170px; height:170px; border-radius:50%; background:var(--color-gold); display:flex; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(0,0,0,.3)">${icon(g.icon, 104, 'var(--color-navy)')}</div>
+${circle}
 <div style="position:absolute; left:70px; right:60px; bottom:70px">
   <div class="title" style="font-size:${g.title.length > 8 ? 150 : 170}px">${esc(g.title)}</div>
   <div class="script" style="font-size:96px; margin-top:22px">${esc(g.script)}</div>
@@ -243,10 +302,10 @@ ${(() => {
 function choice(g) {
   const [W, H] = g.size;
   return page(`
-<div style="position:absolute; inset:0; background:var(--color-navy)"></div>
-<div style="position:absolute; inset:0; width:${W}px; height:${H}px; background:var(--color-teal-dark); clip-path:polygon(${W - 250}px 0, ${W}px 0, ${W}px ${H}px, ${W - 330}px ${H}px)"></div>
+${CLEAR ? '' : `<div style="position:absolute; inset:0; background:var(--color-navy)"></div>
+<div style="position:absolute; inset:0; width:${W}px; height:${H}px; background:var(--color-teal-dark); clip-path:polygon(${W - 250}px 0, ${W}px 0, ${W}px ${H}px, ${W - 330}px ${H}px)"></div>`}
 ${edgeSlash({ y0: 0, y1: H, topX: W - 250, botX: W - 330, w: 22, color: 'var(--color-gold)', W, H })}
-<div style="position:absolute; right:70px; top:0; bottom:0; display:flex; align-items:center">${icon('arrowRight', 130, 'white')}</div>
+<div class="arrow" style="position:absolute; right:70px; top:0; bottom:0; display:flex; align-items:center">${icon('arrowRight', 130, 'white')}</div>
 <div style="position:absolute; left:90px; top:0; bottom:0; display:flex; align-items:center; gap:64px; width:${W - 520}px">
   <div style="flex:none; width:230px; height:230px; border-radius:50%; background:var(--color-gold); display:flex; align-items:center; justify-content:center">${icon(g.icon, 140, 'var(--color-navy)')}</div>
   <div>
@@ -263,24 +322,28 @@ let frameOnFaces;
 
 (async () => {
   ({ frameOnFaces } = await import('../../src/utils/faceFraming.mjs'));
-  fs.mkdirSync(OUT, { recursive: true });
+  const dir = STYLE ? path.join(OUT, `style-${STYLE}`) : OUT;
+  fs.mkdirSync(dir, { recursive: true });
   const browser = await chromium.launch({ executablePath: chromePath(), args: ['--allow-file-access-from-files'] });
-  const only = process.env.ONLY;
+  const only = process.env.ONLY && process.env.ONLY.split(','); // one or more files, comma-separated
   for (const g of graphics) {
-    if (only && g.file !== only) continue;
+    if (only && !only.includes(g.file)) continue;
     const [w, h] = g.size;
     const p = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
-    const file = path.join(OUT, g.file.replace(/\.jpg$/, '.html'));
+    if (STYLE && g.kind === 'cover') continue; // social covers have one look
+    const file = path.join(dir, g.file.replace(/\.jpg$/, '.html'));
     fs.writeFileSync(file, KINDS[g.kind](g));
     await p.goto('file://' + file, { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
-    await p.screenshot({ path: path.join(OUT, g.file), type: 'jpeg', quality: 90 });
+    // Styles are PNG (option 3 needs the transparency)
+    if (STYLE) await p.screenshot({ path: path.join(dir, g.file.replace(/\.jpg$/, '.png')), type: 'png', omitBackground: CLEAR });
+    else await p.screenshot({ path: path.join(OUT, g.file), type: 'jpeg', quality: 90 });
     fs.unlinkSync(file);
     await p.close();
     console.log(`✓ ${g.file} (${w}×${h})`);
   }
   // Mockups of the proposed pages, built from the images above
-  if (!only && fs.existsSync(path.join(__dirname, 'mockup.html'))) {
+  if (!only && !STYLE && fs.existsSync(path.join(__dirname, 'mockup.html'))) {
     for (const [name, width, query] of [['desktop-dark', 1280, ''], ['phone-dark', 390, ''], ['desktop-light', 1280, '?theme=light'], ['phone-light', 390, '?theme=light']]) {
       const p = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: width < 500 ? 2 : 1 });
       await p.goto('file://' + path.join(__dirname, 'mockup.html') + query, { waitUntil: 'networkidle' });

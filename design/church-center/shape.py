@@ -15,6 +15,8 @@ Social covers (kind "cover": Facebook, YouTube) stay rectangular.
   python3 design/church-center/shape.py                  # every Church Center graphic
   python3 design/church-center/shape.py home-header.jpg  # some
   python3 design/church-center/shape.py --labeled DIR    # also shape size-labeled copies in DIR
+  python3 design/church-center/shape.py --style photo    # out/style-photo/*.png → out/shaped/style-photo/
+                                                         # (render.cjs STYLE=photo|clear, the option mockups)
 
 Sizes: the site's box slant is 16px and radius 14px on cards ~500-1000px wide.
 Church Center shows a 1920px graphic ~960px wide on desktop and ~390px on a
@@ -44,24 +46,31 @@ def mask(w, h):
 
 
 def shape(src, dest):
-    im = Image.open(src).convert('RGB')
-    im.putalpha(mask(*im.size))
+    im = Image.open(src).convert('RGBA')  # keeps any transparency already there (STYLE=clear)
+    im.putalpha(ImageChops.multiply(im.getchannel('A'), mask(*im.size)))
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     im.save(dest, quality=88, method=6)
 
 
 def main(args):
-    labeled = None
+    labeled = style = None
     if args[:1] == ['--labeled']:
         labeled, args = args[1], args[2:]
+    if args[:1] == ['--style']:
+        style, args = args[1], args[2:]
+    src_dir = os.path.join(OUT, f'style-{style}') if style else OUT
+    dest_dir = os.path.join(SHAPED, f'style-{style}') if style else SHAPED
     graphics = json.load(open(os.path.join(HERE, 'graphics.json')))['graphics']
     names = [g['file'] for g in graphics if g['kind'] != 'cover' and (not args or g['file'] in args)]
     for name in names:
         webp = name.rsplit('.', 1)[0] + '.webp'
-        shape(os.path.join(OUT, name), os.path.join(SHAPED, webp))
+        src = os.path.join(src_dir, name if not style else name.rsplit('.', 1)[0] + '.png')
+        if style and not os.path.exists(src):
+            continue  # styles are rendered for a few graphics only
+        shape(src, os.path.join(dest_dir, webp))
         if labeled and os.path.exists(os.path.join(labeled, name)):
             shape(os.path.join(labeled, name), os.path.join(SHAPED, 'labeled', webp))
-    print(f'✓ shaped {len(names)} graphics → {os.path.relpath(SHAPED)}')
+    print(f'✓ shaped → {os.path.relpath(dest_dir)}')
 
 
 if __name__ == '__main__':
