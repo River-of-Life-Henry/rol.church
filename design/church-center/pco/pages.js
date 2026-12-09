@@ -326,14 +326,14 @@
     ]],
 
     // Events (David, 2026-12-08): our own calendar page instead of Church Center's /calendar.
-    // Top to bottom: sign-ups (Registrations; Church Center shows nothing when there are none),
-    // Subscribe card, Events by Group card, the next 6 events (CalendarEvents, list), then a
+    // Top to bottom: Subscribe card (first, David 2026-12-09), sign-ups (Registrations; Church
+    // Center shows nothing when there are none), Events by Group card, the next 6 events (CalendarEvents, list), then a
     // "See all events" card to Church Center's full calendar (/calendar; see CAL_LIMIT for why).
     // The two live blocks are the only non-image blocks we use: they can't be pictures.
     // Home's Events tile, the Subscribe page's "See all events" card and the menu link here.
     events: async () => ['Events', [
-      B.registrations(),
       B.image('events-subscribe.jpg', 'Subscribe to the River of Life calendar', page('subscribe-to-rol-calendar')),
+      B.registrations(),
       B.image('events-groups.jpg', "Events by group: see each group's events", page('groups')),
       B.calendar(),
       B.image('see-all-events.jpg', 'See all River of Life events', `${CC}/calendar`),
