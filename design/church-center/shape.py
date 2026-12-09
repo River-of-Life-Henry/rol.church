@@ -61,13 +61,20 @@ def main(args):
     src_dir = os.path.join(OUT, f'style-{style}') if style else OUT
     dest_dir = os.path.join(SHAPED, f'style-{style}') if style else SHAPED
     graphics = json.load(open(os.path.join(HERE, 'graphics.json')))['graphics']
+    kind = {g['file']: g['kind'] for g in graphics}
+    os.makedirs(dest_dir, exist_ok=True)
     names = [g['file'] for g in graphics if g['kind'] != 'cover' and (not args or g['file'] in args)]
     for name in names:
         webp = name.rsplit('.', 1)[0] + '.webp'
         src = os.path.join(src_dir, name if not style else name.rsplit('.', 1)[0] + '.png')
         if style and not os.path.exists(src):
             continue  # styles are rendered for a few graphics only
-        shape(src, os.path.join(dest_dir, webp))
+        if style == 'photo' and kind[name] != 'choice':
+            # option 2: the photo is a plain rectangle with faded edges (made in render.cjs) and
+            # only the navy card is slanted, so no outer slant here; just WebP with the alpha
+            Image.open(src).convert('RGBA').save(os.path.join(dest_dir, webp), quality=88, method=6)
+        else:
+            shape(src, os.path.join(dest_dir, webp))
         if labeled and os.path.exists(os.path.join(labeled, name)):
             shape(os.path.join(labeled, name), os.path.join(SHAPED, 'labeled', webp))
     print(f'✓ shaped → {os.path.relpath(dest_dir)}')

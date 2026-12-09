@@ -31,8 +31,9 @@
  *
  * STYLE (env) picks a look, for comparing options (2026-12-09, "clear background?"):
  *   (unset)  option 1: navy panels (the real graphics)        → out/*.jpg
- *   photo    option 2: photo fills the graphic, words on a small
- *            navy card or band                                → out/style-photo/*.png
+ *   photo    option 2 (David's pick, 2026-12-09): a plain rectangular photo whose edges
+ *            fade to transparent (no hard edge on light or dark pages), words on a
+ *            navy card with the site's slant + rounded corners  → out/style-photo/*.png
  *   clear    option 3: no navy at all (transparent), white
  *            words with a dark outline                        → out/style-clear/*.png
  *   STYLE=photo ONLY=tile-give.jpg node design/church-center/render.cjs
@@ -128,7 +129,7 @@ function page(body, [w, h]) {
 <style>
 ${tokens()}
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { width: ${w}px; height: ${h}px; overflow: hidden; background: ${CLEAR ? 'transparent' : 'var(--color-navy)'}; }
+html, body { width: ${w}px; height: ${h}px; overflow: hidden; background: ${CLEAR || PHOTO ? 'transparent' : 'var(--color-navy)'}; }
 body { font-family: var(--font-sans); color: white; position: relative; }
 .photo { position: absolute; inset: 0; background-size: cover; }
 .script { font-family: var(--font-script); color: var(--color-gold); font-weight: 700; line-height: 1; }
@@ -137,8 +138,15 @@ body { font-family: var(--font-sans); color: white; position: relative; }
    bottom edges rise left to right */
 .panel { position: absolute; border-radius: 36px; clip-path: polygon(0 var(--s), 100% 0, 100% calc(100% - var(--s)), 0 100%); }
 .stripe { position: absolute; background: var(--color-gold); border-radius: 12px; }
-/* option 2: the navy card the words sit on, over a full photo */
-.card { position: absolute; background: rgba(26,58,74,.93); border-radius: 40px; --s: 28px; padding: 64px 70px; clip-path: polygon(0 var(--s), 100% 0, 100% calc(100% - var(--s)), 0 100%); }
+/* option 2: the photo's edges fade out over --f (feather) on all four sides */
+.feather { position: absolute; inset: 0;
+  --fade-x: linear-gradient(to right, transparent, #000 var(--f), #000 calc(100% - var(--f)), transparent);
+  --fade-y: linear-gradient(to bottom, transparent, #000 var(--f), #000 calc(100% - var(--f)), transparent);
+  -webkit-mask-image: var(--fade-x), var(--fade-y); -webkit-mask-composite: source-in;
+  mask-image: var(--fade-x), var(--fade-y); mask-composite: intersect; }
+/* option 2: the navy card the words sit on, shaped like the site's .slant-box (top and bottom
+   edges rising left to right, the two corners the slant leaves square rounded) */
+.card { position: absolute; background: var(--color-navy); border-radius: 40px; --s: 44px; padding: 64px 70px; clip-path: polygon(0 var(--s), 100% 0, 100% calc(100% - var(--s)), 0 100%); }
 /* option 3: no panel, so every word gets a dark outline + shadow to read on light AND dark pages */
 ${CLEAR ? `.script, .title, .line { paint-order: stroke fill; -webkit-text-stroke: 0.09em #0d1f28; text-shadow: 0 0 0.12em rgba(0,0,0,.85), 0 0.05em 0.1em rgba(0,0,0,.7); }
 .arrow svg { filter: drop-shadow(0 0 6px #0d1f28) drop-shadow(0 0 2px #0d1f28); }` : ''}
@@ -161,6 +169,9 @@ function edgeSlash({ y0, y1, topX, botX, w, color, W, H }) {
   return `<div style="position:absolute; inset:0; width:${W}px; height:${H}px; background:${color}; clip-path:polygon(${topX - h}px ${y0}px, ${topX + h}px ${y0}px, ${botX + h}px ${y1}px, ${botX - h}px ${y1}px)"></div>`;
 }
 
+/** Option 2: how far the photo's edges fade (px): headers and banners, home tiles */
+const FEATHER = { wide: 90, tile: 56 };
+
 /** An empty string in `lines` is a gap (e.g. between the times and the address) */
 const GAP = '<div style="height:34px"></div>';
 
@@ -168,8 +179,8 @@ const GAP = '<div style="height:34px"></div>';
  *  navy band along the bottom: logo + script + title on the left, the info lines on the right */
 function headerPhoto(g) {
   return page(`
-${framedPhoto(g.photo, { x: 0, y: 0, w: 1920, h: 1080 }, 960, 380, 0.34, g.zoom)}
-<div class="card" style="left:50px; right:50px; bottom:44px; padding:40px 64px 46px; display:flex; align-items:center; justify-content:space-between; gap:40px">
+<div class="feather" style="--f:${FEATHER.wide}px">${framedPhoto(g.photo, { x: 0, y: 0, w: 1920, h: 1080 }, 960, 380, 0.34, g.zoom)}</div>
+<div class="card" style="left:84px; right:84px; bottom:74px; padding:40px 64px 46px; display:flex; align-items:center; justify-content:space-between; gap:40px">
   <div style="display:flex; align-items:center; gap:36px">
     <img src="file://${PUBLIC}/favicon.png" style="width:130px; height:130px; border-radius:50%">
     <div>
@@ -201,8 +212,8 @@ function banner(g) {
   const accent = g.accent === 'gold' ? 'var(--color-gold)' : 'var(--color-teal)';
   const btnText = g.accent === 'gold' ? 'var(--color-navy)' : 'white';
   if (PHOTO) return page(`
-${framedPhoto(g.photo, { x: 0, y: 0, w: 1920, h: 720 }, ...aim(g, 1450, 330), (g.fill ?? 0.75) / 2, g.zoom)}
-<div class="card" style="left:60px; top:50%; transform:translateY(-50%); padding:50px 64px">
+<div class="feather" style="--f:${FEATHER.wide}px">${framedPhoto(g.photo, { x: 0, y: 0, w: 1920, h: 720 }, ...aim(g, 1450, 330), (g.fill ?? 0.75) / 2, g.zoom)}</div>
+<div class="card" style="left:96px; top:50%; transform:translateY(-50%); padding:50px 64px">
   <div class="script" style="font-size:96px; margin-bottom:12px; white-space:nowrap">${esc(g.script)}</div>
   <div class="title" style="font-size:${g.title.length > 18 ? 92 : 112}px; margin-bottom:${g.lines ? 14 : 36}px; white-space:nowrap">${esc(g.title)}</div>
   ${(g.lines || []).map((l, i, all) => l === '' ? GAP : `<div class="line" style="font-size:50px; font-weight:600; line-height:1.3; white-space:nowrap; margin-bottom:${i === all.length - 1 ? 34 : 0}px">${esc(l)}</div>`).join('')}
@@ -230,9 +241,9 @@ function tile(g) {
   const circle = `<div style="position:absolute; left:70px; top:66px; width:170px; height:170px; border-radius:50%; background:var(--color-gold); display:flex; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(0,0,0,.3)">${icon(g.icon, 104, 'var(--color-navy)')}</div>`;
   // Option 2: the whole photo, words on a small navy band at the bottom
   if (PHOTO) return page(`
-${framedPhoto(g.photo, { x: 0, y: 0, w: 1080, h: 1080 }, ...aim(g, 540, 420), g.fill ?? 0.62, g.zoom)}
+<div class="feather" style="--f:${FEATHER.tile}px">${framedPhoto(g.photo, { x: 0, y: 0, w: 1080, h: 1080 }, ...aim(g, 540, 420), g.fill ?? 0.62, g.zoom)}</div>
 ${circle}
-<div class="card" style="left:44px; right:44px; bottom:44px; padding:44px 56px 50px">
+<div class="card" style="left:60px; right:60px; bottom:60px; padding:44px 56px 50px">
   <div class="title" style="font-size:${g.title.length > 8 ? 120 : 136}px; white-space:nowrap">${esc(g.title)}</div>
   <div class="script" style="font-size:80px; margin-top:12px; white-space:nowrap">${esc(g.script)}</div>
 </div>
@@ -336,7 +347,7 @@ let frameOnFaces;
     await p.goto('file://' + file, { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
     // Styles are PNG (option 3 needs the transparency)
-    if (STYLE) await p.screenshot({ path: path.join(dir, g.file.replace(/\.jpg$/, '.png')), type: 'png', omitBackground: CLEAR });
+    if (STYLE) await p.screenshot({ path: path.join(dir, g.file.replace(/\.jpg$/, '.png')), type: 'png', omitBackground: true });
     else await p.screenshot({ path: path.join(OUT, g.file), type: 'jpeg', quality: 90 });
     fs.unlinkSync(file);
     await p.close();
