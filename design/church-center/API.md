@@ -274,7 +274,7 @@ Uploaded so far (`IMAGES` in `pages.js`):
 | next-steps-header.jpg (v2, with the sentence) | 2409365 | 1600×900 |
 | service-times.jpg | 2409366 | 1600×600 |
 | contact-us.jpg | 2409367 | 1600×600 |
-| subscribe-header.jpg | 2409368 | 1600×900 |
+| subscribe-header.jpg (v2, 2026-12-09: two moms and a baby) | 2414177 | 1920×1080 |
 | subscribe-apple.jpg | 2409369 | 1600×333 |
 | subscribe-google.jpg | 2409370 | 1600×333 |
 | subscribe-outlook.jpg | 2409371 | 1600×333 |
@@ -283,7 +283,8 @@ Uploaded so far (`IMAGES` in `pages.js`):
 
 The v2 images (2026-12-09) were uploaded full size from
 `https://dev.rol.church/preview/social/img/upload/<file>` (clean) and `<file>-labeled.jpg`, and
-swapped into the Home draft in place (the rest of the draft untouched). David asked not to
+swapped into the drafts in place (the rest of each draft untouched): Home (header, subscribe,
+review), Subscribe (header), Groups (Kids card, clean id 2414179). David asked not to
 appear in any Church Center photo: check new photos for him before using them.
 
 The Size column is Planning Center's `large` variant. The originals are the `graphics.json`
@@ -295,9 +296,9 @@ home-header 2414166 (v2), plan-your-visit 2409593, tile-watch-live 2409610, tile
 tile-groups 2409607, tile-give 2409606, tile-prayer 2409609, tile-next-steps 2409608,
 subscribe-calendar 2414168 (v2), find-us 2409589, google-review 2414171 (v2), next-steps-header 2409592,
 step-foundations 2409597, step-baptism 2409596, step-volunteer 2409598, service-times 2409595,
-contact-us 2409588, subscribe-header 2409602, subscribe-apple 2409599, subscribe-google 2409601,
+contact-us 2409588, subscribe-header 2414178 (v2), subscribe-apple 2409599, subscribe-google 2409601,
 subscribe-outlook 2409604, subscribe-other 2409603, see-all-events 2409594,
-events-subscribe 2411918, events-groups 2411919, groups-header 2412363, group-kids 2412364,
+events-subscribe 2411918, events-groups 2411919, groups-header 2412363, group-kids 2414180 (v2, Birth to 11),
 group-youth 2412365, group-hyphen 2412366, group-ladies 2412367, group-men 2412368,
 group-sages 2412594, groups-see-all 2412370.
 
