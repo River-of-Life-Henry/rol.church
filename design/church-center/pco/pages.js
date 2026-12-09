@@ -93,20 +93,20 @@
   // .slant-box shape (shape.py → out/shaped/*.webp, transparent outside the shape), uploaded from
   // dev.rol.church/preview/cc-upload/shaped/. ALL FIVE DRAFTS (Home, Next Steps, Subscribe, Events,
   // Groups) use these now. Clean (no size labels), so they're ready to publish.
+  // Re-uploaded 2026-12-09 with the steeper slant (shape.py SLANT 4.5%; the 3% set was 2414204-2414329).
   // A full rebuild with these: ROLCC.useImages(ROLCC.IMAGES_SHAPED); await ROLCC.saveAll()
   const IMAGES_SHAPED = {
-    'home-header.jpg': 2414214, 'plan-your-visit.jpg': 2414205, 'tile-watch-live.jpg': 2414211,
-    'tile-events.jpg': 2414206, 'tile-groups.jpg': 2414208, 'tile-give.jpg': 2414207,
-    'tile-prayer.jpg': 2414210, 'tile-next-steps.jpg': 2414209, 'subscribe-calendar.jpg': 2414212,
-    'find-us.jpg': 2414204, 'google-review.jpg': 2414213,
-    'events-subscribe.jpg': 2414307, 'events-groups.jpg': 2414308, 'groups-header.jpg': 2414309,
-    'group-kids.jpg': 2414310, 'group-youth.jpg': 2414311, 'group-hyphen.jpg': 2414312,
-    'group-ladies.jpg': 2414313, 'group-men.jpg': 2414314, 'group-sages.jpg': 2414315,
-    'groups-see-all.jpg': 2414316, 'next-steps-header.jpg': 2414317, 'step-foundations.jpg': 2414318,
-    'step-baptism.jpg': 2414319, 'step-volunteer.jpg': 2414320, 'service-times.jpg': 2414321,
-    'contact-us.jpg': 2414322, 'subscribe-header.jpg': 2414323, 'subscribe-apple.jpg': 2414324,
-    'subscribe-google.jpg': 2414325, 'subscribe-outlook.jpg': 2414326, 'subscribe-other.jpg': 2414327,
-    'see-all-events.jpg': 2414329,
+    'home-header.jpg': 2414367, 'plan-your-visit.jpg': 2414368, 'tile-watch-live.jpg': 2414369,
+    'tile-events.jpg': 2414370, 'tile-groups.jpg': 2414371, 'tile-give.jpg': 2414372,
+    'tile-prayer.jpg': 2414373, 'tile-next-steps.jpg': 2414374, 'subscribe-calendar.jpg': 2414375,
+    'find-us.jpg': 2414376, 'google-review.jpg': 2414377, 'events-subscribe.jpg': 2414378,
+    'events-groups.jpg': 2414379, 'groups-header.jpg': 2414380, 'group-kids.jpg': 2414381,
+    'group-youth.jpg': 2414382, 'group-hyphen.jpg': 2414383, 'group-ladies.jpg': 2414384,
+    'group-men.jpg': 2414385, 'group-sages.jpg': 2414386, 'groups-see-all.jpg': 2414387,
+    'next-steps-header.jpg': 2414388, 'step-foundations.jpg': 2414389, 'step-baptism.jpg': 2414390,
+    'step-volunteer.jpg': 2414391, 'service-times.jpg': 2414392, 'contact-us.jpg': 2414393,
+    'subscribe-header.jpg': 2414394, 'subscribe-apple.jpg': 2414395, 'subscribe-google.jpg': 2414396,
+    'subscribe-outlook.jpg': 2414397, 'subscribe-other.jpg': 2414398, 'see-all-events.jpg': 2414399,
   };
   // REVIEW COPIES (2026-12-07): the same graphics, square, with "W × H px · ratio / file name" stamped
   // in the top-right corner (label-sizes.py). No draft uses them any more (replaced by IMAGES_SHAPED).
