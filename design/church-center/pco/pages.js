@@ -92,6 +92,15 @@
   // REVIEW COPIES (2026-12-07): the same graphics with "W × H px · ratio / file name" stamped
   // in the top-right corner (label-sizes.py), so the pastor can see how each page is built.
   // The current drafts of Home, Next Steps and Subscribe use THESE. Before publishing, put the
+  // Shaped like the website's .slant-box (shape.py → out/shaped/*.webp, transparent corners),
+  // uploaded 2026-12-09 for the "shape-test" draft page (Home layout). Not used by any real
+  // page yet: to switch, upload the rest and ROLCC.useImages(ROLCC.IMAGES_SHAPED).
+  const IMAGES_SHAPED = {
+    'home-header.jpg': 2414214, 'plan-your-visit.jpg': 2414205, 'tile-watch-live.jpg': 2414211,
+    'tile-events.jpg': 2414206, 'tile-groups.jpg': 2414208, 'tile-give.jpg': 2414207,
+    'tile-prayer.jpg': 2414210, 'tile-next-steps.jpg': 2414209, 'subscribe-calendar.jpg': 2414212,
+    'find-us.jpg': 2414204, 'google-review.jpg': 2414213,
+  };
   // clean ones back: ROLCC.useImages(ROLCC.IMAGES); await ROLCC.saveAll()
   const IMAGES_LABELED = {
     'contact-us.jpg': 2409588,
@@ -363,6 +372,6 @@
     return out;
   }
 
-  window.ROLCC = { api, uploadImage, uploadFiles, useImages, IMAGES_LABELED, md5, saveDraft, saveAll, PAGES, IMAGES, FORMS, CAL, LINKS, B, keep, loadImages };
+  window.ROLCC = { api, uploadImage, uploadFiles, useImages, IMAGES_LABELED, IMAGES_SHAPED, md5, saveDraft, saveAll, PAGES, IMAGES, FORMS, CAL, LINKS, B, keep, loadImages };
   console.log('ROLCC ready: await ROLCC.saveDraft("home") | await ROLCC.saveAll()  (drafts only, never publishes)');
 })();

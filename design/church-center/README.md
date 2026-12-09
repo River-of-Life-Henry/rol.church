@@ -49,6 +49,26 @@ One entry per graphic in `graphics[]`. `render.cjs` writes `out/<file>`.
 | `alt` | all | Alt text (use the same in `pages.js`) |
 | `use` | all | Note: where it goes and what it links to (`pages.js` is the source of truth) |
 
+## Shaped graphics (slant + rounded corners), tested 2026-12-09
+
+The pastor didn't like the square "blocks". Church Center takes no CSS, but it **keeps
+transparency** in uploaded PNG and WebP images (checked in an Image block and a Collection
+tile, on the dark and the light background, in the real Church Center draft preview). So
+`shape.py` cuts every graphic (not the social covers) to the website's `.slant-box` shape:
+top and bottom edges rising left to right, two rounded corners
+(slant 3% of the width, radius 2.4%), written to `out/shaped/<name>.webp` (~100-150 KB each).
+
+```bash
+python3 design/church-center/shape.py              # after render.cjs
+```
+
+The Home set is uploaded (`IMAGES_SHAPED` in `pco/pages.js`) on the draft-only test page
+`shape-test` ("Shape test (delete me)"). No real page uses them yet.
+
+**Dark background always: not possible.** Church Center on the web follows each device's
+light/dark setting (no setting to lock it); in the app each member can pick Light, Dark or
+Match system on the Me page. The shaped graphics read well on both.
+
 ## Planning Center: be gentle
 
 The church's login gets blocked if Planning Center / Church Center see too many
