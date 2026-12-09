@@ -54,7 +54,7 @@
   // design/church-center/out/ via dev.rol.church/preview/social/img/).
   // To change a graphic: re-render it, deploy, ROLCC.uploadImage(url) → put the new id here.
   const IMAGES = {
-    'home-header.jpg': 2409345,
+    'home-header.jpg': 2414165,
     'plan-your-visit.jpg': 2409351,
     'tile-watch-live.jpg': 2409360,
     'tile-events.jpg': 2409356,
@@ -62,7 +62,7 @@
     'tile-give.jpg': 2409348,
     'tile-prayer.jpg': 2409359,
     'tile-next-steps.jpg': 2409358,
-    'subscribe-calendar.jpg': 2409355,
+    'subscribe-calendar.jpg': 2414167,
     'events-subscribe.jpg': 2411913,
     'events-groups.jpg': 2411914,
     'groups-header.jpg': 2412355,
@@ -73,7 +73,7 @@
     'group-men.jpg': 2412360,
     'group-sages.jpg': 2412593,
     'groups-see-all.jpg': 2412362,
-    'google-review.jpg': 2409349,
+    'google-review.jpg': 2414170,
     'next-steps-header.jpg': 2409365, // 2026-12-07 v2 (sentence in the graphic)
     'step-foundations.jpg': 2409353,
     'step-baptism.jpg': 2409352,
@@ -96,8 +96,8 @@
   const IMAGES_LABELED = {
     'contact-us.jpg': 2409588,
     'find-us.jpg': 2409589,
-    'google-review.jpg': 2409590,
-    'home-header.jpg': 2409591,
+    'google-review.jpg': 2414171,
+    'home-header.jpg': 2414166,
     'next-steps-header.jpg': 2409592,
     'plan-your-visit.jpg': 2409593,
     'see-all-events.jpg': 2409594,
@@ -106,7 +106,7 @@
     'step-foundations.jpg': 2409597,
     'step-volunteer.jpg': 2409598,
     'subscribe-apple.jpg': 2409599,
-    'subscribe-calendar.jpg': 2409600,
+    'subscribe-calendar.jpg': 2414168,
     'events-subscribe.jpg': 2411918,
     'events-groups.jpg': 2411919,
     'groups-header.jpg': 2412363,

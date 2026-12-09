@@ -256,7 +256,7 @@ Uploaded so far (`IMAGES` in `pages.js`):
 
 | File | Blob id | Size |
 |---|---|---|
-| home-header.jpg | 2409345 | 1920×1080 |
+| home-header.jpg (v2, 2026-12-09: pastor's family, gap before the address) | 2414165 | 1920×1080 |
 | plan-your-visit.jpg | 2409351 | 1600×600 |
 | tile-watch-live.jpg | 2409360 | 1080×1080 |
 | tile-events.jpg | 2409356 | 1080×1080 |
@@ -264,8 +264,8 @@ Uploaded so far (`IMAGES` in `pages.js`):
 | tile-give.jpg | 2409348 | 1080×1080 |
 | tile-prayer.jpg | 2409359 | 1080×1080 |
 | tile-next-steps.jpg | 2409358 | 1080×1080 |
-| subscribe-calendar.jpg | 2409355 | 1600×600 |
-| google-review.jpg | 2409349 | 1600×600 |
+| subscribe-calendar.jpg (v2, 2026-12-09: boys at the bounce house) | 2414167 | 1920×720 |
+| google-review.jpg (v2, 2026-12-09: chili cook-off winners) | 2414170 | 1920×720 |
 | next-steps-header.jpg (v1, replaced) | 2409350 | 1600×900 |
 | step-foundations.jpg | 2409353 | 1600×600 |
 | step-baptism.jpg | 2409352 | 1600×600 |
@@ -281,14 +281,19 @@ Uploaded so far (`IMAGES` in `pages.js`):
 | subscribe-other.jpg | 2409372 | 1600×333 |
 | see-all-events.jpg | 2409373 | 1600×333 |
 
+The v2 images (2026-12-09) were uploaded full size from
+`https://dev.rol.church/preview/social/img/upload/<file>` (clean) and `<file>-labeled.jpg`, and
+swapped into the Home draft in place (the rest of the draft untouched). David asked not to
+appear in any Church Center photo: check new photos for him before using them.
+
 The Size column is Planning Center's `large` variant. The originals are the `graphics.json`
 sizes: headers 1920×1080, banners 1920×720, tiles 1080×1080 and choice cards 1920×400.
 
 **Size-labeled review copies** (`IMAGES_LABELED`, made by `label-sizes.py`, uploaded
 2026-12-07; the current drafts use these until someone restores the clean ones):
-home-header 2409591, plan-your-visit 2409593, tile-watch-live 2409610, tile-events 2409605,
+home-header 2414166 (v2), plan-your-visit 2409593, tile-watch-live 2409610, tile-events 2409605,
 tile-groups 2409607, tile-give 2409606, tile-prayer 2409609, tile-next-steps 2409608,
-subscribe-calendar 2409600, find-us 2409589, google-review 2409590, next-steps-header 2409592,
+subscribe-calendar 2414168 (v2), find-us 2409589, google-review 2414171 (v2), next-steps-header 2409592,
 step-foundations 2409597, step-baptism 2409596, step-volunteer 2409598, service-times 2409595,
 contact-us 2409588, subscribe-header 2409602, subscribe-apple 2409599, subscribe-google 2409601,
 subscribe-outlook 2409604, subscribe-other 2409603, see-all-events 2409594,
