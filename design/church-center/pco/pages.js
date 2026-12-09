@@ -54,7 +54,7 @@
   // design/church-center/out/ via dev.rol.church/preview/social/img/).
   // To change a graphic: re-render it, deploy, ROLCC.uploadImage(url) → put the new id here.
   const IMAGES = {
-    'home-header.jpg': 2414165,
+    'home-header.jpg': 2414190,
     'plan-your-visit.jpg': 2409351,
     'tile-watch-live.jpg': 2409360,
     'tile-events.jpg': 2409356,
@@ -97,7 +97,7 @@
     'contact-us.jpg': 2409588,
     'find-us.jpg': 2409589,
     'google-review.jpg': 2414171,
-    'home-header.jpg': 2414166,
+    'home-header.jpg': 2414191,
     'next-steps-header.jpg': 2409592,
     'plan-your-visit.jpg': 2409593,
     'see-all-events.jpg': 2409594,

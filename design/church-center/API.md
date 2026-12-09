@@ -256,7 +256,7 @@ Uploaded so far (`IMAGES` in `pages.js`):
 
 | File | Blob id | Size |
 |---|---|---|
-| home-header.jpg (v2, 2026-12-09: pastor's family, gap before the address) | 2414165 | 1920×1080 |
+| home-header.jpg (v3, 2026-12-09: pastor's family, centered; gap before the address) | 2414190 | 1920×1080 |
 | plan-your-visit.jpg | 2409351 | 1600×600 |
 | tile-watch-live.jpg | 2409360 | 1080×1080 |
 | tile-events.jpg | 2409356 | 1080×1080 |
@@ -292,7 +292,7 @@ sizes: headers 1920×1080, banners 1920×720, tiles 1080×1080 and choice cards 
 
 **Size-labeled review copies** (`IMAGES_LABELED`, made by `label-sizes.py`, uploaded
 2026-12-07; the current drafts use these until someone restores the clean ones):
-home-header 2414166 (v2), plan-your-visit 2409593, tile-watch-live 2409610, tile-events 2409605,
+home-header 2414191 (v3), plan-your-visit 2409593, tile-watch-live 2409610, tile-events 2409605,
 tile-groups 2409607, tile-give 2409606, tile-prayer 2409609, tile-next-steps 2409608,
 subscribe-calendar 2414168 (v2), find-us 2409589, google-review 2414171 (v2), next-steps-header 2409592,
 step-foundations 2409597, step-baptism 2409596, step-volunteer 2409598, service-times 2409595,
