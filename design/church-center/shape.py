@@ -30,7 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'out')
 SHAPED = os.path.join(OUT, 'shaped')
 
-SLANT = 0.03    # rise of the top/bottom edges, share of the width (1920 → 58px)
+SLANT = 0.045   # rise of the top/bottom edges, share of the width (1920 → 86px; was 0.03 until 2026-12-09, David: "increase the slant some")
 RADIUS = 0.024  # corner radius, share of the width (1920 → 46px)
 SUPERSAMPLE = 4  # smooth edges
 
