@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Shape the Church Center graphics like the website's boxes (.slant-box).
+
+The pastor didn't like square "blocks" on Church Center. Church Center can't
+take CSS, but it keeps transparency in uploaded PNG/WebP images (tested
+2026-12-09 in Image blocks and Collection tiles, light and dark mode), so the
+shape goes into the image itself: the same shape as the site's .slant-box
+(src/styles/slant.css): top and bottom edges rising left to right, rounded on
+the two corners the slant leaves square (border-radius + clip-path).
+
+Reads design/church-center/out/<name>.jpg and writes
+design/church-center/out/shaped/<name>.webp (transparent outside the shape).
+Social covers (kind "cover": Facebook, YouTube) stay rectangular.
+
+  python3 design/church-center/shape.py                  # every Church Center graphic
+  python3 design/church-center/shape.py home-header.jpg  # some
+  python3 design/church-center/shape.py --labeled DIR    # also shape size-labeled copies in DIR
+
+Sizes: the site's box slant is 16px and radius 14px on cards ~500-1000px wide.
+Church Center shows a 1920px graphic ~960px wide on desktop and ~390px on a
+phone, so both are set as a share of the width (SLANT, RADIUS below) to read
+like the site at either size.
+"""
+import json, os, sys
+from PIL import Image, ImageChops, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, 'out')
+SHAPED = os.path.join(OUT, 'shaped')
+
+SLANT = 0.03    # rise of the top/bottom edges, share of the width (1920 → 58px)
+RADIUS = 0.024  # corner radius, share of the width (1920 → 46px)
+SUPERSAMPLE = 4  # smooth edges
+
+
+def mask(w, h):
+    s = SUPERSAMPLE
+    W, H, S, R = w * s, h * s, round(SLANT * w) * s, round(RADIUS * w) * s
+    rounded = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(rounded).rounded_rectangle((0, 0, W - 1, H - 1), radius=R, fill=255)
+    slant = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(slant).polygon([(0, S), (W, 0), (W, H - S), (0, H)], fill=255)
+    return ImageChops.multiply(rounded, slant).resize((w, h), Image.LANCZOS)
+
+
+def shape(src, dest):
+    im = Image.open(src).convert('RGB')
+    im.putalpha(mask(*im.size))
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    im.save(dest, quality=88, method=6)
+
+
+def main(args):
+    labeled = None
+    if args[:1] == ['--labeled']:
+        labeled, args = args[1], args[2:]
+    graphics = json.load(open(os.path.join(HERE, 'graphics.json')))['graphics']
+    names = [g['file'] for g in graphics if g['kind'] != 'cover' and (not args or g['file'] in args)]
+    for name in names:
+        webp = name.rsplit('.', 1)[0] + '.webp'
+        shape(os.path.join(OUT, name), os.path.join(SHAPED, webp))
+        if labeled and os.path.exists(os.path.join(labeled, name)):
+            shape(os.path.join(labeled, name), os.path.join(SHAPED, 'labeled', webp))
+    print(f'✓ shaped {len(names)} graphics → {os.path.relpath(SHAPED)}')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])
