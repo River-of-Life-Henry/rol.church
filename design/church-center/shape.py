@@ -30,8 +30,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'out')
 SHAPED = os.path.join(OUT, 'shaped')
 
-SLANT = 0.045   # rise of the top/bottom edges, share of the width (1920 → 86px; was 0.03 until 2026-12-09, David: "increase the slant some")
-RADIUS = 0.024  # corner radius, share of the width (1920 → 46px)
+# Shape sizes live in graphics.json "shape" (render.cjs keeps the words clear of the same edges):
+#   slant  rise of the top/bottom edges, share of the width (0.045: 1920 → 86px; was 0.03 until
+#          2026-12-09, David: "increase the slant some")
+#   radius corner radius, share of the width (0.024: 1920 → 46px)
+_SHAPE = json.load(open(os.path.join(HERE, 'graphics.json')))['shape']
+SLANT, RADIUS = _SHAPE['slant'], _SHAPE['radius']
 SUPERSAMPLE = 4  # smooth edges
 ROUND_TIPS = True  # round all four corners (False: only the two the slant leaves square, as before 2026-12-09)
 

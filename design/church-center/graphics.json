@@ -1,5 +1,11 @@
 {
   "$comment": "Every Church Center graphic, rendered by render.cjs from the website's brand (tokens.css colors, icons.ts icons, pagePhotos.ts photos). Edit here, run `node design/church-center/render.cjs`, upload the JPGs from out/ (API.md → \"Rebuild from scratch\"). Sizes follow Planning Center's specs (see README.md). Photos must be from the last 3 years (the date is in the filename). Photos are framed on their people automatically (faces.json); optional \"fill\" (0.2–0.9) sets how much of the width the group of faces fills (smaller = wider shot); \"zoom\" (× cover) forces a zoom level.",
+  "shape": {
+    "$comment": "The slant-box cut shape.py makes (shares of the width) and the clear space render.cjs keeps every word, logo, icon and button inside it (checked on every render).",
+    "slant": 0.045,
+    "radius": 0.024,
+    "pad": 0.03
+  },
   "graphics": [
     {
       "file": "home-header.jpg",
@@ -301,7 +307,7 @@
       "kind": "choice",
       "size": [
         1920,
-        400
+        480
       ],
       "icon": "smartphone",
       "title": "iPhone & iPad",
@@ -314,7 +320,7 @@
       "kind": "choice",
       "size": [
         1920,
-        400
+        480
       ],
       "icon": "calendar",
       "title": "Google Calendar",
@@ -327,7 +333,7 @@
       "kind": "choice",
       "size": [
         1920,
-        400
+        480
       ],
       "icon": "email",
       "title": "Outlook",
@@ -340,7 +346,7 @@
       "kind": "choice",
       "size": [
         1920,
-        400
+        480
       ],
       "icon": "share",
       "title": "Other apps",
@@ -353,7 +359,7 @@
       "kind": "choice",
       "size": [
         1920,
-        400
+        480
       ],
       "icon": "calendarEvent",
       "title": "See all events",
@@ -366,7 +372,7 @@
       "kind": "choice",
       "size": [
         1920,
-        400
+        480
       ],
       "icon": "calendarEvent",
       "title": "Subscribe",
@@ -379,7 +385,7 @@
       "kind": "choice",
       "size": [
         1920,
-        400
+        480
       ],
       "icon": "group",
       "title": "Events by Group",
@@ -521,7 +527,7 @@
       "kind": "choice",
       "size": [
         1920,
-        400
+        480
       ],
       "icon": "people",
       "title": "See all groups",

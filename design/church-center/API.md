@@ -328,7 +328,7 @@ review), Subscribe (header), Groups (Kids card, clean id 2414179). David asked n
 appear in any Church Center photo: check new photos for him before using them.
 
 The Size column is Planning Center's `large` variant. The originals are the `graphics.json`
-sizes: headers 1920×1080, banners 1920×720, tiles 1080×1080 and choice cards 1920×400.
+sizes: headers 1920×1080, banners 1920×720, tiles 1080×1080 and choice cards 1920×480.
 
 **Size-labeled review copies** (`IMAGES_LABELED`, made by `label-sizes.py`, uploaded
 2026-12-07; the current drafts use these until someone restores the clean ones):
@@ -373,7 +373,7 @@ What the server accepts (`attributes`). Limits are the server's 422 messages.
 
 Graphic kinds (`render.cjs`, sizes in `graphics.json`): `header` 1920×1080 (logo,
 script, title, lines + photo), `banner` 1920×720 (script, title, optional
-`lines`, optional pill `button` + photo), `tile` 1080×1080, `choice` 1920×400
+`lines`, optional pill `button` + photo), `tile` 1080×1080, `choice` 1920×480
 (option card: gold icon circle, title, script line, arrow; no photo), `cover`
 (social headers).
 ```json

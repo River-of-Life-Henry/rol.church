@@ -33,7 +33,7 @@ One entry per graphic in `graphics[]`. `render.cjs` writes `out/<file>`.
 | Field | Kinds | What it does |
 |---|---|---|
 | `file` | all | Output name in `out/` (also the key in `IMAGES` in `pco/pages.js`) |
-| `kind` | all | `header` (1920×1080), `banner` (1920×720), `tile` (1080×1080), `choice` (1920×400, no photo), `cover` (social headers, any size) |
+| `kind` | all | `header` (1920×1080), `banner` (1920×720), `tile` (1080×1080), `choice` (1920×480, no photo), `cover` (social headers, any size) |
 | `size` | all | `[w, h]` in pixels |
 | `photo` | not `choice` | `/hero/fb_<YYYYMMDD>_….jpg` (from `public/`) or `photos/<name>_<YYYYMMDD>_….jpg`. The date in the name is required, and older than 3 years fails the render |
 | `script` | all | Gold handwriting line (Dancing Script). Above the title, except on tiles and choice cards where it sits below |
@@ -57,6 +57,17 @@ tile, on the dark and the light background, in the real Church Center draft prev
 `shape.py` cuts every graphic (not the social covers) to the website's `.slant-box` shape:
 top and bottom edges rising left to right, two rounded corners
 (slant 4.5% of the width since 2026-12-09, was 3%; radius 2.4%; all four corners rounded since 2026-12-09, `ROUND_TIPS`), written to `out/shaped/<name>.webp` (~100-150 KB each).
+The sizes live in `graphics.json` → `"shape"` (`slant`, `radius`, `pad`).
+
+**Clear space inside the slant (2026-12-09, David: "ensure we have padding after the slant"; the
+header logo sat tight and Find us lost the C of "Come see us").** `render.cjs` checks every word
+(its full glyph box, Dancing Script reaches above its line), logo, icon circle, pill button and
+arrow against the cut shape: each must sit `pad` × width (3%, 58px at 1920) inside the slanted
+top/bottom and the sides. Headers and banners start their words below the slant; tiles keep the
+icon and words off the corners; choice cards went from 1920×400 to 1920×480 (the 4.5% slant left
+too little band) and center each part in the band where it sits. If words still don't fit, the
+`.fit` block shrinks in 2% steps (to 76% at most; it prints which ones). Anything still too close
+fails the render.
 
 ```bash
 python3 design/church-center/shape.py              # after render.cjs

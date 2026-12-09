@@ -23,7 +23,7 @@
  *   tile    1080×1080         photo + bottom slanted band: icon, title, script line
  *   cover   any (+ safe)      Facebook page/group cover, YouTube banner: text panel inside the
  *                             platform's safe area, people framed beside it
- *   choice  1920×400          option card (no photo): gold icon circle, title, script line, arrow
+ *   choice  1920×480          option card (no photo): gold icon circle, title, script line, arrow
  *
  * Then mockup.html (the proposed Church Center home + Next Steps pages, built
  * from these images) is screenshotted to out/mockup-*.jpg at desktop and phone
@@ -53,7 +53,46 @@ const PUBLIC = path.join(ROOT, 'public');
 const STYLE = process.env.STYLE || ''; // '' | 'photo' | 'clear' (see the top of this file)
 if (!['', 'photo', 'clear'].includes(STYLE)) throw new Error(`Unknown STYLE "${STYLE}" (photo | clear)`);
 const PHOTO = STYLE === 'photo', CLEAR = STYLE === 'clear';
-const { graphics } = JSON.parse(fs.readFileSync(path.join(__dirname, 'graphics.json'), 'utf8'));
+const { graphics, shape: SHAPE } = JSON.parse(fs.readFileSync(path.join(__dirname, 'graphics.json'), 'utf8'));
+
+/**
+ * Clear space inside the slant shape (David, 2026-12-09: "ensure we have padding after the
+ * slant": the header logo sat tight and Find us' "Come see us" lost its C). shape.py cuts the
+ * top edge from (0, S) up to (W, 0) and the bottom edge from (0, H) up to (W, H - S), S = slant × W.
+ * Top-of-content y at a given x, and bottom-of-content y, with `pad` × W of clear space:
+ */
+const safeTop = (W, x) => SHAPE.slant * W * (1 - x / W) + SHAPE.pad * W;
+const safeBottom = (W, H, x) => H - SHAPE.slant * W * (x / W) - SHAPE.pad * W;
+/** How far below the graphic's middle the clear band's middle sits at x (the band rises to the right) */
+const lift = (W, x) => SHAPE.slant * W * (0.5 - x / W);
+
+/**
+ * Runs in the page: every word (its glyph box, which is taller than the line for Dancing
+ * Script), image, and .keep element (icon circles, pill buttons, arrows) must sit inside the
+ * shape with SHAPE.pad clear space. Returns the ones that don't.
+ */
+function auditClearSpace({ W, H, slant, pad }) {
+  const S = slant * W, P = pad * W, bad = [];
+  const ok = (x, y) => x >= P && x <= W - P && y >= S * (1 - x / W) + P && y <= H - S * x / W - P;
+  const boxes = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walker.nextNode());) {
+    if (!n.textContent.trim()) continue;
+    const r = document.createRange(); r.selectNodeContents(n);
+    for (const b of r.getClientRects()) boxes.push([n.textContent.trim(), b, false]);
+  }
+  for (const el of document.querySelectorAll('img, .keep')) {
+    boxes.push([el.tagName === 'IMG' ? 'logo' : (el.textContent.trim() || el.className), el.getBoundingClientRect(), getComputedStyle(el).borderRadius === '50%']);
+  }
+  for (const [what, b, round] of boxes) {
+    const pts = round
+      ? Array.from({ length: 24 }, (_, i) => [b.x + b.width / 2 * (1 + Math.cos(i * Math.PI / 12)), b.y + b.height / 2 * (1 + Math.sin(i * Math.PI / 12))])
+      : [[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]];
+    const miss = pts.filter(([x, y]) => !ok(x, y));
+    if (miss.length) bad.push(`"${what.slice(0, 30)}" at (${Math.round(miss[0][0])}, ${Math.round(miss[0][1])})`);
+  }
+  return bad;
+}
 
 /** Brand tokens straight from the site's tokens.css (:root block). */
 function tokens() {
@@ -199,12 +238,12 @@ function header(g) {
 ${framedPhoto(g.photo, { x: 960, y: 0, w: 960, h: 1080 }, ...aim(g, 1470, 470), g.fill ?? 0.7, g.zoom)}
 ${slantPanel({ y0: 0, y1: 1080, topX: 1240, botX: 1066, W: 1920, H: 1080 })}
 ${edgeSlash({ y0: 0, y1: 1080, topX: 1240, botX: 1066, w: 30, color: 'var(--color-gold)', W: 1920, H: 1080 })}
-<img src="file://${PUBLIC}/favicon.png" style="position:absolute; left:110px; top:90px; width:150px; height:150px; border-radius:50%">
-<div style="position:absolute; left:110px; top:280px; width:1000px">
+<img src="file://${PUBLIC}/favicon.png" style="position:absolute; left:110px; top:${Math.ceil(safeTop(1920, 110)) + 6}px; width:150px; height:150px; border-radius:50%">
+<div style="position:absolute; left:110px; top:${Math.ceil(safeTop(1920, 110)) + 186}px; width:1000px"><div class="fit">
   <div class="script" style="font-size:120px; margin-bottom:18px; white-space:nowrap">${esc(g.script)}</div>
   <div class="title" style="font-size:${g.title.length > 12 ? 118 : 136}px; margin-bottom:40px; white-space:nowrap">${esc(g.title)}</div>
   ${(g.lines || []).map(l => l === '' ? GAP : `<div class="line" style="font-size:52px; font-weight:600; line-height:1.34; white-space:nowrap">${esc(l)}</div>`).join('')}
-</div>
+</div></div>
 `, g.size);
 }
 
@@ -226,19 +265,19 @@ function banner(g) {
 ${framedPhoto(g.photo, { x: 1000, y: 0, w: 920, h: 720 }, ...aim(g, 1500, 330), g.fill ?? 0.75, g.zoom)}
 ${slantPanel({ y0: 0, y1: 720, topX: 1200, botX: 1056, W: 1920, H: 720 })}
 ${edgeSlash({ y0: 0, y1: 720, topX: 1200, botX: 1056, w: 26, color: accent, W: 1920, H: 720 })}
-<div style="position:absolute; left:110px; top:0; bottom:0; display:flex; flex-direction:column; justify-content:center; width:1000px">
+<div style="position:absolute; left:110px; top:${Math.ceil(safeTop(1920, 110))}px; bottom:${Math.ceil(720 - safeBottom(1920, 720, 1000))}px; display:flex; flex-direction:column; justify-content:center; width:1000px"><div class="fit" style="display:flex; flex-direction:column">
   <div class="script" style="font-size:110px; margin-bottom:18px">${esc(g.script)}</div>
   <div class="title" style="font-size:${g.title.length > 18 ? 104 : 128}px; margin-bottom:${g.lines ? 20 : 48}px">${esc(g.title)}</div>
   ${(g.lines || []).map((l, i, all) => l === '' ? GAP : `<div class="line" style="font-size:56px; font-weight:600; line-height:1.3; white-space:nowrap; margin-bottom:${i === all.length - 1 ? 44 : 0}px">${esc(l)}</div>`).join('')}
-  ${g.button ? `<div style="align-self:flex-start; display:inline-flex; align-items:center; gap:22px; padding:26px 52px; border-radius:999px; background:${accent}; color:${btnText}; font-size:62px; font-weight:700">
+  ${g.button ? `<div class="keep" style="align-self:flex-start; display:inline-flex; align-items:center; gap:22px; padding:26px 52px; border-radius:999px; background:${accent}; color:${btnText}; font-size:62px; font-weight:700">
     ${icon(g.icon, 64, btnText)}${esc(g.button)}
   </div>` : ''}
-</div>
+</div></div>
 `, g.size);
 }
 
 function tile(g) {
-  const circle = `<div style="position:absolute; left:70px; top:66px; width:170px; height:170px; border-radius:50%; background:var(--color-gold); display:flex; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(0,0,0,.3)">${icon(g.icon, 104, 'var(--color-navy)')}</div>`;
+  const circle = `<div class="keep" style="position:absolute; left:80px; top:${Math.ceil(safeTop(1080, 100)) + 10}px; width:170px; height:170px; border-radius:50%; background:var(--color-gold); display:flex; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(0,0,0,.3)">${icon(g.icon, 104, 'var(--color-navy)')}</div>`;
   // Option 2: the whole photo, words on a small navy band at the bottom
   if (PHOTO) return page(`
 <div class="feather" style="--f:${FEATHER.tile}px">${framedPhoto(g.photo, { x: 0, y: 0, w: 1080, h: 1080 }, ...aim(g, 540, 420), g.fill ?? 0.62, g.zoom)}</div>
@@ -260,10 +299,10 @@ ${(() => {
     + `<div style="position:absolute; inset:0; background:var(--color-gold); clip-path:polygon(0 ${yL - h}px, ${W}px ${yR - h}px, ${W}px ${yR + h}px, 0 ${yL + h}px)"></div>`;
 })()}
 ${circle}
-<div style="position:absolute; left:70px; right:60px; bottom:70px">
+<div style="position:absolute; left:70px; right:60px; bottom:${Math.ceil(1080 - safeBottom(1080, 1080, 960))}px"><div class="fit">
   <div class="title" style="font-size:${g.title.length > 8 ? 150 : 170}px">${esc(g.title)}</div>
   <div class="script" style="font-size:96px; margin-top:22px">${esc(g.script)}</div>
-</div>
+</div></div>
 `, g.size);
 }
 
@@ -305,7 +344,7 @@ ${(() => {
 }
 
 /**
- * choice: a tappable option card (1920×400), for lists of choices on a page
+ * choice: a tappable option card (1920×480), for lists of choices on a page
  * (calendar apps, "See all events"): gold icon circle, title, script line,
  * and a gold arrow on a slanted gold edge. No photo: it sits under a header
  * graphic that has the people.
@@ -316,10 +355,10 @@ function choice(g) {
 ${CLEAR ? '' : `<div style="position:absolute; inset:0; background:var(--color-navy)"></div>
 <div style="position:absolute; inset:0; width:${W}px; height:${H}px; background:var(--color-teal-dark); clip-path:polygon(${W - 250}px 0, ${W}px 0, ${W}px ${H}px, ${W - 330}px ${H}px)"></div>`}
 ${edgeSlash({ y0: 0, y1: H, topX: W - 250, botX: W - 330, w: 22, color: 'var(--color-gold)', W, H })}
-<div class="arrow" style="position:absolute; right:70px; top:0; bottom:0; display:flex; align-items:center">${icon('arrowRight', 130, 'white')}</div>
+<div class="arrow" style="position:absolute; right:70px; top:0; bottom:0; display:flex; align-items:center; transform:translateY(${lift(W, W - 135)}px)"><span class="keep" style="display:flex">${icon('arrowRight', 130, 'white')}</span></div>
 <div style="position:absolute; left:90px; top:0; bottom:0; display:flex; align-items:center; gap:64px; width:${W - 520}px">
-  <div style="flex:none; width:230px; height:230px; border-radius:50%; background:var(--color-gold); display:flex; align-items:center; justify-content:center">${icon(g.icon, 140, 'var(--color-navy)')}</div>
-  <div>
+  <div class="keep" style="flex:none; width:230px; height:230px; border-radius:50%; background:var(--color-gold); display:flex; align-items:center; justify-content:center; transform:translateY(${lift(W, 205)}px)">${icon(g.icon, 140, 'var(--color-navy)')}</div>
+  <div class="fit" style="transform:translateY(${lift(W, 900)}px)">
     <div class="title" style="font-size:${g.title.length > 16 ? 104 : 120}px; white-space:nowrap">${esc(g.title)}</div>
     ${g.script ? `<div class="script" style="font-size:84px; margin-top:16px; white-space:nowrap">${esc(g.script)}</div>` : ''}
   </div>
@@ -337,6 +376,7 @@ let frameOnFaces;
   fs.mkdirSync(dir, { recursive: true });
   const browser = await chromium.launch({ executablePath: chromePath(), args: ['--allow-file-access-from-files'] });
   const only = process.env.ONLY && process.env.ONLY.split(','); // one or more files, comma-separated
+  const failed = [];
   for (const g of graphics) {
     if (only && !only.includes(g.file)) continue;
     const [w, h] = g.size;
@@ -346,6 +386,19 @@ let frameOnFaces;
     fs.writeFileSync(file, KINDS[g.kind](g));
     await p.goto('file://' + file, { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
+    // Option 1 graphics are cut to the slant shape (shape.py): nothing may sit near its edges
+    if (!PHOTO && g.kind !== 'cover') {
+      // Too close? Shrink the words (.fit) a step at a time, down to 76%, until they clear it
+      const audit = () => p.evaluate(auditClearSpace, { W: w, H: h, slant: SHAPE.slant, pad: SHAPE.pad });
+      let bad = await audit(), z = 1;
+      while (bad.length && z > 0.77 && await p.$('.fit')) {
+        z = Math.round((z - 0.02) * 100) / 100;
+        await p.evaluate(z => document.querySelectorAll('.fit').forEach(e => { e.style.zoom = z; }), z);
+        bad = await audit();
+      }
+      if (z < 1 && !bad.length) console.log(`  ${g.file}: words at ${Math.round(z * 100)}% to clear the slant`);
+      if (bad.length) failed.push(`${g.file}: ${bad.join(', ')}`);
+    }
     // Styles are PNG (option 3 needs the transparency)
     if (STYLE) await p.screenshot({ path: path.join(dir, g.file.replace(/\.jpg$/, '.png')), type: 'png', omitBackground: true });
     else await p.screenshot({ path: path.join(OUT, g.file), type: 'jpeg', quality: 90 });
@@ -365,4 +418,9 @@ let frameOnFaces;
     }
   }
   await browser.close();
+  if (failed.length) {
+    console.error(`\n✗ Too close to the slanted edge (needs ${SHAPE.pad * 100}% of the width clear, graphics.json "shape"):\n  ${failed.join('\n  ')}`);
+    process.exit(1);
+  }
+  console.log(`✓ Clear space: every word, logo and button is inside the slant with room to spare`);
 })();
