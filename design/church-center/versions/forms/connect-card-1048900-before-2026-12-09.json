@@ -1,0 +1,95 @@
+{
+ "saved": "2026-12-09",
+ "note": "Connect Card form (People form 1048900) BEFORE the 2026-12-09 redesign. 0 submissions at the time.",
+ "form": {
+  "id": "1048900",
+  "attributes": {
+   "active": true,
+   "allow_submitting_for_household_members": false,
+   "description": "<div>Connect with us! Make sure to get your free gift!</div>",
+   "login_required": false,
+   "name": "Connect Card",
+   "send_submission_notification_to_submitter": false
+  }
+ },
+ "fields": [
+  {
+   "id": "8278644",
+   "sequence": 0,
+   "field_type": "phone_number",
+   "label": "Phone number",
+   "description": null,
+   "required": true,
+   "settings": {},
+   "options": [],
+   "conditions": []
+  },
+  {
+   "id": "8278647",
+   "sequence": 1,
+   "field_type": "address",
+   "label": "Address",
+   "description": null,
+   "required": true,
+   "settings": {},
+   "options": [],
+   "conditions": []
+  },
+  {
+   "id": "8278706",
+   "sequence": 5,
+   "field_type": "text",
+   "label": "Questions, Comments or Prayer Requests",
+   "description": null,
+   "required": false,
+   "settings": {},
+   "options": [],
+   "conditions": []
+  },
+  {
+   "id": "9155965",
+   "sequence": 2,
+   "field_type": "workflow_dropdown",
+   "label": "Is this your first time at River of Life?",
+   "description": null,
+   "required": false,
+   "settings": {
+    "single": false,
+    "has_options_with_no_workflow": true
+   },
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "conditions": []
+  },
+  {
+   "id": "9155971",
+   "sequence": 4,
+   "field_type": "workflow_dropdown",
+   "label": "Are you interested in a Bible study?",
+   "description": null,
+   "required": false,
+   "settings": {
+    "single": false,
+    "has_options_with_no_workflow": true
+   },
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "conditions": []
+  },
+  {
+   "id": "9155985",
+   "sequence": 3,
+   "field_type": "text",
+   "label": "Is there anything you'd like more information about?",
+   "description": null,
+   "required": false,
+   "settings": {},
+   "options": [],
+   "conditions": []
+  }
+ ]
+}

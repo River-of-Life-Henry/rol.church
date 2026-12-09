@@ -39,7 +39,23 @@
       "button": "Let us know",
       "icon": "calendarNote",
       "alt": "New here? Plan your visit: let us know you're coming.",
-      "use": "Home → Image block 2; Next Steps → Image block 2. Link: Visit form (/people/forms/1102408). Source of truth for blocks/links: pco/pages.js"
+      "use": "Home → Image block 2; Next Steps → Image block 2. Link: Visit form (/people/forms/1102408). Source of truth for blocks/links: pco/pages.js — Church Center now uses connect-card.jpg instead (2026-12-09); kept for the website / backup."
+    },
+    {
+      "file": "connect-card.jpg",
+      "kind": "banner",
+      "size": [
+        1920,
+        720
+      ],
+      "photo": "/hero/fb_20241221_147553505345372_874907168137547_p874905468137717.jpg",
+      "accent": "gold",
+      "script": "Here today? Say hi!",
+      "title": "Connect Card",
+      "button": "Fill it out",
+      "icon": "contactCard",
+      "alt": "Here today? Say hi! Fill out the Connect Card: let us know you're here and how we can pray for you.",
+      "use": "Home → Image block 2; Next Steps → Image block 2 (replaced Plan Your Visit on Church Center, 2026-12-09: people on Church Center are usually already at church). Link: Connect Card form (/people/forms/1048900). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "tile-watch-live.jpg",

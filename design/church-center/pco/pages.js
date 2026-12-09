@@ -27,7 +27,7 @@
   const form = (id) => `${CC}/people/forms/${id}`;
 
   // People forms (same ids as FORMS in src/config/church.ts)
-  const FORMS = { visit: 1102408, foundations: 1102413, baptism: 1102414, volunteer: 1102447, contact: 1102449, prayer: 1112381 };
+  const FORMS = { connect: 1048900, visit: 1102408, foundations: 1102413, baptism: 1102414, volunteer: 1102447, contact: 1102449, prayer: 1112381 };
 
   // Subscribe feed (same as FEED_PATH in src/utils/calendar.ts)
   const FEED = 'calendar.planningcenteronline.com/icals/eJwlyDEOgjAUANAEtFSIg4OJc72AMsl3lqQ7mwP5ttU0ltLQ0phwZC8h6vKGt6DTCkiv02qfQK5878JUABVorkSny10CZNTp632CTHnOtujc0EclW6es1PZBgFwaIE_OKBpDznkDNArBWWG0D0r-JouBs40bb0aLNuhO-X_fLWfrQ4XiWFblXDUUDgfs_EQh81jPyC-2_gDeYi4Q7bdfc76a23677ee33bb788dd776ded2e1acacaba';
@@ -199,6 +199,8 @@
   // it (see B.iframe). So: the next 6 events (each recurring event once), then "See all events" → /calendar.
   const CAL_LIMIT = { by: 'count', count: 6, days: 7 };
 
+  const CONNECT_ALT = "Here today? Say hi! Fill out the Connect Card: let us know you're here and how we can pray for you.";
+
   const TIMES = '<strong>Sunday</strong><br>Christian Education · 10:00 AM<br>Worship Service · 11:00 AM<br><br><strong>Wednesday</strong><br>Bible Study · 7:00 PM';
 
   // ---------------------------------------------------------------- API ----
@@ -278,7 +280,7 @@
   // Field names/limits: see API.md → "Block types".
   const uid = () => crypto.randomUUID();
   let F = {}; // filename → { id, src, srcset, sizes } (filled by loadImages)
-  let ACTIVE = IMAGES_PHOTO; // which image set (option 2 since 2026-12-09; older sets are backups) saveDraft uses (useImages(IMAGES_LABELED) for review drafts)
+  let ACTIVE = IMAGES_SHAPED; // which image set: option 1, slant 4.5% (David went back to it 2026-12-09; others are backups) saveDraft uses (useImages(IMAGES_LABELED) for review drafts)
   /** Switch image sets: ROLCC.useImages(ROLCC.IMAGES_LABELED) or ROLCC.useImages(ROLCC.IMAGES). */
   function useImages(map) { ACTIVE = map; F = {}; }
   async function loadImages() {
@@ -334,7 +336,9 @@
     // No text, buttons, calendar, registrations, map or contact blocks: those live behind the tiles.
     home: async () => ['Home', [
       B.image('home-header.jpg', 'Welcome home to River of Life, with Pastor Andrew and Chelsea Coffield and their boys. Sundays 10 AM and 11 AM, Wednesdays 7 PM, 425 University Ave, Henry, Illinois.', page('next-steps')),
-      B.image('plan-your-visit.jpg', "New here? Plan your visit: let us know you're coming.", form(FORMS.visit)),
+      // Connect Card, not Plan Your Visit (David, 2026-12-09): people on Church Center are usually
+      // already AT church, so the card is for everyone in the room: guests and regulars.
+      B.image('connect-card.jpg', CONNECT_ALT, form(FORMS.connect)),
       B.tiles([
         // Watch Live goes straight to YouTube (no Church Center page), like the old "Watch ROL Live" button
         ['tile-watch-live.jpg', 'Watch Live: Sundays and Wednesdays', LINKS.youtube],
@@ -353,11 +357,11 @@
     // Words go into graphics (graphics.json); a page only links out to Planning Center's
     // own pages and forms, Google Maps, YouTube, or the calendar subscribe links.
 
-    // Next Steps = Plan Your Visit (for guests) + Foundations, Baptism, Volunteer
+    // Next Steps = Connect Card (everyone; was Plan Your Visit until 2026-12-09) + Foundations, Baptism, Volunteer
     // (the website's /next-steps/ with /next-steps/visit/ folded in). One page, no separate "New Here".
     'next-steps': async () => ['Next Steps', [
       B.image('next-steps-header.jpg', "Your next step. Wherever you are in your walk with God, there's a next step."),
-      B.image('plan-your-visit.jpg', "New here? Plan your visit: let us know you're coming.", form(FORMS.visit)),
+      B.image('connect-card.jpg', CONNECT_ALT, form(FORMS.connect)),
       B.image('step-foundations.jpg', 'Step 1: Foundations Class. Sign up.', form(FORMS.foundations)),
       B.image('step-baptism.jpg', "Step 2: Baptism. I'm ready.", form(FORMS.baptism)),
       B.image('step-volunteer.jpg', 'Step 3: Volunteer. Serve with us.', form(FORMS.volunteer)),
