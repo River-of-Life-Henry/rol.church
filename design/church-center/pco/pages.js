@@ -89,12 +89,48 @@
     'see-all-events.jpg': 2409373,
   };
 
-  // SHAPED (2026-12-09, option 1, David: "install in draft mode"): every graphic cut to the website's
+  // PHOTO = OPTION 2, THE CHOSEN LOOK (David, 2026-12-09): a plain rectangular photo whose edges fade
+  // to transparent, words on a navy card with the site's slant + rounded corners (render.cjs STYLE=photo,
+  // shape.py --style photo → out/shaped/style-photo/, uploaded from dev.rol.church/preview/cc-upload/
+  // shaped/style-photo/). ALL FIVE DRAFTS USE THESE. Every older set below is kept as a backup
+  // (files: design/church-center/versions/); switch back with ROLCC.useImages(ROLCC.<SET>); await ROLCC.saveAll().
+  const IMAGES_PHOTO = {
+    'home-header.jpg': 2414423, 'plan-your-visit.jpg': 2414424, 'tile-watch-live.jpg': 2414425,
+    'tile-events.jpg': 2414426, 'tile-groups.jpg': 2414427, 'tile-give.jpg': 2414428,
+    'tile-prayer.jpg': 2414429, 'tile-next-steps.jpg': 2414430, 'subscribe-calendar.jpg': 2414432,
+    'find-us.jpg': 2414433, 'google-review.jpg': 2414434, 'events-subscribe.jpg': 2414435,
+    'events-groups.jpg': 2414436, 'groups-header.jpg': 2414437, 'group-kids.jpg': 2414438,
+    'group-youth.jpg': 2414439, 'group-hyphen.jpg': 2414440, 'group-ladies.jpg': 2414441,
+    'group-men.jpg': 2414442, 'group-sages.jpg': 2414443, 'groups-see-all.jpg': 2414444,
+    'next-steps-header.jpg': 2414445, 'step-foundations.jpg': 2414446, 'step-baptism.jpg': 2414447,
+    'step-volunteer.jpg': 2414448, 'service-times.jpg': 2414449, 'contact-us.jpg': 2414450,
+    'subscribe-header.jpg': 2414451, 'subscribe-apple.jpg': 2414452, 'subscribe-google.jpg': 2414453,
+    'subscribe-outlook.jpg': 2414454, 'subscribe-other.jpg': 2414455, 'see-all-events.jpg': 2414456,
+  };
+  // BACKUP: option 1 with the first, gentler slant (3%), on the drafts 2026-12-09 for about an hour.
+  const IMAGES_SHAPED_3PCT = {
+    'home-header.jpg': 2414214, 'plan-your-visit.jpg': 2414205, 'tile-watch-live.jpg': 2414211,
+    'tile-events.jpg': 2414206, 'tile-groups.jpg': 2414208, 'tile-give.jpg': 2414207,
+    'tile-prayer.jpg': 2414210, 'tile-next-steps.jpg': 2414209, 'subscribe-calendar.jpg': 2414212,
+    'find-us.jpg': 2414204, 'google-review.jpg': 2414213, 'events-subscribe.jpg': 2414307,
+    'events-groups.jpg': 2414308, 'groups-header.jpg': 2414309, 'group-kids.jpg': 2414310,
+    'group-youth.jpg': 2414311, 'group-hyphen.jpg': 2414312, 'group-ladies.jpg': 2414313,
+    'group-men.jpg': 2414314, 'group-sages.jpg': 2414315, 'groups-see-all.jpg': 2414316,
+    'next-steps-header.jpg': 2414317, 'step-foundations.jpg': 2414318, 'step-baptism.jpg': 2414319,
+    'step-volunteer.jpg': 2414320, 'service-times.jpg': 2414321, 'contact-us.jpg': 2414322,
+    'subscribe-header.jpg': 2414323, 'subscribe-apple.jpg': 2414324, 'subscribe-google.jpg': 2414325,
+    'subscribe-outlook.jpg': 2414326, 'subscribe-other.jpg': 2414327, 'see-all-events.jpg': 2414329,
+  };
+  // BACKUP: the option mockups from the (archived) "shape-test" page, six graphics each:
+  // header, plan-your-visit, tile-watch-live, tile-events, tile-groups, subscribe-apple.
+  const MOCKS = {
+    photoV1: [2414332, 2414333, 2414334, 2414335, 2414336, 2414337], // option 2 first try (whole graphic slant-cut)
+    clear: [2414338, 2414339, 2414340, 2414341, 2414342, 2414343],   // option 3 (outlined text, no navy)
+  };
+  // BACKUP: SHAPED (2026-12-09, option 1, David: "install in draft mode"): every graphic cut to the website's
   // .slant-box shape (shape.py → out/shaped/*.webp, transparent outside the shape), uploaded from
-  // dev.rol.church/preview/cc-upload/shaped/. ALL FIVE DRAFTS (Home, Next Steps, Subscribe, Events,
-  // Groups) use these now. Clean (no size labels), so they're ready to publish.
+  // dev.rol.church/preview/cc-upload/shaped/. On all five drafts until option 2 replaced them.
   // Re-uploaded 2026-12-09 with the steeper slant (shape.py SLANT 4.5%; the 3% set was 2414204-2414329).
-  // A full rebuild with these: ROLCC.useImages(ROLCC.IMAGES_SHAPED); await ROLCC.saveAll()
   const IMAGES_SHAPED = {
     'home-header.jpg': 2414367, 'plan-your-visit.jpg': 2414368, 'tile-watch-live.jpg': 2414369,
     'tile-events.jpg': 2414370, 'tile-groups.jpg': 2414371, 'tile-give.jpg': 2414372,
@@ -242,7 +278,7 @@
   // Field names/limits: see API.md → "Block types".
   const uid = () => crypto.randomUUID();
   let F = {}; // filename → { id, src, srcset, sizes } (filled by loadImages)
-  let ACTIVE = IMAGES_SHAPED; // which image set (shaped since 2026-12-09) saveDraft uses (useImages(IMAGES_LABELED) for review drafts)
+  let ACTIVE = IMAGES_PHOTO; // which image set (option 2 since 2026-12-09; older sets are backups) saveDraft uses (useImages(IMAGES_LABELED) for review drafts)
   /** Switch image sets: ROLCC.useImages(ROLCC.IMAGES_LABELED) or ROLCC.useImages(ROLCC.IMAGES). */
   function useImages(map) { ACTIVE = map; F = {}; }
   async function loadImages() {
@@ -380,6 +416,6 @@
     return out;
   }
 
-  window.ROLCC = { api, uploadImage, uploadFiles, useImages, IMAGES_LABELED, IMAGES_SHAPED, md5, saveDraft, saveAll, PAGES, IMAGES, FORMS, CAL, LINKS, B, keep, loadImages };
+  window.ROLCC = { api, uploadImage, uploadFiles, useImages, IMAGES_PHOTO, IMAGES_SHAPED, IMAGES_SHAPED_3PCT, MOCKS, IMAGES_LABELED, md5, saveDraft, saveAll, PAGES, IMAGES, FORMS, CAL, LINKS, B, keep, loadImages };
   console.log('ROLCC ready: await ROLCC.saveDraft("home") | await ROLCC.saveAll()  (drafts only, never publishes)');
 })();

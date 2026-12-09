@@ -45,12 +45,18 @@ calendar subscribe links. New content = a new branded graphic.
 Customize (done 2026-12-07, live): theme `#1A7BA8` light and dark, app header
 "Theme", logos `brand/church-center/logo-light.png` / `logo-dark.png`.
 
-### Current drafts use the shaped graphics (2026-12-09)
+### Current drafts use option 2 (2026-12-09)
 
-All five drafts (**Home, Next Steps, Subscribe, Events, Groups**) use the **shaped**
-graphics: cut to the website's slant-box shape with transparent corners (README →
-"Shaped graphics"). Their blob ids are `IMAGES_SHAPED` in `pages.js` (the default set);
-they carry no size labels, so the drafts are ready to publish.
+All five drafts (**Home, Next Steps, Subscribe, Events, Groups**) use **option 2**, David's pick:
+a plain rectangular photo whose edges fade to transparent, with the words on a navy card that has
+the website's slant + rounded corners (README → "Shaped graphics"). Blob ids: `IMAGES_PHOTO` in
+`pages.js` (the default set). No size labels, so the drafts are ready to publish.
+
+Every earlier set is kept as a backup, files in `versions/` (see `versions/README.md`), ids in
+`pages.js`: `IMAGES_SHAPED` (option 1, 4.5% slant), `IMAGES_SHAPED_3PCT`, `IMAGES` (square),
+`MOCKS`. The "shape-test" comparison page is **archived** (restorable in Publishing; its blocks
+are in `versions/shape-test-page.json`). Planning Center's API refuses to delete a page (403);
+archiving is the editor's Actions → Archive.
 
 The older **size-labeled review copies** (square, a dark label in the top-right corner
 like "1920 × 1080 px · 16:9 / home-header.jpg") are `IMAGES_LABELED`; the square clean
@@ -85,7 +91,7 @@ Customize to make it live. (Customize's Publish also publishes anything else pen
 
 ### To go live (by a person)
 
-0. Check no draft has labeled review images (they use `IMAGES_SHAPED` since 2026-12-09; above).
+0. Check no draft has labeled review images (they use `IMAGES_PHOTO` since 2026-12-09; above).
 1. Open each draft in the block editor (`https://publishing.planningcenteronline.com/pages/block-editor/<slug>`), check it, then **Publish**.
    Publish Next Steps and Subscribe **before** Home: Home links to them.
 2. On both set visibility to **Link only** (the dropdown next to Save draft).

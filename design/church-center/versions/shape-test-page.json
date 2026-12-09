@@ -1,0 +1,168 @@
+{
+ "slug": "shape-test",
+ "page_id": "7974836",
+ "title": "Shape test (delete me)",
+ "status": "archived 2026-12-09 (Publishing \u2192 Pages \u2192 Archived; redirects to /home)",
+ "note": "Draft-only page used to compare the three looks. Blob ids; option 1 here is the 4.5% slant.",
+ "blocks": [
+  {
+   "type": "Text",
+   "attributes": {
+    "content": "<div>Test page: compare 3 looks. Switch your phone or computer between light and dark mode to see both. Not a real page; delete after choosing.</div>"
+   }
+  },
+  {
+   "type": "Text",
+   "attributes": {
+    "content": "<div><h1>Option 1: navy panel</h1>Installed on every draft. Clear slanted, rounded edges.</div>"
+   }
+  },
+  {
+   "type": "Image",
+   "attributes": {
+    "active_storage_blob_id": 2414367,
+    "alt": "Welcome home"
+   }
+  },
+  {
+   "type": "Image",
+   "attributes": {
+    "active_storage_blob_id": 2414368,
+    "alt": "Plan your visit"
+   }
+  },
+  {
+   "type": "Collection",
+   "attributes": {
+    "columns_desktop": 3,
+    "columns_mobile": 2,
+    "items": [
+     {
+      "active_storage_blob_id": 2414369,
+      "alt": "Watch Live"
+     },
+     {
+      "active_storage_blob_id": 2414370,
+      "alt": "Events"
+     },
+     {
+      "active_storage_blob_id": 2414371,
+      "alt": "Groups"
+     }
+    ]
+   }
+  },
+  {
+   "type": "Image",
+   "attributes": {
+    "active_storage_blob_id": 2414395,
+    "alt": "iPhone and iPad"
+   }
+  },
+  {
+   "type": "Divider"
+  },
+  {
+   "type": "Text",
+   "attributes": {
+    "content": "<div><h1>Option 2: photo first</h1>The photo fills the shape; words on a small navy card.</div>"
+   }
+  },
+  {
+   "type": "Image",
+   "attributes": {
+    "active_storage_blob_id": 2414332,
+    "alt": "Welcome home"
+   }
+  },
+  {
+   "type": "Image",
+   "attributes": {
+    "active_storage_blob_id": 2414333,
+    "alt": "Plan your visit"
+   }
+  },
+  {
+   "type": "Collection",
+   "attributes": {
+    "columns_desktop": 3,
+    "columns_mobile": 2,
+    "items": [
+     {
+      "active_storage_blob_id": 2414334,
+      "alt": "Watch Live"
+     },
+     {
+      "active_storage_blob_id": 2414335,
+      "alt": "Events"
+     },
+     {
+      "active_storage_blob_id": 2414336,
+      "alt": "Groups"
+     }
+    ]
+   }
+  },
+  {
+   "type": "Image",
+   "attributes": {
+    "active_storage_blob_id": 2414337,
+    "alt": "iPhone and iPad"
+   }
+  },
+  {
+   "type": "Divider"
+  },
+  {
+   "type": "Text",
+   "attributes": {
+    "content": "<div><h1>Option 3: clear</h1>No navy; white words with a dark outline.</div>"
+   }
+  },
+  {
+   "type": "Image",
+   "attributes": {
+    "active_storage_blob_id": 2414338,
+    "alt": "Welcome home"
+   }
+  },
+  {
+   "type": "Image",
+   "attributes": {
+    "active_storage_blob_id": 2414339,
+    "alt": "Plan your visit"
+   }
+  },
+  {
+   "type": "Collection",
+   "attributes": {
+    "columns_desktop": 3,
+    "columns_mobile": 2,
+    "items": [
+     {
+      "active_storage_blob_id": 2414340,
+      "alt": "Watch Live"
+     },
+     {
+      "active_storage_blob_id": 2414341,
+      "alt": "Events"
+     },
+     {
+      "active_storage_blob_id": 2414342,
+      "alt": "Groups"
+     }
+    ]
+   }
+  },
+  {
+   "type": "Image",
+   "attributes": {
+    "active_storage_blob_id": 2414343,
+    "alt": "iPhone and iPad"
+   }
+  },
+  {
+   "type": "Divider"
+  }
+ ]
+}

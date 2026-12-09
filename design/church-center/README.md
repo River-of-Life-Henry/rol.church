@@ -62,18 +62,23 @@ top and bottom edges rising left to right, two rounded corners
 python3 design/church-center/shape.py              # after render.cjs
 ```
 
-**Option 1, installed 2026-12-09:** all 33 are uploaded (`IMAGES_SHAPED` in `pco/pages.js`) and
-every draft (Home, Next Steps, Subscribe, Events, Groups) uses them. Not published.
+**Option 2 is the chosen look (David, 2026-12-09) and on every draft** (`IMAGES_PHOTO` in
+`pco/pages.js`): the photo stays a plain rectangle whose edges fade to transparent (`.feather`,
+`FEATHER` in render.cjs), and only the navy card gets the slant + rounded corners. Build:
+`STYLE=photo node design/church-center/render.cjs && python3 design/church-center/shape.py --style photo`.
+Option 1 (whole graphic slant-cut, `IMAGES_SHAPED`) and every other version are kept as backups:
+[versions/README.md](versions/README.md).
 
-**Clear background? Compared on the draft-only page `shape-test` ("Shape test (delete me)").**
+**Clear background? Compared on the draft-only page `shape-test` ("Shape test (delete me)",
+archived 2026-12-09).**
 One image shows on both the white (light mode) and near-black (dark mode) page, and Church
 Center can't swap it per mode, so words need their own background. Three looks, same six
 graphics each (`render.cjs` `STYLE=…`, then `shape.py --style …`):
 
 | Option | Look | `STYLE` |
 |---|---|---|
-| 1 (installed) | Navy panel with the words, photo beside it, clear slanted rounded edges | (none) |
-| 2 | Photo fills the shape; words on a small navy card or band over it | `photo` |
+| 1 (backup) | Navy panel with the words, photo beside it, clear slanted rounded edges | (none) |
+| 2 (chosen) | Rectangular photo with faded edges; words on a slanted navy card or band | `photo` |
 | 3 | No navy at all (transparent); white words with a dark outline | `clear` |
 
 Uploaded mockup ids (shape-test only): photo 2414332-2414337, clear 2414338-2414343, in the
@@ -153,8 +158,8 @@ live demo at https://dev.rol.church/preview/social/church-center.html.
 
 ### Home page (top to bottom): draft, images only
 
-> The current drafts use the **shaped** graphics (`IMAGES_SHAPED`, 2026-12-09): see
-> [API.md → "Current drafts use the shaped graphics"](API.md).
+> The current drafts use **option 2** (`IMAGES_PHOTO`, 2026-12-09): see
+> [API.md → "Current drafts use option 2"](API.md).
 
 | # | Block | Content | Link |
 |---|---|---|---|
