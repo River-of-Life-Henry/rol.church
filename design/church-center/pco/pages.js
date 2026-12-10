@@ -94,8 +94,10 @@
   // photos and framing). Uploaded from dev.rol.church/preview/cc-upload/shaped/. Ready to publish.
   // 2026-12-09 (David: "ensure we have padding after the slant"): every word, logo and button sits
   // 3% of the width inside the cut shape (render.cjs checks it); choice cards 1920×480.
+  // 2026-12-09 (later): tile-watch-live re-uploaded with a cleaner preaching frame (11/29 "Sons of
+  // God", photos/stream_20261129_pulpit.jpg) → 2416497 (was 2414638, the 12/6 "The Branch" frame).
   const IMAGES_SHAPED = {
-    'home-header.jpg': 2414636, 'plan-your-visit.jpg': 2414637, 'tile-watch-live.jpg': 2414638,
+    'home-header.jpg': 2414636, 'plan-your-visit.jpg': 2414637, 'tile-watch-live.jpg': 2416497,
     'tile-events.jpg': 2414639, 'tile-groups.jpg': 2414640, 'tile-give.jpg': 2414641,
     'tile-prayer.jpg': 2414642, 'tile-next-steps.jpg': 2414643, 'subscribe-calendar.jpg': 2414645,
     'find-us.jpg': 2414646, 'google-review.jpg': 2414647, 'events-subscribe.jpg': 2414648,
