@@ -54,7 +54,8 @@
         1920,
         720
       ],
-      "photo": "/hero/fb_20241221_147553505345372_874907168137547_p874905468137717.jpg",
+      "photo": "photos/connect_20261209_friends.jpg",
+      "fill": 0.55,
       "accent": "gold",
       "script": "Here today? Say hi!",
       "title": "Connect Card",
@@ -113,7 +114,7 @@
         1080,
         1080
       ],
-      "photo": "/hero/fb_20241013_147553505345372_828078592820405.jpg",
+      "photo": "photos/give_20261209_friends.jpg",
       "icon": "heart",
       "title": "Give",
       "script": "Online, anytime",

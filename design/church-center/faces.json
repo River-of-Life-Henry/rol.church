@@ -1,4 +1,40 @@
 {
+ "design/church-center/photos/connect_20261209_friends.jpg": {
+  "faces": [
+   [
+    358,
+    611,
+    269,
+    269
+   ],
+   [
+    850,
+    913,
+    410,
+    410
+   ]
+  ],
+  "h": 2048,
+  "w": 1536
+ },
+ "design/church-center/photos/give_20261209_friends.jpg": {
+  "faces": [
+   [
+    324,
+    599,
+    400,
+    400
+   ],
+   [
+    846,
+    624,
+    438,
+    438
+   ]
+  ],
+  "h": 2048,
+  "w": 1536
+ },
  "design/church-center/photos/map_20261207_henry.jpg": {
   "faces": [],
   "h": 1440,
