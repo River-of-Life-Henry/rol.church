@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Subscribe to the River of Life calendar</title>
+<meta name="description" content="Add the River of Life Church calendar to your phone. New events and changes show up on their own.">
+<meta name="theme-color" content="#1a3a4a">
+<link rel="icon" href="data:image/webp;base64,__LOGO__">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#f0f7fa;color:#1a3a4a;font:17px/1.5 Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+header{background:#1a3a4a;color:#fff;padding:32px 20px 72px;clip-path:polygon(0 0,100% 0,100% calc(100% - 36px),0 100%)}
+header img{width:72px;height:72px;object-fit:contain}
+h1{text-wrap:balance;font-size:28px;line-height:1.2;margin:12px auto 8px;max-width:440px}
+header p{margin:0 auto;max-width:440px}
+main{max-width:440px;margin:0 auto;padding:12px 20px 40px;display:flex;flex-direction:column;gap:14px}
+a,button{display:block;width:100%;min-height:56px;padding:14px 18px;border:0;border-radius:14px;font:700 18px/1.5 inherit;font-family:inherit;font-size:18px;font-weight:700;text-decoration:none;cursor:pointer;background:#22779a;color:#fff}
+.first{order:-1;background:#f5c542;color:#1a3a4a}
+a:focus-visible,button:focus-visible{outline:3px solid #1a3a4a;outline-offset:3px}
+#copy{background:#fff;color:#1b5d79;border:2px solid #22779a}
+details{text-align:left;background:#fff;border-radius:14px;padding:14px 18px}
+summary{font-weight:700;min-height:28px;cursor:pointer}
+ol{margin:10px 0 0;padding-left:22px}
+</style></head><body>
+<header><img src="data:image/webp;base64,__LOGO__" alt="River of Life">
+<h1>Subscribe to the River of Life calendar</h1>
+<p>New events and changes show up on their own.</p></header>
+<main>
+<a id="apple" class="first" href="webcal://__FEED__">iPhone, iPad or Mac</a>
+<a id="google">Android or Google Calendar</a>
+<a id="outlook">Outlook</a>
+<button id="copy" type="button">Copy the calendar link</button>
+<details id="help"><summary>iPhone button not working?</summary><ol>
+<li>Tap <b>Copy the calendar link</b> above.</li>
+<li>Open the <b>Calendar</b> app and tap <b>Calendars</b>.</li>
+<li>Tap <b>Add Calendar</b>, then <b>Add Subscription Calendar</b>.</li>
+<li>Paste the link and tap <b>Subscribe</b>.</li></ol></details>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)},feed=$('apple').getAttribute('href'),e=encodeURIComponent(feed),ua=navigator.userAgent;
+$('google').href='https://calendar.google.com/calendar/r?cid='+e;
+$('outlook').href='https://outlook.live.com/calendar/0/addfromweb?url='+e;
+$('copy').onclick=function(){var b=this,u=feed.replace('webcal','https');
+function ok(){b.textContent='Link copied'}function no(){prompt('Copy this link:',u)}
+navigator.clipboard?navigator.clipboard.writeText(u).then(ok,no):no()};
+if(/Android/.test(ua)){$('apple').className='';$('google').className='first'}
+// iPhone/iPad (iPad says "Macintosh"): ask to subscribe at once, one time per visit
+else if(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)){
+var seen;try{seen=sessionStorage.s;sessionStorage.s=1}catch(x){}
+if(!seen)onload=function(){setTimeout(function(){location.href=feed},300)}}
+</script></body></html>

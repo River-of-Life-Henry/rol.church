@@ -102,6 +102,21 @@ point the distribution origin back at a host serving the built site — or re-en
 GitHub Actions triggers and move DNS for `rol.church` to GitHub Pages
 (note: GitHub Pages issues its own Let's Encrypt cert; don't put those names in ACM).
 
+## ca.rol.church: calendar subscribe page (2026-12-10)
+
+Church Center can't link to `webcal:`, the only kind of link an iPhone subscribes through. So its
+"iPhone & iPad" card links to **https://ca.rol.church**, one small page that opens Planning Center's
+feed as `webcal:` on iPhones and iPads (once per visit), with iPhone/Mac, Google, Outlook and
+copy-the-link buttons for everyone else. People subscribe to Planning Center directly.
+
+- **Code:** `infra/calendar-subscribe/` (`page.html` + `deploy.py`). The feed comes from `FEED_PATH`
+  in `src/utils/calendar.ts`; **if the feed is recreated, redeploy this page too.**
+- **Deploy:** `AWS_PROFILE=rol python3 infra/calendar-subscribe/deploy.py` (`--build` = build only).
+  It is not deployed by GitHub Actions.
+- **AWS:** CloudFormation stack `rol-calendar-subscribe` (us-east-1): ACM cert, CloudFront Function
+  that returns the whole page (10 KB limit), distribution, A/AAAA records. The origin is never reached.
+- Delete the stack to remove it, after pointing the Church Center card elsewhere.
+
 ## Other records in the zone (don't break these)
 
 Email is Microsoft 365 (MX, autodiscover, SPF, enterpriseenrollment/registration), SES DKIM,

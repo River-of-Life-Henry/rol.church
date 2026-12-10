@@ -17,7 +17,8 @@ the pages ([`pco/pages.js`](pco/pages.js)).
 > Subscribe, Groups, Events, then Home published; Customize published (menu: Home · Live Stream ·
 > Calendar → /pages/events · Groups → /pages/groups · Give → Offering (General) Monthly; theme
 > unchanged). Every page, image and link checked live. **Never link a Church Center page to
-> rol.church or dev.rol.church** (David, 2026-12-09).
+> rol.church or dev.rol.church** (David, 2026-12-09); the one exception is the Subscribe page's
+> iPhone card → ca.rol.church (section 5; published 2026-12-10).
 
 Researched and built 2026-12-07 by watching the block editor's own requests.
 Planning Center does **not** document this API (its public API at
@@ -469,14 +470,13 @@ editor, Save draft, then `GET pages?filter=current_draft&where[slug]=<slug>`.
 | Google review | https://g.page/r/CdJKOcIPSdp8EAE/review |
 | Directions (Find us) | https://www.google.com/maps/dir/?api=1&destination=425+University+Ave%2C+Henry%2C+IL+61537 |
 
-**Apple Calendar (2026-12-09, David: "all pages on the church center site … not call rol.church
-or dev.rol.church - call the links locally"):** no Church Center page links to rol.church or
-dev.rol.church. Church Center won't link to `webcal:` (the Publishing API answers 422 "Url is not
-a supported link"; Text links are stripped), so the "iPhone & iPad" card links to the feed's
-`https://` address (`CAL.https`), same as "Other apps". Trade-off: on an iPhone an https feed link
-may import the current events once instead of subscribing. Google and Outlook cards still subscribe.
-(Before this the card went to the website's `/subscribe/apple/` page, which forwards to `webcal://`;
-that page still exists for the website.)
+**Apple Calendar:** no Church Center page links to the website (rol.church or dev.rol.church;
+David, 2026-12-09). Church Center won't link to `webcal:` (the Publishing API answers 422 "Url is
+not a supported link"; Text links are stripped), and an iPhone only subscribes through `webcal:`
+(an https feed link imports the events once). So the "iPhone & iPad" card links to
+**https://ca.rol.church** (`CAL.apple`; David, 2026-12-10), a tiny page that opens Planning Center's
+own `webcal:` feed, with buttons as a fallback. It is not the website: see `infra/CLAUDE.md`
+"ca.rol.church". Google and Outlook cards link straight to those apps; "Other apps" to the feed.
 
 ---
 
