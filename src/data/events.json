@@ -1,27 +1,6 @@
 {
-  "updated_at": "2026-12-08T21:35:17-06:00",
+  "updated_at": "2026-12-10T07:55:36-06:00",
   "events": [
-    {
-      "id": "207249527",
-      "name": "IL District Men's Conference",
-      "slug": "il-district-mens-conference",
-      "description": "",
-      "summary": null,
-      "startsAt": "2026-09-11T00:00:00-05:00",
-      "endsAt": "2026-09-12T23:59:59-05:00",
-      "location": "",
-      "allDay": true,
-      "tags": [],
-      "groups": [
-        {
-          "id": "2414324",
-          "name": "Men"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
     {
       "id": "206257480",
       "name": "MTM Fundraiser",
