@@ -276,6 +276,10 @@ ${edgeSlash({ y0: 0, y1: 720, topX: 1200, botX: 1056, w: 26, color: accent, W: 1
 `, g.size);
 }
 
+// One title size for every square tile (David, 2026-12-09: "the white text for the 6 squares the
+// same font size"): sized for the longest title ("Watch Live", "Next Steps").
+const TILE_TITLE = 150;
+
 function tile(g) {
   const circle = `<div class="keep" style="position:absolute; left:80px; top:${Math.ceil(safeTop(1080, 100)) + 10}px; width:170px; height:170px; border-radius:50%; background:var(--color-gold); display:flex; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(0,0,0,.3)">${icon(g.icon, 104, 'var(--color-navy)')}</div>`;
   // Option 2: the whole photo, words on a small navy band at the bottom
@@ -300,8 +304,8 @@ ${(() => {
 })()}
 ${circle}
 <div style="position:absolute; left:70px; right:60px; bottom:${Math.ceil(1080 - safeBottom(1080, 1080, 960))}px"><div class="fit">
-  <div class="title" style="font-size:${g.title.length > 8 ? 150 : 170}px">${esc(g.title)}</div>
-  <div class="script" style="font-size:96px; margin-top:22px">${esc(g.script)}</div>
+  <div class="title" style="font-size:${TILE_TITLE}px">${esc(g.title)}</div>
+  <div class="script" style="font-size:${g.script.length > 16 ? 78 : 96}px; margin-top:22px">${esc(g.script)}</div>
 </div></div>
 `, g.size);
 }
