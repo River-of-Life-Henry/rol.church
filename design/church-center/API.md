@@ -12,6 +12,12 @@ the pages ([`pco/pages.js`](pco/pages.js)).
 >
 > **Rule: drafts only.** Scripts and Claude save **drafts**. A person publishes, in
 > Publishing → Content → Pages → (page) → **Publish**, after checking the draft.
+>
+> **Went live 2026-12-09** (David: "put the new church center designed pages live"): Next Steps,
+> Subscribe, Groups, Events, then Home published; Customize published (menu: Home · Live Stream ·
+> Calendar → /pages/events · Groups → /pages/groups · Give → Offering (General) Monthly; theme
+> unchanged). Every page, image and link checked live. **Never link a Church Center page to
+> rol.church or dev.rol.church** (David, 2026-12-09).
 
 Researched and built 2026-12-07 by watching the block editor's own requests.
 Planning Center does **not** document this API (its public API at
@@ -463,13 +469,14 @@ editor, Save draft, then `GET pages?filter=current_draft&where[slug]=<slug>`.
 | Google review | https://g.page/r/CdJKOcIPSdp8EAE/review |
 | Directions (Find us) | https://www.google.com/maps/dir/?api=1&destination=425+University+Ave%2C+Henry%2C+IL+61537 |
 
-**Apple Calendar:** Church Center won't link to `webcal:` (Buttons reject it, Text
-links are stripped), and an https link to the feed only imports today's events
-on an iPhone. So the "iPhone & iPad" card links to the website page
-**https://dev.rol.church/subscribe/apple/** (`src/pages/subscribe/apple.astro`,
-unlisted, noindex), which forwards straight to `CHURCH_CALENDAR.apple`
-(`webcal://…`); the iPhone then asks "Subscribe to calendar?". When the website
-launches on rol.church, change `LINKS.appleSubscribe` in `pages.js` and re-save.
+**Apple Calendar (2026-12-09, David: "all pages on the church center site … not call rol.church
+or dev.rol.church - call the links locally"):** no Church Center page links to rol.church or
+dev.rol.church. Church Center won't link to `webcal:` (the Publishing API answers 422 "Url is not
+a supported link"; Text links are stripped), so the "iPhone & iPad" card links to the feed's
+`https://` address (`CAL.https`), same as "Other apps". Trade-off: on an iPhone an https feed link
+may import the current events once instead of subscribing. Google and Outlook cards still subscribe.
+(Before this the card went to the website's `/subscribe/apple/` page, which forwards to `webcal://`;
+that page still exists for the website.)
 
 ---
 

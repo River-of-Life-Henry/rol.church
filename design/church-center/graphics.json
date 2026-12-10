@@ -314,7 +314,7 @@
       "title": "iPhone & iPad",
       "script": "Apple Calendar",
       "alt": "iPhone and iPad: subscribe in Apple Calendar",
-      "use": "Subscribe → Image block 2. Link: LINKS.appleSubscribe (https://dev.rol.church/subscribe/apple/, forwards to webcal://; change to rol.church at launch). Source of truth for blocks/links: pco/pages.js"
+      "use": "Subscribe → Image block 2. Link: CAL.https (the Planning Center feed; Church Center rejects webcal:, and no card links to rol.church). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "subscribe-google.jpg",

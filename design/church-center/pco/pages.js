@@ -45,9 +45,6 @@
     youtube: 'https://www.youtube.com/@rol-henry',
     googleReview: 'https://g.page/r/CdJKOcIPSdp8EAE/review',
     directions: 'https://www.google.com/maps/dir/?api=1&destination=425+University+Ave%2C+Henry%2C+IL+61537',
-    // Website page that forwards to the webcal:// feed (src/pages/subscribe/apple.astro).
-    // dev.rol.church until the website launches on rol.church; update it then.
-    appleSubscribe: 'https://dev.rol.church/subscribe/apple/',
   };
 
   // Uploaded images, SQUARE (the first set): file name → active_storage_blob_id (uploaded 2026-12-07 from
@@ -412,11 +409,12 @@
     ]],
 
     // Subscribe: one header graphic + one choice card per calendar app.
-    // Apple can't be linked directly (Church Center rejects webcal:), so its card goes
-    // to the website's /subscribe/apple/ page, which forwards to the webcal:// feed.
+    // Every link stays on Planning Center / Church Center: never rol.church or dev.rol.church
+    // (David, 2026-12-09). Church Center rejects webcal: ("Url is not a supported link"), so the
+    // Apple card uses the feed's https:// address, like "Other apps".
     'subscribe-to-rol-calendar': async () => ['Subscribe To ROL Calendar', [
       B.image('subscribe-header.jpg', "Never miss a thing. Subscribe: every River of Life event in your phone's calendar; changes update on their own."),
-      B.image('subscribe-apple.jpg', 'iPhone and iPad: subscribe in Apple Calendar', LINKS.appleSubscribe),
+      B.image('subscribe-apple.jpg', 'iPhone and iPad: subscribe in Apple Calendar', CAL.https),
       B.image('subscribe-google.jpg', 'Google Calendar: subscribe on Android or Gmail', CAL.google),
       B.image('subscribe-outlook.jpg', 'Outlook: subscribe in Outlook', CAL.outlook),
       B.image('subscribe-other.jpg', 'Other calendar apps: tap and hold to copy the calendar link', CAL.https),
