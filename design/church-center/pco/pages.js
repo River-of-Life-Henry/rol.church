@@ -98,6 +98,7 @@
   // (was 2414641) and connect-card (photos/connect_20261209_friends.jpg, fill 0.55) → 2416515 (was 2414671).
   // Later 2026-12-09: Watch Live photo from David (photos/stream_20261209_pulpit-standing.jpg) and one title
   // size (150px) on all six tiles → tiles re-uploaded 2416523-2416528 (Home draft).
+  // 2026-12-10: subscribe-other says "Copy the calendar link" → 2417982 (was 2414669).
   const IMAGES_SHAPED = {
     'home-header.jpg': 2414636, 'plan-your-visit.jpg': 2414637, 'tile-watch-live.jpg': 2416523,
     'tile-events.jpg': 2416524, 'tile-groups.jpg': 2416525, 'tile-give.jpg': 2416526,
@@ -109,7 +110,7 @@
     'next-steps-header.jpg': 2414659, 'step-foundations.jpg': 2414660, 'step-baptism.jpg': 2414661,
     'step-volunteer.jpg': 2414662, 'service-times.jpg': 2414663, 'contact-us.jpg': 2414664,
     'subscribe-header.jpg': 2414665, 'subscribe-apple.jpg': 2414666, 'subscribe-google.jpg': 2414667,
-    'subscribe-outlook.jpg': 2414668, 'subscribe-other.jpg': 2414669, 'see-all-events.jpg': 2414670,
+    'subscribe-outlook.jpg': 2414668, 'subscribe-other.jpg': 2417982, 'see-all-events.jpg': 2414670,
     'connect-card.jpg': 2416515,
   };
   // BACKUP: the same look before the clear-space fix (logo tight, "Come see us" clipped), 2026-12-09.

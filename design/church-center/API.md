@@ -477,7 +477,7 @@ not a supported link"; Text links are stripped), and an iPhone only subscribes t
 "Other apps" cards link to **https://ca.rol.church** (`CAL.apple`, `CAL.google`, `CAL.other`; David,
 2026-12-10), a tiny page that opens Planning Center's own feed. The website's Add to Calendar menu
 uses the same links, so both work the same way. It is not the website: see `infra/CLAUDE.md`
-"ca.rol.church". The Outlook card links straight to Outlook.
+"ca.rol.church". Published 2026-12-10 (Subscribe page). The Outlook card links straight to Outlook.
 
 ---
 
