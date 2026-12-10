@@ -57,7 +57,7 @@ Content is managed through **Planning Center** and synced to the website automat
 **Events page features:**
 - Photo panel on each card: the event's own header image from Planning Center Calendar; **only if the event has none**, the connected group's header image from Planning Center Groups (fades into the card so text never sits on the photo; becomes a top banner on phones)
 - Group chips linking to each group page (its events are listed there; old `/events?group=kids` links redirect), "Today / Tomorrow / This week / Happening now" badges (client-side, Chicago time)
-- Add to Calendar on every card and detail page **subscribes to the whole River of Life calendar** (Apple, Google, Outlook or copy link) — a Planning Center iCal feed hosted by PCO, so new events show up on their own. `src/components/shared/AddToCalendar.astro`, link in `src/utils/calendar.ts`
+- Add to Calendar on every card and detail page **subscribes to the whole River of Life calendar** (Apple, Google, Outlook or other apps; same links as Church Center, through ca.rol.church) — a Planning Center iCal feed hosted by PCO, so new events show up on their own. `src/components/shared/AddToCalendar.astro`, link in `src/utils/calendar.ts`
 - Register button when the event has a registration link; "Invite a Friend" share button on detail pages
 - Tracked: `add_to_calendar`, `event_register_click`, `event_group_link`, `share`
 - Tip: upload real photos as group header images in Planning Center Groups — they show on every event for that group

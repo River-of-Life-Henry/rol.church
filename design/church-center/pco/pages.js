@@ -32,10 +32,10 @@
   // Subscribe feed (same as FEED_PATH in src/utils/calendar.ts)
   const FEED = 'calendar.planningcenteronline.com/icals/eJwlyDEOgjAUANAEtFSIg4OJc72AMsl3lqQ7mwP5ttU0ltLQ0phwZC8h6vKGt6DTCkiv02qfQK5878JUABVorkSny10CZNTp632CTHnOtujc0EclW6es1PZBgFwaIE_OKBpDznkDNArBWWG0D0r-JouBs40bb0aLNuhO-X_fLWfrQ4XiWFblXDUUDgfs_EQh81jPyC-2_gDeYi4Q7bdfc76a23677ee33bb788dd776ded2e1acacaba';
   const CAL = {
-    webcal: `webcal://${FEED}`,
-    apple: 'https://ca.rol.church/', // opens the webcal: feed (infra/calendar-subscribe/)
-    https: `https://${FEED}`,
-    google: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(`webcal://${FEED}`)}`,
+    // ca.rol.church = the subscribe page (infra/calendar-subscribe/); the website uses the same links
+    apple: 'https://ca.rol.church/',
+    google: 'https://ca.rol.church/?google',
+    other: 'https://ca.rol.church/?copy',
     outlook: `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(`webcal://${FEED}`)}`,
   };
 
@@ -412,14 +412,15 @@
     // Subscribe: one header graphic + one choice card per calendar app.
     // No card links to the website (rol.church / dev.rol.church; David, 2026-12-09). Church Center
     // rejects webcal: ("Url is not a supported link"), and an iPhone only subscribes through
-    // webcal:, so the Apple card goes to https://ca.rol.church (David, 2026-12-10): a tiny page
-    // that opens Planning Center's own webcal: feed (infra/calendar-subscribe/).
+    // webcal:, so the Apple, Google and Other cards go to https://ca.rol.church (David, 2026-12-10):
+    // a tiny page that opens Planning Center's own feed (infra/calendar-subscribe/). The website's
+    // Add to Calendar menu uses the same four links, so both work the same way.
     'subscribe-to-rol-calendar': async () => ['Subscribe To ROL Calendar', [
       B.image('subscribe-header.jpg', "Never miss a thing. Subscribe: every River of Life event in your phone's calendar; changes update on their own."),
       B.image('subscribe-apple.jpg', 'iPhone and iPad: subscribe in Apple Calendar', CAL.apple),
       B.image('subscribe-google.jpg', 'Google Calendar: subscribe on Android or Gmail', CAL.google),
       B.image('subscribe-outlook.jpg', 'Outlook: subscribe in Outlook', CAL.outlook),
-      B.image('subscribe-other.jpg', 'Other calendar apps: tap and hold to copy the calendar link', CAL.https),
+      B.image('subscribe-other.jpg', 'Other calendar apps: copy the calendar link', CAL.other),
       B.image('see-all-events.jpg', 'See all River of Life events', page('events')),
     ]],
 

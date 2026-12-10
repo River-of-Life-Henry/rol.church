@@ -424,8 +424,9 @@ actions: Register, View Details, `AddToCalendar`.
 ### AddToCalendar
 
 `components/shared/AddToCalendar.astro`, the one "Add to Calendar" control.
-A `<details>` menu: Apple Calendar (webcal), Google Calendar, Outlook and
-"Copy event link". It subscribes to the **whole** River of Life calendar
+A `<details>` menu with the same four choices and links as the Church Center Subscribe page
+(iPhone, iPad or Mac · Google Calendar · Outlook · Other calendar apps, through
+https://ca.rol.church), plus "Copy event link". It subscribes to the **whole** River of Life calendar
 (Planning Center iCal feed in `utils/calendar.ts`), never a single event.
 
 | Prop | Type | Default | |

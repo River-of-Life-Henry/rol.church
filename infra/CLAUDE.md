@@ -104,10 +104,17 @@ GitHub Actions triggers and move DNS for `rol.church` to GitHub Pages
 
 ## ca.rol.church: calendar subscribe page (2026-12-10)
 
-Church Center can't link to `webcal:`, the only kind of link an iPhone subscribes through. So its
-"iPhone & iPad" card links to **https://ca.rol.church**, one small page that opens Planning Center's
-feed as `webcal:` on iPhones and iPads (once per visit), with iPhone/Mac, Google, Outlook and
-copy-the-link buttons for everyone else. People subscribe to Planning Center directly.
+Church Center can't link to `webcal:`, the only kind of link an iPhone subscribes through. So the
+Church Center cards **and** the website's Add to Calendar menu both link to **https://ca.rol.church**,
+one small page that opens Planning Center's own feed. Both sites behave the same:
+
+| Link | iPhone / iPad | Android | Computer |
+|---|---|---|---|
+| `/` (iPhone, iPad or Mac) | Opens Apple's "Add Subscription Calendar" | Google steps | Buttons, Apple first |
+| `/?google` | Steps (Google adds calendars only from a computer) | Steps | Goes straight to Google Calendar |
+| `/?copy` (Other apps) | Copy button first | Copy button first | Copy button first |
+
+Outlook links go straight to Outlook. Reload or Back never re-opens the prompt.
 
 - **Code:** `infra/calendar-subscribe/` (`page.html` + `deploy.py`). The feed comes from `FEED_PATH`
   in `src/utils/calendar.ts`; **if the feed is recreated, redeploy this page too.**

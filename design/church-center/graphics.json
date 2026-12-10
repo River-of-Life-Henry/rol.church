@@ -351,9 +351,9 @@
       ],
       "icon": "share",
       "title": "Other apps",
-      "script": "Tap & hold to copy the link",
-      "alt": "Other calendar apps: tap and hold to copy the calendar link",
-      "use": "Subscribe → Image block 5. Link: CAL.https (the feed itself: tap & hold to copy). Source of truth for blocks/links: pco/pages.js"
+      "script": "Copy the calendar link",
+      "alt": "Other calendar apps: copy the calendar link",
+      "use": "Subscribe → Image block 5. Link: CAL.other (https://ca.rol.church/?copy: one tap copies the feed link). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "see-all-events.jpg",

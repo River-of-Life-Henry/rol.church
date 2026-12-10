@@ -13,7 +13,8 @@
  *   - Notes, rooms and resources: not included
  *   - Schedule: public times only
  * Manage or revoke it on PCO Calendar's iCal feeds page. If it is ever
- * recreated, paste the new link into FEED_PATH below.
+ * recreated, paste the new link into FEED_PATH below and in design/church-center/pco/pages.js,
+ * then redeploy the subscribe page (infra/CLAUDE.md, "ca.rol.church").
  */
 
 const FEED_PATH =
@@ -21,12 +22,19 @@ const FEED_PATH =
 
 const webcal = `webcal://${FEED_PATH}`;
 
-/** Subscribe links for the River of Life calendar (formats from PCO's own share dialog). */
+/**
+ * The subscribe page (infra/calendar-subscribe/, deployed separately). The website and
+ * Church Center send every option through it, so subscribing works the same everywhere:
+ * Apple devices go straight to Apple's "Add Subscription Calendar", computers straight to
+ * Google Calendar, phones get Google's steps, and other apps get a copy button.
+ */
+const SUBSCRIBE_PAGE = 'https://ca.rol.church/';
+
+/** Subscribe links for the River of Life calendar. Keep the same as CAL in design/church-center/pco/pages.js. */
 export const CHURCH_CALENDAR = {
-  /** Apple Calendar (iPhone/Mac) and most desktop apps open webcal:// links */
-  apple: webcal,
-  google: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`,
+  apple: SUBSCRIBE_PAGE,
+  google: `${SUBSCRIBE_PAGE}?google`,
   outlook: `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(webcal)}`,
-  /** Plain https link, for copying into any other calendar app */
-  https: `https://${FEED_PATH}`,
+  /** Any other calendar app: copy the feed's link */
+  other: `${SUBSCRIBE_PAGE}?copy`,
 } as const;

@@ -17,7 +17,10 @@ main{max-width:440px;margin:0 auto;padding:12px 20px 40px;display:flex;flex-dire
 a,button{display:block;width:100%;min-height:56px;padding:14px 18px;border:0;border-radius:14px;font:700 18px/1.5 inherit;font-family:inherit;font-size:18px;font-weight:700;text-decoration:none;cursor:pointer;background:#22779a;color:#fff}
 .first{order:-1;background:#f5c542;color:#1a3a4a}
 a:focus-visible,button:focus-visible{outline:3px solid #1a3a4a;outline-offset:3px}
-#copy{background:#fff;color:#1b5d79;border:2px solid #22779a}
+#copy{border:2px solid #22779a}
+#copy:not(.first){background:#fff;color:#1b5d79}
+.t{background:none;color:#1b5d79;text-decoration:underline;padding:14px 0;font-size:17px}
+details p{margin:10px 0 0}
 details{text-align:left;background:#fff;border-radius:14px;padding:14px 18px}
 summary{font-weight:700;min-height:28px;cursor:pointer}
 ol{margin:10px 0 0;padding-left:22px}
@@ -27,25 +30,37 @@ ol{margin:10px 0 0;padding-left:22px}
 <p>New events and changes show up on their own.</p></header>
 <main>
 <a id="apple" class="first" href="webcal://__FEED__">iPhone, iPad or Mac</a>
-<a id="google">Android or Google Calendar</a>
+<a id="google">Google Calendar</a>
 <a id="outlook">Outlook</a>
 <button id="copy" type="button">Copy the calendar link</button>
-<details id="help"><summary>iPhone button not working?</summary><ol>
+<details id="gh"><summary>Google Calendar on a phone</summary>
+<p>Google only adds calendars from a computer. You do it once:</p><ol>
+<li>On a computer, open <b>ca.rol.church</b>.</li>
+<li>Choose <b>Google Calendar</b> and click <b>Add</b>.</li>
+<li>It shows up in the Google Calendar app on your phone.</li></ol>
+<p><a id="try" class="t">Try it on this phone anyway</a></p></details>
+<details><summary>iPhone button not working?</summary><ol>
 <li>Tap <b>Copy the calendar link</b> above.</li>
 <li>Open the <b>Calendar</b> app and tap <b>Calendars</b>.</li>
 <li>Tap <b>Add Calendar</b>, then <b>Add Subscription Calendar</b>.</li>
 <li>Paste the link and tap <b>Subscribe</b>.</li></ol></details>
 </main>
 <script>
-var $=function(i){return document.getElementById(i)},feed=$('apple').getAttribute('href'),e=encodeURIComponent(feed),ua=navigator.userAgent;
-$('google').href='https://calendar.google.com/calendar/r?cid='+e;
+// ca.rol.church = Apple, ?google = Google Calendar, ?copy = other apps
+var $=function(i){return document.getElementById(i)},feed=$('apple').getAttribute('href'),e=encodeURIComponent(feed),ua=navigator.userAgent,
+mode=location.search.slice(1),// an iPad says "Macintosh" but has a touch screen
+ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),android=/Android/.test(ua),
+g='https://calendar.google.com/calendar/r?cid='+e,nav=performance.getEntriesByType('navigation')[0],
+fresh=!nav||nav.type=='navigate';
+function first(i){$('apple').className='';$(i).className='first'}
+function steps(){$('gh').open=true;$('gh').scrollIntoView({block:'nearest'})}
+$('google').href=$('try').href=g;
 $('outlook').href='https://outlook.live.com/calendar/0/addfromweb?url='+e;
 $('copy').onclick=function(){var b=this,u=feed.replace('webcal','https');
 function ok(){b.textContent='Link copied'}function no(){prompt('Copy this link:',u)}
 navigator.clipboard?navigator.clipboard.writeText(u).then(ok,no):no()};
-if(/Android/.test(ua)){$('apple').className='';$('google').className='first'}
-// iPhone/iPad (iPad says "Macintosh"): ask to subscribe at once, one time per visit
-else if(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)){
-var seen;try{seen=sessionStorage.s;sessionStorage.s=1}catch(x){}
-if(!seen)onload=function(){setTimeout(function(){location.href=feed},300)}}
+if(ios||android)$('google').onclick=function(x){x.preventDefault();steps()};
+if(mode=='copy')first('copy');
+else if(mode=='google'||android){first('google');if(ios||android)steps();else if(fresh)location.replace(g)}
+else if(ios&&fresh)onload=function(){setTimeout(function(){location.href=feed},300)}
 </script></body></html>

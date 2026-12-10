@@ -5,7 +5,8 @@
  * The one "Add to Calendar" button for the site. It subscribes to the whole
  * River of Life calendar (the Planning Center iCal feed in utils/calendar.ts),
  * so new and changed events show up in the person's calendar automatically.
- * There is no single-event add. "Copy event link" copies the event's own link.
+ * Same four choices, same links as the Church Center Subscribe page (through
+ * https://ca.rol.church, infra/calendar-subscribe/). There is no single-event add. "Copy event link" copies the event's own link.
  *
  * Usage:
  *   <AddToCalendar link={url} />                  (pill button, event cards)
@@ -40,9 +41,10 @@ const { variant = 'pill', link, label = 'Add to Calendar' } = Astro.props;
     {label}
   </summary>
   <div class="cal-menu">
-    <a href={CHURCH_CALENDAR.apple} class="cal-option" data-cal="apple">Apple Calendar (iPhone, Mac)</a>
+    <a href={CHURCH_CALENDAR.apple} target="_blank" rel="noopener noreferrer" class="cal-option" data-cal="apple">iPhone, iPad or Mac</a>
     <a href={CHURCH_CALENDAR.google} target="_blank" rel="noopener noreferrer" class="cal-option" data-cal="google">Google Calendar</a>
     <a href={CHURCH_CALENDAR.outlook} target="_blank" rel="noopener noreferrer" class="cal-option" data-cal="outlook">Outlook</a>
+    <a href={CHURCH_CALENDAR.other} target="_blank" rel="noopener noreferrer" class="cal-option" data-cal="other">Other calendar apps</a>
     {link && <button type="button" class="cal-option cal-copy" data-cal="copy" data-url={link}>Copy event link</button>}
   </div>
 </details>

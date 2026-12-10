@@ -129,10 +129,12 @@ player) and `LivePopup`. "Live" is the schedule, never a poll of the real stream
 
 ## `src/utils/calendar.ts`: calendar subscription
 
-`CHURCH_CALENDAR = { apple, google, outlook, https }`: subscribe links for the
+`CHURCH_CALENDAR = { apple, google, outlook, other }`: subscribe links (all but Outlook through
+https://ca.rol.church; same as `CAL` in `design/church-center/pco/pages.js`) for the
 Planning Center iCal feed "River of Life Church Calendar" (River of Life
 calendar, listed events, public times). If the feed is ever recreated in PCO
-Calendar, paste the new path into `FEED_PATH`.
+Calendar, paste the new path into `FEED_PATH` and
+`pages.js`, then redeploy ca.rol.church (`infra/CLAUDE.md`).
 
 ## `src/utils/pagePhotos.ts`: photos
 
