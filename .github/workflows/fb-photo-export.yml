@@ -1,0 +1,30 @@
+name: Export all Facebook photos (manual)
+
+# One-off helper for hand-picking photos: downloads EVERY photo on the church
+# Facebook page (newest first) plus index.json and uploads them as a workflow
+# artifact. Changes nothing in the repo or on the site.
+#   gh workflow run fb-photo-export.yml
+#   gh run download <run-id> -n facebook-photos -D <dir>
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - name: Export photos
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+        run: python3 scripts/export_facebook_photos.py out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: facebook-photos
+          path: out
+          retention-days: 7
