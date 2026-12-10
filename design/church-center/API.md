@@ -54,7 +54,7 @@ Customize (done 2026-12-07, live): theme `#1A7BA8` light and dark, app header
 
 All five drafts (**Home, Next Steps, Subscribe, Events, Groups**) use **option 1**: each graphic
 cut to the website's slant-box shape (slant 4.5%, all four corners rounded, transparent outside). Blob ids:
-`IMAGES_SHAPED` in `pages.js` (the default set; re-uploaded 2026-12-09 with clear space inside the slant, 2414636-2414671; the set before is `IMAGES_SHAPED_TIGHT`; Watch Live re-uploaded the same day with a cleaner pulpit frame, 2416497; Give tile 2416514 and Connect Card 2416515 with new photos, saved to the Home and Next Steps drafts). No size labels, so the drafts are ready to publish.
+`IMAGES_SHAPED` in `pages.js` (the default set; re-uploaded 2026-12-09 with clear space inside the slant, 2414636-2414671; the set before is `IMAGES_SHAPED_TIGHT`; Watch Live re-uploaded the same day with a cleaner pulpit frame, 2416497; Give tile 2416514 and Connect Card 2416515 with new photos, saved to the Home and Next Steps drafts; then all six tiles with one 150px title size and David's Watch Live photo, 2416523-2416528, Home draft). No size labels, so the drafts are ready to publish.
 David tried option 2 (feathered photo + slanted card, `IMAGES_PHOTO`) and went back to this.
 
 Every set is kept as a backup, files in `versions/` (see `versions/README.md`), ids in

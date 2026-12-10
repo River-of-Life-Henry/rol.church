@@ -98,10 +98,12 @@
   // God", photos/stream_20261129_pulpit.jpg) → 2416497 (was 2414638, the 12/6 "The Branch" frame).
   // Same day: new photos (sent by David) for tile-give (photos/give_20261209_friends.jpg) → 2416514
   // (was 2414641) and connect-card (photos/connect_20261209_friends.jpg, fill 0.55) → 2416515 (was 2414671).
+  // Later 2026-12-09: Watch Live photo from David (photos/stream_20261209_pulpit-standing.jpg) and one title
+  // size (150px) on all six tiles → tiles re-uploaded 2416523-2416528 (Home draft).
   const IMAGES_SHAPED = {
-    'home-header.jpg': 2414636, 'plan-your-visit.jpg': 2414637, 'tile-watch-live.jpg': 2416497,
-    'tile-events.jpg': 2414639, 'tile-groups.jpg': 2414640, 'tile-give.jpg': 2416514,
-    'tile-prayer.jpg': 2414642, 'tile-next-steps.jpg': 2414643, 'subscribe-calendar.jpg': 2414645,
+    'home-header.jpg': 2414636, 'plan-your-visit.jpg': 2414637, 'tile-watch-live.jpg': 2416523,
+    'tile-events.jpg': 2416524, 'tile-groups.jpg': 2416525, 'tile-give.jpg': 2416526,
+    'tile-prayer.jpg': 2416527, 'tile-next-steps.jpg': 2416528, 'subscribe-calendar.jpg': 2414645,
     'find-us.jpg': 2414646, 'google-review.jpg': 2414647, 'events-subscribe.jpg': 2414648,
     'events-groups.jpg': 2414649, 'groups-header.jpg': 2414650, 'group-kids.jpg': 2414651,
     'group-youth.jpg': 2414652, 'group-hyphen.jpg': 2414653, 'group-ladies.jpg': 2414654,
