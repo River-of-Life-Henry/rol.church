@@ -215,9 +215,16 @@ of the width the faces fill) or `zoom` (forced zoom). The accent slash is
 drawn on the panel's own edge line, so it always lines up with the navy→photo
 transition.
 
-**Watch Live / YouTube photo:** `photos/stream_20261206_pulpit.jpg`, a frame
-of Pastor Andrew preaching "The Branch" from the 12/6/2026 Sunday service
-recording (Cloudflare Stream), until a real pulpit photo is available.
+**Watch Live / YouTube photo:** frames of Pastor Andrew preaching, pulled from
+the Sunday service recordings on Cloudflare Stream until a real pulpit photo is
+available. The Watch Live tile uses `photos/stream_20261129_pulpit.jpg` ("Sons of
+God", 11/29/2026, 7180 s into the recording: eyes up, fist raised mid-point; it
+was picked over every 20 s frame of both recent sermons). The YouTube banner still
+uses `photos/stream_20261206_pulpit.jpg` ("The Branch", 12/6/2026). To pull frames
+from a recording (public, 1080p max):
+`https://customer-ysn6m98an1n31qj6.cloudflarestream.com/<video_id>/thumbnails/thumbnail.jpg?time=<sec>s&height=1080`
+(past `video_id`s are in the git history of `src/data/cloudflare_video.json`;
+send a curl/browser user agent, Python's default gets 403).
 
 **Showcase:** `design/social/index.html` (published privately as "River of
 Life social redesign"): Church Center mockups, the Facebook page and group
