@@ -312,39 +312,114 @@ ${circle}
 
 
 /**
- * cover: a full-bleed social header (Facebook page / group cover, YouTube
- * banner). Platforms crop these differently per device, so everything that
- * matters sits inside g.safe = [w, h], centered: a slanted navy panel (logo,
- * script line, title, lines) on the left of the safe area and the people
- * framed in its right part. Outside the safe area the photo just continues
- * (YouTube on a TV shows all of it).
+ * cover: a social header (Facebook page / group cover, YouTube banner) in the
+ * Church Center header look (David, 2026-12-09: "match our church center styling"):
+ * a solid navy panel on the left with the logo, gold script line, bold white
+ * title and info lines; one straight slanted edge (same 9° lean as the Church
+ * Center headers) with the gold slash on it; the people on the right.
+ *
+ * Every platform crops these differently, so each cover lists its `views`
+ * (graphics.json): the part of the image a device shows (`crop` [x, y, w, h]),
+ * how wide that shows in CSS px (`css`), and what the platform draws on top
+ * (`overlays`: the profile picture circle [cx, cy, r]). The words go inside
+ * `safe` (where every view overlaps), sized from the phone view so they read
+ * on a phone (`phone`: the phone view's crop width, shown ~390 CSS px wide).
+ * After rendering, auditCover checks every word, the logo and every face
+ * against every view (inside it, clear of overlays, words at least
+ * MIN_CSS px on that device) and fails the render otherwise.
  */
+const MIN_CSS = 10; // smallest a word may show, in CSS px, on any device view
+const LEAN = 0.161;  // the slant: x shift per px of height (174 / 1080, as on the Church Center headers)
+const coverFaces = {}; // file → face boxes as placed in the graphic (for auditCover)
+
 function cover(g) {
   const [W, H] = g.size, [sw, sh] = g.safe;
   const sx = (W - sw) / 2, sy = (H - sh) / 2;
-  const k = Math.min(sh / 560, sw / 1240); // type scale: fits the safe area's height AND width
-  const panelW = Math.round(sw * 0.64);
+  const u = (g.phone ?? sw) / 390; // image px per phone CSS px
+  const split = g.split ?? 0.6;
+  // The slanted edge: through (sx + sw*split, middle of the safe area), leaning LEAN
+  const midX = sx + sw * split, cy = sy + sh / 2;
+  const edgeAt = y => midX + (cy - y) * LEAN; // rises left→right like every slant on the site
+  const topX = Math.round(edgeAt(0)), botX = Math.round(edgeAt(H));
+  // Photo window: from the edge's leftmost point to the right side; people centered in the
+  // part of the safe area right of the edge
+  const winX = Math.floor(Math.min(topX, botX)) - 4;
+  // Optional second slant on the right (`rightEdge`: its x at the safe area's middle): the photo
+  // is framed between two slants, so it can sit where a narrow phone crop needs its people
+  const edgeR = y => g.rightEdge + (cy - y) * LEAN;
+  const rTop = g.rightEdge ? Math.round(edgeR(0)) : W, rBot = g.rightEdge ? Math.round(edgeR(H)) : W;
+  const win = { x: winX, y: 0, w: Math.ceil(Math.max(rTop, rBot)) + 4 - winX, h: H };
+  const [fx, fy] = aim(g, (edgeAt(cy) + Math.min(sx + sw, g.rightEdge ?? W)) / 2, cy);
+  const file = checkPhoto(g.photo);
+  const data = FACES[path.resolve(file)] ?? { w: 1920, h: 1080, faces: [] };
+  const f = frameOnFaces(data, { w: win.w, h: win.h }, { cx: fx - win.x, cy: fy - win.y }, { fill: g.fill ?? 0.5, zoom: g.zoom });
+  coverFaces[g.file] = (data.faces || []).map(([x, y, w, h]) => [win.x + f.left + x * f.scale, win.y + f.top + y * f.scale, w * f.scale, h * f.scale]);
+  const slash = Math.round(6 * u);
+  // Words: left of the edge with a gap, inside the safe area, above `textBottom` if set (overlays)
+  const padX = Math.round(18 * u), gap = Math.round(22 * u);
+  const top = sy + Math.round(14 * u), bottom = g.textBottom ?? sy + sh - Math.round(14 * u);
+  const textW = Math.round(Math.min(edgeAt(top), edgeAt(bottom)) - gap - (sx + padX));
   return page(`
-${framedPhoto(g.photo, { x: 0, y: 0, w: W, h: H }, ...aim(g, sx + sw * 0.8, sy + sh * 0.45), g.fill ?? 0.3, g.zoom)}
-<div style="position:absolute; inset:0; background:linear-gradient(90deg, rgba(26,58,74,.92) 0%, rgba(26,58,74,.75) ${((sx + panelW) / W * 100).toFixed(0)}%, rgba(26,58,74,.1) ${((sx + sw * 0.75) / W * 100).toFixed(0)}%, rgba(26,58,74,0) 100%)"></div>
-${(() => {
-  // Top and bottom rise left→right by s; the right edge leans back by d.
-  // The gold slash sits exactly on that right edge.
-  const s = Math.round(22 * k), d = Math.round(sh * 0.12);
-  const topX = sx + panelW, botX = sx + panelW - d;
-  const y0 = sy, y1 = sy + sh - s;
-  return slantPanel({ left: sx, y0, y1, topX, botX, topLeftY: sy + s, botLeftY: sy + sh, W, H })
-    + edgeSlash({ y0, y1, topX, botX, w: Math.round(14 * k), color: 'var(--color-gold)', W, H });
-})()}
-<div style="position:absolute; left:${sx + Math.round(56 * k)}px; top:${sy}px; height:${sh}px; width:${panelW - Math.round(90 * k)}px; display:flex; flex-direction:column; justify-content:center">
-  <div style="display:flex; align-items:center; gap:${Math.round(22 * k)}px; margin-bottom:${Math.round(14 * k)}px">
-    <img src="file://${PUBLIC}/favicon.png" style="width:${Math.round(92 * k)}px; height:${Math.round(92 * k)}px; border-radius:50%">
-    <div class="script" style="font-size:${Math.round(74 * k)}px; white-space:nowrap">${esc(g.script)}</div>
+<div style="position:absolute; left:${win.x}px; top:0; width:${win.w}px; height:${H}px; background:url('file://${file}') ${f.left}px ${f.top}px / ${f.width}px ${f.height}px no-repeat"></div>
+${slantPanel({ y0: 0, y1: H, topX, botX, topLeftY: 0, botLeftY: H, W, H })}
+${edgeSlash({ y0: 0, y1: H, topX, botX, w: slash, color: 'var(--color-gold)', W, H })}
+${g.rightEdge ? `<div style="position:absolute; inset:0; background:var(--color-navy); clip-path:polygon(${rTop}px 0, ${W}px 0, ${W}px ${H}px, ${rBot}px ${H}px)"></div>
+${edgeSlash({ y0: 0, y1: H, topX: rTop, botX: rBot, w: slash, color: 'var(--color-gold)', W, H })}` : ''}
+<div id="words" style="position:absolute; left:${sx + padX}px; top:${top}px; height:${bottom - top}px; width:${textW}px; display:flex; flex-direction:column; justify-content:center"><div class="fit">
+  <div style="display:flex; align-items:center; gap:${Math.round(9 * u)}px; margin-bottom:${Math.round(2 * u)}px">
+    <img src="file://${PUBLIC}/favicon.png" style="width:${Math.round(30 * u)}px; height:${Math.round(30 * u)}px; border-radius:50%">
+    <div class="script" style="font-size:${Math.round(21 * u)}px; white-space:nowrap">${esc(g.script)}</div>
   </div>
-  <div class="title" style="font-size:${Math.round((g.title.length > 14 ? 78 : 92) * k)}px; white-space:nowrap; margin-bottom:${Math.round(20 * k)}px">${esc(g.title)}</div>
-  ${(g.lines || []).map((l, i) => `<div style="font-size:${Math.round(30 * k)}px; font-weight:${i === g.lines.length - 1 && /\.church/.test(l) ? 700 : 600}; color:${/\.church/.test(l) ? 'var(--color-gold)' : 'white'}; line-height:1.4; white-space:nowrap">${esc(l)}</div>`).join('')}
-</div>
+  <div class="title" style="font-size:${Math.round(29 * u)}px; white-space:nowrap; margin-bottom:${Math.round(6 * u)}px">${esc(g.title)}</div>
+  ${(g.lines || []).map(l => `<div class="line" style="font-size:${Math.round(12.5 * u)}px; font-weight:${/\.church/.test(l) ? 700 : 600}; color:${/\.church/.test(l) ? 'var(--color-gold)' : 'white'}; line-height:1.38; white-space:nowrap">${esc(l)}</div>`).join('')}
+</div></div>
 `, g.size);
+}
+
+/**
+ * Runs in the page: every word and the logo must sit inside every view's crop (with `margin`
+ * px to spare), clear of its overlays, left of the slanted edge, and read at MIN_CSS px or more
+ * on that view. Faces (placed by cover()) must be inside every view and clear of the overlays.
+ */
+function auditCover({ views, faces, margin, minCss, edge, edgeR }) {
+  const bad = [];
+  const boxes = [];
+  const walker = document.createTreeWalker(document.getElementById('words'), NodeFilter.SHOW_TEXT);
+  for (let n; (n = walker.nextNode());) {
+    if (!n.textContent.trim()) continue;
+    const r = document.createRange(); r.selectNodeContents(n);
+    const el = n.parentElement, z = parseFloat(el.closest('.fit').style.zoom || 1);
+    const px = parseFloat(getComputedStyle(el).fontSize) * z;
+    for (const b of r.getClientRects()) boxes.push({ what: n.textContent.trim().slice(0, 24), b, px });
+  }
+  for (const el of document.querySelectorAll('#words img')) boxes.push({ what: 'logo', b: el.getBoundingClientRect() });
+  const hitsCircle = ([x, y, w, h], [cx, cy, r]) => {
+    const nx = Math.max(x, Math.min(cx, x + w)), ny = Math.max(y, Math.min(cy, y + h));
+    return (nx - cx) ** 2 + (ny - cy) ** 2 < (r + margin) ** 2;
+  };
+  for (const v of views) {
+    const [vx, vy, vw, vh] = v.crop, k = v.css / vw;
+    const inside = ([x, y, w, h], m) => x >= vx + m && y >= vy + m && x + w <= vx + vw - m && y + h <= vy + vh - m;
+    for (const { what, b, px } of boxes) {
+      const r = [b.left, b.top, b.width, b.height];
+      if (!inside(r, margin)) bad.push(`${v.name}: "${what}" outside the view`);
+      for (const o of v.overlays || []) if (hitsCircle(r, o)) bad.push(`${v.name}: "${what}" under the ${o[3] || 'overlay'}`);
+      if (px && px * k < minCss) bad.push(`${v.name}: "${what}" shows ${(px * k).toFixed(1)}px (min ${minCss})`);
+    }
+    faces.forEach((r, i) => {
+      if (!inside(r, 0)) bad.push(`${v.name}: face ${i + 1} cut off`);
+      for (const o of v.overlays || []) if (hitsCircle(r, o)) bad.push(`${v.name}: face ${i + 1} under the ${o[3] || 'overlay'}`);
+    });
+  }
+  for (const { what, b } of boxes) {
+    const ex = Math.min(edge(b.top), edge(b.bottom));
+    if (b.right > ex - margin) bad.push(`"${what}" runs into the slanted edge`);
+  }
+  faces.forEach((r, i) => {
+    if (r[0] < Math.max(edge(r[1]), edge(r[1] + r[3]))) bad.push(`face ${i + 1} behind the navy panel`);
+    if (edgeR && r[0] + r[2] > Math.min(edgeR(r[1]), edgeR(r[1] + r[3]))) bad.push(`face ${i + 1} behind the right navy edge`);
+  });
+  return [...new Set(bad)];
 }
 
 /**
@@ -403,6 +478,19 @@ let frameOnFaces;
       if (z < 1 && !bad.length) console.log(`  ${g.file}: words at ${Math.round(z * 100)}% to clear the slant`);
       if (bad.length) failed.push(`${g.file}: ${bad.join(', ')}`);
     }
+    if (g.kind === 'cover') {
+      const [sw, sh] = g.safe, cy = (h - sh) / 2 + sh / 2, midX = (w - sw) / 2 + sw * (g.split ?? 0.6);
+      const run = () => p.evaluate(`(${auditCover.toString()})(Object.assign(${JSON.stringify({ views: g.views, faces: coverFaces[g.file], margin: Math.round(g.margin ?? 12), minCss: MIN_CSS })}, { edge: y => ${midX} + (${cy} - y) * ${LEAN}, edgeR: ${g.rightEdge ? `y => ${g.rightEdge} + (${cy} - y) * ${LEAN}` : 'null'} }))`);
+      let bad = await run(), z = 1;
+      while (bad.length && z > 0.85) {
+        z = Math.round((z - 0.02) * 100) / 100;
+        await p.evaluate(z => document.querySelectorAll('.fit').forEach(e => { e.style.zoom = z; }), z);
+        bad = await run();
+      }
+      if (z < 1 && !bad.length) console.log(`  ${g.file}: words at ${Math.round(z * 100)}% to fit every view`);
+      if (bad.length) failed.push(`${g.file}: ${bad.join('; ')}`);
+      else console.log(`  ${g.file}: words, logo and ${coverFaces[g.file].length} face(s) clear in ${g.views.map(v => v.name).join(', ')}`);
+    }
     // Styles are PNG (option 3 needs the transparency)
     if (STYLE) await p.screenshot({ path: path.join(dir, g.file.replace(/\.jpg$/, '.png')), type: 'png', omitBackground: true });
     else await p.screenshot({ path: path.join(OUT, g.file), type: 'jpeg', quality: 90 });
@@ -423,7 +511,7 @@ let frameOnFaces;
   }
   await browser.close();
   if (failed.length) {
-    console.error(`\n✗ Too close to the slanted edge (needs ${SHAPE.pad * 100}% of the width clear, graphics.json "shape"):\n  ${failed.join('\n  ')}`);
+    console.error(`\n✗ Failed the clear-space / device-view checks (graphics.json "shape" and each cover's "views"):\n  ${failed.join('\n  ')}`);
     process.exit(1);
   }
   console.log(`✓ Clear space: every word, logo and button is inside the slant with room to spare`);

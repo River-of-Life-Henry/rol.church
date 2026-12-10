@@ -199,14 +199,31 @@ Steps and Subscribe (Link only), then Home, then set the navigation.
 
 ## Social headers (Facebook, YouTube) and the showcase page
 
-The same renderer makes `kind: "cover"` graphics: `facebook-page-cover.jpg`
-(1640×624, text inside the middle 1240×560), `facebook-group-cover.jpg`
-(1640×856, middle 1200×700) and `youtube-banner.jpg` (2560×1440, middle
-1546×423: all that phones and desktop show; TVs show everything). Sources for
-the sizes: current 2026 guides (contentstudio.io, socialsizes.io,
-socialrails.com, snappa.com, havecamerawilltravel.com); Facebook publishes no
-official group-cover spec and YouTube's 1546×423 is derived from its
-1235×338 minimum-size safe area, so text stays well inside.
+The same renderer makes `kind: "cover"` graphics in the **Church Center header look**
+(2026-12-09): solid navy panel left (logo, gold script line, white title, info lines),
+one straight slant at the Church Center headers' 9° lean with the gold slash, people on the
+right; the Facebook covers also get a slanted navy edge on the right, so the photo is framed
+between two slants and its people sit inside the phone crop.
+
+| File | Size | Photo |
+|---|---|---|
+| `facebook-page-cover.jpg` | 1640×624 | Pastor Andrew & Chelsea Coffield and their boys (same as the Church Center home header) |
+| `facebook-group-cover.jpg` | 1640×856 | Two River of Life moms and a baby at the July 2026 picnic |
+| `youtube-banner.jpg` | 2560×1440 | Pastor Andrew preaching "Sons of God" (11/29 stream) |
+
+**Every breakpoint:** each cover lists its `views` in `graphics.json`: the part of the image
+each device shows (`crop`), how wide it shows (`css`), and what the platform draws on top
+(`overlays`: the Facebook profile picture). YouTube: TV (all), desktop (middle 423 px band,
+full width), tablet (1855×423), phone (1546×423). Facebook page: desktop (about 2.7:1, profile
+picture over the bottom-left) and phone (middle 1110×624, a big profile picture over its
+bottom-left, so the words stay in the top of the left side). Facebook group: desktop (all) and
+phone (middle 1200×856). Words are sized from the phone view (`phone`). `render.cjs` fails the
+render unless every word, the logo and every face is inside every view, clear of the overlays,
+off the slants, and words show at 10 CSS px or more on every device.
+
+**Previews:** `python3 design/church-center/social-previews.py` → `out/social/`: the three
+upload files, one PNG per device view (profile picture drawn in) and
+`social-headers-preview.png` with everything.
 
 **Framing:** `faces.swift` (Apple Vision, macOS) finds every face once and
 writes `faces.json`; `render.cjs` centers all faces in the visible part of
@@ -219,8 +236,8 @@ transition.
 the Sunday service recordings on Cloudflare Stream until a real pulpit photo is
 available. The Watch Live tile uses `photos/stream_20261129_pulpit.jpg` ("Sons of
 God", 11/29/2026, 7180 s into the recording: eyes up, fist raised mid-point; it
-was picked over every 20 s frame of both recent sermons). The YouTube banner still
-uses `photos/stream_20261206_pulpit.jpg` ("The Branch", 12/6/2026). To pull frames
+was picked over every 20 s frame of both recent sermons). The YouTube banner uses the same
+"Sons of God" frame (zoom 1.5, head and raised fist in the phone band). To pull frames
 from a recording (public, 1080p max):
 `https://customer-ysn6m98an1n31qj6.cloudflarestream.com/<video_id>/thumbnails/thumbnail.jpg?time=<sec>s&height=1080`
 (past `video_id`s are in the git history of `src/data/cloudflare_video.json`;

@@ -560,19 +560,61 @@
         624
       ],
       "safe": [
-        1240,
+        1110,
         560
       ],
-      "photo": "/hero/fb_20241221_147553505345372_874907168137547_p874905468137717.jpg",
+      "phone": 1110,
+      "split": 0.54,
+      "textBottom": 384,
+      "photo": "/hero/fb_20261029_147553505345372_1398537739107818.jpg",
+      "fill": 0.5,
       "script": "Welcome home",
       "title": "River of Life",
       "lines": [
-        "Sundays 10 & 11 AM · Wednesdays 7 PM",
-        "425 University Ave, Henry, IL",
-        "rol.church"
+        "Sundays 10 & 11 AM",
+        "Wednesdays 7 PM"
       ],
-      "alt": "Welcome home to River of Life: Sundays 10 and 11 AM, Wednesdays 7 PM, 425 University Ave, Henry, IL. rol.church",
-      "use": "Facebook Page → Edit cover photo. Shows 820×312 on desktop, cropped at the sides on phones; text stays in the middle 1240×560."
+      "alt": "Welcome home to River of Life: Sundays 10 and 11 AM, Wednesdays 7 PM. Pastor Andrew and Chelsea Coffield and their boys.",
+      "use": "Facebook Page → Edit cover photo → Upload. Desktop shows nearly all of it (about 2.7:1) with the profile picture over the bottom-left corner; phones show only the middle 1110×624 with a larger profile picture over its bottom-left, so the words stay in the top of the left side.",
+      "views": [
+        {
+          "name": "Desktop",
+          "crop": [
+            0,
+            8,
+            1640,
+            607
+          ],
+          "css": 940,
+          "overlays": [
+            [
+              152,
+              615,
+              118,
+              "profile picture"
+            ]
+          ]
+        },
+        {
+          "name": "Phone",
+          "crop": [
+            265,
+            0,
+            1110,
+            624
+          ],
+          "css": 390,
+          "overlays": [
+            [
+              534,
+              624,
+              226,
+              "profile picture"
+            ]
+          ]
+        }
+      ],
+      "rightEdge": 1432
     },
     {
       "file": "facebook-group-cover.jpg",
@@ -583,18 +625,43 @@
       ],
       "safe": [
         1200,
-        700
+        760
       ],
-      "photo": "/hero/fb_20251012_147553505345372_1090757146552547.jpg",
+      "phone": 1200,
+      "split": 0.56,
+      "photo": "/hero/fb_20260706_147553505345372_1299624472332479.jpg",
+      "fill": 0.45,
       "script": "Our church family",
       "title": "River of Life",
       "lines": [
         "Prayer · Events · Encouragement",
-        "Henry, Illinois",
-        "rol.church"
+        "Henry, Illinois"
       ],
-      "alt": "Our church family: River of Life, Henry, Illinois. rol.church",
-      "use": "Facebook Group (riveroflifehenry) → Edit cover. 1640×856; phones crop ~220px off each side."
+      "alt": "Our church family: River of Life, Henry, Illinois. Prayer, events and encouragement. Two River of Life moms and a baby at a summer church picnic.",
+      "use": "Facebook Group → Edit → Upload photo. 1640×856; desktop shows all of it, phones cut about 220 px off each side.",
+      "views": [
+        {
+          "name": "Desktop",
+          "crop": [
+            0,
+            0,
+            1640,
+            856
+          ],
+          "css": 1000
+        },
+        {
+          "name": "Phone",
+          "crop": [
+            220,
+            0,
+            1200,
+            856
+          ],
+          "css": 390
+        }
+      ],
+      "rightEdge": 1490
     },
     {
       "file": "youtube-banner.jpg",
@@ -607,16 +674,63 @@
         1546,
         423
       ],
-      "photo": "photos/stream_20261206_pulpit.jpg",
+      "phone": 1546,
+      "split": 0.6,
+      "photo": "photos/stream_20261129_pulpit.jpg",
+      "zoom": 1.5,
       "script": "Watch live",
       "title": "River of Life",
       "lines": [
-        "Sundays 11 AM · Wednesdays 7 PM Central",
-        "rol.church/live"
+        "Sundays 11 AM · Wednesdays 7 PM"
       ],
-      "alt": "Watch River of Life live: Sundays 11 AM and Wednesdays 7 PM Central. rol.church/live",
-      "use": "YouTube Studio → Customization → Branding → Banner image. 2560×1440 (max 6 MB); phones and desktop show only the middle 1546×423, TVs the whole image.",
-      "zoom": 1.6
+      "alt": "Watch River of Life live on Sundays at 11 AM and Wednesdays at 7 PM: Pastor Andrew Coffield preaching \"Sons of God\".",
+      "use": "YouTube Studio → Customization → Branding → Banner image → Change (2560×1440, under 6 MB). TVs show all of it; desktop the middle 423 px band (up to the full width); tablets the middle 1855×423; phones only the middle 1546×423.",
+      "views": [
+        {
+          "name": "TV",
+          "crop": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "css": 1920
+        },
+        {
+          "name": "Desktop",
+          "crop": [
+            0,
+            508,
+            2560,
+            423
+          ],
+          "css": 1284
+        },
+        {
+          "name": "Tablet",
+          "crop": [
+            352,
+            508,
+            1855,
+            423
+          ],
+          "css": 900
+        },
+        {
+          "name": "Phone",
+          "crop": [
+            507,
+            508,
+            1546,
+            423
+          ],
+          "css": 358
+        }
+      ],
+      "focus": [
+        1760,
+        745
+      ]
     }
   ]
 }
