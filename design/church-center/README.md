@@ -33,7 +33,7 @@ One entry per graphic in `graphics[]`. `render.cjs` writes `out/<file>`.
 | Field | Kinds | What it does |
 |---|---|---|
 | `file` | all | Output name in `out/` (also the key in `IMAGES` in `pco/pages.js`) |
-| `kind` | all | `header` (1920×1080), `banner` (1920×720), `tile` (1080×1080), `choice` (1920×480, no photo), `cover` (social headers, any size) |
+| `kind` | all | `header` (1920×1080), `banner` (1920×720), `tile` (1080×1080), `choice` (1920×480, no photo), `cover` (social headers, any size), `group` (Planning Center group header, 1920×1080; see API.md → "Group header images") |
 | `size` | all | `[w, h]` in pixels |
 | `photo` | not `choice` | `/hero/fb_<YYYYMMDD>_….jpg` (from `public/`) or `photos/<name>_<YYYYMMDD>_….jpg`. The date in the name is required, and older than 3 years fails the render |
 | `script` | all | Gold handwriting line (Dancing Script). Above the title, except on tiles and choice cards where it sits below |

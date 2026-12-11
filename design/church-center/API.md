@@ -496,3 +496,35 @@ uses the same links, so both work the same way. It is not the website: see `infr
   `lines` (address). Rebuild the map only if the church moves; OSM's tile policy
   allows light one-off use like this, not bulk downloads.
 - The old page versions are never deleted; the Pages list shows only the current one.
+
+---
+
+## Group header images (Planning Center Groups, 2026-12-11)
+
+Every group (9, the private ones too) has a branded header: `graphics.json` kind `group` →
+`out/header-<slug>.jpg` (1920×1080 JPG, not cut to the slant shape). Planning Center makes two copies:
+
+| Copy | Size | Where | What shows |
+|---|---|---|---|
+| `medium` | 720×405 | Group cards (272-366px wide), group page (320-434px), admin list | The whole 16:9 picture |
+| `thumbnail` | 200×200 | Church Center → Groups (64px **circle**) | Only the circle in the center |
+
+So the name, script line and the main faces sit inside the centered circle (`auditGroup` in
+`render.cjs` fails the render otherwise); name and script are the same size on every group.
+
+**Upload.** The public API can't write `header_image` (not in its assignable fields), so run this in a
+logged-in groups.planningcenteronline.com tab. It saves at once (no draft):
+
+```js
+const f = new FormData();
+f.append('group[header_image]', new File([blob], 'header-kids.jpg', { type: 'image/jpeg' }));
+await fetch('/groups/<group id>/header_image', { method: 'PUT', body: f,
+  headers: { 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content } });
+```
+
+With `Accept: application/json` it answers 500 but still saves: check the group list. Files are staged
+in `public/preview/cc-upload/groups/`. Group ids: `src/data/groups.json` (Sages 2414413). The old Youth ("Current
+Youth Ministries" logo) and Ladies ("Pursue") pictures are in `versions/group-headers-before/`.
+
+The website does not use these (the name would show twice): it uses each group's plain photo,
+`groupHeaderPhoto()` in `src/utils/groups.ts`.
