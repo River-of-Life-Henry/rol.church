@@ -509,7 +509,10 @@ Every group (9, the private ones too) has a branded header: `graphics.json` kind
 | `medium` | 720×405 | Group cards (272-366px wide), group page (320-434px), admin list | The whole 16:9 picture |
 | `thumbnail` | 200×200 | Church Center → Groups (64px **circle**) | Only the circle in the center |
 
-So the name, script line and the main faces sit inside the centered circle (`auditGroup` in
+**No people in them** (David, 2026-12-11: "I do not want faces in the group headers"): brand artwork with
+a gold icon per group (`icon`; Youth has the Current Youth Ministries `mark`).
+
+So the icon, name and script line sit inside the centered circle (`auditGroup` in
 `render.cjs` fails the render otherwise); name and script are the same size on every group.
 
 **Upload.** The public API can't write `header_image` (not in its assignable fields), so run this in a

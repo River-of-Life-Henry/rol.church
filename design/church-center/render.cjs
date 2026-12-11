@@ -452,60 +452,47 @@ ${edgeSlash({ y0: 0, y1: H, topX: W - 250, botX: W - 330, w: 22, color: 'var(--c
 
 /**
  * group: the header image of a Planning Center group (1920×1080 JPG, uploaded in Groups → the
- * group → Settings → Image). Planning Center makes two copies of it:
+ * group → Settings → Image). NO PEOPLE (David, 2026-12-11: "I do not want faces in the group
+ * headers"): brand artwork with the group's icon (or its own `mark` image), name and script line.
+ * Planning Center makes two copies of it:
  *   medium     720×405, the whole 16:9 picture: group cards (272-366px wide) and group pages (320-434px)
  *   thumbnail  200×200, the CENTER SQUARE, shown as a 64px CIRCLE on the Groups page
- * so the faces, the name and the script line all sit inside the centered circle. People on top, the
- * navy band with the slanted gold edge below. The name and script sizes are the same on every group.
- * `faces` (indexes in faces.json) frames on some of the people; `mustShow` limits the circle check to
- * some (Leadership: the right-hand man loses only his ear in the circle).
- * Photos without faces: `center` [x, y] (share of the photo, 0-1) and `zoom` place it.
+ * so the icon, name and script line all sit inside the centered circle, the same size on every group.
  */
-const GROUP = { title: 124, script: 80, band: 672, slant: 86, r: 540, margin: 26 };
+const GROUP = { title: 130, script: 84, band: 600, slant: 86, r: 540, margin: 26, badge: 380 };
 const groupBand = x => GROUP.band + GROUP.slant * (0.5 - x / 1920);
-const groupFaces = {}; // file → face boxes as placed (auditGroup)
 
 function group(g) {
-  const [W, H] = g.size, file = checkPhoto(g.photo), yL = groupBand(0), yR = groupBand(W), t = 11;
-  const data = FACES[path.resolve(file)] ?? { w: 1920, h: 1080, faces: [] };
-  const only = g.faces ? g.faces.map(i => data.faces[i]) : data.faces; // `faces`: the ones that matter
-  const win = { w: W, h: Math.ceil(yL) };
-  let f;
-  if (g.center) {
-    const scale = Math.max(W / data.w, win.h / data.h) * (g.zoom ?? 1);
-    const width = data.w * scale, height = data.h * scale;
-    const at = (size, w, c, aim) => Math.min(0, Math.max(w - size, aim - size * c));
-    f = { width, height, scale, left: at(width, W, g.center[0], W / 2), top: at(height, win.h, g.center[1], win.h / 2) };
-  } else {
-    const [fx, fy] = aim(g, W / 2, 345);
-    f = frameOnFaces({ ...data, faces: only }, win, { cx: fx, cy: fy }, { fill: g.fill ?? 0.4, zoom: g.zoom });
-  }
-  groupFaces[g.file] = g.center ? [] : (g.mustShow ? g.mustShow.map(i => data.faces[i]) : only).map(([x, y, w, h]) => [f.left + x * f.scale, f.top + y * f.scale, w * f.scale, h * f.scale]);
+  const [W, H] = g.size, yL = groupBand(0), yR = groupBand(W), t = 11, B = GROUP.badge;
+  const poly = (pts, color) => `<div style="position:absolute; inset:0; background:${color}; clip-path:polygon(${pts.map(([x, y]) => `${x}px ${y}px`).join(', ')})"></div>`;
+  const badge = g.mark
+    ? `<img src="file://${path.join(__dirname, g.mark)}" style="max-width:${B * 0.68}px; max-height:${B * 0.68}px">`
+    : icon(g.icon, B * 0.6, 'var(--color-navy)');
   return page(`
-<div style="position:absolute; left:0; top:0; width:${W}px; height:${win.h}px; background:url('file://${file}') ${f.left}px ${f.top}px / ${f.width}px ${f.height}px no-repeat"></div>
-<div style="position:absolute; inset:0; background:var(--color-navy); clip-path:polygon(0 ${yL}px, ${W}px ${yR}px, ${W}px ${H}px, 0 ${H}px)"></div>
-<div style="position:absolute; inset:0; background:var(--color-gold); clip-path:polygon(0 ${yL - t}px, ${W}px ${yR - t}px, ${W}px ${yR + t}px, 0 ${yL + t}px)"></div>
-<div id="words" style="position:absolute; left:0; right:0; top:${GROUP.band + 34}px; text-align:center">
+<div style="position:absolute; inset:0; background:linear-gradient(115deg, var(--color-teal-dark), var(--color-teal) 55%, var(--color-teal-dark))"></div>
+${poly([[0, 250], [W, -120], [W, 60], [0, 430]], 'rgba(255,255,255,.07)')}
+${poly([[0, 520], [W, 150], [W, 235], [0, 605]], 'rgba(255,255,255,.05)')}
+${poly([[0, yL], [W, yR], [W, H], [0, H]], 'var(--color-navy)')}
+${poly([[0, yL - t], [W, yR - t], [W, yR + t], [0, yL + t]], 'var(--color-gold)')}
+<div class="badge" style="position:absolute; left:${(W - B) / 2}px; top:${GROUP.band - B * 1.13}px; width:${B}px; height:${B}px; border-radius:50%; background:${g.mark ? 'white' : 'var(--color-gold)'}; border:14px solid var(--color-navy); box-shadow:0 14px 40px rgba(0,0,0,.28); display:flex; align-items:center; justify-content:center">${badge}</div>
+<div id="words" style="position:absolute; left:0; right:0; top:${GROUP.band + 62}px; text-align:center">
   <div class="title" style="font-size:${GROUP.title}px; white-space:nowrap">${esc(g.title)}</div>
-  <div class="script" style="font-size:${GROUP.script}px; margin-top:14px; white-space:nowrap">${esc(g.script)}</div>
+  <div class="script" style="font-size:${GROUP.script}px; margin-top:20px; white-space:nowrap">${esc(g.script)}</div>
 </div>
 `, g.size);
 }
 
-/** In the page: the name and script line must sit inside the centered circle. */
-function auditGroup({ r, margin, faces, bandAt }) {
-  const bad = [], cx = 960, cy = 540;
-  const out = (x, y) => Math.hypot(x - cx, y - cy) > r - margin;
+/** In the page: the icon, name and script line must sit inside the centered circle. */
+function auditGroup({ r, margin }) {
+  const bad = [], out = (x, y) => Math.hypot(x - 960, y - 540) > r - margin;
   for (const el of document.querySelectorAll('#words > div')) {
     const range = document.createRange(); range.selectNodeContents(el);
     const b = range.getBoundingClientRect(), px = parseFloat(getComputedStyle(el).fontSize);
     const base = b.bottom - px * 0.24; // the baseline, not the empty space under it
     if (out(b.left, base) || out(b.right, base)) bad.push(`"${el.textContent}" outside the circle (${Math.round(b.width)}px wide)`);
   }
-  faces.forEach(([x, y, w, h], i) => {
-    if (y < 0 || [[x, y + h * 0.5], [x + w, y + h * 0.5], [x + w / 2, y]].some(p => Math.hypot(p[0] - cx, p[1] - cy) > r)) bad.push(`face ${i + 1} outside the circle`);
-    if (y + h > bandAt - 10) bad.push(`face ${i + 1} under the navy band`);
-  });
+  const c = document.querySelector('.badge').getBoundingClientRect();
+  if (Math.hypot(c.x + c.width / 2 - 960, c.y + c.height / 2 - 540) + c.width / 2 > r - margin) bad.push('icon outside the circle');
   return bad;
 }
 
@@ -531,9 +518,9 @@ let frameOnFaces;
     await p.evaluate(() => document.fonts.ready);
     // Option 1 graphics are cut to the slant shape (shape.py): nothing may sit near its edges
     if (g.kind === 'group') {
-      const bad = await p.evaluate(auditGroup, { r: GROUP.r, margin: GROUP.margin, faces: groupFaces[g.file], bandAt: GROUP.band });
+      const bad = await p.evaluate(auditGroup, { r: GROUP.r, margin: GROUP.margin });
       if (bad.length) failed.push(`${g.file}: ${bad.join('; ')}`);
-      else console.log(`  ${g.file}: name, script and ${groupFaces[g.file].length} face(s) inside the circle`);
+      else console.log(`  ${g.file}: icon, name and script inside the circle`);
     } else if (!PHOTO && g.kind !== 'cover') {
       // Too close? Shrink the words (.fit) a step at a time, down to 76%, until they clear it
       const audit = () => p.evaluate(auditClearSpace, { W: w, H: h, slant: SHAPE.slant, pad: SHAPE.pad });
