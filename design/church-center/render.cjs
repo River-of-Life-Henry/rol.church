@@ -247,6 +247,10 @@ ${edgeSlash({ y0: 0, y1: 1080, topX: 1240, botX: 1066, w: 30, color: 'var(--colo
 `, g.size);
 }
 
+// One button size on every banner (David, 2026-12-11: "font size the same in all yellow btns"). The
+// button sits outside .fit, so it never shrinks with the words above it.
+const BTN = { font: 56, icon: 58, gap: 20, padY: 18, padX: 48 };
+
 function banner(g) {
   const accent = g.accent === 'gold' ? 'var(--color-gold)' : 'var(--color-teal)';
   const btnText = g.accent === 'gold' ? 'var(--color-navy)' : 'white';
@@ -266,13 +270,14 @@ ${framedPhoto(g.photo, { x: 1000, y: 0, w: 920, h: 720 }, ...aim(g, 1500, 330), 
 ${slantPanel({ y0: 0, y1: 720, topX: 1200, botX: 1056, W: 1920, H: 720 })}
 ${edgeSlash({ y0: 0, y1: 720, topX: 1200, botX: 1056, w: 26, color: accent, W: 1920, H: 720 })}
 <div style="position:absolute; left:110px; top:${Math.ceil(safeTop(1920, 110))}px; bottom:${Math.ceil(720 - safeBottom(1920, 720, 1000))}px; display:flex; flex-direction:column; justify-content:center; width:1000px"><div class="fit" style="display:flex; flex-direction:column">
-  <div class="script" style="font-size:110px; margin-bottom:18px">${esc(g.script)}</div>
+  <div class="script" style="font-size:110px; margin-bottom:18px; white-space:nowrap">${esc(g.script)}</div>
   <div class="title" style="font-size:${g.title.length > 18 ? 104 : 128}px; margin-bottom:${g.lines ? 20 : 48}px">${esc(g.title)}</div>
   ${(g.lines || []).map((l, i, all) => l === '' ? GAP : `<div class="line" style="font-size:56px; font-weight:600; line-height:1.3; white-space:nowrap; margin-bottom:${i === all.length - 1 ? 44 : 0}px">${esc(l)}</div>`).join('')}
-  ${g.button ? `<div class="keep" style="align-self:flex-start; display:inline-flex; align-items:center; gap:22px; padding:26px 52px; border-radius:999px; background:${accent}; color:${btnText}; font-size:62px; font-weight:700">
-    ${icon(g.icon, 64, btnText)}${esc(g.button)}
+</div>
+  ${g.button ? `<div class="keep btn" style="flex:none; align-self:flex-start; display:inline-flex; align-items:center; gap:${BTN.gap}px; padding:${BTN.padY}px ${BTN.padX}px; border-radius:999px; background:${accent}; color:${btnText}; font-size:${BTN.font}px; line-height:1.22; font-weight:700; white-space:nowrap">
+    ${icon(g.icon, BTN.icon, btnText)}${esc(g.button)}
   </div>` : ''}
-</div></div>
+</div>
 `, g.size);
 }
 
@@ -445,7 +450,66 @@ ${edgeSlash({ y0: 0, y1: H, topX: W - 250, botX: W - 330, w: 22, color: 'var(--c
 `, g.size);
 }
 
-const KINDS = { header, banner, tile, cover, choice };
+/**
+ * group: the header image of a Planning Center group (1920×1080 JPG, uploaded in Groups → the
+ * group → Settings → Image). Planning Center makes two copies of it:
+ *   medium     720×405, the whole 16:9 picture: group cards (272-366px wide) and group pages (320-434px)
+ *   thumbnail  200×200, the CENTER SQUARE, shown as a 64px CIRCLE on the Groups page
+ * so the faces, the name and the script line all sit inside the centered circle. People on top, the
+ * navy band with the slanted gold edge below. The name and script sizes are the same on every group.
+ * `faces` (indexes in faces.json) frames on some of the people; `mustShow` limits the circle check to
+ * some (Leadership: the right-hand man loses only his ear in the circle).
+ * Photos without faces: `center` [x, y] (share of the photo, 0-1) and `zoom` place it.
+ */
+const GROUP = { title: 124, script: 80, band: 672, slant: 86, r: 540, margin: 26 };
+const groupBand = x => GROUP.band + GROUP.slant * (0.5 - x / 1920);
+const groupFaces = {}; // file → face boxes as placed (auditGroup)
+
+function group(g) {
+  const [W, H] = g.size, file = checkPhoto(g.photo), yL = groupBand(0), yR = groupBand(W), t = 11;
+  const data = FACES[path.resolve(file)] ?? { w: 1920, h: 1080, faces: [] };
+  const only = g.faces ? g.faces.map(i => data.faces[i]) : data.faces; // `faces`: the ones that matter
+  const win = { w: W, h: Math.ceil(yL) };
+  let f;
+  if (g.center) {
+    const scale = Math.max(W / data.w, win.h / data.h) * (g.zoom ?? 1);
+    const width = data.w * scale, height = data.h * scale;
+    const at = (size, w, c, aim) => Math.min(0, Math.max(w - size, aim - size * c));
+    f = { width, height, scale, left: at(width, W, g.center[0], W / 2), top: at(height, win.h, g.center[1], win.h / 2) };
+  } else {
+    const [fx, fy] = aim(g, W / 2, 345);
+    f = frameOnFaces({ ...data, faces: only }, win, { cx: fx, cy: fy }, { fill: g.fill ?? 0.4, zoom: g.zoom });
+  }
+  groupFaces[g.file] = g.center ? [] : (g.mustShow ? g.mustShow.map(i => data.faces[i]) : only).map(([x, y, w, h]) => [f.left + x * f.scale, f.top + y * f.scale, w * f.scale, h * f.scale]);
+  return page(`
+<div style="position:absolute; left:0; top:0; width:${W}px; height:${win.h}px; background:url('file://${file}') ${f.left}px ${f.top}px / ${f.width}px ${f.height}px no-repeat"></div>
+<div style="position:absolute; inset:0; background:var(--color-navy); clip-path:polygon(0 ${yL}px, ${W}px ${yR}px, ${W}px ${H}px, 0 ${H}px)"></div>
+<div style="position:absolute; inset:0; background:var(--color-gold); clip-path:polygon(0 ${yL - t}px, ${W}px ${yR - t}px, ${W}px ${yR + t}px, 0 ${yL + t}px)"></div>
+<div id="words" style="position:absolute; left:0; right:0; top:${GROUP.band + 34}px; text-align:center">
+  <div class="title" style="font-size:${GROUP.title}px; white-space:nowrap">${esc(g.title)}</div>
+  <div class="script" style="font-size:${GROUP.script}px; margin-top:14px; white-space:nowrap">${esc(g.script)}</div>
+</div>
+`, g.size);
+}
+
+/** In the page: the name and script line must sit inside the centered circle. */
+function auditGroup({ r, margin, faces, bandAt }) {
+  const bad = [], cx = 960, cy = 540;
+  const out = (x, y) => Math.hypot(x - cx, y - cy) > r - margin;
+  for (const el of document.querySelectorAll('#words > div')) {
+    const range = document.createRange(); range.selectNodeContents(el);
+    const b = range.getBoundingClientRect(), px = parseFloat(getComputedStyle(el).fontSize);
+    const base = b.bottom - px * 0.24; // the baseline, not the empty space under it
+    if (out(b.left, base) || out(b.right, base)) bad.push(`"${el.textContent}" outside the circle (${Math.round(b.width)}px wide)`);
+  }
+  faces.forEach(([x, y, w, h], i) => {
+    if (y < 0 || [[x, y + h * 0.5], [x + w, y + h * 0.5], [x + w / 2, y]].some(p => Math.hypot(p[0] - cx, p[1] - cy) > r)) bad.push(`face ${i + 1} outside the circle`);
+    if (y + h > bandAt - 10) bad.push(`face ${i + 1} under the navy band`);
+  });
+  return bad;
+}
+
+const KINDS = { header, banner, tile, cover, choice, group };
 
 let frameOnFaces;
 
@@ -460,13 +524,17 @@ let frameOnFaces;
     if (only && !only.includes(g.file)) continue;
     const [w, h] = g.size;
     const p = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
-    if (STYLE && g.kind === 'cover') continue; // social covers have one look
+    if (STYLE && (g.kind === 'cover' || g.kind === 'group')) continue; // these have one look
     const file = path.join(dir, g.file.replace(/\.jpg$/, '.html'));
     fs.writeFileSync(file, KINDS[g.kind](g));
     await p.goto('file://' + file, { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
     // Option 1 graphics are cut to the slant shape (shape.py): nothing may sit near its edges
-    if (!PHOTO && g.kind !== 'cover') {
+    if (g.kind === 'group') {
+      const bad = await p.evaluate(auditGroup, { r: GROUP.r, margin: GROUP.margin, faces: groupFaces[g.file], bandAt: GROUP.band });
+      if (bad.length) failed.push(`${g.file}: ${bad.join('; ')}`);
+      else console.log(`  ${g.file}: name, script and ${groupFaces[g.file].length} face(s) inside the circle`);
+    } else if (!PHOTO && g.kind !== 'cover') {
       // Too close? Shrink the words (.fit) a step at a time, down to 76%, until they clear it
       const audit = () => p.evaluate(auditClearSpace, { W: w, H: h, slant: SHAPE.slant, pad: SHAPE.pad });
       let bad = await audit(), z = 1;

@@ -101,7 +101,7 @@ def main(args):
     graphics = json.load(open(os.path.join(HERE, 'graphics.json')))['graphics']
     kind = {g['file']: g['kind'] for g in graphics}
     os.makedirs(dest_dir, exist_ok=True)
-    names = [g['file'] for g in graphics if g['kind'] != 'cover' and (not args or g['file'] in args)]
+    names = [g['file'] for g in graphics if g['kind'] not in ('cover', 'group') and (not args or g['file'] in args)]
     for name in names:
         webp = name.rsplit('.', 1)[0] + '.webp'
         src = os.path.join(src_dir, name if not style else name.rsplit('.', 1)[0] + '.png')

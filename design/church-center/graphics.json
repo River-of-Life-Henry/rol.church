@@ -731,6 +731,154 @@
         1760,
         745
       ]
+    },
+    {
+      "file": "header-kids.jpg",
+      "kind": "group",
+      "size": [
+        1920,
+        1080
+      ],
+      "photo": "/hero/fb_20241013_147553505345372_828078592820405.jpg",
+      "script": "Birth to 11",
+      "title": "Kids",
+      "alt": "Kids: Birth to 11",
+      "use": "Planning Center Groups → kids → Settings → Image",
+      "faces": [
+        0,
+        1,
+        3
+      ],
+      "zoom": 1
+    },
+    {
+      "file": "header-youth.jpg",
+      "kind": "group",
+      "size": [
+        1920,
+        1080
+      ],
+      "photo": "/hero/fb_20260315_147553505345372_1208179184810342_p1208178601477067.jpg",
+      "script": "Ages 12 to 18",
+      "title": "Youth",
+      "alt": "Youth: Ages 12 to 18",
+      "use": "Planning Center Groups → youth → Settings → Image"
+    },
+    {
+      "file": "header-hyphen.jpg",
+      "kind": "group",
+      "size": [
+        1920,
+        1080
+      ],
+      "photo": "/hero/fb_20260809_147553505345372_1327870692841190_p1327869939507932.jpg",
+      "script": "Single young adults",
+      "title": "Hyphen",
+      "alt": "Hyphen: Single young adults",
+      "use": "Planning Center Groups → hyphen → Settings → Image"
+    },
+    {
+      "file": "header-ladies.jpg",
+      "kind": "group",
+      "size": [
+        1920,
+        1080
+      ],
+      "photo": "/hero/fb_20250125_147553505345372_898235835804680_p898235669138030.jpg",
+      "script": "Women of every age",
+      "title": "Ladies",
+      "alt": "Ladies: Women of every age",
+      "use": "Planning Center Groups → ladies → Settings → Image",
+      "faces": [
+        3,
+        0
+      ],
+      "zoom": 1
+    },
+    {
+      "file": "header-men.jpg",
+      "kind": "group",
+      "size": [
+        1920,
+        1080
+      ],
+      "photo": "/hero/fb_20251012_147553505345372_1090114143283514_p1090116309949964.jpg",
+      "script": "Men & young men",
+      "title": "Men",
+      "alt": "Men: Men & young men",
+      "use": "Planning Center Groups → men → Settings → Image"
+    },
+    {
+      "file": "header-sages.jpg",
+      "kind": "group",
+      "size": [
+        1920,
+        1080
+      ],
+      "photo": "photos/picnic_20260726_couple.jpg",
+      "script": "Ages 55 & up",
+      "title": "Sages",
+      "alt": "Sages: Ages 55 & up",
+      "use": "Planning Center Groups → sages → Settings → Image",
+      "zoom": 1
+    },
+    {
+      "file": "header-all-church-events.jpg",
+      "kind": "group",
+      "size": [
+        1920,
+        1080
+      ],
+      "photo": "/hero/fb_20261013_147553505345372_1383151043979821_p1383149580646634.jpg",
+      "script": "Events for everyone",
+      "title": "All Church",
+      "alt": "All Church: Events for everyone",
+      "use": "Planning Center Groups → all-church-events → Settings → Image",
+      "faces": [
+        1,
+        3
+      ],
+      "zoom": 1
+    },
+    {
+      "file": "header-leadership.jpg",
+      "kind": "group",
+      "size": [
+        1920,
+        1080
+      ],
+      "photo": "/hero/fb_20261110_147553505345372_1411108361184089.jpg",
+      "script": "Serving together",
+      "title": "Leadership",
+      "alt": "Leadership: Serving together",
+      "use": "Planning Center Groups → leadership → Settings → Image",
+      "fill": 0.478,
+      "focus": [
+        960,
+        362
+      ],
+      "mustShow": [
+        0,
+        2
+      ]
+    },
+    {
+      "file": "header-maintenance.jpg",
+      "kind": "group",
+      "size": [
+        1920,
+        1080
+      ],
+      "photo": "/hero/fb_20241013_147553505345372_828078592820405_p828076589487272.jpg",
+      "script": "Caring for our building",
+      "title": "Maintenance",
+      "alt": "Maintenance: Caring for our building",
+      "use": "Planning Center Groups → maintenance → Settings → Image",
+      "center": [
+        0.62,
+        0.35
+      ],
+      "zoom": 1.5
     }
   ]
 }

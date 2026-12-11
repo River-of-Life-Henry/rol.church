@@ -5,7 +5,7 @@
  * Card for displaying a ministry group with header image and leader avatars.
  *
  * Props:
- *   group - Group object with name, slug, description, headerImage, leaders
+ *   group - Group object with name, slug, description, leaders (its photo: groupHeaderPhoto, utils/groups.ts)
  *   cacheVersion - Optional cache buster string
  *
  * Usage:
@@ -26,8 +26,6 @@ interface Props {
     name: string;
     slug: string;
     description?: string;
-    headerImage?: string;
-    hasHeaderImage?: boolean;
     leaders: Leader[];
   };
   cacheVersion?: string;
@@ -35,10 +33,12 @@ interface Props {
 
 import { faceAttrs } from '../../utils/faceData';
 import { bgImage } from '../../utils/images';
+import { groupHeaderPhoto } from '../../utils/groups';
 
 const { group, cacheVersion = '' } = Astro.props;
 // Header photo and leader avatars keep their faces in frame (FaceFrame.astro)
-const { style: headerFacePosition, ...headerFace } = group.hasHeaderImage ? faceAttrs(group.headerImage, { background: true }) : {};
+const headerPhoto = groupHeaderPhoto(group.slug);
+const { style: headerFacePosition, ...headerFace } = faceAttrs(headerPhoto, { background: true });
 
 function stripHtml(html: string): string {
   return html.replace(/<[^>]*>/g, '').trim();
@@ -48,7 +48,7 @@ function stripHtml(html: string): string {
 <a href={`/groups/${group.slug}/`} class="group-card">
   <div
     class="group-card-image"
-    style={group.hasHeaderImage ? `${bgImage(group.headerImage + cacheVersion)}${headerFacePosition ? ` ${headerFacePosition};` : ''}` : ''}
+    style={`${bgImage(headerPhoto)}${headerFacePosition ? ` ${headerFacePosition};` : ''}`}
     {...headerFace}
   >
     <div class="group-card-overlay"></div>

@@ -317,7 +317,7 @@ slanted bottom edge (`--hero-slant`).
 
 ```astro
 <PageHero title="Events" subtitle="Everyone is welcome at every event. Bring a friend!" image={PAGE_HERO.events} />
-<PageHero title={group.name} image={group.hasHeaderImage ? group.headerImage : null} focus="center" />
+<PageHero title={group.name} image={groupHeaderPhoto(group.slug)} />
 ```
 
 The event detail page has its own left-aligned hero (`.event-hero`); it slants the same way.

@@ -20,6 +20,7 @@ import { groupImageProblem } from '../../utils/groupImages';
 import MissingContent from '../../components/ui/MissingContent.astro';
 import PhotoPair from '../../components/shared/PhotoPair.astro';
 import { groupPhotos } from '../../utils/pagePhotos';
+import { groupHeaderPhoto } from '../../utils/groups';
 import { checkText } from '../../utils/contentCheck';
 
 // Cache buster version (use updated_at timestamp)
@@ -67,7 +68,7 @@ const joinAs = JOIN_GROUP_OPTIONS[group.slug] ?? null;
 ---
 
 <Base title={group.name} description={description} noindex={unlisted}>
-  <PageHero title={group.name} image={group.hasHeaderImage ? `${group.headerImage}${cacheVersion}` : null} focus="center" />
+  <PageHero title={group.name} image={groupHeaderPhoto(group.slug)} />
 
   <section class="group-content">
     <div class="group-container">
