@@ -209,7 +209,7 @@ between two slants and its people sit inside the phone crop.
 |---|---|---|
 | `facebook-page-cover.jpg` | 1640×624 | Pastor Andrew & Chelsea Coffield and their boys (same as the Church Center home header) |
 | `facebook-group-cover.jpg` | 1640×856 | Two River of Life moms and a baby at the July 2026 picnic |
-| `youtube-banner.jpg` | 2560×1440 | Pastor Andrew preaching "Sons of God" (11/29 stream) |
+| `youtube-banner.jpg` | 2560×1440 | Pastor Andrew & Chelsea Coffield and their boys (same as the Church Center home header). No live stream pictures (David, 2026-12-11); "Sundays 10 AM". On the channel since 2026-12-11 |
 
 **Every breakpoint:** each cover lists its `views` in `graphics.json`: the part of the image
 each device shows (`crop`), how wide it shows (`css`), and what the platform draws on top
@@ -232,12 +232,16 @@ of the width the faces fill) or `zoom` (forced zoom). The accent slash is
 drawn on the panel's own edge line, so it always lines up with the navy→photo
 transition.
 
-**Watch Live / YouTube photo:** frames of Pastor Andrew preaching, pulled from
+**Placed photos:** `place` (`scale`, `left`, `top`, canvas px) puts a cover's photo exactly there, framed as a
+slant box on a navy-to-teal gradient that fills the whole cover (what a TV shows). For a group photo too tall to
+fill the cover and still keep everyone in the strip phones and desktops show: the YouTube banner has the whole
+family inside the middle 1546×423 (David, 2026-12-11).
+
+**Watch Live photo:** frames of Pastor Andrew preaching, pulled from
 the Sunday service recordings on Cloudflare Stream until a real pulpit photo is
 available. The Watch Live tile uses `photos/stream_20261129_pulpit.jpg` ("Sons of
 God", 11/29/2026, 7180 s into the recording: eyes up, fist raised mid-point; it
-was picked over every 20 s frame of both recent sermons). The YouTube banner uses the same
-"Sons of God" frame (zoom 1.5, head and raised fist in the phone band). To pull frames
+was picked over every 20 s frame of both recent sermons). To pull frames
 from a recording (public, 1080p max):
 `https://customer-ysn6m98an1n31qj6.cloudflarestream.com/<video_id>/thumbnails/thumbnail.jpg?time=<sec>s&height=1080`
 (past `video_id`s are in the git history of `src/data/cloudflare_video.json`;

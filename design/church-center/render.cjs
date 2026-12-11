@@ -357,7 +357,18 @@ function cover(g) {
   const [fx, fy] = aim(g, (edgeAt(cy) + Math.min(sx + sw, g.rightEdge ?? W)) / 2, cy);
   const file = checkPhoto(g.photo);
   const data = FACES[path.resolve(file)] ?? { w: 1920, h: 1080, faces: [] };
-  const f = frameOnFaces(data, { w: win.w, h: win.h }, { cx: fx - win.x, cy: fy - win.y }, { fill: g.fill ?? 0.5, zoom: g.zoom });
+  // `place` { scale, left, top }: put the photo exactly there instead (canvas px). For a group photo too
+  // tall to fill the cover and still keep everyone in the strip phones and desktops show
+  const f = g.place
+    ? { scale: g.place.scale, left: g.place.left - win.x, top: g.place.top - win.y, width: data.w * g.place.scale, height: data.h * g.place.scale }
+    : frameOnFaces(data, { w: win.w, h: win.h }, { cx: fx - win.x, cy: fy - win.y }, { fill: g.fill ?? 0.5, zoom: g.zoom });
+  // A placed photo doesn't reach the top and bottom: frame it as a slant box on a brand
+  // gradient that fills the whole cover (what a TV shows). The gold slashes are cut to the same box.
+  const tilt = 12, bT = win.y + f.top + 6, bB = win.y + f.top + f.height - 6;
+  const boxL = botX - 40, boxR = (g.rightEdge ? rTop : W) + 40;
+  const box = g.place ? `clip-path:polygon(${boxL}px ${bT + tilt}px, ${boxR}px ${bT}px, ${boxR}px ${bB - tilt}px, ${boxL}px ${bB}px)` : '';
+  const between = g.place ? `; clip-path:polygon(${topX - win.x}px 0, ${rTop - win.x}px 0, ${rBot - win.x}px ${H}px, ${botX - win.x}px ${H}px)` : '';
+  const boxed = html => (box ? `<div style="position:absolute; inset:0; width:${W}px; height:${H}px; ${box}">${html}</div>` : html);
   coverFaces[g.file] = (data.faces || []).map(([x, y, w, h]) => [win.x + f.left + x * f.scale, win.y + f.top + y * f.scale, w * f.scale, h * f.scale]);
   const slash = Math.round(6 * u);
   // Words: left of the edge with a gap, inside the safe area, above `textBottom` if set (overlays)
@@ -365,11 +376,15 @@ function cover(g) {
   const top = sy + Math.round(14 * u), bottom = g.textBottom ?? sy + sh - Math.round(14 * u);
   const textW = Math.round(Math.min(edgeAt(top), edgeAt(bottom)) - gap - (sx + padX));
   return page(`
-<div style="position:absolute; left:${win.x}px; top:0; width:${win.w}px; height:${H}px; background:url('file://${file}') ${f.left}px ${f.top}px / ${f.width}px ${f.height}px no-repeat"></div>
-${slantPanel({ y0: 0, y1: H, topX, botX, topLeftY: 0, botLeftY: H, W, H })}
-${edgeSlash({ y0: 0, y1: H, topX, botX, w: slash, color: 'var(--color-gold)', W, H })}
-${g.rightEdge ? `<div style="position:absolute; inset:0; background:var(--color-navy); clip-path:polygon(${rTop}px 0, ${W}px 0, ${W}px ${H}px, ${rBot}px ${H}px)"></div>
-${edgeSlash({ y0: 0, y1: H, topX: rTop, botX: rBot, w: slash, color: 'var(--color-gold)', W, H })}` : ''}
+${box ? `<div style="position:absolute; inset:0; background:
+  radial-gradient(ellipse 60% 75% at 100% 100%, color-mix(in srgb, var(--color-teal-light) 50%, transparent), transparent 70%),
+  radial-gradient(ellipse 75% 95% at 78% 0%, color-mix(in srgb, var(--color-teal) 85%, transparent), transparent 72%),
+  linear-gradient(115deg, var(--color-navy) 35%, var(--color-teal-dark) 100%)"></div>` : ''}
+${boxed(`<div style="position:absolute; left:${win.x}px; top:0; width:${win.w}px; height:${H}px; background:url('file://${file}') ${f.left}px ${f.top}px / ${f.width}px ${f.height}px no-repeat${between}"></div>`)}
+${box ? '' : slantPanel({ y0: 0, y1: H, topX, botX, topLeftY: 0, botLeftY: H, W, H })}
+${boxed(edgeSlash({ y0: 0, y1: H, topX, botX, w: slash, color: 'var(--color-gold)', W, H }))}
+${g.rightEdge ? `<div style="position:absolute; inset:0; ${box ? 'display:none; ' : ''}background:var(--color-navy); clip-path:polygon(${rTop}px 0, ${W}px 0, ${W}px ${H}px, ${rBot}px ${H}px)"></div>
+${boxed(edgeSlash({ y0: 0, y1: H, topX: rTop, botX: rBot, w: slash, color: 'var(--color-gold)', W, H }))}` : ''}
 <div id="words" style="position:absolute; left:${sx + padX}px; top:${top}px; height:${bottom - top}px; width:${textW}px; display:flex; flex-direction:column; justify-content:center"><div class="fit">
   <div style="display:flex; align-items:center; gap:${Math.round(9 * u)}px; margin-bottom:${Math.round(2 * u)}px">
     <img src="file://${PUBLIC}/favicon.png" style="width:${Math.round(30 * u)}px; height:${Math.round(30 * u)}px; border-radius:50%">

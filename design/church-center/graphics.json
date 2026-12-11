@@ -675,15 +675,17 @@
         423
       ],
       "phone": 1546,
-      "split": 0.6,
-      "photo": "photos/stream_20261129_pulpit.jpg",
-      "zoom": 1.5,
+      "split": 0.574,
+      "rightEdge": 2005,
+      "photo": "/hero/fb_20261029_147553505345372_1398537739107818.jpg",
+      "place": { "scale": 0.465, "left": 1348, "top": 470 },
       "script": "Watch live",
       "title": "River of Life",
       "lines": [
-        "Sundays 11 AM · Wednesdays 7 PM"
+        "Sundays 10 AM",
+        "Wednesdays 7 PM"
       ],
-      "alt": "Watch River of Life live on Sundays at 11 AM and Wednesdays at 7 PM: Pastor Andrew Coffield preaching \"Sons of God\".",
+      "alt": "Watch River of Life live on Sundays at 10 AM and Wednesdays at 7 PM, with Pastor Andrew and Chelsea Coffield and their boys.",
       "use": "YouTube Studio → Customization → Branding → Banner image → Change (2560×1440, under 6 MB). TVs show all of it; desktop the middle 423 px band (up to the full width); tablets the middle 1855×423; phones only the middle 1546×423.",
       "views": [
         {
@@ -726,10 +728,6 @@
           ],
           "css": 358
         }
-      ],
-      "focus": [
-        1760,
-        745
       ]
     },
     {
