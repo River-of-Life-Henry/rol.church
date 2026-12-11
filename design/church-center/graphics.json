@@ -675,10 +675,10 @@
         423
       ],
       "phone": 1546,
-      "split": 0.574,
+      "split": 0.61,
       "rightEdge": 2005,
       "photo": "/hero/fb_20261029_147553505345372_1398537739107818.jpg",
-      "place": { "scale": 0.465, "left": 1348, "top": 470 },
+      "place": { "scale": 0.42, "left": 1413, "top": 509, "extendTop": 36 },
       "script": "Watch live",
       "title": "River of Life",
       "lines": [

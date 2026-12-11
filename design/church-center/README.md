@@ -235,7 +235,8 @@ transition.
 **Placed photos:** `place` (`scale`, `left`, `top`, canvas px) puts a cover's photo exactly there, framed as a
 slant box on a navy-to-teal gradient that fills the whole cover (what a TV shows). For a group photo too tall to
 fill the cover and still keep everyone in the strip phones and desktops show: the YouTube banner has the whole
-family inside the middle 1546×423 (David, 2026-12-11).
+family inside the middle 1546×423, with clear space above Pastor's head (David, 2026-12-11). `place.extendTop`
+mirrors that many px of the photo's blurred background upward when the photo itself has no more headroom.
 
 **Watch Live photo:** frames of Pastor Andrew preaching, pulled from
 the Sunday service recordings on Cloudflare Stream until a real pulpit photo is

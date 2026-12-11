@@ -364,10 +364,12 @@ function cover(g) {
     : frameOnFaces(data, { w: win.w, h: win.h }, { cx: fx - win.x, cy: fy - win.y }, { fill: g.fill ?? 0.5, zoom: g.zoom });
   // A placed photo doesn't reach the top and bottom: frame it as a slant box on a brand
   // gradient that fills the whole cover (what a TV shows). The gold slashes are cut to the same box.
-  const tilt = 12, bT = win.y + f.top + 6, bB = win.y + f.top + f.height - 6;
+  const tilt = 7, up = g.place?.extendTop ?? 0, bT = win.y + f.top + 6 - up, bB = win.y + f.top + f.height - 1;
   const boxL = botX - 40, boxR = (g.rightEdge ? rTop : W) + 40;
   const box = g.place ? `clip-path:polygon(${boxL}px ${bT + tilt}px, ${boxR}px ${bT}px, ${boxR}px ${bB - tilt}px, ${boxL}px ${bB}px)` : '';
   const between = g.place ? `; clip-path:polygon(${topX - win.x}px 0, ${rTop - win.x}px 0, ${rBot - win.x}px ${H}px, ${botX - win.x}px ${H}px)` : '';
+  // `extendTop` px: mirror the photo's (blurred) background upward, for headroom the photo doesn't have
+  const above = up ? `<div style="position:absolute; left:${win.x}px; top:0; width:${win.w}px; height:${H}px${between}"><div style="position:absolute; left:${f.left}px; top:${f.top - up}px; width:${f.width}px; height:${up + 1}px; background:url('file://${file}') 0 0 / ${f.width}px ${f.height}px no-repeat; transform:scaleY(-1)"></div></div>` : '';
   const boxed = html => (box ? `<div style="position:absolute; inset:0; width:${W}px; height:${H}px; ${box}">${html}</div>` : html);
   coverFaces[g.file] = (data.faces || []).map(([x, y, w, h]) => [win.x + f.left + x * f.scale, win.y + f.top + y * f.scale, w * f.scale, h * f.scale]);
   const slash = Math.round(6 * u);
@@ -380,7 +382,7 @@ ${box ? `<div style="position:absolute; inset:0; background:
   radial-gradient(ellipse 60% 75% at 100% 100%, color-mix(in srgb, var(--color-teal-light) 50%, transparent), transparent 70%),
   radial-gradient(ellipse 75% 95% at 78% 0%, color-mix(in srgb, var(--color-teal) 85%, transparent), transparent 72%),
   linear-gradient(115deg, var(--color-navy) 35%, var(--color-teal-dark) 100%)"></div>` : ''}
-${boxed(`<div style="position:absolute; left:${win.x}px; top:0; width:${win.w}px; height:${H}px; background:url('file://${file}') ${f.left}px ${f.top}px / ${f.width}px ${f.height}px no-repeat${between}"></div>`)}
+${boxed(`${above}<div style="position:absolute; left:${win.x}px; top:0; width:${win.w}px; height:${H}px; background:url('file://${file}') ${f.left}px ${f.top}px / ${f.width}px ${f.height}px no-repeat${between}"></div>`)}
 ${box ? '' : slantPanel({ y0: 0, y1: H, topX, botX, topLeftY: 0, botLeftY: H, W, H })}
 ${boxed(edgeSlash({ y0: 0, y1: H, topX, botX, w: slash, color: 'var(--color-gold)', W, H }))}
 ${g.rightEdge ? `<div style="position:absolute; inset:0; ${box ? 'display:none; ' : ''}background:var(--color-navy); clip-path:polygon(${rTop}px 0, ${W}px 0, ${W}px ${H}px, ${rBot}px ${H}px)"></div>
