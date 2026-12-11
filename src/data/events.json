@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T03:02:36-06:00",
+  "updated_at": "2026-12-11T09:45:28-06:00",
   "events": [
     {
       "id": "167061233",
@@ -911,6 +911,27 @@
       "registrationUrl": null
     },
     {
+      "id": "245421351",
+      "name": "Youth Laser Tag",
+      "slug": "youth-laser-tag",
+      "description": "",
+      "summary": null,
+      "startsAt": "2027-01-02T14:00:00-06:00",
+      "endsAt": "2027-01-02T17:00:00-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2414319",
+          "name": "Youth"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
       "id": "175829174",
       "name": "Music Practice",
       "slug": "music-practice",
@@ -953,6 +974,27 @@
       "registrationUrl": null
     },
     {
+      "id": "245421287",
+      "name": "Growth Groups",
+      "slug": "growth-groups",
+      "description": "",
+      "summary": null,
+      "startsAt": "2027-01-13T19:00:00-06:00",
+      "endsAt": "2027-01-13T20:00:00-06:00",
+      "location": "",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
       "id": "242655178",
       "name": "Regional Hyphen Events",
       "slug": "regional-hyphen-events",
@@ -967,27 +1009,6 @@
         {
           "id": "2414318",
           "name": "Hyphen"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
-    {
-      "id": "206976719",
-      "name": "Growth Groups",
-      "slug": "growth-groups",
-      "description": "",
-      "summary": null,
-      "startsAt": "2027-01-27T19:00:00-06:00",
-      "endsAt": "2027-01-27T20:00:00-06:00",
-      "location": "",
-      "allDay": false,
-      "tags": [],
-      "groups": [
-        {
-          "id": "2895651",
-          "name": "All Church Events"
         }
       ],
       "featured": false,
