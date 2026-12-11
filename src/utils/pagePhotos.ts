@@ -117,8 +117,10 @@ export const GROUP_PHOTOS: Record<string, GroupPhotos> = {
   hyphen: {
     sure: false, // young adults, not confirmed as Hyphen events
     photos: [
-      { src: fb('fb_20260809_147553505345372_1327870692841190_p1327869939507932'), alt: 'Young adults smiling in front of the River of Life sign', caption: 'Sunday together' },
-      { src: fb('fb_20250527_147553505345372_983535903941339_p983535190608077'), alt: 'Three young women smiling at the church picnic', caption: 'Church picnic' },
+      // First photo = event cards and share cards too, cropped to ~2 people: pick one where any
+      // two of them look like friends, never Pastor beside one young woman (David, 2026-12-11)
+      { src: PHOTOS.parkFriends, alt: 'Three young women smiling at the church picnic', caption: 'Church picnic' },
+      { src: PHOTOS.youngAdultsSign, alt: 'A group smiling together in front of the River of Life sign', caption: 'Sunday together' },
     ],
   },
   'all-church-events': {
