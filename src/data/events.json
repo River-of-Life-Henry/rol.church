@@ -1,29 +1,6 @@
 {
-  "updated_at": "2026-12-10T07:55:36-06:00",
+  "updated_at": "2026-12-11T03:02:36-06:00",
   "events": [
-    {
-      "id": "206257480",
-      "name": "MTM Fundraiser",
-      "slug": "mtm-fundraiser",
-      "description": "",
-      "summary": null,
-      "startsAt": "2026-09-12T00:00:00-05:00",
-      "endsAt": "2026-09-12T23:59:59-05:00",
-      "location": "",
-      "allDay": true,
-      "tags": [
-        "David-Import-2026"
-      ],
-      "groups": [
-        {
-          "id": "2414319",
-          "name": "Youth"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
     {
       "id": "167061233",
       "name": "Pastor Coffield's Birthday",
