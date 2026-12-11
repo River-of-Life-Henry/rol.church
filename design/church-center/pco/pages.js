@@ -101,13 +101,15 @@
   // 2026-12-10: subscribe-other says "Copy the calendar link" → 2417982 (was 2414669).
   // 2026-12-11: one button text size (56px) on every banner → the 15 banners with a button re-uploaded,
   // 2419203-2419217 (Home, Next Steps, Groups published). The set before: IMAGES_SHAPED_BTN_MIXED.
+  // 2026-12-11 (later): group-hyphen has a new photo (three friends at the picnic) → 2419579
+  // (was 2419213), saved to the Groups draft; not published yet.
   const IMAGES_SHAPED = {
     'home-header.jpg': 2414636, 'plan-your-visit.jpg': 2419203, 'tile-watch-live.jpg': 2416523,
     'tile-events.jpg': 2416524, 'tile-groups.jpg': 2416525, 'tile-give.jpg': 2416526,
     'tile-prayer.jpg': 2416527, 'tile-next-steps.jpg': 2416528, 'subscribe-calendar.jpg': 2419208,
     'find-us.jpg': 2419209, 'google-review.jpg': 2419217, 'events-subscribe.jpg': 2414648,
     'events-groups.jpg': 2414649, 'groups-header.jpg': 2414650, 'group-kids.jpg': 2419211,
-    'group-youth.jpg': 2419212, 'group-hyphen.jpg': 2419213, 'group-ladies.jpg': 2419214,
+    'group-youth.jpg': 2419212, 'group-hyphen.jpg': 2419579, 'group-ladies.jpg': 2419214,
     'group-men.jpg': 2419215, 'group-sages.jpg': 2419216, 'groups-see-all.jpg': 2414658,
     'next-steps-header.jpg': 2414659, 'step-foundations.jpg': 2419205, 'step-baptism.jpg': 2419206,
     'step-volunteer.jpg': 2419207, 'service-times.jpg': 2414663, 'contact-us.jpg': 2419210,
