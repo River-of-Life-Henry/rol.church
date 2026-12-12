@@ -1,50 +1,6 @@
 {
-  "updated_at": "2026-12-11T16:00:46-06:00",
+  "updated_at": "2026-12-11T23:35:02-06:00",
   "events": [
-    {
-      "id": "167061233",
-      "name": "Pastor Coffield's Birthday",
-      "slug": "pastor-coffields-birthday",
-      "description": "<div>\n  Make sure to wish Pastor Coffield a very happy birthday!\n</div>",
-      "summary": null,
-      "startsAt": "2026-09-13T00:00:00-05:00",
-      "endsAt": "2026-09-13T23:59:59-05:00",
-      "location": "",
-      "allDay": true,
-      "tags": [],
-      "groups": [
-        {
-          "id": "2894593",
-          "name": "Leadership"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
-    {
-      "id": "206257489",
-      "name": "Chillicothe Life Group",
-      "slug": "chillicothe-life-group",
-      "description": "<div>\n  Life Group Meeting\n</div>",
-      "summary": null,
-      "startsAt": "2026-09-13T00:00:00-05:00",
-      "endsAt": "2026-09-13T23:59:59-05:00",
-      "location": "Chillicothe, IL",
-      "allDay": true,
-      "tags": [
-        "David-Import-2026"
-      ],
-      "groups": [
-        {
-          "id": "2895651",
-          "name": "All Church Events"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
     {
       "id": "206372620",
       "name": "Ladies Bingo Blitz & Coffee",
