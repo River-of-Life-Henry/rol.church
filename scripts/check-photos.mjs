@@ -4,7 +4,7 @@
  *
  * Standing rule: no photo of people older than 3 years anywhere on the site
  * (logos/branding exempt). Synced photos carry their date in the filename
- * (/hero/fb_YYYYMMDD_…). Fails the build if any page uses one older than
+ * (/hero/fb_YYYYMMDD_…, /hero/stream_YYYYMMDD_…). Fails the build if any page uses one older than
  * 3 years; warns about ones that age out within 90 days. Fix by choosing a
  * newer photo in src/utils/pagePhotos.ts (docs/recipes.md → Add a photo).
  */
@@ -32,7 +32,7 @@ const aging = new Map();
 for (const file of await html(dist)) {
   const page = '/' + relative(dist, dirname(file)) + '/';
   const body = await readFile(file, 'utf8');
-  for (const m of body.matchAll(/\/hero\/(fb_(\d{4})(\d{2})(\d{2})_[\w]+)\.(?:jpe?g|webp)/g)) {
+  for (const m of body.matchAll(/\/hero\/((?:fb|stream)_(\d{4})(\d{2})(\d{2})_[\w-]+)\.(?:jpe?g|webp)/g)) {
     const date = new Date(Number(m[2]), Number(m[3]) - 1, Number(m[4]));
     const map = date < cutoff ? old : date < soon ? aging : null;
     if (map) map.set(m[1], (map.get(m[1]) || new Set()).add(page.replace(/\/+/g, '/')));

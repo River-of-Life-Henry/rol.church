@@ -106,7 +106,8 @@ Planning Center (Calendar, Groups, People, Media)   Facebook   Google Places   C
   visible in Church Center, not tagged "hidden"), with connected groups and
   header images. `featured_event.json`: the next featured event (hello bar).
 - `groups.json`, `team.json`: groups, leaders, pastor/staff profiles and photos.
-- `hero_images.json`: page header photos (`headers`) and the slider pool (`images`).
+- `hero_images.json`: page header photos (`headers`) and the synced photo pool (`images`);
+  the home slider uses the hand-picked `HOME_SLIDES` (`utils/pagePhotos.ts`).
 - `reviews.json`: Google/Facebook ratings and reviews (testimonials).
 - `cloudflare_video.json`: latest recorded service for `/live`.
 - `facebook_photo_scores.json`: people/smiling counts used to pick photos.

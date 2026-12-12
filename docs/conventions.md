@@ -75,7 +75,7 @@ See [styles.md → Slants](styles.md#slants).
 
 **Standing rule: no photo of people older than 3 years anywhere on the site**
 (logos and branding exempt). Synced photo filenames start with the date
-(`fb_YYYYMMDD_…`); `npm run build` fails if a page uses an older one
+(`fb_YYYYMMDD_…`; service-recording frames `stream_YYYYMMDD_…`); `npm run build` fails if a page uses an older one
 (`scripts/check-photos.mjs`), the slider and fallback headers skip them
 (`isCurrentPhoto()` in `utils/images.ts`), and /content-check/ lists photos
 turning 3 within 90 days. Every page shows real, smiling River of Life people. No stock photos, no

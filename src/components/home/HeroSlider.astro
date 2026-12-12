@@ -1,11 +1,12 @@
 ---
 /**
- * HeroSlider — the home page's full-screen photo header: the 5 newest photos
- * from hero_images.json `images` cross-fade with a slow zoom (Ken Burns), each
- * from a different focal point. The first photo loads eagerly (LCP). The
+ * HeroSlider — the home page's full-screen photo header: the hand-picked
+ * HOME_SLIDES (utils/pagePhotos.ts: worship, praise, teaching/preaching and the
+ * sanctuary) cross-fade with a slow zoom (Ken Burns), each from a different
+ * focal point. The first photo loads eagerly (LCP). The
  * rest (data-src) are only fetched after the page has loaded, in slide order:
  * they're stacked full-screen at opacity 0, so the browser counted them as
- * visible and fetched all five at once (~350 KB competing with the first
+ * visible and fetched them all at once (~350 KB competing with the first
  * photo on a phone), though slide 2 only shows after 6s. Slot: the HeroCards
  * sit on top.
  *
@@ -16,25 +17,25 @@
  *
  *   <HeroSlider><HeroCards /></HeroSlider>
  */
-import heroData from '../../data/hero_images.json';
 import { webp, isCurrentPhoto } from '../../utils/images';
 import { faceAttrs } from '../../utils/faceData';
-import { PHOTOS } from '../../utils/pagePhotos';
+import { HOME_SLIDES, PHOTOS } from '../../utils/pagePhotos';
 
-// Use 5 most recent images for home slider (per user request)
-// These are sorted newest first in hero_images.json
-const allImages = heroData.images?.length ? heroData.images : [PHOTOS.familyGroup];
-// Only photos from the last 3 years (isCurrentPhoto)
-const images = allImages.filter(src => isCurrentPhoto(src)).slice(0, 5);
+// Hand-picked slides (worship, praise, teaching, sanctuary), only photos from
+// the last 3 years (isCurrentPhoto)
+const current = HOME_SLIDES.filter(slide => isCurrentPhoto(slide.src));
+const slides = current.length
+  ? current
+  : [{ src: PHOTOS.familyGroup, alt: 'River of Life church family in Henry, Illinois' }];
 
 // Calculate animation timing based on number of images
 const slideTime = 6; // seconds per slide
-const totalDuration = images.length * slideTime;
+const totalDuration = slides.length * slideTime;
 
 // Calculate keyframe percentages
-const fadeInEnd = (1 / images.length) * 0.12 * 100;
-const fadeOutStart = (1 / images.length) * 0.88 * 100;
-const slideEnd = (1 / images.length) * 100;
+const fadeInEnd = (1 / slides.length) * 0.12 * 100;
+const fadeOutStart = (1 / slides.length) * 0.88 * 100;
+const slideEnd = (1 / slides.length) * 100;
 
 // Transform origins for variety
 const transformOrigins = [
@@ -52,7 +53,7 @@ const transformOrigins = [
 
 <div class="hero-slider" style={`--total-duration: ${totalDuration}s`}>
   <div class="slides">
-    {images.map((src, i) => {
+    {slides.map(({ src, alt }, i) => {
       const webpSrc = webp(src);
       const { style: facePosition = '', ...face } = faceAttrs(src);
       const origin = transformOrigins[i % transformOrigins.length];
@@ -68,7 +69,7 @@ const transformOrigins = [
             <img
               src={i === 0 ? src : undefined}
               data-src={i === 0 ? undefined : src}
-              alt={i === 0 ? "River of Life church family in Henry, Illinois" : ""}
+              alt={alt}
               width="1920"
               height="1080"
               loading="eager"

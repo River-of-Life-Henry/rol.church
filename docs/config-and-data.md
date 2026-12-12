@@ -142,6 +142,17 @@ Calendar, paste the new path into `FEED_PATH` and
   `.webp` twin). Always use these stable Facebook-sync names, never
   `/hero/1.jpg` (those are reshuffled on every sync).
 - `PAGE_HERO`: which photo heads each page.
+- `HOME_SLIDES`: the home page slider (`HeroSlider`), in order, each with its
+  `alt` and `kind` (`worship` / `praise` / `teaching` / `sanctuary`; David,
+  2026-12-12: show what a Sunday looks like; hand-picked by David from Facebook
+  photos plus one service-recording frame). Every slide is `homeSlide('<name>')`:
+  a color-corrected, web-sized copy in `public/hero/home/` made by
+  `python3 scripts/enhance-slide-photos.py <name>` from `public/hero/<name>.jpg`
+  (the original stays untouched for other pages; the sync never writes to
+  `hero/home/`). Then run `scripts/update-photo-faces.py`.
+  `stream_<YYYYMMDD>_….jpg` files are frames of the Sunday service recordings on
+  Cloudflare Stream (how to pull one: design/church-center/README.md → "Watch Live
+  photo"); the sync keeps `stream_*` files.
 - `GROUP_PHOTOS` / `groupPhotos(slug)`: two photos per group page (`sure: false`
   = best guess: red helper on the page and listed on /content-check/;
   `DEFAULT_GROUP_PHOTOS` for a group not in the map).

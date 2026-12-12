@@ -170,6 +170,9 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
      slides/graphics, or photos with no visible faces.
    - Reference stable `/hero/fb_*.jpg` files only — numbered `/hero/1.jpg`… are renumbered from
      PCO Media on every sync. Prefer photos from 2023+ (current pastors).
+   - Home slider: `HOME_SLIDES` in `pagePhotos.ts`, hand-picked worship, praise, teaching/preaching
+     and sanctuary photos (David, 2026-12-12), served as color-corrected copies in `public/hero/home/`
+     (`scripts/enhance-slide-photos.py`); `stream_*` files are frames of the Sunday recordings.
    - Candidates: `src/data/facebook_photo_scores.json` (people/smiling counts). To pull older
      Facebook photos: `gh workflow run daily-sync.yml -f fb_backfill_years=8` (don't push while it runs).
 

@@ -37,9 +37,9 @@ export function isLocal(path: string): boolean {
  */
 export const PHOTO_MAX_AGE_YEARS = 3;
 
-/** The date in a synced photo's filename (/hero/fb_YYYYMMDD_…), or null. */
+/** The date in a photo's filename (/hero/fb_YYYYMMDD_… synced, /hero/stream_YYYYMMDD_… service-recording frames), or null. */
 export function photoDate(path: string): Date | null {
-  const m = path.match(/\/fb_(\d{4})(\d{2})(\d{2})_/);
+  const m = path.match(/\/(?:fb|stream)_(\d{4})(\d{2})(\d{2})_/);
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
 }
 

@@ -36,6 +36,60 @@ export const PHOTOS = {
   parkFriends: fb('fb_20250527_147553505345372_983535903941339_p983535190608077'), // three friends smiling outdoors at a church picnic
 } as const;
 
+/**
+ * Home page slider (HeroSlider.astro): what a Sunday at River of Life looks like,
+ * worship, praise, teaching/preaching and the sanctuary (David, 2026-12-12), in
+ * slide order. The first slide is the page's main image (loads first).
+ *
+ * stream_* photos are frames of the Sunday service recordings on Cloudflare
+ * Stream (how to pull one: design/church-center/README.md → "Watch Live photo").
+ * Swap in real photos of a service when the church has them (docs/recipes.md →
+ * Add a photo). Every slide needs face data (scripts/update-photo-faces.py).
+ */
+export type HomeSlideKind = 'worship' | 'praise' | 'teaching' | 'sanctuary';
+
+export interface HomeSlide {
+  src: string;
+  alt: string;
+  kind: HomeSlideKind;
+}
+
+/** A slider photo: a color-corrected, web-sized copy in /hero/home/ (originals in /hero/ are untouched). */
+const homeSlide = (name: string) => `/hero/home/${name}.jpg`;
+
+export const HOME_SLIDES: HomeSlide[] = [
+  {
+    kind: 'worship',
+    src: homeSlide('fb_20260503_147553505345372_1246624284299165_p1246622404299353'),
+    alt: 'Children lifting their hands in worship while Pastor Andrew Coffield prays with them in the River of Life sanctuary',
+  },
+  {
+    kind: 'worship',
+    src: homeSlide('fb_20250505_147553505345372_969173878710875_p969171682044428'),
+    alt: 'Parents praying over their children at the front of the River of Life sanctuary',
+  },
+  {
+    kind: 'sanctuary',
+    src: homeSlide('fb_20251214_147553505345372_1139533058341622_p1139532751674986'),
+    alt: "The children's Christmas program on the stage of the River of Life sanctuary",
+  },
+  {
+    kind: 'teaching',
+    src: homeSlide('fb_20251214_147553505345372_1139533058341622_p1139532801674981'),
+    alt: 'Pastor Andrew Coffield reading the Christmas story to the children on the sanctuary stage',
+  },
+  {
+    kind: 'worship',
+    src: homeSlide('fb_20240521_147553505345372_739163408378591_p739161301712135'),
+    alt: 'Ministers lifting their hands and praying together at the River of Life pastoral installation service',
+  },
+  {
+    kind: 'praise',
+    src: homeSlide('stream_20261206_praise'),
+    alt: 'Pastor Andrew praising God with the worship team while the church prays together at the altar',
+  },
+];
+
 /** Hero photo per page (path → photo) */
 export const PAGE_HERO: Record<string, string> = {
   about: PHOTOS.familyGroup,

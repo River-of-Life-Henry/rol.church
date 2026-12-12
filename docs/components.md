@@ -511,7 +511,7 @@ Mounted by `layouts/Base.astro` (or the Footer); you don't add these to pages.
 
 | Component | What it does |
 |---|---|
-| `HeroSlider` | Full-screen rotating photos (`hero_images.json` slider pool) with Ken Burns motion; holds the `HeroCards`. |
+| `HeroSlider` | Full-screen rotating photos (`HOME_SLIDES` in `utils/pagePhotos.ts`: worship, praise, teaching/preaching, the sanctuary) with Ken Burns motion; holds the `HeroCards`. |
 | `HeroCards` | "Plan Your Visit" and "Watch Live" cards (slanted, rounded). Watch Live shows the live dot during services. |
 | `ServiceInfoBar` | Navy bar: each day's service times (`dayTimes()`) and the address; slanted bottom. |
 | `AboutSection` | "Where life begins" intro with a link to `/about`. |
