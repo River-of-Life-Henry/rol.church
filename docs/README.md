@@ -23,6 +23,7 @@ Research and plans:
 |---|---|
 | [research/seo.md](research/seo.md) | SEO and AI search: what matters, what's implemented (schema graph, share images, llms.txt, build checks), decisions needed, launch checklist |
 | [research/live-page.md](research/live-page.md) | How to make /live convert: prayer prompt (yes, non-modal, at the altar time), viewer counts (no; host presence instead), check-in, reminders, measurement |
+| [../design/worship-photos/README.md](../design/worship-photos/README.md) | Worship photo library: 29 hand-reviewed Facebook photos (park tent revival, sanctuary, preaching, prayer, Pastoral Installation), each with description, event, preacher notes, FB link and "usable until" date; how they were found (FB export workflow → Rekognition labels → score → eye review) |
 | [../design/church-center/API.md](../design/church-center/API.md) | Church Center (rolhenry.churchcenter.com): what's live vs draft, **rebuild from scratch** (graphics → upload → pages → Customize), the Publishing API (pages, uploads), every block type's fields and limits. Pages as code: `design/church-center/pco/pages.js`; graphics: `design/church-center/README.md` (`graphics.json` fields, `render.cjs`, `make-map.py`, `label-sizes.py`) |
 
 Also see:
