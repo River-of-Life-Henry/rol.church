@@ -144,10 +144,13 @@ Calendar, paste the new path into `FEED_PATH` and
 - `PAGE_HERO`: which photo heads each page.
 - `HOME_SLIDES`: the home page slider (`HeroSlider`), in order, each with its
   `alt` and `kind` (`worship` / `praise` / `teaching` / `sanctuary`; David,
-  2026-12-12: show what a Sunday looks like; hand-picked by David from Facebook
-  photos plus one service-recording frame). Every slide is `homeSlide('<name>')`:
+  2026-12-12: show what a Sunday looks like; 2026-12-14: 15 slides, alternating
+  worship/praise/preaching (from `design/worship-photos/`) with outdoor/family/fun
+  smiles (Facebook photos in `public/hero/`); the `family` kind). Every slide is `homeSlide('<name>')`:
   a color-corrected, web-sized copy in `public/hero/home/` made by
   `python3 scripts/enhance-slide-photos.py <name>` from `public/hero/<name>.jpg`
+  (worship-library photos were first cropped to 16:9 on their faces and named
+  `fb_YYYYMMDD_<slug>` so the 3-year photo check reads their date)
   (the original stays untouched for other pages; the sync never writes to
   `hero/home/`). Then run `scripts/update-photo-faces.py`.
   `stream_<YYYYMMDD>_….jpg` files are frames of the Sunday service recordings on

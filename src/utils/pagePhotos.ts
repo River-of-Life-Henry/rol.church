@@ -38,15 +38,15 @@ export const PHOTOS = {
 
 /**
  * Home page slider (HeroSlider.astro): what a Sunday at River of Life looks like,
- * worship, praise, teaching/preaching and the sanctuary (David, 2026-12-12), in
- * slide order. The first slide is the page's main image (loads first).
+ * worship, praise, teaching/preaching and the sanctuary (David, 2026-12-12),
+ * alternating with outdoor/family/fun smiles (David, 2026-12-14), in slide order. The first slide is the page's main image (loads first).
  *
  * stream_* photos are frames of the Sunday service recordings on Cloudflare
  * Stream (how to pull one: design/church-center/README.md → "Watch Live photo").
  * Swap in real photos of a service when the church has them (docs/recipes.md →
  * Add a photo). Every slide needs face data (scripts/update-photo-faces.py).
  */
-export type HomeSlideKind = 'worship' | 'praise' | 'teaching' | 'sanctuary';
+export type HomeSlideKind = 'worship' | 'praise' | 'teaching' | 'sanctuary' | 'family';
 
 export interface HomeSlide {
   src: string;
@@ -60,33 +60,78 @@ const homeSlide = (name: string) => `/hero/home/${name}.jpg`;
 export const HOME_SLIDES: HomeSlide[] = [
   {
     kind: 'worship',
-    src: homeSlide('fb_20260503_147553505345372_1246624284299165_p1246622404299353'),
-    alt: 'Children lifting their hands in worship while Pastor Andrew Coffield prays with them in the River of Life sanctuary',
+    src: homeSlide('fb_20240521_installation-praying-over-pastor'),
+    alt: 'The church laying hands and praying over Pastor Andrew and Chelsea Coffield at the River of Life pastoral installation service',
+  },
+  {
+    kind: 'family',
+    src: homeSlide('fb_20261029_147553505345372_1398537739107818'),
+    alt: 'Pastor Andrew and Chelsea Coffield smiling outdoors with their three boys',
   },
   {
     kind: 'worship',
-    src: homeSlide('fb_20250505_147553505345372_969173878710875_p969171682044428'),
-    alt: 'Parents praying over their children at the front of the River of Life sanctuary',
+    src: homeSlide('fb_20240521_installation-singer-hand-raised'),
+    alt: 'A singer lifting her hand in worship at the pulpit with the band behind her',
   },
   {
-    kind: 'sanctuary',
-    src: homeSlide('fb_20251214_147553505345372_1139533058341622_p1139532751674986'),
-    alt: "The children's Christmas program on the stage of the River of Life sanctuary",
+    kind: 'family',
+    src: homeSlide('fb_20261013_147553505345372_1383151043979821_p1383149833979942'),
+    alt: 'Friends with balloon animals and kids playing on the lawn at the River of Life fall fest',
   },
   {
     kind: 'teaching',
-    src: homeSlide('fb_20251214_147553505345372_1139533058341622_p1139532801674981'),
-    alt: 'Pastor Andrew Coffield reading the Christmas story to the children on the sanctuary stage',
+    src: homeSlide('fb_20240521_installation-preaching-fist-raised'),
+    alt: 'A preacher with his fist raised, preaching at the River of Life installation service',
+  },
+  {
+    kind: 'family',
+    src: homeSlide('fb_20260726_147553505345372_1316190987342494'),
+    alt: 'Smiling friends on the Illinois River shore after a baptism',
   },
   {
     kind: 'worship',
-    src: homeSlide('fb_20240521_147553505345372_739163408378591_p739161301712135'),
-    alt: 'Ministers lifting their hands and praying together at the River of Life pastoral installation service',
+    src: homeSlide('fb_20260726_park-singers'),
+    alt: 'Singers leading worship from the park gazebo at the River of Life tent revival',
   },
   {
-    kind: 'praise',
-    src: homeSlide('stream_20261206_praise'),
-    alt: 'Pastor Andrew praising God with the worship team while the church prays together at the altar',
+    kind: 'family',
+    src: homeSlide('fb_20260706_147553505345372_1299624472332479'),
+    alt: 'Two moms in matching gingham dresses holding a little girl on a sunny farm field',
+  },
+  {
+    kind: 'worship',
+    src: homeSlide('fb_20260726_park-altar-prayer'),
+    alt: 'Men laying hands and praying over people at the altar during the tent revival in the park',
+  },
+  {
+    kind: 'family',
+    src: homeSlide('fb_20250527_147553505345372_983535903941339_p983535190608077'),
+    alt: 'Three young women smiling together at the church picnic in the park',
+  },
+  {
+    kind: 'worship',
+    src: homeSlide('fb_20250505_sanctuary-kids-revival-worship'),
+    alt: 'Two kids lifting their hands in worship in the sanctuary at the River of Life kids revival',
+  },
+  {
+    kind: 'family',
+    src: homeSlide('fb_20261013_147553505345372_1383151043979821_p1383149580646634'),
+    alt: 'Church family smiling around a fall dinner table with pumpkins',
+  },
+  {
+    kind: 'sanctuary',
+    src: homeSlide('fb_20260511_sanctuary-rows-dominion'),
+    alt: 'The River of Life sanctuary on a Sunday, with a speaker at the pulpit and the church in the rows',
+  },
+  {
+    kind: 'family',
+    src: homeSlide('fb_20251012_147553505345372_1090757146552547'),
+    alt: 'A smiling church family group outdoors at the River of Life fall festival',
+  },
+  {
+    kind: 'teaching',
+    src: homeSlide('fb_20250824_sanctuary-pastor-preaching-even-there'),
+    alt: 'A preacher at the pulpit in the River of Life sanctuary during the youth revival',
   },
 ];
 

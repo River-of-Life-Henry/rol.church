@@ -171,7 +171,7 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
    - Reference stable `/hero/fb_*.jpg` files only — numbered `/hero/1.jpg`… are renumbered from
      PCO Media on every sync. Prefer photos from 2023+ (current pastors).
    - Home slider: `HOME_SLIDES` in `pagePhotos.ts`, hand-picked worship, praise, teaching/preaching
-     and sanctuary photos (David, 2026-12-12), served as color-corrected copies in `public/hero/home/`
+     and sanctuary photos alternating with outdoor/family/fun smiles, 15 slides (David, 2026-12-14), served as color-corrected copies in `public/hero/home/`
      (`scripts/enhance-slide-photos.py`); `stream_*` files are frames of the Sunday recordings.
    - **Worship photo library:** `design/worship-photos/` (README + `photos.json`): 29 hand-reviewed
      worship/preaching/prayer/park photos from the FB page (Dec 2023+), with guest-preacher names and
