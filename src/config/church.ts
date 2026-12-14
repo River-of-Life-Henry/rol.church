@@ -18,6 +18,15 @@ import type { IconName } from '../utils/icons';
  * (and 301 dev.rol.church → rol.church).
  */
 export const SITE_URL = (process.env.SITE_URL || 'https://rol.church').replace(/\/$/, '');
+/**
+ * True on the dev site (SITE_URL https://dev.rol.church). The red missing-content
+ * helpers and the /content-check/ admin list exist only there (and on a local
+ * `astro dev`); a rol.church build has no trace of them (astro.config.mjs
+ * strips the pages and fails the build if any helper text or style is left).
+ */
+export const IS_DEV_SITE = new URL(SITE_URL).hostname === 'dev.rol.church';
+/** The admin "stuff to update" pages: built on the dev site only. */
+export const CONTENT_CHECK_PATHS = ['/content-check/', '/content-check.txt'];
 export const CHURCH_CENTER_URL = 'https://rolhenry.churchcenter.com';
 
 export const CHURCH = {
@@ -151,7 +160,7 @@ export const PRAYER_POPUP = {
  * docs/research/design file (.md, docs/, design/) ends up in dist/.
  * (docs/ and design/ themselves are never deployed: only dist/ is.)
  */
-export const INTERNAL_PATHS = ['/content-check/', '/content-check.txt', '/presentation.html', '/preview/'];
+export const INTERNAL_PATHS = ['/presentation.html', '/preview/'];
 
 /**
  * Short, easy-to-say links for announcements, printed cards, QR codes and texts

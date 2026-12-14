@@ -28,7 +28,8 @@ only through `config/church.ts` types (e.g. a form key).
 ### MissingContent
 
 `components/ui/MissingContent.astro`, the red "fill this in" helper. Renders
-nothing when there's no problem or helpers are off (`PUBLIC_CONTENT_HELPERS=false`).
+nothing when there's no problem or off the dev site (`SHOW_CONTENT_HELPERS`: dev.rol.church and local
+`astro dev` only). Its look is inline styles, so a rol.church build ships no helper CSS.
 
 | Prop | Type | |
 |---|---|---|

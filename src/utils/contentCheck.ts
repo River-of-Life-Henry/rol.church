@@ -13,7 +13,7 @@
  */
 import { groupImageProblem } from './groupImages';
 import { VISIT_FACTS } from '../config/visit';
-import { CHURCH } from '../config/church';
+import { CHURCH, IS_DEV_SITE } from '../config/church';
 import eventsJson from '../data/events.json';
 import groupsJson from '../data/groups.json';
 import teamJson from '../data/team.json';
@@ -24,11 +24,12 @@ import { PHOTOS, GROUP_PHOTOS, groupPhotos } from './pagePhotos';
 import { photoDate, PHOTO_MAX_AGE_YEARS } from './images';
 
 /**
- * Show the red helpers on pages. On by default (dev.rol.church); set
- * PUBLIC_CONTENT_HELPERS=false in the build environment to hide them on a
- * public production build. The /content-check/ list always works.
+ * Show the red helpers on pages: only on the dev site (SITE_URL dev.rol.church,
+ * IS_DEV_SITE in config/church.ts) and a local `astro dev`. Never on rol.church:
+ * there the helpers render nothing, and astro.config.mjs removes /content-check/
+ * and fails the build if any trace of them is left in dist/.
  */
-export const SHOW_CONTENT_HELPERS = import.meta.env.PUBLIC_CONTENT_HELPERS !== 'false';
+export const SHOW_CONTENT_HELPERS = import.meta.env.DEV || IS_DEV_SITE;
 
 export type Problem = 'missing' | 'too short' | 'too long' | 'looks like placeholder text' | 'turns 3 years old soon' | 'best guess, confirm or replace' | 'stock Planning Center pattern, not a real photo' | 'sample text, confirm or replace';
 

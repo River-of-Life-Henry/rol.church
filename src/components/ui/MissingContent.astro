@@ -3,7 +3,9 @@
  * MissingContent — a red "fill this in" helper shown right where Planning
  * Center content is missing or not right, telling the editor where to fix it.
  * Renders nothing when there's no problem or when helpers are off
- * (SHOW_CONTENT_HELPERS in utils/contentCheck.ts; PUBLIC_CONTENT_HELPERS=false).
+ * (SHOW_CONTENT_HELPERS in utils/contentCheck.ts: dev.rol.church and local dev
+ * only). Its look is inline, not a <style> block, so a rol.church build ships
+ * no helper CSS at all.
  *
  *   <MissingContent spot="eventDescription" problem={checkText(event.description, 'eventDescription')} />
  *   <MissingContent spot="groupImage" problem={group.hasHeaderImage ? null : 'missing'} />
@@ -23,35 +25,17 @@ interface Props {
 const { spot, problem, inline = false, ...attrs } = Astro.props;
 const info = SPOTS[spot];
 const Tag = inline ? 'span' : 'p';
+const look = [
+  `display:${inline ? 'inline-block' : 'block'}`,
+  `margin:${inline ? '0.25rem 0' : '0.5rem 0'}`,
+  'padding:0.5rem 0.75rem', 'border-radius:0.4rem', 'background:#b3261e', 'color:#fff',
+  'font-style:italic', 'font-weight:400', 'font-size:0.85rem', 'line-height:1.45', 'text-align:left',
+].join(';');
 ---
 
 {SHOW_CONTENT_HELPERS && problem && (
-  <Tag class:list={['missing-content', { inline }]} role="note" {...attrs}>
-    <strong>{info.label}: {problem}.</strong> Update it in {info.where}.
+  <Tag class="missing-content" style={look} role="note" {...attrs}>
+    <strong style="font-weight:700">{info.label}: {problem}.</strong> Update it in {info.where}.
   </Tag>
 )}
 
-<style>
-  .missing-content {
-    display: block;
-    margin: 0.5rem 0;
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.4rem;
-    background: #b3261e;
-    color: #fff;
-    font-style: italic;
-    font-weight: 400;
-    font-size: 0.85rem;
-    line-height: 1.45;
-    text-align: left;
-  }
-
-  .missing-content.inline {
-    display: inline-block;
-    margin: 0.25rem 0;
-  }
-
-  .missing-content strong {
-    font-weight: 700;
-  }
-</style>

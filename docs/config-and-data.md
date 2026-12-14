@@ -102,8 +102,12 @@ VideoObject, FAQPage, ItemList), set their share image with
 - `collectContentIssues()`: the full list behind **/content-check/** (admin
   page, unlisted, noindex) and **/content-check.txt** (plain text to paste
   anywhere).
-- `SHOW_CONTENT_HELPERS`: the red helpers show on pages unless the build sets
-  `PUBLIC_CONTENT_HELPERS=false` (do that for the public production build).
+- `SHOW_CONTENT_HELPERS`: the red helpers show only on the dev site (`SITE_URL`
+  https://dev.rol.church, `IS_DEV_SITE` in `config/church.ts`) and a local `astro dev`.
+  On rol.church (David, 2026-12-14: "nowhere to be found") they render nothing,
+  `/content-check/` and `/content-check.txt` are removed and left out of robots.txt,
+  and `astro.config.mjs` (`strip-dev-helpers`) fails the build if any helper text,
+  class or link is left in `dist/`.
 - `<MissingContent spot="…" problem={…} />` (components/ui) renders the red,
   italic helper in place: on event cards, event pages, group pages, leader
   cards, the pastor page and Foundations.

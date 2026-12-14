@@ -357,8 +357,8 @@ const visitFaqSchema = faqSchema(VISIT_FAQ);
     margin-bottom: 0.5rem;
   }
 
-  /* (not the red MissingContent helper, which carries this page's style scope) */
-  .expect-item p:not(.missing-content) {
+  /* (the red MissingContent helper keeps its own look: its styles are inline) */
+  .expect-item p {
     color: var(--color-text-light);
     font-size: 0.95rem;
     line-height: 1.7;
