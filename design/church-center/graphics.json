@@ -846,6 +846,28 @@
       "alt": "Maintenance: Caring for our building",
       "use": "Planning Center Groups → maintenance → Settings → Image",
       "icon": "wrench"
+    },
+    {
+      "file": "event-iyc-2027.jpg",
+      "kind": "header",
+      "size": [1920, 1080],
+      "photo": "/hero/fb_20260315_147553505345372_1208179184810342_p1208178601477067.jpg",
+      "script": "Come with us!",
+      "title": "IYC 2027",
+      "lines": ["Illinois Youth Convention", "March 24–26 · Springfield, IL", "Ages 12–30 · Sign up now"],
+      "alt": "Come with us! IYC 2027, the Illinois Youth Convention, March 24 to 26 in Springfield, Illinois. Ages 12 to 30. Sign up now.",
+      "use": "Planning Center Registrations → IYC 2027 – Illinois Youth Convention (signup 4022958) → image; Calendar → Illinois Youth Convention (IYC 2027) (event 23402379) → image"
+    },
+    {
+      "file": "event-nayc-2027.jpg",
+      "kind": "header",
+      "size": [1920, 1080],
+      "photo": "/hero/fb_20260525_147553505345372_1264905272471066_p1264904749137785.jpg",
+      "script": "Come with us!",
+      "title": "NAYC 2027",
+      "lines": ["North American Youth Congress", "July 28–30 · Indianapolis, IN", "Ages 12–30 · Sign up now"],
+      "alt": "Come with us! NAYC 2027, the North American Youth Congress, July 28 to 30 in Indianapolis, Indiana. Ages 12 to 30. Sign up now.",
+      "use": "Planning Center Registrations → NAYC 2027 – North American Youth Congress (signup 4022962) → image; Calendar → North American Youth Congress (NAYC 2027) (event 23402501) → image"
     }
   ]
 }
