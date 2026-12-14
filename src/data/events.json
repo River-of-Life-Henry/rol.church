@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T16:10:26-06:00",
+  "updated_at": "2026-12-14T16:15:40-06:00",
   "events": [
     {
       "id": "206372620",
@@ -913,6 +913,22 @@
       "endsAt": "2027-01-10T23:59:59-06:00",
       "location": "",
       "allDay": true,
+      "tags": [],
+      "groups": [],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "245663758",
+      "name": "Vision Casting & Special Business Meeting",
+      "slug": "vision-casting-special-business-meeting",
+      "description": "",
+      "summary": null,
+      "startsAt": "2027-01-03T10:00:00-06:00",
+      "endsAt": "2027-01-03T12:30:00-06:00",
+      "location": "",
+      "allDay": false,
       "tags": [],
       "groups": [],
       "featured": false,
