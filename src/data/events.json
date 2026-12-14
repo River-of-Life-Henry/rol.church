@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13T07:30:24-06:00",
+  "updated_at": "2026-12-14T16:10:26-06:00",
   "events": [
     {
       "id": "206372620",
@@ -773,13 +773,13 @@
       "registrationUrl": null
     },
     {
-      "id": "245535115",
-      "name": "Special Business Meeting",
-      "slug": "special-business-meeting",
+      "id": "245663313",
+      "name": "Special bBusiness Meeting",
+      "slug": "special-bbusiness-meeting",
       "description": "",
       "summary": null,
-      "startsAt": "2026-12-13T11:00:00-06:00",
-      "endsAt": "2026-12-13T12:00:00-06:00",
+      "startsAt": "2026-12-14T10:00:00-06:00",
+      "endsAt": "2026-12-14T12:30:00-06:00",
       "location": "",
       "allDay": false,
       "tags": [],
