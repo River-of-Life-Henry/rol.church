@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T16:15:40-06:00",
+  "updated_at": "2026-12-14T16:20:41-06:00",
   "events": [
     {
       "id": "206372620",
@@ -768,22 +768,6 @@
           "name": "All Church Events"
         }
       ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
-    {
-      "id": "245663313",
-      "name": "Special bBusiness Meeting",
-      "slug": "special-bbusiness-meeting",
-      "description": "",
-      "summary": null,
-      "startsAt": "2026-12-14T10:00:00-06:00",
-      "endsAt": "2026-12-14T12:30:00-06:00",
-      "location": "",
-      "allDay": false,
-      "tags": [],
-      "groups": [],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
