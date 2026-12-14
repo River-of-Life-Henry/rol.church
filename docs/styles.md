@@ -146,10 +146,6 @@ to right, parallel to the page header's bottom edge.
 
 Rules built in:
 
-- `.slant-box:has(.add-cal[open])` drops the clip while an Add to Calendar menu
-  is open, so the menu isn't cut off, and every box around an open menu (up to
-  `<main>`) gets `z-index: 50`, so the menu sits on top of the next card,
-  section or the footer.
 - `:is(.page-hero, .event-hero) + .slant-section { margin-top: 0 }`: nothing
   overlaps a page header.
 

@@ -351,10 +351,10 @@ Bugsnag is integrated across all components of the system.
 - No connected group → "TBD". Logic: `src/utils/eventGroups.ts`, used only through `EventsFeed`.
 
 ### Add to Calendar (Dec 2026)
-- Every Add to Calendar button is `AddToCalendar.astro` and **subscribes to the whole River of Life
-  calendar** (no single-event add). Links: `CHURCH_CALENDAR` in `src/utils/calendar.ts`.
-- The website and Church Center offer the **same four choices with the same links** (David, 2026-12-10), through
-  **https://ca.rol.church** (`infra/calendar-subscribe/`, deployed by hand; see `infra/CLAUDE.md`). Change both together.
+- Every Add to Calendar / Subscribe button (footer included) is `AddToCalendar.astro`: **one link, no menu,
+  to https://ca.rol.church** (`CALENDAR_SUBSCRIBE_URL` in `src/utils/calendar.ts`; David, 2026-12-14), the
+  same page Church Center's Subscribe cards use (`infra/calendar-subscribe/`, deployed by hand; see
+  `infra/CLAUDE.md`). It **subscribes to the whole River of Life calendar** (no single-event add).
 - The feed is a Planning Center Calendar iCal feed ("River of Life Church Calendar"), hosted and served
   by PCO: River of Life calendar, "Listed on the calendar page" (published, not link-only), public times
   only, no notes/rooms. Manage/revoke it on PCO Calendar's iCal feeds page; if recreated, update `FEED_PATH`,

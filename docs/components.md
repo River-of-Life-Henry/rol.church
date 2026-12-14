@@ -412,8 +412,7 @@ actions: Register, View Details, `AddToCalendar`.
 - Featured events are always the big navy-and-gold card.
 - Accents are left stripes (teal = has registration, gold = featured list card),
   never full borders (the slant would cut them).
-- Each card has an anchor id `event-<slug>-<yyyy-mm-dd>`; "Copy event link"
-  falls back to it.
+- Each card has an anchor id `event-<slug>-<yyyy-mm-dd>` (links to one event's card).
 
 | Prop | Type | Default | |
 |---|---|---|---|
@@ -425,20 +424,20 @@ actions: Register, View Details, `AddToCalendar`.
 ### AddToCalendar
 
 `components/shared/AddToCalendar.astro`, the one "Add to Calendar" control.
-A `<details>` menu with the same four choices and links as the Church Center Subscribe page
-(iPhone, iPad or Mac · Google Calendar · Outlook · Other calendar apps, through
-https://ca.rol.church), plus "Copy event link". It subscribes to the **whole** River of Life calendar
-(Planning Center iCal feed in `utils/calendar.ts`), never a single event.
+One plain link, no menu (David, 2026-12-14), to **https://ca.rol.church**
+(`CALENDAR_SUBSCRIBE_URL` in `utils/calendar.ts`), the same subscribe page Church Center's cards
+use: Apple devices go straight to "Add Subscription Calendar", computers to Google Calendar,
+phones get Google's steps, other apps a copy button. It subscribes to the **whole** River of Life
+calendar (Planning Center iCal feed), never a single event. Clicks are tracked as `add_to_calendar`.
 
 | Prop | Type | Default | |
 |---|---|---|---|
 | `variant` | `'pill' \| 'block' \| 'subscribe' \| 'link'` | `'pill'` | Event card pill · full-width on the event page · big teal button atop every feed · plain link that matches the links around it (footer Connect: "Subscribe to Calendar") |
 | `label` | `string` | "Add to Calendar" | Button text |
-| `link` | `string \| null` | | The event's link for "Copy event link" (option hidden without it) |
 
 ```astro
-<AddToCalendar link={eventLink} />
-<AddToCalendar link={`/events/${event.slug}`} variant="block" />
+<AddToCalendar />
+<AddToCalendar variant="block" />
 <AddToCalendar variant="subscribe" label="Subscribe to the River of Life Calendar" />
 <AddToCalendar variant="link" label="Subscribe to Calendar" />   <!-- footer -->
 ```

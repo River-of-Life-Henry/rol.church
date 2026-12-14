@@ -59,7 +59,7 @@ right, parallel to the page header's bottom edge:
 - Boxes and cards carry `slant-box` (small ones add `slant-box-sm`).
 - Full-width colored sections carry `slant-section` (they overlap their
   neighbors so no white wedge shows).
-- Menus (header dropdowns, mobile menu, Add to Calendar menu) are slanted.
+- Menus (header dropdowns, mobile menu) are slanted.
 - The hello bar's bottom, the footer's top and the home page cards are slanted.
 - Keep rounded corners: `border-radius` still shows on the high corners.
 - Outlines don't survive a slant (the top/bottom border gets cut). Use a fill

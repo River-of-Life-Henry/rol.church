@@ -182,14 +182,6 @@ async function checkPage(page, label, rootSelector) {
         const label = `${tag} ${pagePath}`;
         all.push(...await checkPage(p, label));
         if (state.interact) {
-          // First and last Add to Calendar menu, open (they share one component)
-          const n = await p.$$eval('details.add-cal', d => d.length);
-          for (const i of n ? [...new Set([0, n - 1])] : []) {
-            await p.reload({ waitUntil: 'networkidle' });
-            await p.evaluate(i => { const d = document.querySelectorAll('details.add-cal')[i]; if (!d) return; d.open = true; d.scrollIntoView({ block: 'center' }); }, i);
-            await p.waitForTimeout(150);
-            all.push(...await checkPage(p, `${label} [add-to-calendar #${i + 1} open]`, 'details.add-cal[open]'));
-          }
           // Every testimonial (each column shows one at a time)
           if (pagePath === '/') {
             const count = await p.$$eval('.testimonial-stack', st => Math.max(0, ...st.map(s => s.children.length))).catch(() => 0);

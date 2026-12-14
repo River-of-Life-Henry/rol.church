@@ -105,7 +105,7 @@ GitHub Actions triggers and move DNS for `rol.church` to GitHub Pages
 ## ca.rol.church: calendar subscribe page (2026-12-10)
 
 Church Center can't link to `webcal:`, the only kind of link an iPhone subscribes through. So the
-Church Center cards **and** the website's Add to Calendar menu both link to **https://ca.rol.church**,
+Church Center cards **and** every website Add to Calendar / Subscribe button (one link, no menu) link to **https://ca.rol.church**,
 one small page that opens Planning Center's own feed. Both sites behave the same:
 
 | Link | iPhone / iPad | Android | Computer |

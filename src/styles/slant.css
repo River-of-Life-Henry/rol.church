@@ -62,28 +62,6 @@ body:has(main > .slant-section:nth-last-child(1 of :not(script, style, template)
   margin-top: 0;
 }
 
-/* A menu open inside a box must not be clipped */
-.slant-box:has(.add-cal[open]) {
-  clip-path: none;
-}
-
-/* ...and must sit ON TOP of whatever comes after it. Slanted cards, sections
-   and the footer each paint as their own layer, in page order, so without this
-   an open Add to Calendar menu disappears under the next event card or the
-   footer. While a menu is open, every box around it (up to <main>) is lifted
-   above its neighbors. (position: relative is what lets z-index apply; the
-   sticky event sidebar keeps its own position: z-index works on sticky too.)
-   Still under the fixed header (100), hello bar (200) and popups (1000). */
-main:has(.add-cal[open]),
-main :has(.add-cal[open]) {
-  z-index: 50;
-}
-
-main:has(.add-cal[open]),
-main :has(.add-cal[open]):not(.event-sidebar) {
-  position: relative;
-}
-
 /* A full-width colored section: slanted top and bottom that overlap the
    sections above and below (transparent borders keep its content in place) */
 .slant-section {

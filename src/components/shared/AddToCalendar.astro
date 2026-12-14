@@ -2,15 +2,18 @@
 /**
  * AddToCalendar Component
  *
- * The one "Add to Calendar" button for the site. It subscribes to the whole
- * River of Life calendar (the Planning Center iCal feed in utils/calendar.ts),
- * so new and changed events show up in the person's calendar automatically.
- * Same four choices, same links as the Church Center Subscribe page (through
- * https://ca.rol.church, infra/calendar-subscribe/). There is no single-event add. "Copy event link" copies the event's own link.
+ * The one "Add to Calendar" / "Subscribe" button for the site. It subscribes to
+ * the whole River of Life calendar (the Planning Center iCal feed in
+ * utils/calendar.ts), so new and changed events show up on their own. Every
+ * variant is a plain link to https://ca.rol.church (CALENDAR_SUBSCRIBE_URL), the
+ * same subscribe page Church Center uses (infra/calendar-subscribe/): Apple
+ * devices go straight to "Add Subscription Calendar", computers to Google
+ * Calendar, phones get Google's steps, other apps a copy button. No menu
+ * (David, 2026-12-14). There is no single-event add.
  *
  * Usage:
- *   <AddToCalendar link={url} />                  (pill button, event cards)
- *   <AddToCalendar link={url} variant="block" />  (full-width button, event detail page)
+ *   <AddToCalendar />                             (pill button, event cards)
+ *   <AddToCalendar variant="block" />             (full-width button, event detail page)
  *   <AddToCalendar variant="subscribe" label="Subscribe to Kids Events Calendar" />
  *                                                 (big button, top of every EventsFeed)
  *   <AddToCalendar variant="link" label="Subscribe to Calendar" />
@@ -20,84 +23,43 @@
  *
  * Every variant and label subscribes to the same whole River of Life calendar.
  */
-import { CHURCH_CALENDAR } from '../../utils/calendar';
+import { CALENDAR_SUBSCRIBE_URL } from '../../utils/calendar';
 import Icon from '../ui/Icon.astro';
 
 interface Props {
   variant?: 'pill' | 'block' | 'subscribe' | 'link';
   /** Button text (default "Add to Calendar") */
   label?: string;
-  /** The event's link (path or URL) for "Copy event link" */
-  link?: string | null;
 }
 
-const { variant = 'pill', link, label = 'Add to Calendar' } = Astro.props;
-
+const { variant = 'pill', label = 'Add to Calendar' } = Astro.props;
 ---
 
-<details class:list={['add-cal', `add-cal-${variant}`]}>
-  <summary class="add-cal-btn">
-    <Icon name="calendar" size={16} />
-    {label}
-  </summary>
-  <div class="cal-menu">
-    <a href={CHURCH_CALENDAR.apple} target="_blank" rel="noopener noreferrer" class="cal-option" data-cal="apple">iPhone, iPad or Mac</a>
-    <a href={CHURCH_CALENDAR.google} target="_blank" rel="noopener noreferrer" class="cal-option" data-cal="google">Google Calendar</a>
-    <a href={CHURCH_CALENDAR.outlook} target="_blank" rel="noopener noreferrer" class="cal-option" data-cal="outlook">Outlook</a>
-    <a href={CHURCH_CALENDAR.other} target="_blank" rel="noopener noreferrer" class="cal-option" data-cal="other">Other calendar apps</a>
-    {link && <button type="button" class="cal-option cal-copy" data-cal="copy" data-url={link}>Copy event link</button>}
-  </div>
-</details>
+<a
+  href={CALENDAR_SUBSCRIBE_URL}
+  target="_blank"
+  rel="noopener noreferrer"
+  class:list={['add-cal', 'add-cal-btn', `add-cal-${variant}`]}
+  data-add-cal
+>
+  <Icon name="calendar" size={16} />
+  {label}
+</a>
 
 <script>
   import { track } from '../../utils/analytics';
 
-  const menus = Array.from(document.querySelectorAll<HTMLDetailsElement>('details.add-cal'));
-
-  menus.forEach(menu => {
-    // Only one menu open at a time
-    menu.addEventListener('toggle', () => {
-      if (menu.open) menus.forEach(o => { if (o !== menu) o.open = false; });
+  document.querySelectorAll<HTMLAnchorElement>('a[data-add-cal]').forEach(el => {
+    el.addEventListener('click', () => {
+      const label = el.closest('.event-card')?.querySelector('.event-name')?.textContent?.trim()
+        || document.querySelector('h1')?.textContent?.trim()
+        || 'River of Life Calendar';
+      track('add_to_calendar', { event_category: 'events', event_label: label, method: 'subscribe_page' });
     });
-
-    menu.querySelectorAll<HTMLElement>('[data-cal]').forEach(el => {
-      el.addEventListener('click', async () => {
-        const label = el.closest('.event-card')?.querySelector('.event-name')?.textContent?.trim()
-          || document.querySelector('h1')?.textContent?.trim()
-          || 'River of Life Calendar';
-        track('add_to_calendar', { event_category: 'events', event_label: label, method: el.dataset.cal });
-
-        if (el.dataset.cal === 'copy') {
-          const original = el.textContent;
-          const url = new URL(el.dataset.url || '', location.origin).href;
-          try {
-            await navigator.clipboard.writeText(url);
-            el.textContent = 'Link copied!';
-          } catch {
-            el.textContent = url;
-          }
-          setTimeout(() => { el.textContent = original; }, 3000);
-          return;
-        }
-        menu.open = false;
-      });
-    });
-  });
-
-  // Close on outside click / Escape
-  document.addEventListener('click', (e) => {
-    menus.forEach(m => { if (m.open && !m.contains(e.target as Node)) m.open = false; });
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') menus.forEach(m => { m.open = false; });
   });
 </script>
 
 <style>
-  .add-cal {
-    position: relative;
-  }
-
   .add-cal-btn {
     display: inline-flex;
     align-items: center;
@@ -112,12 +74,7 @@ const { variant = 'pill', link, label = 'Add to Calendar' } = Astro.props;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s, color 0.2s, border-color 0.2s;
-    list-style: none;
-    user-select: none;
-  }
-
-  .add-cal-btn::-webkit-details-marker {
-    display: none;
+    text-decoration: none;
   }
 
   .add-cal-btn :global(svg) {
@@ -125,14 +82,13 @@ const { variant = 'pill', link, label = 'Add to Calendar' } = Astro.props;
     flex-shrink: 0;
   }
 
-  .add-cal-btn:hover,
-  .add-cal[open] > .add-cal-btn {
+  .add-cal-btn:hover {
     border-color: var(--color-teal);
     color: var(--color-teal-dark);
   }
 
   /* Event detail page: full-width button like the page's other actions */
-  .add-cal-block .add-cal-btn {
+  .add-cal-btn.add-cal-block {
     display: flex;
     gap: 0.6rem;
     min-height: 44px;
@@ -142,17 +98,13 @@ const { variant = 'pill', link, label = 'Add to Calendar' } = Astro.props;
     font-size: 0.95rem;
   }
 
-  .add-cal-block .add-cal-btn :global(svg) {
+  .add-cal-btn.add-cal-block :global(svg) {
     width: 18px;
     height: 18px;
   }
 
   /* Top of the events feeds: a big filled button, centered */
-  .add-cal-subscribe {
-    display: inline-block;
-  }
-
-  .add-cal-subscribe .add-cal-btn {
+  .add-cal-btn.add-cal-subscribe {
     min-height: 48px;
     padding: 0.8rem 1.75rem;
     gap: 0.6rem;
@@ -164,30 +116,20 @@ const { variant = 'pill', link, label = 'Add to Calendar' } = Astro.props;
     box-shadow: 0 6px 18px rgba(27, 93, 121, 0.25);
   }
 
-  .add-cal-subscribe .add-cal-btn :global(svg) {
+  .add-cal-btn.add-cal-subscribe :global(svg) {
     color: white;
     width: 18px;
     height: 18px;
   }
 
-  .add-cal-subscribe .add-cal-btn:hover,
-  .add-cal-subscribe[open] > .add-cal-btn {
+  .add-cal-btn.add-cal-subscribe:hover {
     background: var(--color-navy);
     color: white;
   }
 
-  .add-cal-subscribe .cal-menu {
-    left: 50%;
-    transform: translateX(-50%);
-  }
-
   /* Plain link among other links (footer Connect list): inherits their color
-     and size, with an 18px icon like theirs; the menu opens below it, centered */
-  .add-cal-link {
-    display: inline-block;
-  }
-
-  .add-cal-link .add-cal-btn {
+     and size, with an 18px icon like theirs */
+  .add-cal-btn.add-cal-link {
     min-height: 0;
     padding: 0;
     gap: 0.5rem;
@@ -199,82 +141,21 @@ const { variant = 'pill', link, label = 'Add to Calendar' } = Astro.props;
     font-weight: inherit;
   }
 
-  .add-cal-link .add-cal-btn :global(svg) {
+  .add-cal-btn.add-cal-link :global(svg) {
     width: 18px;
     height: 18px;
     color: currentColor;
     opacity: 0.7;
   }
 
-  .add-cal-link .add-cal-btn:hover,
-  .add-cal-link[open] > .add-cal-btn {
+  .add-cal-btn.add-cal-link:hover {
     color: var(--color-teal);
-  }
-
-  .add-cal-link .cal-menu {
-    left: 50%;
-    transform: translateX(-50%);
-    text-align: left;
   }
 
   /* Phones and every touch screen: a full tap tall */
   @media (max-width: 768px), (pointer: coarse) {
-    .add-cal-link .add-cal-btn {
+    .add-cal-btn.add-cal-link {
       min-height: var(--tap);
     }
-  }
-
-  .cal-menu {
-    position: absolute;
-    z-index: 20;
-    top: calc(100% + 6px);
-    left: 0;
-    width: max-content;
-    min-width: 240px;
-    max-width: min(300px, 90vw);
-    background: white;
-    /* Slanted top and bottom with rounded corners, like the event cards */
-    --box-slant: 8px;
-    border-radius: 0.75rem;
-    clip-path: polygon(0 var(--box-slant), 100% 0, 100% calc(100% - var(--box-slant)), 0 100%);
-    box-shadow: 0 10px 30px rgba(26, 58, 74, 0.2);
-    padding: calc(0.35rem + var(--box-slant)) 0.35rem;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .add-cal-block .cal-menu {
-    right: 0;
-    max-width: none;
-  }
-
-  .cal-menu-note {
-    margin: 0;
-    padding: 0.55rem 0.8rem 0.4rem;
-    font-size: 0.8rem;
-    line-height: 1.4;
-    color: var(--color-text-light);
-  }
-
-  .cal-option {
-    display: block;
-    width: 100%;
-    text-align: left;
-    padding: 0.65rem 0.8rem;
-    border: 0;
-    background: none;
-    border-radius: 0.4rem;
-    font: inherit;
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: var(--color-navy);
-    text-decoration: none;
-    cursor: pointer;
-    overflow-wrap: anywhere;
-  }
-
-  .cal-option:hover {
-    background: var(--color-bg-alt);
-    color: var(--color-teal-dark);
   }
 </style>

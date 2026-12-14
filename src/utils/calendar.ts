@@ -30,6 +30,12 @@ const webcal = `webcal://${FEED_PATH}`;
  */
 const SUBSCRIBE_PAGE = 'https://ca.rol.church/';
 
+/**
+ * Where every "Subscribe" / "Add to Calendar" on the website goes (David, 2026-12-14):
+ * the same subscribe page Church Center links to, one tap, no menu.
+ */
+export const CALENDAR_SUBSCRIBE_URL = SUBSCRIBE_PAGE;
+
 /** Subscribe links for the River of Life calendar. Keep the same as CAL in design/church-center/pco/pages.js. */
 export const CHURCH_CALENDAR = {
   apple: SUBSCRIBE_PAGE,

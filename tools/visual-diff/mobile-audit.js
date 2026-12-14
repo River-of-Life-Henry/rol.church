@@ -40,7 +40,7 @@ const DEVICES = testSizes(s => s.mobile);
         const els = [...document.querySelectorAll(sel)].filter(el => {
           const s = getComputedStyle(el); const r = el.getBoundingClientRect();
           if (s.visibility === 'hidden' || s.display === 'none' || r.width === 0 || r.height === 0 || parseFloat(s.opacity) === 0) return false;
-          if (el.closest('dialog:not([open]), [hidden], .dropdown, .cal-menu, .nav-menu:not(.active)')) return false;
+          if (el.closest('dialog:not([open]), [hidden], .dropdown, .nav-menu:not(.active)')) return false;
           return true;
         });
         const boxes = els.map(el => ({ el, r: el.getBoundingClientRect() }));

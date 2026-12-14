@@ -193,7 +193,7 @@ const eventEndTime = event.endsAt || event.startsAt;
           View Details
         </a>
       )}
-      <AddToCalendar link={eventLink} />
+      <AddToCalendar />
     </div>}
   </div>
 </article>
@@ -214,11 +214,6 @@ const eventEndTime = event.endsAt || event.startsAt;
   .event-card:hover {
     box-shadow: 0 6px 20px rgba(26, 58, 74, 0.12);
     transform: translateY(-2px);
-  }
-
-  /* An open calendar menu must sit above the next card */
-  .event-card:has(:global(.add-cal[open])) {
-    z-index: 5;
   }
 
   /* ---------- Group photo panel (right side, fades into the card) ---------- */
