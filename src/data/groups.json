@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T20:32:27-06:00",
+  "updated_at": "2026-12-15T08:03:15-06:00",
   "groups": [
     {
       "id": "2895651",
@@ -30,6 +30,58 @@
           "hasPhoto": true,
           "isCouple": false,
           "bio": "combine"
+        }
+      ]
+    },
+    {
+      "id": "3316040",
+      "name": "Board",
+      "slug": "board",
+      "description": "",
+      "schedule": "",
+      "contactEmail": null,
+      "headerImage": "/groups/board_header.jpg",
+      "hasHeaderImage": true,
+      "leaders": [
+        {
+          "id": "140403632",
+          "name": "Andrew Coffield",
+          "firstName": "Andrew",
+          "lastName": "Coffield",
+          "image": "/groups/board_leader_140403632.jpg",
+          "hasPhoto": true,
+          "isCouple": false,
+          "bio": "River of Life is a Pentecostal church located in Henry, Illinois. We are a community of believers passionate about sharing the love of Jesus Christ and helping people discover their purpose in Him.\r\n\r\nMy wife Chelsea and I feel honored and blessed to serve as pastors of this incredible church family. We moved here in 2023 with a vision to build a church where everyone feels welcome, loved, and valued.\r\n\r\nAt River of Life, we believe that church should be a place where life begins - where you can find hope, healing, and a fresh start no matter where you've been or what you've been through.\r\n\r\nWhether you're exploring faith for the first time, returning after time away, or looking for a new church home, we'd love to meet you. Our doors are always open, and there's a place here for you.\r\n\r\nWe invite you to join us for a service and experience the warmth and love of our church family. We truly believe that your best days are ahead!"
+        },
+        {
+          "id": "13451237",
+          "name": "David Plappert",
+          "firstName": "David",
+          "lastName": "Plappert",
+          "image": "/groups/board_leader_13451237.jpg",
+          "hasPhoto": true,
+          "isCouple": false,
+          "bio": "Here to serve."
+        },
+        {
+          "id": "13925721",
+          "name": "Isaac Ummel",
+          "firstName": "Isaac",
+          "lastName": "Ummel",
+          "image": "/groups/board_leader_13925721.jpg",
+          "hasPhoto": true,
+          "isCouple": false,
+          "bio": "BIL is SWEEEEET"
+        },
+        {
+          "id": "23214762",
+          "name": "Scott Jensen",
+          "firstName": "Scott",
+          "lastName": "Jensen",
+          "image": "/groups/board_leader_23214762.jpg",
+          "hasPhoto": true,
+          "isCouple": false,
+          "bio": "Scott is on the board of River of Life and is in rotation to teach Christian Education on Sundays. His wife Cris is a Sunday School teacher in the nursery class."
         }
       ]
     },

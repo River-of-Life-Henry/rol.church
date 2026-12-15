@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T07:55:25-06:00",
+  "updated_at": "2026-12-15T08:03:14-06:00",
   "events": [
     {
       "id": "206372620",
@@ -1145,7 +1145,12 @@
       "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": false,
       "tags": [],
-      "groups": [],
+      "groups": [
+        {
+          "id": "2894593",
+          "name": "Leadership"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -1161,7 +1166,12 @@
       "location": "",
       "allDay": true,
       "tags": [],
-      "groups": [],
+      "groups": [
+        {
+          "id": "2414318",
+          "name": "Hyphen"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -1177,7 +1187,12 @@
       "location": "",
       "allDay": false,
       "tags": [],
-      "groups": [],
+      "groups": [
+        {
+          "id": "2414323",
+          "name": "Ladies"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -1193,7 +1208,12 @@
       "location": "",
       "allDay": true,
       "tags": [],
-      "groups": [],
+      "groups": [
+        {
+          "id": "2414324",
+          "name": "Men"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -1222,7 +1242,7 @@
       "summary": null,
       "startsAt": "2027-02-24T19:00:00-06:00",
       "endsAt": "2027-02-24T20:00:00-06:00",
-      "location": "",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": false,
       "tags": [],
       "groups": [
@@ -1246,7 +1266,12 @@
       "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": false,
       "tags": [],
-      "groups": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
