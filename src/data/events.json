@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T08:05:24-06:00",
+  "updated_at": "2026-12-15T08:15:25-06:00",
   "events": [
     {
       "id": "206372620",
@@ -867,6 +867,27 @@
       "registrationUrl": null
     },
     {
+      "id": "244823279",
+      "name": "Christmas Service",
+      "slug": "christmas-service",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-12-27T00:00:00-06:00",
+      "endsAt": "2026-12-27T23:59:59-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": true,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
       "id": "245421351",
       "name": "Youth Laser Tag",
       "slug": "youth-laser-tag",
@@ -940,7 +961,12 @@
       "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": false,
       "tags": [],
-      "groups": [],
+      "groups": [
+        {
+          "id": "2894593",
+          "name": "Leadership"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -1376,7 +1402,12 @@
       "location": "",
       "allDay": true,
       "tags": [],
-      "groups": [],
+      "groups": [
+        {
+          "id": "2414323",
+          "name": "Ladies"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -1389,10 +1420,19 @@
       "summary": null,
       "startsAt": "2027-03-06T00:00:00-06:00",
       "endsAt": "2027-03-06T23:59:59-06:00",
-      "location": "",
+      "location": "Henry-Senachwine High School - 1023 College Ave, Henry, IL 61537, USA",
       "allDay": true,
       "tags": [],
-      "groups": [],
+      "groups": [
+        {
+          "id": "2421710",
+          "name": "Kids"
+        },
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
