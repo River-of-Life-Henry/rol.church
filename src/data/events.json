@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14T16:20:41-06:00",
+  "updated_at": "2026-12-15T07:55:25-06:00",
   "events": [
     {
       "id": "206372620",
@@ -895,10 +895,15 @@
       "summary": null,
       "startsAt": "2027-01-03T00:00:00-06:00",
       "endsAt": "2027-01-10T23:59:59-06:00",
-      "location": "",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": true,
       "tags": [],
-      "groups": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -911,7 +916,28 @@
       "summary": null,
       "startsAt": "2027-01-03T10:00:00-06:00",
       "endsAt": "2027-01-03T12:30:00-06:00",
-      "location": "",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "245421457",
+      "name": "Volunteer Appreciation Lunch",
+      "slug": "volunteer-appreciation-lunch",
+      "description": "",
+      "summary": null,
+      "startsAt": "2027-01-10T12:30:00-06:00",
+      "endsAt": "2027-01-10T13:30:00-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": false,
       "tags": [],
       "groups": [],
@@ -927,7 +953,7 @@
       "summary": null,
       "startsAt": "2027-01-13T19:00:00-06:00",
       "endsAt": "2027-01-13T20:00:00-06:00",
-      "location": "",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": false,
       "tags": [],
       "groups": [
@@ -948,10 +974,15 @@
       "summary": null,
       "startsAt": "2027-01-15T19:00:00-06:00",
       "endsAt": "2027-01-15T20:30:00-06:00",
-      "location": "",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": false,
       "tags": [],
-      "groups": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -988,7 +1019,12 @@
       "location": "",
       "allDay": false,
       "tags": [],
-      "groups": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -1004,7 +1040,12 @@
       "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": false,
       "tags": [],
-      "groups": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
@@ -1017,10 +1058,15 @@
       "summary": null,
       "startsAt": "2027-01-31T11:00:00-06:00",
       "endsAt": "2027-01-31T12:30:00-06:00",
-      "location": "",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": false,
       "tags": [],
-      "groups": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
