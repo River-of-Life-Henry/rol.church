@@ -6,6 +6,7 @@ on:
     paths-ignore:
       - 'webhooks/**'
       - '.github/workflows/deploy-webhooks.yml'
+      - 'eddm/**'            # EDDM postcard archive: not part of the site
   workflow_dispatch:
 
 permissions:
