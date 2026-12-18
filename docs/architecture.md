@@ -56,7 +56,7 @@ tools/visual-diff/           Screenshot + pixel-diff tool (docs/visual-testing.m
 docs/                        These docs
 webhooks/                    AWS Lambda: Planning Center webhooks → trigger the sync
 infra/                       Domain/redirect infrastructure (CloudFront)
-.github/workflows/           deploy.yml, daily-sync.yml, monthly-calendar.yml, sync-cloudflare-video.yml,
+.github/workflows/           deploy.yml, daily-sync.yml, sync-cloudflare-video.yml,
                              deploy-webhooks.yml
 ```
 
@@ -160,7 +160,6 @@ button), the Church Center modal script and click/scroll tracking.
 - `daily-sync.yml`: every 6 hours (and on demand / via webhooks) runs the
   Ruby sync, commits changed data and photos, which triggers a deploy.
 - `sync-cloudflare-video.yml`: Sunday video sync.
-- `monthly-calendar.yml`: 14 days before each month's end, prints next month's
-  `/print/calendar/` pages to PDF and emails them to Pastor
-  ([printable-calendar.md](printable-calendar.md)).
+- Monthly calendar notice: not a workflow here; the daily calendar-check text
+  (phonelive/pco-calendar-all-day-check) texts Pastor the links ([printable-calendar.md](printable-calendar.md)).
 - `deploy-webhooks.yml`: deploys the Lambda in `webhooks/`.

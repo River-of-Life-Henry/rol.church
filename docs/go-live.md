@@ -27,8 +27,8 @@ routes by domain to whichever repo claims it).
 
 Why keep dev at all (instead of 301 dev → rol.church): the red missing-content helpers,
 `/content-check/` and the red **check** copy of the printable calendar exist only in the dev build, and
-`monthly-calendar.yml` prints `https://dev.rol.church/print/calendar/<month>/check/` for Pastor's
-monthly email (`scripts/monthly_calendar_email.rb`, `BASE_URL`). Church Center graphics are also
+Pastor's monthly calendar text (phonelive/pco-calendar-all-day-check, `website_url`) links to
+`https://dev.rol.church/print/calendar/<month>/check/`. Church Center graphics are also
 uploaded from `dev.rol.church/preview/...` (design/church-center/API.md). Keeping dev at the same
 address means none of that changes. Hidden = `noindex, nofollow` on every page + `robots.txt`
 `Disallow: /` for every crawler + no analytics. (`X-Robots-Tag` headers aren't possible on GitHub
@@ -37,7 +37,7 @@ Pages; the meta tag and robots.txt do the job.)
 Alternatives if a second repo is unwanted: Cloudflare Pages for dev (wrangler deploy from `deploy.yml`,
 `dev` CNAME → `<project>.pages.dev`, allows a `_headers` file with `X-Robots-Tag: noindex`; needs a
 token with Pages: Edit, the Stream token can't); or retire dev: 301 it to rol.church via the old CloudFront
-distribution, and have `monthly-calendar.yml` build the dev variant itself and print from `localhost`.
+distribution, and host the red check page elsewhere for Pastor's monthly text.
 
 ## 2. Findings and what must change first (blockers)
 
@@ -150,7 +150,7 @@ Printed EDDM cards: none in `eddm/` prints a rol.church path; `rol.church/hope` 
 | Where | Today | At go |
 |---|---|---|
 | Church Center Events page, Print Calendar card (`design/church-center/pco/pages.js` `LINKS.printCalendar`, line 53; note in `graphics.json` and API.md) | `https://dev.rol.church/print/calendar/this_month/` | `https://rol.church/print/calendar/this_month/`, run the page script = **draft only; David publishes** |
-| Monthly calendar email (`scripts/monthly_calendar_email.rb` `BASE_URL` default, `monthly-calendar.yml`) | dev.rol.church | **no change** (needs the dev-only `/check/` page; dev stays) |
+| Pastor's monthly calendar text (phonelive/pco-calendar-all-day-check `config.rb` `website_url`) | dev.rol.church | check link **stays on dev** (dev-only `/check/` page); point the print-copy link at rol.church |
 | ca.rol.church subscribe page (`infra/calendar-subscribe/`) | no link to the website, noindex | no change |
 | Webhooks Lambda (`webhooks/`) | triggers `daily-sync.yml` in this repo; dev names are comments only | no change |
 | `tools/visual-diff/tracking-audit.js` default base | dev | run it with `https://rol.church` after go |
@@ -298,8 +298,8 @@ curl -s https://dev.rol.church/robots.txt | head -3                           # 
 curl -s https://dev.rol.church/ | grep -o '<meta name="robots"[^>]*>'         # noindex, nofollow
 curl -s -o /dev/null -w '%{http_code}\n' https://dev.rol.church/content-check/   # 200
 curl -s -o /dev/null -w '%{http_code}\n' "https://dev.rol.church/print/calendar/$(date -v+1m +%Y-%m)/check/"  # 200
-# email still works end to end (sends to David only)
-gh workflow run monthly-calendar.yml -f mode=david
+# Pastor's monthly text still works (test mode texts David only)
+gh workflow run run.yml -R phonelive/pco-calendar-all-day-check   # with FORCE_MONTHLY_NOTICE=1 if supported, else locally
 node tools/visual-diff/tracking-audit.js https://rol.church
 ```
 Then in a browser: home page has no red boxes; Bugsnag shows `production`; GA4 Realtime shows the visit

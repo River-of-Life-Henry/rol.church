@@ -15,7 +15,7 @@
  * Months: from LAST month (events.json keeps the past 90 days) through the
  * last month events.json fully covers (it syncs 12 weeks ahead), so next month
  * always exists two weeks before the end of this one
- * (scripts/monthly_calendar_email.rb prints it then).
+ * (Pastor's monthly text links to it then: phonelive/pco-calendar-all-day-check).
  *
  * Static links (David, 2026-12-18): /print/calendar/this_month/, last_month/,
  * next_month/ (and hyphen aliases) are built as the month they mean at build

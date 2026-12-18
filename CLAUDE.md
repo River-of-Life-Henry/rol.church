@@ -270,16 +270,12 @@ Bugsnag is integrated across all components of the system.
 - **Concurrency:** Only one deployment at a time (waits for in-progress)
 - **Note:** Simultaneous deployments cause CloudFormation errors
 
-### monthly-calendar.yml - Monthly Calendar Email to Pastor
-- **Triggers:** cron 13:15 UTC on the 14th-17th; sends only on the day exactly 14 days before the
-  month's last day (Central); manual (`mode`: dry-run / david / send, `month`, `force`)
-- **What it does:** `scripts/monthly_calendar_email.rb` prints next month's
-  `https://dev.rol.church/print/calendar/<yyyy-mm>/` (public, names only) and `/check/` (missing
-  time/location/group in red) to PDF with headless Chrome and emails both via SES to Pastor
-  (`RECIPIENTS` in the script; David cc). PDFs + .eml kept as the run artifact. Testing never emails
-  Pastor (dry-run / david modes). Docs: `docs/printable-calendar.md`
-- The daily missing-items **text** is a separate repo (`pco-calendar-all-day-check`, PCO SMS to David
-  and Pastor); same three rules. Why separate: docs/printable-calendar.md
+### Monthly calendar notice to Pastor (not a workflow here)
+- **No separate job, no email, no PDFs** (David, 2026-12-18). The daily calendar-check text
+  (`phonelive/pco-calendar-all-day-check`, PCO SMS to David every morning) also, **14 days before
+  the end of each month**, texts **Pastor and David** the two links for next month:
+  `https://dev.rol.church/print/calendar/<yyyy-mm>/check/` (missing items in red) and the print copy
+  `/print/calendar/<yyyy-mm>/`. It is Pastor's only calendar text. Docs: `docs/printable-calendar.md`
 
 ### sync-cloudflare-video.yml - Sunday Video Sync
 - **Triggers:** Sunday afternoons after service

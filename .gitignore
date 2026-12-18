@@ -35,5 +35,5 @@ scripts/rekognition_data/
 .fb_rekog_temp/
 dist-*/
 
-# Local output (monthly_calendar_email.rb dry runs)
+# Local output (old monthly calendar dry runs)
 /tmp/

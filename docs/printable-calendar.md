@@ -85,93 +85,33 @@ on `<body>`: `data-name-size` (e.g. `14.5`), `data-tight` (weeks compacted) and 
 Jan 3 and 10) 12.5-13.5px, February 13-14px; check copies about 1px smaller (the red "no time"
 lines). Pastor's Canva calendar used about 9px.
 
-**Print checks** (2026-12-18, `--print-to-pdf` exactly like `monthly_calendar_email.rb`, and
+**Print checks** (2026-12-18, headless Chrome `--print-to-pdf`, and
 Playwright `page.pdf`, Letter landscape, margin 0): public copies are exactly 1 page, check copies 2
 (grid + list), 792 × 612 pt; Montserrat and Dancing Script embedded (`pdffonts`); the only image is
 the logo (all text is real text: `pdftotext` reads it); everything stays 0.26in+ inside the paper
 edge so home printers don't cut it. The check copy's "→" arrows come from a system font (Montserrat
 has no arrow).
 
-## The monthly email (`.github/workflows/monthly-calendar.yml`)
+## Pastor's monthly calendar text (2026-12-18)
 
-Two weeks before the end of each month, Pastor gets next month's calendar as two PDFs:
+**No email, no PDFs, no separate job** (David). The daily calendar-check text that already runs every
+morning (`phonelive/pco-calendar-all-day-check`, Planning Center People SMS) also, **14 days before the
+end of each month** (the 14th of February, 15th in a leap year, 16th of 30-day months, 17th of 31-day
+months), texts **Pastor Andrew Coffield and David** exactly this, for next month:
 
-1. `<Month> <Year> Calendar.pdf`: the public copy, ready to print.
-2. `<Month> <Year> Calendar - CHECK.pdf`: the red check copy and its list of fixes.
-
-The email body lists the events in red too, so it can be read on a phone without opening the PDF.
-`scripts/monthly_calendar_email.rb` does the work: it loads both pages from
-https://dev.rol.church with headless Chrome (`--dump-dom`) to check they are the right month and
-that the text fits, prints both to PDF (`--print-to-pdf`, preinstalled Chrome on the GitHub runner),
-writes the email as a `.eml`, then sends it with AWS SES (`send_raw_email`, attachments). The PDFs
-and the `.eml` are kept as the run's `monthly-calendar` artifact for 30 days.
-
-### When it sends
-
-"2 weeks before the end of the month" can't be written as a cron expression (months have 28-31
-days), so:
-
-- The cron runs at 13:15 UTC (7:15 AM CST / 8:15 AM CDT) on the **14th-17th**, the only days the send
-  day can fall on.
-- The script sends only when today (Central) is exactly **14 days before the month's last day**
-  (`DAYS_BEFORE_MONTH_END`): Feb 14 (Feb 15 in a leap year), the 16th of 30-day months, the 17th of
-  31-day months. The other runs log "Not the send day" and exit.
-- It prints **next** month.
-- Missed or failed run? Run it by hand (below) with mode `send`; manual runs skip the date rule
-  (`force`, on by default).
-
-### Recipients (one place)
-
-`RECIPIENTS` at the top of `scripts/monthly_calendar_email.rb`: **To** Pastor Andrew Coffield
-(`andrew.coffield@yahoo.com`, his address in Gmail and his signature; the repo has no church address
-for him), **Cc** David. Reply-To is David. Sent from `SES_FROM_EMAIL` (repo secret, the same sender as
-the sync report email; the `rol.church` domain is verified in SES with DKIM, and the SES account has
-production access, so any recipient address works: checked 2026-12-18 with
-`aws sesv2 get-account`, `ProductionAccessEnabled: true`).
-
-### Modes (testing never emails Pastor)
-
-| `MODE` | Does |
-|---|---|
-| `dry-run` (default) | Writes both PDFs and the `.eml` to `OUT_DIR`; sends nothing |
-| `david` | Sends to David only, subject starts with `[TEST]` |
-| `send` | Sends to `RECIPIENTS` (scheduled runs use this) |
-
-```bash
-# By hand on GitHub: Actions → Monthly Calendar Email → Run workflow (mode, month, force)
-gh workflow run monthly-calendar.yml -f mode=dry-run            # artifact only
-gh workflow run monthly-calendar.yml -f mode=david -f month=2027-01
-
-# Locally (needs Google Chrome; prints from the live dev site unless BASE_URL is set)
-cd scripts
-MODE=dry-run FORCE=1 ruby monthly_calendar_email.rb
-MODE=dry-run TODAY=2027-01-17 ruby monthly_calendar_email.rb   # test the send-day rule
-# Against a local build: SITE_URL=https://dev.rol.church npx astro build --outDir /tmp/d
-#   (cd /tmp/d && python3 -m http.server 8765) then BASE_URL=http://localhost:8765
+```
+[ROL] January 2027 calendar is ready for your OK.
+3 events need a fix in Planning Center (in red):
+https://dev.rol.church/print/calendar/2027-01/check/
+Print copy:
+https://dev.rol.church/print/calendar/2027-01/
 ```
 
-## Why a separate workflow, not part of the daily calendar check
-
-The daily check (`pco-calendar-all-day-check`, its own repo) texts David and Pastor every morning
-through Planning Center People messaging when an event in the next 6 weeks is missing a time,
-location or group (or a featured event is missing its description or image). We looked at folding
-the monthly email into it and kept them separate, sharing the rules instead:
-
-- **Different channel.** The daily job sends SMS through PCO, which can't carry PDF attachments. The
-  monthly job needs email (SES), and the AWS credentials and `SES_FROM_EMAIL` already live in this
-  repo.
-- **The PDFs come from the website.** The printable pages are built here from the same synced data
-  the website shows, so the printout always matches the website. The daily job would have to
-  fetch them from here anyway.
-- **Different cadence and failure mode.** A daily SMS job that fails one day sends the next; the
-  monthly email has one send day, so it gets its own run history, artifacts and a manual re-run.
-- **Same rules.** "Missing" means the same three things in both (no time, no location, no group), and
-  the CHECK copy's page 2 points to the same Planning Center screens. If a rule changes, change it
-  in both: `problemsFor()` in `src/utils/printCalendar.ts` and the checks in the daily job's
-  `init.rb`.
-
-Pastor was added back to the daily text on 2026-12-18 (`recipient_ids` in that repo's
-`config.rb`; he was off it from 2026-11-13). Its test mode still texts David only.
+The count is read from the check page (`<body data-problems="N">`). It is **Pastor's only calendar
+text**: the daily missing-items text goes to David only. Settings in that repo's `config.rb`
+(`monthly_notice_days_before_month_end`, `monthly_notice_recipient_ids`, `website_url`);
+`FORCE_MONTHLY_NOTICE=1` sends it on any day (test mode texts David only). The private Admin calendar
+is skipped by the daily checks.
 
 ## Look (2026-12-18, David: "the one with the blocks", then "use the branding guide")
 
@@ -214,16 +154,6 @@ Before/after screenshots (2026-12-18): `/private/tmp/claude-501/s/386690937683/s
 
 Opening any printable month (or the check copy) pops up the browser's print dialog by itself once
 the fonts load and the month is fitted (David). It is skipped for automated browsers
-(`navigator.webdriver`, HeadlessChrome) and when the address has `?noprint`; the monthly email job
-(`scripts/monthly_calendar_email.rb`) adds `?noprint`. The events page has a "Print This Month's
+(`navigator.webdriver`, HeadlessChrome) and when the address has `?noprint`; screenshot/test tools
+add `?noprint` or run headless. The events page has a "Print This Month's
 Calendar" button under Subscribe (`PrintCalendarButton`, `PRINT_CALENDAR_URL` in utils/calendar.ts).
-
-## Pastor's one calendar text (2026-12-18)
-
-On the send day (14 days before month end) the monthly job also **texts** Pastor and David through
-Planning Center People SMS (`send_text` in `scripts/monthly_calendar_email.rb`, PCO ids in
-`TEXT_PASTOR` / `TEXT_DAVID`, repo secrets `ROL_PLANNING_CENTER_CLIENT_ID/SECRET`):
-"[ROL] <Month> calendar is ready for your OK. N events need a fix in Planning Center (in red):
-<check link> Print copy: <link>". This is the **only** calendar text Pastor gets: the daily calendar
-check (phonelive/pco-calendar-all-day-check) texts David only (reverted 2026-12-18, b489478).
-The email with both PDFs still goes too. MODE=david texts and emails David only.
