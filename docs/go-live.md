@@ -347,7 +347,7 @@ EOF
 aws route53 change-resource-record-sets --hosted-zone-id Z09450921BDTVHGC7PXAE --change-batch file:///tmp/rollback-dns.json
 curl -sI https://rol.church/give | grep -i location     # https://rolhenry.churchcenter.com/giving
 ```
-To also put the Astro site back on dev in this repo: `gh api -X PUT repos/River-of-Life-Henry/dev.rol.church/pages -f cname=`
+To also put the Astro site back on dev in this repo: `gh api -X PUT repos/River-of-Life-Henry/dev.rol.church/pages -F cname=null`
 then `gh api -X PUT repos/River-of-Life-Henry/rol.church/pages -f cname=dev.rol.church`, and revert the
 go-day commit (`git revert <sha>`, push). Revert the Church Center draft if it was published.
 
