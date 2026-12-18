@@ -19,10 +19,9 @@ the pages ([`pco/pages.js`](pco/pages.js)).
 > unchanged). Every page, image and link checked live. **Never link a Church Center page to
 > rol.church or dev.rol.church** (David, 2026-12-09). Two exceptions: the Subscribe page's
 > cards → ca.rol.church (section 5; published 2026-12-10), and the Events page's **Print Calendar**
-> card → https://dev.rol.church/print/calendar/this_month/ (David, 2026-12-18; `LINKS.printCalendar`).
-> When the website moves from dev.rol.church to rol.church, change that link (today rol.church
-> 301-redirects everything except mapped paths to Church Center, `infra/CLAUDE.md`, so
-> rol.church/print/… would not work yet).
+> card → https://rol.church/print/calendar/this_month/ (David, 2026-12-18; `LINKS.printCalendar`).
+> Changed from dev.rol.church to rol.church when the site went live (2026-12-18): saved as a DRAFT
+> on the Events page; the published page keeps the dev link until someone publishes that draft.
 >
 > **Prepare a Place page, 2026-12-18:** PUBLISHED at David's request ("publish the pop revival page -
 > just do not link to it yet from the home page"), Link only (not in the menu), draft 8040688 with the
@@ -63,7 +62,7 @@ Network while you click Save draft, and update this file.
 | Home | `home` → https://rolhenry.churchcenter.com/home | Published (old) + **new draft: images only** | `pages.js` → `home` |
 | Next Steps | `next-steps` → /pages/next-steps | **Draft** (new), images only: header, Plan Your Visit, Foundations, Baptism, Volunteer, Service times, Find us, Contact us | `next-steps` |
 | Subscribe To ROL Calendar | `subscribe-to-rol-calendar` → /pages/subscribe-to-rol-calendar | **Draft**, images only: header + one card each for iPhone & iPad, Google, Outlook, Other apps, See all events | `subscribe-to-rol-calendar` |
-| Events | `events` → /pages/events | **Published** (2026-12-09, in the menu as Calendar): `events-subscribe.jpg` (→ Subscribe page) → Registrations ("Sign Up") → `events-groups.jpg` (→ Groups page) → CalendarEvents ("Upcoming Events", list, next 6, each recurring event once) → `see-all-events.jpg` (→ /calendar). **Draft 2026-12-18** adds `print-calendar.jpg` at the very bottom (→ https://dev.rol.church/print/calendar/this_month/, the website's printable month) | `events` |
+| Events | `events` → /pages/events | **Published** (2026-12-09, in the menu as Calendar): `events-subscribe.jpg` (→ Subscribe page) → Registrations ("Sign Up") → `events-groups.jpg` (→ Groups page) → CalendarEvents ("Upcoming Events", list, next 6, each recurring event once) → `see-all-events.jpg` (→ /calendar). **Published 2026-12-18** with `print-calendar.jpg` at the very bottom (→ the website's printable month; link moved from dev.rol.church to https://rol.church/print/calendar/this_month/ in a draft after launch, not yet published) | `events` |
 | Groups | `groups` → /pages/groups | **Draft** (new 2026-12-08), images only: header, one photo card per open group (Kids, Youth, Hyphen, Ladies, Men, Sages → that group's Church Center page), See all groups (→ /groups), Contact us. Linked from Home's Groups tile, the Events page's "Events by Group" card and the menu (drafts) | `groups` (cards: `GROUPS`) |
 | Prepare a Place Revival | `prepare-a-place` → /pages/prepare-a-place | **Draft** (2026-12-18), Link only, images only: `pap-header`, signup cards (`pap-work-shift`, `pap-meal`, `pap-prep` → `LINKS.revival*`, TODO real signups), day banners (`pap-vision-sunday`, `pap-work-days` → work signup, `pap-prayer-night`, `pap-celebration`), why tiles (Collection 2×2, no links: `pap-why-vision/unity/prayer/sacrifice`), `pap-projects`, `pap-kids`, `pap-contact` (→ contact form). Linked from Home's `home-revival.jpg` card (Home draft, under the Connect Card) | `prepare-a-place` |
 | Live Stream | `live-stream` | Published, in the menu, **empty and redirects to /home** (not YouTube) | by hand: fix or remove it from the menu |
@@ -508,7 +507,7 @@ editor, Save draft, then `GET pages?filter=current_draft&where[slug]=<slug>`.
 | Give (**always this one**) | `/giving/to/offering-general?recurring=monthly`: Offering (General) fund + Monthly preselected (`LINKS.give`; same as the website's `GIVING_URL`). `/giving/to/<fund-slug>` picks the fund, `?recurring=monthly` Monthly, `?recurring=true` Weekly, `?default_amount=25` the amount. Used by the Home Give tile and the menu's Give item |
 | People form | `/people/forms/<id>`: visit 1102408, contact 1102449, prayer 1112381, foundations 1102413, baptism 1102414, volunteer 1102447 (`FORMS` in `src/config/church.ts`) |
 | Calendar feed | `FEED_PATH` in `src/utils/calendar.ts` (Google: `calendar.google.com/calendar/r?cid=<webcal url, encoded>`; Outlook: `outlook.live.com/calendar/0/addfromweb?url=…`) |
-| Printable calendar (Events → Print Calendar card) | https://dev.rol.church/print/calendar/this_month/ (`LINKS.printCalendar`): forwards to the current month, Central time. dev.rol.church until the site launches |
+| Printable calendar (Events → Print Calendar card) | https://rol.church/print/calendar/this_month/ (`LINKS.printCalendar`): forwards to the current month, Central time. (dev.rol.church until launch, 2026-12-18) |
 | YouTube | https://www.youtube.com/@rol-henry (`/videos` for past services) |
 | Google review | https://g.page/r/CdJKOcIPSdp8EAE/review |
 | Directions (Find us) | https://www.google.com/maps/dir/?api=1&destination=425+University+Ave%2C+Henry%2C+IL+61537 |

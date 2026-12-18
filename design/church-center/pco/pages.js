@@ -48,9 +48,9 @@
     directions: 'https://www.google.com/maps/dir/?api=1&destination=425+University+Ave%2C+Henry%2C+IL+61537',
     // The website's printable calendar: forwards to the current month (Central time) when opened.
     // The ONE Church Center link to the website besides ca.rol.church (David, 2026-12-18: "add printable
-    // calendar to calendar page in church center"). dev.rol.church until the site launches: rol.church
-    // 301-redirects to Church Center today (infra/CLAUDE.md), so change this when the site moves.
-    printCalendar: 'https://dev.rol.church/print/calendar/this_month/',
+    // calendar to calendar page in church center"). rol.church since the site went live 2026-12-18
+    // (was dev.rol.church before launch).
+    printCalendar: 'https://rol.church/print/calendar/this_month/',
     // Prepare a Place Revival (Jan 3-10, 2027) signups, kept in Planning Center Registrations.
     // TODO(revival signups): swap these three for the real signup URLs when the Registrations exist
     // (https://rolhenry.churchcenter.com/registrations/events/<id>), then saveDraft('prepare-a-place').
