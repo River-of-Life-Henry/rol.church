@@ -453,7 +453,9 @@ description and leader avatars, linking to `/groups/<slug>`. Props: `group`,
 ### LeaderCard
 
 `components/shared/LeaderCard.astro`, a leader on a group page: photo (or
-initials), name, optional bio. Props: `leader`, `cacheVersion`.
+initials) and name. Leader bios are never shown (David, 2026-12-18; the
+synced `groups.json` still has them, and /content-check/ no longer flags them).
+Props: `leader`, `cacheVersion`.
 
 ---
 

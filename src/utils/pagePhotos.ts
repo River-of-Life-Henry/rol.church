@@ -22,7 +22,6 @@ export const PHOTOS = {
   farmKids: fb('fb_20251012_147553505345372_1090114143283514'),      // kids and mom at the farm
   science: fb('fb_20260704_147553505345372_1298633592431567'),       // volunteers in lab coats
   trio: fb('fb_20260615_147553505345372_1282255884069338'),          // three smiling in front of backdrop
-  family: fb('fb_20261029_147553505345372_1398537739107818'),        // family portrait outdoors
   youngAdultsSign: fb('fb_20261108_147553505345372_1409048868056705_p1409046671390258'), // young adults smiling in front of the River of Life sign
   christmasFamily: fb('fb_20241221_147553505345372_874907168137547_p874905468137717'), // church family in Christmas sweaters by the River of Life sign
   ladiesSign: fb('fb_20250803_147553505345372_1034749692153293_p1034748855486710'),      // ladies smiling in front of the River of Life sign
@@ -34,6 +33,7 @@ export const PHOTOS = {
   servingKids: fb('fb_20260706_147553505345372_1299624472332479_p1299624202332506'), // volunteers serving kids at a church event
   picnicFamilies: fb('fb_20260525_147553505345372_1264905272471066_p1264904715804455'), // families together at a church picnic
   parkFriends: fb('fb_20250527_147553505345372_983535903941339_p983535190608077'), // three friends smiling outdoors at a church picnic
+  fallFestFriends: fb('fb_20261013_147553505345372_1383151043979821_p1383150273979898'), // grandmas and kids with balloon animals at the fall fest
 } as const;
 
 /**
@@ -65,8 +65,8 @@ export const HOME_SLIDES: HomeSlide[] = [
   },
   {
     kind: 'family',
-    src: homeSlide('fb_20261029_147553505345372_1398537739107818'),
-    alt: 'Pastor Andrew and Chelsea Coffield smiling outdoors with their three boys',
+    src: homeSlide('fb_20260525_147553505345372_1264905272471066_p1264904715804455'),
+    alt: 'River of Life families relaxing together on the lawn at the church picnic',
   },
   {
     kind: 'worship',

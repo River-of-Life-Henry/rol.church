@@ -43,8 +43,25 @@ export function photoDate(path: string): Date | null {
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
 }
 
-/** False for a dated photo older than PHOTO_MAX_AGE_YEARS; undated images pass. */
+/**
+ * Photos taken off the website on request (the file stays in public/hero/ for
+ * other uses, e.g. eddm/ postcards). Matched by the Facebook photo id in the
+ * filename, so the /hero/ original, its /hero/home/ copy and any re-synced
+ * copy are all left out of the automatic photo pools (PageHero, HeroSlider).
+ * Don't hand-pick these in pagePhotos.ts either.
+ */
+export const RETIRED_PHOTOS: readonly string[] = [
+  '1398537739107818', // Coffield family portrait, Pastor in the red shirt (David, 2026-12-18)
+];
+
+/** True for a photo in RETIRED_PHOTOS. */
+export function isRetiredPhoto(path: string): boolean {
+  return RETIRED_PHOTOS.some(id => path.includes(id));
+}
+
+/** False for a dated photo older than PHOTO_MAX_AGE_YEARS or a RETIRED_PHOTOS photo; undated images pass. */
 export function isCurrentPhoto(path: string, now: Date = new Date()): boolean {
+  if (isRetiredPhoto(path)) return false;
   const date = photoDate(path);
   if (!date) return true;
   const cutoff = new Date(now);

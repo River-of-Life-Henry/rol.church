@@ -82,6 +82,13 @@ turning 3 within 90 days. Every page shows real, smiling River of Life people. N
 backs of heads, no slides. Pick from `src/utils/pagePhotos.ts`; to add one see
 [recipes.md → Add a photo](recipes.md#add-a-photo).
 
+**Retired photos:** a photo taken off the site on request goes in
+`RETIRED_PHOTOS` (Facebook photo id) in `utils/images.ts`; `isCurrentPhoto()`
+then leaves it out of the slider and fallback headers even if the Facebook sync
+keeps it in `hero_images.json`. Don't delete the file (eddm/ postcards may use
+it) and don't hand-pick it in `pagePhotos.ts`. Retired so far: the Coffield
+family portrait, Pastor in the red shirt (`…1398537739107818`, 2026-12-18).
+
 ## 5. Wording and naming
 
 - The church location is always "River of Life - Henry".

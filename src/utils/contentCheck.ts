@@ -83,12 +83,6 @@ export const SPOTS = {
     label: 'Group header image',
     where: 'Planning Center Groups → open the group → Settings → Basic info → Image (upload a real photo of the group, 16:9; leaders can do this too)',
   },
-  leaderBio: {
-    label: 'Leader bio',
-    where: 'Planning Center People → open the person → "Website - ROL.Church" tab → Bio',
-    min: 20,
-    max: 800,
-  },
   leaderPhoto: {
     label: 'Leader photo',
     where: 'Planning Center People → open the person → profile photo',
@@ -238,9 +232,8 @@ export function collectContentIssues(): ContentIssue[] {
     const img = groupImageProblem(group);
     if (img) issues.push({ area, item: group.name, spot: 'groupImage', problem: img, url });
     if (!groupPhotos(group.slug).sure) issues.push({ area, item: group.name, spot: 'groupPhotos', problem: 'best guess, confirm or replace', url });
+    // Leader bios aren't shown on group pages (David, 2026-12-18), so they aren't checked
     for (const leader of group.leaders) {
-      const b = checkText(leader.bio, 'leaderBio');
-      if (b) issues.push({ area, item: leader.name, spot: 'leaderBio', problem: b, current: clip(plainText(leader.bio)) || undefined, url });
       if (!leader.hasPhoto) issues.push({ area, item: leader.name, spot: 'leaderPhoto', problem: 'missing', url });
     }
   }

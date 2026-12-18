@@ -1,14 +1,15 @@
 ---
 import MissingContent from '../ui/MissingContent.astro';
-import { checkText } from '../../utils/contentCheck';
 import { faceAttrs } from '../../utils/faceData';
 /**
  * LeaderCard Component
  *
- * Card displaying a group or ministry leader with photo and optional bio.
+ * Card displaying a group or ministry leader: photo (or initials) and name.
+ * Leader bios are never shown (David, 2026-12-18), even though the synced
+ * groups.json still carries them.
  *
  * Props:
- *   leader - Leader object with name, image, hasPhoto, bio, firstName, lastName
+ *   leader - Leader object with name, image, hasPhoto, firstName, lastName
  *   cacheVersion - Optional cache buster string
  *
  * Usage:
@@ -20,7 +21,6 @@ interface Props {
     name: string;
     image?: string;
     hasPhoto: boolean;
-    bio?: string;
     firstName?: string;
     lastName?: string;
   };
@@ -39,11 +39,7 @@ const { leader, cacheVersion = '' } = Astro.props;
     </div>
   )}
   <span class="leader-name">{leader.name}</span>
-  {leader.bio && (
-    <p class="leader-bio">{leader.bio}</p>
-  )}
   <MissingContent spot="leaderPhoto" problem={leader.hasPhoto ? null : 'missing'} />
-  <MissingContent spot="leaderBio" problem={checkText(leader.bio, 'leaderBio')} />
 </div>
 
 <style>
@@ -88,18 +84,6 @@ const { leader, cacheVersion = '' } = Astro.props;
     text-align: center;
   }
 
-  .leader-bio {
-    font-size: 0.85rem;
-    color: var(--color-text-light);
-    line-height: 1.5;
-    text-align: center;
-    margin: 0;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
   @media (max-width: 768px) {
     .leader-card {
       padding: 1rem 0.75rem;
@@ -112,11 +96,6 @@ const { leader, cacheVersion = '' } = Astro.props;
 
     .leader-name {
       font-size: 0.9rem;
-    }
-
-    .leader-bio {
-      font-size: 0.8rem;
-      -webkit-line-clamp: 2;
     }
   }
 </style>

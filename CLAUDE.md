@@ -104,6 +104,8 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
   `tools/visual-diff/header-audit.js` must print "No content under the header."
 - **Photos (standing rule):** no photo of people older than 3 years anywhere (logos/branding exempt);
   enforced by `scripts/check-photos.mjs` in the build. Real, smiling River of Life people.
+  Photos taken off the site on request: `RETIRED_PHOTOS` in `utils/images.ts` (the Coffield family
+  portrait, Pastor in the red shirt, 2026-12-18); keep the files (eddm/ uses them).
 - **Missing content:** red `<MissingContent>` helpers say where in Planning Center to fix it;
   admin list at /content-check/ and /content-check.txt (`utils/contentCheck.ts`).
 - **Verify refactors** with `tools/visual-diff` (pixel-identical unless intended) and check the

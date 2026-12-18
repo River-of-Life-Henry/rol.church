@@ -94,7 +94,7 @@ VideoObject, FAQPage, ItemList), set their share image with
 
 - `SPOTS`: every piece of Planning Center content the site shows (event
   description/image/time/location/group, group description/schedule/image,
-  leader bio/photo, team bio, photo age) with its label, **where to fix it in
+  leader photo, team bio, photo age) with its label, **where to fix it in
   Planning Center** and length rules.
 - `checkText(value, spot)` → `'missing' | 'too short' | 'too long' | 'looks like placeholder text' | null`
   (missing = under 3 characters; placeholder = keyboard mashing, a letter 4+
