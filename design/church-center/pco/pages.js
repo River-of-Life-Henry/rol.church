@@ -129,10 +129,10 @@
     'connect-card.jpg': 2419204,
     'print-calendar.jpg': 2432853, // 2026-12-18: Events page, last card (Print Calendar)
     // 2026-12-18: Prepare a Place Revival page + its Home card (drafts)
-    'home-revival.jpg': 2432941, 'pap-header.jpg': 2432942, 'pap-work-shift.jpg': 2432994, 'pap-meal.jpg': 2432995,
-    'pap-prep.jpg': 2432996, 'pap-vision-sunday.jpg': 2432947, 'pap-work-days.jpg': 2432948, 'pap-prayer-night.jpg': 2432949,
+    'home-revival.jpg': 2432941, 'pap-header.jpg': 2432942, 'pap-work-shift.jpg': 2433049, 'pap-meal.jpg': 2433050,
+    'pap-prep.jpg': 2433051, 'pap-vision-sunday.jpg': 2432947, 'pap-work-days.jpg': 2432948, 'pap-prayer-night.jpg': 2432949,
     'pap-celebration.jpg': 2432950, 'pap-why-vision.jpg': 2432951, 'pap-why-unity.jpg': 2432952, 'pap-why-prayer.jpg': 2432953,
-    'pap-why-sacrifice.jpg': 2432954, 'pap-projects.jpg': 2432955, 'pap-kids.jpg': 2432981, 'pap-ways.jpg': 2432993, 'pap-contact.jpg': 2432997,
+    'pap-why-sacrifice.jpg': 2432954, 'pap-projects.jpg': 2432955, 'pap-kids.jpg': 2432981, 'pap-ways.jpg': 2433048, 'pap-contact.jpg': 2433052,
   };
   // BACKUP: before 2026-12-11, button text differed from banner to banner.
   const IMAGES_SHAPED_BTN_MIXED = {
@@ -497,7 +497,7 @@
       B.image('pap-projects.jpg', 'The projects: paint the fellowship hall, nursery designs and sound panels, restrooms, doors and ceiling tiles, soft-white lighting, and a new foyer floor.'),
       B.image('pap-kids.jpg', 'Kids can help too.'),
       // Call Pastor (David, 2026-12-18): Pastor Andrew Coffield's cell, from his email signature
-      B.image('pap-contact.jpg', 'Questions? Call Pastor Andrew Coffield: 248-933-7080.', 'tel:+12489337080'),
+      B.image('pap-contact.jpg', 'Questions? Call Pastor Andrew Coffield at 248-933-7080.', 'tel:+12489337080'),
     ]],
 
     // Groups (David, 2026-12-08): our own group list instead of Church Center's /groups (which
