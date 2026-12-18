@@ -1,8 +1,8 @@
 /**
  * Winter Blues EDDM (late Jan – mid Feb 2027): 5 postcard options, front + back.
  *
- *   node eddm/2027-02-winter-blues/render.cjs            (all options)
- *   ONLY=1,3 node eddm/2027-02-winter-blues/render.cjs
+ *   node eddm/2027-02-winter-blues/v1/render.cjs            (all options)
+ *   ONLY=1,3 node eddm/2027-02-winter-blues/v1/render.cjs
  *
  * Output (eddm/2027-02-winter-blues/out/):
  *   option-N-front.pdf / option-N-back.pdf   print files, 9.25 x 6.5 in (0.125 in bleed
@@ -20,10 +20,10 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require(require.resolve('playwright-core', { paths: [path.join(__dirname, '../../tools/visual-diff')] }));
-const { chromePath } = require('../../tools/visual-diff/common');
+const { chromium } = require(require.resolve('playwright-core', { paths: [path.join(__dirname, '../../../tools/visual-diff')] }));
+const { chromePath } = require('../../../tools/visual-diff/common');
 
-const ROOT = path.resolve(__dirname, '../..');
+const ROOT = path.resolve(__dirname, '../../..');
 const OUT = path.join(__dirname, 'out');
 fs.mkdirSync(OUT, { recursive: true });
 

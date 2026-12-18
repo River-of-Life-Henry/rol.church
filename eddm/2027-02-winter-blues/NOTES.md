@@ -2,7 +2,16 @@
 
 **Goal 1: people text the church** (someone to talk to / prayer). **Goal 2: we see them at church.**
 Theme: winter blues after Christmas: grief, loneliness, depression, long gray days.
-Started 2026-12-18 (David). Status: 5 front/back options drafted, waiting for Pastor Andrew's feedback.
+Started 2026-12-18 (David). Status: **Version 2** drafted (winter imagery), waiting for David/Pastor feedback. Version 1 kept in `v1/`.
+
+## Versions
+
+| Version | Folder | What changed |
+|---|---|---|
+| 1 | `v1/` (review/, out/, copy.json, render.cjs) | First 5 options: brand-heavy (navy/gold panels), "text HOPE" keyword, 988 line |
+| 2 | `v2/` (review/V2-*.pdf, out/v2-*.pdf, copy.json, render.cjs) | David's notes 2026-12-18: winter imagery on every card (snowfall, drifts, winter sky, pines, frost), lighter branding, just "Text (309) 364-3165" (no keyword, no crisis line), signature + name together on the left, more space, centered text; #2 a real phone whose first text is a story; #1 big photo; snow kept off faces |
+
+Render: `node eddm/2027-02-winter-blues/v2/render.cjs`. The file paths in the table below are v1's (now under `v1/`).
 
 ## Files
 
