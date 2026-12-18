@@ -154,23 +154,22 @@ const textNumber = (size = 30, color = C.navy, label = 'Text') => `<div style="f
 const numberPill = (size = 30) => `<div style="display:inline-block;background:rgba(255,255,255,.92);border-radius:.6in;padding:.08in .34in .1in;box-shadow:0 .04in .16in rgba(10,30,40,.28)">${textNumber(size)}</div>`;
 /** Back-side bottom: the ask + number on the snow, services in small type. Centered. */
 const backCta = (left = SAFE, right = SAFE) => `
-  <div class="abs center" style="left:${left}in;right:${right}in;bottom:${SAFE - 0.05}in;z-index:6">
-    <div style="font-size:13.5pt;font-weight:700">${esc(COPY.shared.ask)}</div>
-    <div style="margin-top:.08in">${textNumber(32)}</div>
-    <div style="font-size:10.5pt;font-weight:600;font-style:italic;margin-top:.05in;white-space:nowrap">${esc(COPY.shared.real)}&nbsp;&nbsp;${esc(COPY.shared.call)}</div>
-    <div style="display:flex;align-items:center;justify-content:center;gap:.1in;margin-top:.08in;font-size:10pt;font-weight:500;color:${C.navy}">
-      <img src="${IMG.mark}" style="height:.3in;display:block">
+  <div class="abs center" style="left:${left}in;right:${right}in;bottom:${SAFE - 0.08}in;z-index:6">
+    <div>${textNumber(34)}</div>
+    <div style="font-size:10.5pt;font-weight:600;font-style:italic;line-height:1.55;margin-top:.1in">${esc(COPY.shared.real)}<br>${esc(COPY.shared.call)}</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:.12in;margin-top:.18in;font-size:10pt;font-weight:500;color:${C.navy}">
+      <img src="${IMG.mark}" style="height:.32in;display:block">
       <span><b>River of Life - Henry</b>&nbsp;&nbsp;·&nbsp;&nbsp;${esc(COPY.shared.services)}</span>
     </div>
   </div>`;
 /** Left column of every back: kicker, headline, note, signature. Headings centered, note left in a centered column. */
 const letter = (o, { width = 5.0, top = SAFE, head = 19, note = 12.5 } = {}) => `
-  <div class="abs" style="left:${SAFE}in;top:${top}in;bottom:2.05in;width:${width}in;z-index:6;display:flex;flex-direction:column;justify-content:space-evenly">
+  <div class="abs" style="left:${SAFE}in;top:${top}in;bottom:2.15in;width:${width}in;z-index:6;display:flex;flex-direction:column;justify-content:space-evenly">
     <div>
       <div class="script center" style="font-size:26pt;color:${C.teal}">${esc(o.backKicker)}</div>
       ${o.backHead ? `<h1 class="center" style="font-size:${head}pt;line-height:1.3;margin-top:.2in">${rich(o.backHead)}</h1>` : ''}
     </div>
-    <p style="font-size:${note}pt;line-height:1.75">${rich(o.note)}</p>
+    <p style="font-size:${note}pt;line-height:1.65">${rich(o.note)}</p>
     ${sign().replace('margin-top:.2in;', '')}
   </div>`;
 const smallLogo = (style) => `<img src="${IMG.logo}" style="position:absolute;height:.42in;z-index:6;${style}">`;
@@ -223,7 +222,7 @@ const OPTIONS = {
       ${snowfall({ seed: 41, dots: 80, flakes: 10, color: W_.frost })}
       ${bigPhoto({ left: 0, top: 0, w: 5.35, h: 3.75, clip: 'polygon(0 0,100% 0,calc(100% - .55in) 100%,0 100%)', shadow: true })}
       ${drifts({ h: 1.75, back: W_.frost, seed: 9 })}
-      <div class="abs" style="left:5.3in;right:${SAFE}in;top:${IND_BOTTOM + 0.05}in;bottom:2.05in;z-index:6;display:flex;flex-direction:column;justify-content:space-evenly">
+      <div class="abs" style="left:5.3in;right:${SAFE}in;top:${IND_BOTTOM + 0.05}in;bottom:2.15in;z-index:6;display:flex;flex-direction:column;justify-content:space-evenly">
         <div><div class="script center" style="font-size:22pt;color:${C.teal}">${esc(o.backKicker)}</div>
         <h1 class="center" style="font-size:15pt;line-height:1.3;margin-top:.14in">${rich(o.backHead)}</h1></div>
         <p style="font-size:11pt;line-height:1.6">${rich(o.note)}</p>
