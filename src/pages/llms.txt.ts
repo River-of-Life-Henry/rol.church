@@ -41,6 +41,7 @@ export const GET: APIRoute = () => {
     '',
     `- Address: ${loc.label}, ${loc.full} (free parking behind the building; enter through the main doors)`,
     `- Phone: ${CHURCH.phone}`,
+    ...(CHURCH.mailingAddress ? [`- Mailing address (mail and checks; not for visits): ${CHURCH.mailingAddress.join(', ')}`] : []),
     `- Email: ${CHURCH.email}`,
     `- Pastors: ${CHURCH.pastors}`,
     `- Fellowship: ${CHURCH.fellowship.name} (${CHURCH.fellowship.short}), ${CHURCH.fellowship.url}`,

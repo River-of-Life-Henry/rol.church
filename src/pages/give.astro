@@ -60,7 +60,7 @@ import { CHURCH, GIVING_URL } from '../config/church';
           </div>
           <h4>By Mail</h4>
           {CHURCH.mailingAddress
-            ? <p>{CHURCH.mailingAddress}</p>
+            ? <p>{CHURCH.mailingAddress.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
             : <MissingContent spot="mailingAddress" problem="missing" />}
         </div>
       )}

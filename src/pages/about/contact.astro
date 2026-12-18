@@ -70,6 +70,17 @@ import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS, formUrl } from '../../config/churc
       </div>
       <h2>Call Us</h2>
       <a href={CHURCH.phoneHref} class="phone-number tap-target">{CHURCH.phone}</a>
+      {CHURCH.mailingAddress && (
+        <!-- Mail: the PO Box (mail and checks), David 2026-12-18 -->
+        <div class="mail-block">
+          <div class="icon-circle">
+            <Icon name="email" size={32} />
+          </div>
+          <h2>Write to Us</h2>
+          <p class="section-desc">Mail and checks go to our PO Box:</p>
+          <p class="mailing">{CHURCH.mailingAddress.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
+        </div>
+      )}
     </div>
   </section>
 
@@ -163,6 +174,9 @@ import { CHURCH, SERVICE_TIMES, SOCIAL_LINKS, formUrl } from '../../config/churc
     font-size: 1.05rem;
     color: var(--color-text-light);
   }
+
+  .mail-block { margin-top: 2.5rem; }
+  .mailing { font-size: 1.15rem; font-weight: 600; line-height: 1.6; color: var(--color-navy); margin: 0; }
 
   .phone-number {
     display: block;

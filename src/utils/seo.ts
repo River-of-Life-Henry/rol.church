@@ -88,7 +88,12 @@ export function siteGraph() {
         image: absoluteUrl(CHURCH.shareImage),
         email: CHURCH.email,
         telephone: CHURCH.phoneIntl,
-        address,
+        // The organization's mailing address is the PO Box (checks, mail); the Church place keeps the street
+        address: CHURCH.mailingPoBox ? {
+          '@type': 'PostalAddress', postOfficeBoxNumber: CHURCH.mailingPoBox,
+          addressLocality: CHURCH.location.city, addressRegion: CHURCH.location.state,
+          postalCode: CHURCH.location.zip, addressCountry: 'US',
+        } : address,
         location: { '@id': ids.church },
         memberOf: { '@type': 'Organization', name: CHURCH.fellowship.name, alternateName: CHURCH.fellowship.short, url: CHURCH.fellowship.url },
         employee: [{ '@id': ids.pastor }],

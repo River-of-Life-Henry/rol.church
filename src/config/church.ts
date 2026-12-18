@@ -57,10 +57,12 @@ export const CHURCH = {
   /**
    * Where checks are mailed (Give → By Mail). null = not confirmed yet: the
    * By Mail card shows a red "fill this in" helper on dev and is hidden on the
-   * live site. Not the street address (David: mail goes to a PO Box). Set it
-   * to the PO Box once confirmed, e.g. 'PO Box 123, Henry, IL 61537'.
+   * live site. Not the street address (David: mail goes to a PO Box).
+   * Confirmed by David 2026-12-18. One line per entry (the Give page shows each on its own line).
    */
-  mailingAddress: null as string | null,
+  mailingAddress: ['River of Life - Henry', 'PO Box 236', 'Henry, IL 61537'] as readonly string[] | null,
+  /** The PO Box number alone, for structured data (utils/seo.ts postOfficeBoxNumber) */
+  mailingPoBox: '236' as string | null,
   location: HENRY,
 } as const;
 
