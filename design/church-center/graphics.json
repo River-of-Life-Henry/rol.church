@@ -366,7 +366,20 @@
       "title": "See all events",
       "script": "Everything coming up",
       "alt": "See all River of Life events",
-      "use": "Subscribe → Image block 6 (last). Link: Events page (/pages/events). Events → last Image block. Link: /calendar. Source of truth for blocks/links: pco/pages.js"
+      "use": "Subscribe → Image block 6 (last). Link: Events page (/pages/events). Events → Image block after the Calendar. Link: /calendar. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "print-calendar.jpg",
+      "kind": "choice",
+      "size": [
+        1920,
+        480
+      ],
+      "icon": "calendarNote",
+      "title": "Printable Calendar",
+      "script": "Print this month's events",
+      "alt": "Printable calendar: print this month's River of Life events",
+      "use": "Events → last Image block (David, 2026-12-18). Link: https://dev.rol.church/print/calendar/this_month/ (the website's printable month; the one link to the website besides ca.rol.church, see API.md). Source of truth for blocks/links: pco/pages.js"
     },
     {
       "file": "events-subscribe.jpg",
