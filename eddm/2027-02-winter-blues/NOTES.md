@@ -10,8 +10,9 @@ Started 2026-12-18 (David). Status: **Version 2** drafted (winter imagery), wait
 |---|---|---|
 | 1 | `v1/` (review/, out/, copy.json, render.cjs) | First 5 options: brand-heavy (navy/gold panels), "text HOPE" keyword, 988 line |
 | 2 | `v2/` (review/V2-*.pdf, out/v2-*.pdf, copy.json, render.cjs) | David's notes 2026-12-18: winter imagery on every card (snowfall, drifts, winter sky, pines, frost), lighter branding, just "Text (309) 364-3165" (no keyword, no crisis line), signature + name together on the left, more space, centered text; #2 a real phone whose first text is a story; #1 big photo; snow kept off faces |
+| 3 | `v3/` (review/V3-*.pdf, out/v3-*.pdf) | David: "I like the over large, bleed, not equal perfectly square layouts" + "I like the large picture": #1 unchanged (favorite); #2-#5 get the family photo oversized, bleeding off the card edges with slanted edges (faces never cut or snowed on). Texting-first copy, Chelsea replies in the phone, "Andrew or Chelsea will text you back, never a robot. Calling? Leave a voicemail", logo + River of Life - Henry + times + address on every back |
 
-Render: `node eddm/2027-02-winter-blues/v2/render.cjs`. The file paths in the table below are v1's (now under `v1/`).
+Render: `node eddm/2027-02-winter-blues/v3/render.cjs` (or v2/). The file paths in the table below are v1's (now under `v1/`).
 
 ## Files
 
