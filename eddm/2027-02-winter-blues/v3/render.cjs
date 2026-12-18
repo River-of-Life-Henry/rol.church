@@ -120,12 +120,21 @@ const FACES = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/photo_faces.j
 const FB = { x0: Math.min(...FACES.faces.map(f => f[0])), y0: Math.min(...FACES.faces.map(f => f[1])), x1: Math.max(...FACES.faces.map(f => f[0] + f[2])), y1: Math.max(...FACES.faces.map(f => f[1] + f[3])) };
 /** A photo box (inches) cropped like CSS cover at `pos` %, clipped by `clip`; marks where the faces
  *  land (data-face) so no snowflake is drawn on a face, and fails if a face would be cut off. */
-function bigPhoto({ left, top, w, h, clip = '', pos = [52, 45], z = 1, extra = '' }) {
+function bigPhoto({ left, top, w, h, clip = '', pos = [52, 45], z = 1, extra = '', fade = '', shadow = false }) {
   const sc = Math.max(w / FACES.w, h / FACES.h), dw = FACES.w * sc, dh = FACES.h * sc;
   const ox = (w - dw) * pos[0] / 100, oy = (h - dh) * pos[1] / 100;
   const f = [left + ox + FB.x0 * sc, top + oy + FB.y0 * sc, left + ox + FB.x1 * sc, top + oy + FB.y1 * sc];
   if (f[0] < left - 0.01 || f[2] > left + w + 0.01 || f[1] < top - 0.01 || f[3] > top + h + 0.01) throw new Error(`faces cut off in photo box ${JSON.stringify({ left, top, w, h })}`);
-  return `<div class="photo" data-face="${f.map(v => v.toFixed(3)).join(',')}" style="left:${left}in;top:${top}in;width:${w}in;height:${h}in;background-position:${pos[0]}% ${pos[1]}%;z-index:${z};${clip ? `clip-path:${clip};` : ''}${extra}"></div>`;
+  // fade: 'left' | 'right' | 'bottom' edge melts into the background over 0.8in (never over a face)
+  const fadeDir = { left: 'to right', right: 'to left', bottom: 'to top' }[fade];
+  if (fade === 'left' && f[0] < left + 0.85) throw new Error('fade would touch a face');
+  if (fade === 'right' && f[2] > left + w - 0.85) throw new Error('fade would touch a face');
+  if (fade === 'bottom' && f[3] > top + h - 0.6) throw new Error('fade would touch a face');
+  const mask = fadeDir ? `-webkit-mask-image:linear-gradient(${fadeDir}, transparent 0, #000 .8in);mask-image:linear-gradient(${fadeDir}, transparent 0, #000 .8in);` : '';
+  const img = `<div class="photo" data-face="${f.map(v => v.toFixed(3)).join(',')}" style="left:${shadow ? 0 : left}in;top:${shadow ? 0 : top}in;width:${w}in;height:${h}in;background-position:${pos[0]}% ${pos[1]}%;z-index:${z};${clip ? `clip-path:${clip};` : ''}${mask}${extra}"></div>`;
+  if (!shadow) return img;
+  // soft shadow: clip-path cuts box-shadow, so the shadow comes from a wrapper's drop-shadow
+  return `<div class="abs" style="left:${left}in;top:${top}in;width:${w}in;height:${h}in;z-index:${z};filter:drop-shadow(0 .05in .12in rgba(10,30,40,.38))">${img.replace('data-face="', `data-face-off="${left},${top}" data-face="`)}</div>`;
 }
 
 // ---- shared blocks -----------------------------------------------------------------------
@@ -141,6 +150,8 @@ const sign = (color = C.navy) => `<div style="margin-top:.2in;text-align:left">
   </div>`;
 /** "Text (309) 364-3165": the only call to action. */
 const textNumber = (size = 30, color = C.navy, label = 'Text') => `<div style="font-weight:800;font-size:${size}pt;line-height:1.1;white-space:nowrap;color:${color}"><span style="font-size:${Math.round(size * 0.5)}pt;letter-spacing:.06em;margin-right:.1in;vertical-align:${(size * 0.0035).toFixed(3)}in;text-transform:uppercase">${label}</span>${PHONE}</div>`;
+/** The number in a rounded white pill with a soft shadow, sitting on the snow */
+const numberPill = (size = 30) => `<div style="display:inline-block;background:rgba(255,255,255,.92);border-radius:.6in;padding:.08in .34in .1in;box-shadow:0 .04in .16in rgba(10,30,40,.28)">${textNumber(size)}</div>`;
 /** Back-side bottom: the ask + number on the snow, services in small type. Centered. */
 const backCta = (left = SAFE, right = SAFE) => `
   <div class="abs center" style="left:${left}in;right:${right}in;bottom:${SAFE - 0.05}in;z-index:6">
@@ -210,7 +221,7 @@ const OPTIONS = {
     back: `
       ${icyBack()}
       ${snowfall({ seed: 41, dots: 80, flakes: 10, color: W_.frost })}
-      ${bigPhoto({ left: 0, top: 0, w: 5.35, h: 3.75, clip: 'polygon(0 0,100% 0,calc(100% - .55in) 100%,0 100%)' })}
+      ${bigPhoto({ left: 0, top: 0, w: 5.35, h: 3.75, clip: 'polygon(0 0,100% 0,calc(100% - .55in) 100%,0 100%)', shadow: true })}
       ${drifts({ h: 1.75, back: W_.frost, seed: 9 })}
       <div class="abs" style="left:5.3in;right:${SAFE}in;top:${IND_BOTTOM + 0.05}in;bottom:2.05in;z-index:6;display:flex;flex-direction:column;justify-content:space-evenly">
         <div><div class="script center" style="font-size:22pt;color:${C.teal}">${esc(o.backKicker)}</div>
@@ -225,7 +236,7 @@ const OPTIONS = {
   3: o => ({
     front: `
       ${nightSky()}
-      ${bigPhoto({ left: 4.25, top: 0, w: 5.0, h: 4.95, clip: 'polygon(.65in 0,100% 0,100% calc(100% - .4in),0 100%)' })}
+      ${bigPhoto({ left: 4.25, top: 0, w: 5.0, h: 4.95, clip: 'polygon(.65in 0,100% 0,100% calc(100% - .4in),0 100%)', fade: 'left' })}
       ${snowfall({ seed: 51, dots: 260, flakes: 22 })}
       ${drifts({ h: 1.7, pines: true, seed: 12 })}
       <div class="abs center" style="left:${SAFE}in;width:3.85in;top:${SAFE}in;bottom:1.8in;color:#fff;z-index:6;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.28in;">
@@ -234,13 +245,17 @@ const OPTIONS = {
         <h1 style="font-size:34pt;color:${C.gold};margin-top:.06in">${rich(o.headline2)}</h1></div>
         <div style="font-size:14pt;font-weight:500;line-height:1.5;margin-top:0">${rich(o.sub)}</div>
       </div>
-      <div class="abs center" style="left:0;right:0;bottom:${SAFE - 0.08}in;z-index:6">${textNumber(32)}</div>`,
+      <div class="abs center" style="left:0;right:0;bottom:${SAFE - 0.12}in;z-index:6">${numberPill(30)}</div>`,
     back: `
       ${icyBack()}
       ${snowfall({ seed: 61, dots: 90, flakes: 12, color: W_.frost })}
-      ${bigPhoto({ left: IND_LEFT - 0.25, top: IND_BOTTOM + 0.2, w: W - IND_LEFT + 0.25, h: 2.6, clip: 'polygon(.45in 0,100% 0,100% 100%,0 calc(100% - .2in))' })}
       ${drifts({ h: 1.75, back: W_.frost, seed: 13 })}
       ${letter(o)}
+      <div class="abs center" style="left:${IND_LEFT + 0.05}in;right:${SAFE}in;top:${IND_BOTTOM + 0.3}in;z-index:6">
+        <div style="background:linear-gradient(160deg, #fff 0%, ${W_.ice2} 100%);border-radius:.16in;padding:.2in .22in;box-shadow:0 .04in .16in rgba(10,30,40,.16);font-size:11pt;font-style:italic;line-height:1.6;color:${C.tealDark}">${rich(o.verse)}</div>
+        <div style="font-size:11pt;font-weight:700;margin-top:.24in">River of Life - Henry</div>
+        <div style="font-size:10.5pt;line-height:1.8;margin-top:.08in">Sundays 10 AM &amp; 11 AM<br>Wednesdays 7 PM</div>
+      </div>
       ${backCta()}`,
   }),
 
@@ -248,7 +263,7 @@ const OPTIONS = {
   4: o => ({
     front: `
       ${nightSky(true)}
-      ${bigPhoto({ left: 0, top: 0, w: 5.45, h: 3.95, clip: 'polygon(0 0,100% 0,calc(100% - .6in) 100%,0 calc(100% - .25in))' })}
+      ${bigPhoto({ left: 0, top: 0, w: 5.45, h: 3.95, clip: 'polygon(0 0,100% 0,calc(100% - .6in) 100%,0 calc(100% - .25in))', shadow: true })}
       ${snowfall({ seed: 71, dots: 200, flakes: 16 })}
       ${drifts({ h: 2.1, pines: true, seed: 17 })}
       <div class="abs center" style="left:5.15in;right:${SAFE}in;top:${SAFE}in;bottom:2.25in;color:#fff;z-index:6;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.26in;">
@@ -256,13 +271,17 @@ const OPTIONS = {
         <h1 style="font-size:30pt;margin-top:0">${rich(o.headline)}</h1>
         <div style="font-size:15pt;font-weight:600;margin-top:0;line-height:1.45">${rich(o.sub)}</div>
       </div>
-      <div class="abs center" style="left:0;right:0;bottom:${SAFE - 0.08}in;z-index:6">${textNumber(36)}</div>`,
+      <div class="abs center" style="left:0;right:0;bottom:${SAFE - 0.12}in;z-index:6">${numberPill(32)}</div>`,
     back: `
       ${icyBack()}
       ${snowfall({ seed: 81, dots: 90, flakes: 12, color: W_.frost })}
-      ${bigPhoto({ left: IND_LEFT - 0.25, top: IND_BOTTOM + 0.2, w: W - IND_LEFT + 0.25, h: 2.6, clip: 'polygon(0 0,100% 0,100% calc(100% - .2in),.45in 100%)' })}
       ${drifts({ h: 1.75, back: W_.frost, seed: 18 })}
       ${letter(o, { head: 18 })}
+      <div class="abs center" style="left:${IND_LEFT + 0.1}in;right:${SAFE}in;top:${IND_BOTTOM + 0.35}in;z-index:6">
+        <img src="${IMG.mark}" style="height:.6in;display:block;margin:0 auto .2in;filter:drop-shadow(0 .03in .06in rgba(10,30,40,.25))">
+        <div style="font-size:12pt;font-weight:700">River of Life - Henry</div>
+        <div style="font-size:11pt;line-height:1.85;margin-top:.14in">Sundays 10 AM Christian Education<br>11 AM Worship<br>Wednesdays 7 PM Bible Study</div>
+      </div>
       ${backCta()}`,
   }),
 
@@ -270,7 +289,7 @@ const OPTIONS = {
   5: o => ({
     front: `
       <div class="abs" style="inset:0;background:linear-gradient(160deg, #ffffff 0%, ${W_.ice2} 40%, ${W_.ice} 100%)"></div>
-      ${bigPhoto({ left: 0, top: 0, w: 5.2, h: 5.1, clip: 'polygon(0 0,100% 0,calc(100% - .7in) 100%,0 100%)' })}
+      ${bigPhoto({ left: 0, top: 0, w: 5.2, h: 5.1, clip: 'polygon(0 0,100% 0,calc(100% - .7in) 100%,0 100%)', shadow: true })}
       ${snowfall({ seed: 91, dots: 150, flakes: 18, color: W_.frost })}
       ${frostCorners()}
       ${drifts({ h: 1.45, back: W_.frost, seed: 19 })}
