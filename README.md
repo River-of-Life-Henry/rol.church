@@ -8,7 +8,7 @@ The official website for **River of Life Church**, a Pentecostal church in Henry
 [rolhenry.churchcenter.com](https://rolhenry.churchcenter.com) (Planning Center Church Center),
 served by AWS CloudFront + a CloudFront Function. See [`infra/CLAUDE.md`](infra/CLAUDE.md) for
 how it works, how to change the redirect, and the certificate-renewal gotcha. The Astro site
-documented below is legacy and still builds to `dev.rol.church` (GitHub Pages).
+documented below is the live site (since 2026-12-18): push to `main` → dev.rol.church, tag → rol.church (`infra/site/README.md`).
 
 ## Quick Start
 
@@ -285,9 +285,9 @@ npm run build && npm run preview
 
 ## Deployment
 
-The site is hosted on **GitHub Pages** at [rol.church](https://rol.church).
-
-Deployment happens automatically when changes are pushed to the `main` branch.
+The site is hosted on **AWS S3 + CloudFront** ([`infra/site/README.md`](infra/site/README.md)).
+Pushing to `main` deploys the test copy https://dev.rol.church; pushing a git tag deploys
+https://rol.church.
 
 ## SEO & AI Discoverability
 

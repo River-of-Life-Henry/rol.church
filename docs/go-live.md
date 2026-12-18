@@ -1,3 +1,7 @@
+> **DONE 2026-12-18, differently than planned below:** David chose one repo, S3 + CloudFront for both
+> sites (push to main → dev, tag → prod) instead of GitHub Pages + a dev repo. What was actually built:
+> **[`infra/site/README.md`](../infra/site/README.md)**. The plan below is kept for its checks and history.
+
 # Go live: rol.church → this website (GO-TIME RUNBOOK)
 
 Researched and validated 2026-12-18 (read-only: nothing in DNS, CloudFront, GitHub Pages or

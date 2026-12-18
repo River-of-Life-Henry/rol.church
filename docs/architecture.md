@@ -9,10 +9,9 @@ client-side JavaScript adds time-sensitive behavior (hide ended events, "Today"
 badges, the live countdown and player, the "We're live!" popup, menus,
 analytics).
 
-- **Dev / staging:** https://dev.rol.church (GitHub Pages, deployed on every push to `main`).
-- **Production:** `rol.church` currently 301-redirects to Church Center
-  (see `infra/CLAUDE.md`). Canonical URLs and schema already use `https://rol.church`
-  (`SITE_URL` in `src/config/church.ts`).
+- **Dev / staging:** https://dev.rol.church (S3 + CloudFront, deployed on every push to `main`; hidden).
+- **Production:** https://rol.church (S3 + CloudFront, deployed on every git tag, live since
+  2026-12-18). Hosting, logging, rollback: `infra/site/README.md`.
 
 ## Folder map
 
@@ -100,7 +99,7 @@ Planning Center (Calendar, Groups, People, Media)   Facebook   Google Places   C
                                                 │  (committed by the workflow)
                                      astro build (deploy.yml on push)
                                                 │
-                                          dist/ → GitHub Pages
+                                          dist/ → S3 + CloudFront
 ```
 
 - `events.json`: upcoming calendar events (River of Life calendar, approved,
@@ -155,8 +154,9 @@ button), the Church Center modal script and click/scroll tracking.
   older than 3 years).
 - Generated files besides pages: `/sitemap-index.xml` (+ `sitemap-0.xml`,
   minus `UNLISTED_PAGES`) and `/llms.txt` (`src/pages/llms.txt.ts`).
-- `deploy.yml`: on push to `main` (except `webhooks/**`), builds and publishes
-  `dist/` to GitHub Pages, then notifies Bugsnag.
+- `deploy.yml`: push to `main` → builds dev and uploads to S3 `dev.rol.church`; a tag → builds
+  prod (tag + latest synced data) and uploads to S3 `rol.church`; CloudFront invalidated
+  (`scripts/deploy-s3.sh`). daily-sync rebuilds both.
 - `daily-sync.yml`: every 6 hours (and on demand / via webhooks) runs the
   Ruby sync, commits changed data and photos, which triggers a deploy.
 - `sync-cloudflare-video.yml`: Sunday video sync.

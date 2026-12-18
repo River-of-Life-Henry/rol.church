@@ -729,7 +729,7 @@ ${table(['Rule', 'Enforced by'], [
 // ======================================================================================
 // 9. APPLICATIONS
 // ======================================================================================
-opener(9, 'Applications', 'The website', 'rol.church (dev.rol.church until launch). Astro static site, GitHub Pages. Every page: a slanted photo header with one title and one script line, then sections; "Plan a Visit" always one tap away.', `
+opener(9, 'Applications', 'The website', 'rol.church (live since 2026-12-18; test copy dev.rol.church). Astro static site on AWS S3 + CloudFront. Every page: a slanted photo header with one title and one script line, then sections; "Plan a Visit" always one tap away.', `
 <div class="g2" style="grid-template-columns:2.25fr 1fr;align-items:start">
 ${fig('assets/shots/events-desktop.jpg', 'Events page at 1440px: gold hello bar, slanted header photo + script line, the featured event, the toolbar (group chips | subscribe + print).')}
 ${fig('assets/shots/home-phone.jpg', 'Home at 390px (iPhone): hamburger header, gold hello bar, hero cards stacked.')}

@@ -1,10 +1,9 @@
 # rol.church Domain → Planning Center Redirect (AI Context & Learnings)
 
-**Current state (Nov 2026):** `rol.church` is no longer served by the Astro site in this repo.
-Every request to `rol.church` / `www.rol.church` gets an HTTP **301** to the church's
-Planning Center Church Center site: **https://rolhenry.churchcenter.com**.
-The Astro code, sync scripts and GitHub Actions remain active (all workflows re-enabled Dec 2026):
-pushes to `main` build and deploy to `dev.rol.church` (GitHub Pages), and data syncs run on schedule.
+**Superseded 2026-12-18:** rol.church now serves the Astro site from S3 through this same
+distribution (function `rol-church-site`; see **[`site/README.md`](site/README.md)**). The redirect
+below (Nov–Dec 2026) is history; its function `rol-church-redirect` is detached but kept, so
+re-attaching it is an instant fallback to Church Center.
 
 ## Architecture
 

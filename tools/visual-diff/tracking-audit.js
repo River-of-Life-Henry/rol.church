@@ -6,13 +6,13 @@
  * form, menu, outbound and internal link, copies text, waits 10s and leaves.
  * Prints the events each tool tried to send.
  *
- *   node tools/visual-diff/tracking-audit.js [baseUrl]   (default https://dev.rol.church)
+ *   node tools/visual-diff/tracking-audit.js [baseUrl]   (default https://rol.church)
  *
  * A normal Chrome user agent is required: the Meta Pixel sends nothing from
  * "HeadlessChrome". The Pixel also never sends from localhost (its allowed
  * domains), so audit the deployed site for Meta. Catalog: docs/analytics.md.
  */
-const base = (process.argv[2] || 'https://dev.rol.church').replace(/\/$/, '');
+const base = (process.argv[2] || 'https://rol.church').replace(/\/$/, '');
 const { chromium } = require('playwright-core');
 const { chromePath } = require('./common.js');
 const sent = { ga4: [], meta: [], clarity: [] };

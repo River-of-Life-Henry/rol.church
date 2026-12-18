@@ -1,15 +1,15 @@
 # River of Life Church Website - AI Context
 
-> **⚠️ Current status (Nov 2026):** `rol.church` and `www.rol.church` now **301-redirect to
-> Planning Center Church Center (https://rolhenry.churchcenter.com)** via AWS CloudFront.
-> The Astro site below still builds and deploys to `dev.rol.church` (GitHub Pages): all GitHub
-> Actions are enabled (re-enabled Dec 2026) — pushes to `main` deploy, and data syncs run on schedule. See **[`infra/CLAUDE.md`](infra/CLAUDE.md)** for the redirect setup,
-> the Nov 2026 expired-certificate incident (ACM `CAA_ERROR`), and operating instructions.
+> **Current status (live since 2026-12-18):** this Astro site **is rol.church**, hosted on
+> **AWS S3 + CloudFront** (GitHub Pages is off). **Push to `main` → https://dev.rol.church** (hidden
+> test copy); **push a git tag → https://rol.church** (tag code + latest synced data). US visitors
+> only; access logs + CloudTrail in `rol-church-logs`. Everything: **[`infra/site/README.md`](infra/site/README.md)**.
+> Old Church Center redirect and the Nov 2026 ACM `CAA_ERROR` incident: [`infra/CLAUDE.md`](infra/CLAUDE.md).
 
 This is the official website for **River of Life Church**, a Pentecostal church in Henry, IL.
 
 **Live URL:** https://rol.church
-**Dev URL:** https://dev.rol.church (Cloudflare Pages preview)
+**Dev URL:** https://dev.rol.church (hidden test copy, every push to `main`)
 **Repository:** https://github.com/River-of-Life-Henry/rol.church
 
 ## Technology Stack
@@ -17,7 +17,7 @@ This is the official website for **River of Life Church**, a Pentecostal church 
 - **Framework:** Astro 5.x (static site generator)
 - **Styling:** CSS-in-JS with scoped and global styles
 - **Data Sync:** Ruby scripts pulling from Planning Center API
-- **Deployment:** GitHub Pages via GitHub Actions
+- **Deployment:** AWS S3 + CloudFront via GitHub Actions (`deploy.yml`: main → dev, tag → prod)
 - **Analytics:** Google Analytics 4, Microsoft Clarity, Meta Pixel
 - **Error Monitoring:** Bugsnag (client-side, sync scripts)
 - **Webhooks:** AWS Lambda (Ruby 3.4) via Serverless Framework
@@ -116,6 +116,8 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
 0. **Auto-deploy every change (RULE):** After every prompt/change, build (`npm run build`), commit,
    and push to `main` — don't wait to be asked. The push triggers `deploy.yml`, which publishes
    to https://dev.rol.church. Watch the run (`gh run watch`) and confirm the change is live.
+   **rol.church only changes on a git tag** (`git tag -a vX.Y.Z -m … && git push origin vX.Y.Z`):
+   tag when David asks to release to prod.
    Exception: `eddm/` (postcard archive) is not part of the site; `deploy.yml` ignores it, so a
    push that only touches `eddm/` deploys nothing.
    If the change touches `scripts/` sync logic, also run `gh workflow run daily-sync.yml` so the
@@ -253,10 +255,12 @@ Bugsnag is integrated across all components of the system.
 
 ## GitHub Actions Workflows
 
-### deploy.yml - Deploy to GitHub Pages
-- **Triggers:** Push to main (except webhooks/ and eddm/), manual
-- **What it does:** Builds Astro site, deploys to GitHub Pages, notifies Bugsnag
-- **Concurrency:** Only one deployment at a time (no cancel-in-progress)
+### deploy.yml - Deploy site (S3 + CloudFront)
+- **Triggers:** push to main (except webhooks/ and eddm/) → **dev**; **any tag → prod (rol.church)**;
+  manual / daily-sync (`-f target=both|dev|prod`); the 1st of each month (both)
+- **What it does:** builds with the right `SITE_URL`, runs `check-golive.mjs`, `scripts/deploy-s3.sh`
+  uploads to the S3 bucket and invalidates CloudFront; prod = newest tag + latest synced data; Bugsnag release
+- **Concurrency:** one deployment per site at a time (no cancel-in-progress). Details: `infra/site/README.md`
 
 ### daily-sync.yml - Sync Data from Planning Center
 - **Triggers:** Every 6 hours, manual, webhook

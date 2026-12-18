@@ -52,4 +52,4 @@ npm run preview      # serve dist/ (http://localhost:4321)
 - Icons come from `src/utils/icons.ts` via `<Icon name="…" />`. Never paste an `<svg>`.
 - Every box and full-width colored section is slanted (`slant-box`,
   `slant-section`); every page header has a slanted bottom edge.
-- Push to `main` deploys to https://dev.rol.church (GitHub Pages) in about a minute.
+- Push to `main` deploys to https://dev.rol.church in about two minutes; a git tag deploys https://rol.church (`infra/site/README.md`).

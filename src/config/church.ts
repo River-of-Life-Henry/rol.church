@@ -13,10 +13,9 @@ import type { IconName } from '../utils/icons';
 /**
  * The site's public address: canonical links, share tags and images, the
  * sitemap, robots.txt and llms.txt are all built from it. Set by the build's
- * SITE_URL environment variable (deploy.yml): https://dev.rol.church until
- * launch, because https://rol.church still redirects to Church Center and
- * link previews would follow it there. At launch: set it to https://rol.church
- * (and 301 dev.rol.church → rol.church).
+ * SITE_URL environment variable (deploy.yml): https://rol.church for a release
+ * tag (the live site, since 2026-12-18), https://dev.rol.church for a push to
+ * main (the hidden test copy). Hosting: infra/site/README.md.
  */
 export const SITE_URL = (process.env.SITE_URL || 'https://rol.church').replace(/\/$/, '');
 /**
