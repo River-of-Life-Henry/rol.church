@@ -53,7 +53,7 @@ wide (≈250 dpi, fine). **Ask Pastor for the photographer's original** before t
 ## Print / USPS spec (research/design.md)
 
 - 6.25 x 9 trim, export 6.5 x 9.25 with bleed (Excel template: `../2026-03-spring/design/2026-03-02_Excel_Template_6.25x9_EDDM_spec.pdf`).
-- **The back is the address side.** Keep the top-right **3.25 in x 1.375 in** of the back (from trim) plain white: Excel adds
+- **The back is the address side.** Keep the top-right **3.25 in x 1.375 in** of the back (from trim) free of text, photos and snowflakes (the background runs through it; no white box, David 2026-12-18): Excel adds
   "\*ECRWSSEDDM\* / LOCAL POSTAL CUSTOMER" and the NONPROFIT ORG / Homewood IL Permit 130 box there.
   **Tell Julia the back (page 2) is the address side**; on the Spring 2026 proof Excel put it on page 1.
 - Type: body ≥ 12 pt, nothing under 9 pt, number 24–50 pt.

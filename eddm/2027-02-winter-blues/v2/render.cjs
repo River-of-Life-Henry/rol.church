@@ -63,7 +63,7 @@ body { font-family: 'Montserrat', sans-serif; color: ${C.navy}; -webkit-print-co
 h1 { font-weight: 800; line-height: 1.12; letter-spacing: -.005em; }
 p { line-height: 1.5; }
 .center { text-align: center; }
-.indicia { position: absolute; top: 0; right: 0; width: ${INDICIA.w + BLEED}in; height: ${INDICIA.h + BLEED}in; background: #fff; border-bottom-left-radius: .16in; z-index: 5; }
+.indicia { position: absolute; top: 0; right: 0; width: ${INDICIA.w + BLEED}in; height: ${INDICIA.h + BLEED}in; z-index: 5; } /* no white box: the printer prints the postage block over our background (David) */
 .guide .indicia { outline: 1px dashed #c33; outline-offset: -1px; }
 .guide .indicia::after { content: 'USPS postage block + POSTAL CUSTOMER (printer adds; keep clear)'; position: absolute; inset: auto .1in .08in .1in; font: 600 6.5pt Montserrat; color: #c33; }
 .guide::before { content: ''; position: absolute; inset: ${BLEED}in; outline: 1px solid rgba(200,40,40,.7); z-index: 99; }
@@ -89,7 +89,7 @@ function snowfall({ seed = 3, dots = 160, flakes = 14, color = '#fff', area = [0
     if (!clear(x, y)) continue;
     out.push(`<div class="abs" style="left:${x.toFixed(3)}in;top:${y.toFixed(3)}in">${flakeSvg(s, color, (0.45 + r() * 0.45) * opacity, Math.round(r() * 60))}</div>`);
   }
-  return `<div class="abs" style="inset:0;z-index:${z};pointer-events:none">${out.join('')}</div>`;
+  return `<div class="abs snow" style="inset:0;z-index:${z};pointer-events:none">${out.join('')}</div>`;
 }
 /** Snow drifts along the bottom: an icy back hill and a white front hill (optionally pines). */
 function drifts({ h = 1.5, pines = false, back = W_.ice, front = '#fff', seed = 5, z = 3 } = {}) {
@@ -145,11 +145,11 @@ const OPTIONS = {
       <div class="photo" style="left:3.85in;top:0;right:0;height:5.75in;clip-path:polygon(.55in 0,100% 0,100% 100%,0 100%)"></div>
       ${snowfall({ seed: 11, dots: 220, flakes: 18, avoid: [[4.75, 0.55, 8.95, 5.6]] })}
       ${drifts({ h: 1.55 })}
-      <div class="abs center" style="left:${SAFE}in;top:${SAFE + 0.15}in;width:3.35in;color:#fff;z-index:6">
+      <div class="abs center" style="left:${SAFE}in;top:${SAFE}in;bottom:1.65in;width:3.35in;color:#fff;z-index:6;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.3in;">
         <div class="script" style="font-size:30pt;color:${C.gold}">${esc(o.kicker)}</div>
-        <h1 style="font-size:38pt;margin-top:.12in">${rich(o.headline)}</h1>
-        <div style="font-size:17pt;font-weight:600;line-height:1.35;margin-top:.24in">${rich(o.sub)}</div>
-        <div style="font-size:13pt;font-weight:500;line-height:1.45;margin-top:.3in;opacity:.95">${esc(COPY.shared.ask)}</div>
+        <h1 style="font-size:38pt;margin-top:0">${rich(o.headline)}</h1>
+        <div style="font-size:17pt;font-weight:600;line-height:1.35;margin-top:0">${rich(o.sub)}</div>
+        <div style="font-size:13pt;font-weight:500;line-height:1.45;margin-top:0;opacity:.95">${esc(COPY.shared.ask)}</div>
       </div>
       <div class="abs center" style="left:0;right:0;bottom:${SAFE - 0.08}in;z-index:6">${textNumber(32)}</div>`,
     back: `
@@ -172,10 +172,10 @@ const OPTIONS = {
       ${snowfall({ seed: 31, dots: 170, flakes: 14 })}
       ${phone(o.thread, { left: 5.25, top: 0.42, w: 3.05, h: 5.9 })}
       ${drifts({ h: 1.35, seed: 8, z: 5 })}
-      <div class="abs center" style="left:${SAFE}in;top:${SAFE + 0.1}in;width:4.25in;color:#fff;z-index:6">
+      <div class="abs center" style="left:${SAFE}in;top:${SAFE}in;bottom:1.45in;width:4.25in;color:#fff;z-index:6;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.3in;">
         <div class="script" style="font-size:28pt;color:${C.gold}">${esc(o.kicker)}</div>
-        <h1 style="font-size:31pt;margin-top:.1in">${rich(o.headline)}</h1>
-        <div style="font-size:16pt;font-weight:600;line-height:1.45;margin-top:.28in">${rich(o.sub)}</div>
+        <h1 style="font-size:31pt;margin-top:0">${rich(o.headline)}</h1>
+        <div style="font-size:16pt;font-weight:600;line-height:1.45;margin-top:0">${rich(o.sub)}</div>
       </div>
       <div class="abs center" style="left:${SAFE}in;width:4.25in;bottom:${SAFE - 0.06}in;z-index:6">${textNumber(27)}</div>`,
     back: `
@@ -199,12 +199,12 @@ const OPTIONS = {
       ${nightSky()}
       ${snowfall({ seed: 51, dots: 260, flakes: 22 })}
       ${drifts({ h: 1.7, pines: true, seed: 12 })}
-      <div class="abs center" style="left:${SAFE}in;right:${SAFE}in;top:${SAFE + 0.1}in;color:#fff;z-index:6">
+      <div class="abs center" style="left:${SAFE}in;right:${SAFE}in;top:${SAFE}in;bottom:1.8in;color:#fff;z-index:6;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.3in;">
         <div class="script" style="font-size:30pt;color:${C.gold}">${esc(o.kicker)}</div>
-        <h1 style="font-size:38pt;margin-top:.12in">${rich(o.headline)}</h1>
-        <h1 style="font-size:38pt;color:${C.gold};margin-top:.04in">${rich(o.headline2)}</h1>
-        <div style="font-size:15pt;font-weight:500;line-height:1.5;margin-top:.3in">${rich(o.sub)}</div>
-        <div style="font-size:12pt;font-style:italic;line-height:1.5;margin-top:.24in;color:${C.tealLight}">${rich(o.verse)}</div>
+        <div><h1 style="font-size:38pt">${rich(o.headline)}</h1>
+        <h1 style="font-size:38pt;color:${C.gold};margin-top:.04in">${rich(o.headline2)}</h1></div>
+        <div style="font-size:15pt;font-weight:500;line-height:1.5;margin-top:0">${rich(o.sub)}</div>
+        <div style="font-size:12pt;font-style:italic;line-height:1.5;margin-top:0;color:${C.tealLight}">${rich(o.verse)}</div>
       </div>
       <div class="abs center" style="left:0;right:0;bottom:${SAFE - 0.08}in;z-index:6">${textNumber(32)}</div>`,
     back: `
@@ -222,10 +222,10 @@ const OPTIONS = {
       ${nightSky(true)}
       ${snowfall({ seed: 71, dots: 200, flakes: 16 })}
       ${drifts({ h: 2.1, pines: true, seed: 17 })}
-      <div class="abs center" style="left:${SAFE}in;right:${SAFE}in;top:${SAFE + 0.2}in;color:#fff;z-index:6">
+      <div class="abs center" style="left:${SAFE}in;right:${SAFE}in;top:${SAFE}in;bottom:2.2in;color:#fff;z-index:6;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.3in;">
         <div style="font-size:11pt;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:${C.tealLight}">${esc(o.kicker)}</div>
-        <h1 style="font-size:38pt;margin-top:.2in">${rich(o.headline)}</h1>
-        <div style="font-size:17pt;font-weight:600;margin-top:.3in">${rich(o.sub)}</div>
+        <h1 style="font-size:38pt;margin-top:0">${rich(o.headline)}</h1>
+        <div style="font-size:17pt;font-weight:600;margin-top:0">${rich(o.sub)}</div>
       </div>
       <div class="abs center" style="left:0;right:0;bottom:${SAFE - 0.08}in;z-index:6">${textNumber(36)}</div>`,
     back: `
@@ -248,10 +248,10 @@ const OPTIONS = {
       </div>
       ${frostCorners()}
       ${drifts({ h: 1.45, back: W_.frost, seed: 19 })}
-      <div class="abs center" style="left:${SAFE}in;top:${SAFE + 0.15}in;width:3.75in;z-index:6">
+      <div class="abs center" style="left:${SAFE}in;top:${SAFE}in;bottom:1.55in;width:3.75in;z-index:6;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.3in;">
         <div class="script" style="font-size:32pt;color:${C.teal}">${esc(o.kicker)}</div>
-        <h1 style="font-size:31pt;margin-top:.12in">${rich(o.headline)}</h1>
-        <div style="font-size:14.5pt;font-weight:500;line-height:1.5;margin-top:.26in">${rich(o.sub)}</div>
+        <h1 style="font-size:31pt;margin-top:0">${rich(o.headline)}</h1>
+        <div style="font-size:14.5pt;font-weight:500;line-height:1.5;margin-top:0">${rich(o.sub)}</div>
       </div>
       <div class="abs center" style="left:0;right:0;bottom:${SAFE - 0.08}in;z-index:6">${textNumber(32)}</div>`,
     back: `
@@ -285,7 +285,23 @@ function phone(thread, { left, top, w, h }) {
 
 // ---- render ------------------------------------------------------------------------------
 const TMP = path.join(OUT, '.page.html');
-async function load(p, html) { fs.writeFileSync(TMP, html); await p.goto('file://' + TMP, { waitUntil: 'networkidle' }); await p.evaluate(() => document.fonts.ready); }
+async function load(p, html) {
+  fs.writeFileSync(TMP, html); await p.goto('file://' + TMP, { waitUntil: 'networkidle' }); await p.evaluate(() => document.fonts.ready);
+  // No snowflake on top of words: drop any flake that touches a line of text (padded 0.04in)
+  await p.evaluate(() => {
+    const pad = 4, boxes = [];
+    for (const el of document.querySelectorAll('h1, p, div, span')) {
+      if (el.closest('.snow') || !el.textContent.trim()) continue;
+      if ([...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) for (const r of el.getClientRects()) boxes.push(r);
+    }
+    for (const f of document.querySelectorAll('.snow > *')) {
+      const r = f.getBoundingClientRect();
+      const ind = document.querySelector('.indicia')?.getBoundingClientRect();
+      if (ind && r.right > ind.left && r.top < ind.bottom) f.remove(); // keep the postage corner calm
+      if (boxes.some(b => r.right > b.left - pad && r.left < b.right + pad && r.bottom > b.top - pad && r.top < b.bottom + pad)) f.remove();
+    }
+  });
+}
 const page = (body, guide) => `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body><div class="card${guide ? ' guide' : ''}">${body}</div></body></html>`;
 const slug = s => s.replace(/&/g, 'and').replace(/[^A-Za-z]+/g, '-').replace(/-$/, '');
 
@@ -324,7 +340,7 @@ const slug = s => s.replace(/&/g, 'and').replace(/[^A-Za-z]+/g, '-').replace(/-$
         <div style="font-weight:700;font-size:18pt;color:${C.gold}">${side.toUpperCase()} · ${esc(O[n].name)}</div>
       </div>
       <div style="margin-top:.35in;width:9in;height:6.25in;overflow:hidden;border-radius:.06in;box-shadow:0 .08in .3in rgba(0,0,0,.25)"><img src="file://${path.join(OUT, `v2-option-${n}-${side}.png`)}" style="width:9.25in;height:6.5in;margin:-.125in"></div>
-      <div style="margin-top:.2in;font-size:10pt;color:${C.textLight}">River of Life winter postcard · draft v2 ${new Date().toISOString().slice(0, 10)} · 6.25 x 9 in, shown at trim${side === 'back' ? " · white corner top right = printer's postage block" : ''}</div>
+      <div style="margin-top:.2in;font-size:10pt;color:${C.textLight}">River of Life winter postcard · draft v2 ${new Date().toISOString().slice(0, 10)} · 6.25 x 9 in, shown at trim${side === 'back' ? " · top right corner: printer prints the postage block here" : ''}</div>
     </section>`;
   const reviewHtml = ns => `<!doctype html><html><head><meta charset="utf-8"><style>${css.replace(/@page[^}]+}/, '@page { size: 11in 8.5in; margin: 0; }')} body{margin:0}</style></head><body>${ns.map(n => reviewPage(n, 'front') + reviewPage(n, 'back')).join('')}</body></html>`;
   for (const n of only) {
