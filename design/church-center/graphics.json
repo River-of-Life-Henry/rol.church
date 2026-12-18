@@ -1056,10 +1056,10 @@
       "kind": "banner",
       "size": [1920, 720],
       "photo": "/hero/fb_20241013_147553505345372_828078592820405.jpg",
-      "script": "Kids can help too",
-      "title": "Notes of Thanks",
-      "lines": ["Supervised, away from the work"],
-      "alt": "Kids can help too: they write notes of encouragement for the volunteers, supervised and away from the construction areas.",
+      "script": "Every person has a place",
+      "title": "Kids Can Help Too",
+      "lines": [],
+      "alt": "Kids can help too.",
       "use": "Prepare a Place page. No link. Source of truth for blocks/links: pco/pages.js"
     },
     {

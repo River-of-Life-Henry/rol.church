@@ -504,7 +504,7 @@
         ['pap-why-sacrifice.jpg', 'Sacrifice: we give our time, energy, skills and resources to build together.', ''],
       ], 2, 2),
       B.image('pap-projects.jpg', 'The projects: paint the fellowship hall, nursery designs and sound panels, restrooms, doors and ceiling tiles, soft-white lighting, and a new foyer floor.'),
-      B.image('pap-kids.jpg', 'Kids can help too: they write notes of encouragement for the volunteers, supervised and away from the construction areas.'),
+      B.image('pap-kids.jpg', 'Kids can help too.'),
       B.image('pap-contact.jpg', 'Questions about Prepare a Place? We\'re happy to help. Contact us.', form(FORMS.contact)),
     ]],
 
