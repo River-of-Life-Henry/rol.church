@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T10:15:29-06:00",
+  "updated_at": "2026-12-18T10:35:28-06:00",
   "events": [
     {
       "id": "234969761",
@@ -800,15 +800,15 @@
       "registrationUrl": null
     },
     {
-      "id": "242679599",
+      "id": "246169799",
       "name": "Christmas Program",
       "slug": "christmas-program",
       "description": "",
       "summary": null,
-      "startsAt": "2026-12-20T00:00:00-06:00",
-      "endsAt": "2026-12-20T23:59:59-06:00",
+      "startsAt": "2026-12-20T11:00:00-06:00",
+      "endsAt": "2026-12-20T12:30:00-06:00",
       "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
-      "allDay": true,
+      "allDay": false,
       "tags": [
         "David-Import-2026"
       ],
@@ -823,15 +823,15 @@
       "registrationUrl": null
     },
     {
-      "id": "207236383",
+      "id": "246169791",
       "name": "No Midweek Bible Study",
       "slug": "no-midweek-bible-study",
       "description": "",
       "summary": null,
-      "startsAt": "2026-12-23T00:00:00-06:00",
-      "endsAt": "2026-12-23T23:59:59-06:00",
+      "startsAt": "2026-12-23T19:00:00-06:00",
+      "endsAt": "2026-12-23T20:00:00-06:00",
       "location": "",
-      "allDay": true,
+      "allDay": false,
       "tags": [],
       "groups": [
         {
@@ -844,15 +844,15 @@
       "registrationUrl": null
     },
     {
-      "id": "244823279",
+      "id": "246169808",
       "name": "Christmas Service",
       "slug": "christmas-service",
       "description": "",
       "summary": null,
-      "startsAt": "2026-12-27T00:00:00-06:00",
-      "endsAt": "2026-12-27T23:59:59-06:00",
+      "startsAt": "2026-12-27T10:00:00-06:00",
+      "endsAt": "2026-12-27T12:30:00-06:00",
       "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
-      "allDay": true,
+      "allDay": false,
       "tags": [],
       "groups": [
         {

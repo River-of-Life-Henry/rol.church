@@ -1,15 +1,15 @@
 {
-  "updated_at": "2026-12-07T12:24:05-06:00",
+  "updated_at": "2026-12-18T10:35:28-06:00",
   "event": {
-    "id": "242679599",
+    "id": "246169799",
     "name": "Christmas Program",
     "slug": "christmas-program",
     "description": "",
     "summary": null,
-    "startsAt": "2026-12-20T00:00:00-06:00",
-    "endsAt": "2026-12-20T23:59:59-06:00",
+    "startsAt": "2026-12-20T11:00:00-06:00",
+    "endsAt": "2026-12-20T12:30:00-06:00",
     "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
-    "allDay": true,
+    "allDay": false,
     "tags": [
       "David-Import-2026"
     ],
