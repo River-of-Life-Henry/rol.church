@@ -27,6 +27,7 @@ and file index. This file is the overview.
 | [`2026-07-summer-revival/`](2026-07-summer-revival/NOTES.md) | Summer Tent Revival, Jul 24–26, Central Park | Yes | 1,346 | $722.31 (#33215) |
 | [`2026-07-lacon-quote/`](2026-07-lacon-quote/NOTES.md) | Quotes: Henry-only vs Henry + Lacon | Quotes only | 1,346 / 2,716 | $758.70 / $1,149.77 quoted |
 | [`2026-09-fall-fest/`](2026-09-fall-fest/NOTES.md) | Fall Fest Oct 10 2026. **First Henry + Lacon mailing** | Yes | 2,713 | $1,075.99 (#33444) |
+| [`2027-02-winter-blues/`](2027-02-winter-blues/NOTES.md) | **In progress.** Winter blues / loneliness: text the church for someone to talk to or prayer. 5 options (`review/` PDFs for Pastor), renderer + researched copy. Needs the Plivo text line live first | Planned Jan 22–Feb 4, 2027 | ~2,700 | est. ~$1,100 |
 | [`2026-followups/`](2026-followups/NOTES.md) | "How did it turn out?", referrals for other churches, Dec 17 check-in | n/a | | |
 
 **Totals:** 9 mailings Apr 2025 – Sep 2026: **13,599 postcards**, **$6,590.15** paid to Excel (sum of the final invoices above).
@@ -119,6 +120,8 @@ Several churches asked David about our EDDM (Nov 2026). Excel has no referral pr
 A ready-to-send blurb (contact, spec, costs, process) is in [`2026-followups/NOTES.md`](2026-followups/NOTES.md).
 
 ## Open items (as of 2026-12-18)
+
+- **Winter Blues 2027 card** (`2027-02-winter-blues/`): Pastor picks 1 of 5; the church number must take texts (Plivo → Planning Center notes) before the drop.
 
 - Reply to Julia's 2026-12-17 "Printing or Direct Mail Projects" check-in when the next card is planned (mention the 10% discount).
 - Decide whether Lacon stays on every card; consider the V2 tier-1 towns.

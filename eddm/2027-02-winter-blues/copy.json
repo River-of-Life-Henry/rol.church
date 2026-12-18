@@ -1,0 +1,65 @@
+{
+  "_note": "Copy for the 5 options. Every line traces to research/messaging.md (§6 ranked picks). **bold** and \\n allowed; {PHONE} = church phone from src/config/church.ts.",
+  "shared": {
+    "crisis": "**In crisis or thinking about suicide?** Call or text **988**, any time, day or night. In an emergency, call 911.",
+    "trust": "Free · Private · No pressure · A real person texts back",
+    "keyword": "Not sure what to say? Just text **HOPE**.",
+    "verse": "“The LORD is near to those who have a broken heart.” Psalm 34:18"
+  },
+  "options": {
+    "1": {
+      "kicker": "Hi neighbor,",
+      "headline": "Winter feels long.\nYou don't have to walk through it alone.",
+      "sub": "After the holidays, a lot of our neighbors are carrying something heavy: grief, loneliness, depression, or just a long gray winter.",
+      "frontCta": "Need someone to talk to or pray for you?",
+      "backKicker": "A note from our family",
+      "backHead": "If you need someone to talk to or someone to pray with you, we're here.",
+      "note": "We know winter can be hard, especially after the holidays. Maybe you're missing someone, or you just feel alone. You don't have to carry that by yourself. Text us anytime. We'd be glad to listen, and to pray for you if you'd like. No pressure, ever.",
+      "ask": "Need someone to talk to, or someone to pray for you?"
+    },
+    "2": {
+      "kicker": "Just text us",
+      "headline": "If the holidays were hard,\nyou're not alone.",
+      "thread": [["me", "hope"], ["them", "Hi, this is River of Life. We're really glad you texted. Want to talk, or can we pray for you?"], ["me", "This is the first winter without my mom."], ["them", "We're so sorry. Could we pray for you right now? We're here whenever you want to talk."]],
+      "sub": "Someone to talk to.\nSomeone to pray for you.",
+      "frontPromise": "A real person from our church texts back.",
+      "backKicker": "From our family to yours",
+      "backHead": "We're glad you're our neighbor.",
+      "note": "We're raising our three boys right here, and we love this community. We also know some winters are heavy. If you need someone to talk to or someone to pray with you, please text us. A real person will text you back. You don't need the right words. Even just \"hi\" is enough."
+    },
+    "3": {
+      "kicker": "Light for the gray days",
+      "headline": "Feeling heavy this winter? Let's talk.",
+      "sub": "You don't have to have it all together, and you don't have to be a church person. Just send a text.",
+      "verse": "“Come unto me, all ye that labour and are heavy laden, and I will give you rest.” Matthew 11:28",
+      "backKicker": "We're your neighbors",
+      "backHead": "Reaching out is a brave thing to do. It can start with one text.",
+      "note": "You don't have to have it all together to reach out, and you don't have to be a church person. Just send a text. We'll listen, we'll pray if you'd like, and we'll never pressure you. We'd love to hear from you.",
+      "tilesHead": "Three easy ways",
+      "tiles": [["Talk", "Text {PHONE}. A real person texts you back."], ["Prayer", "Tell us as much or as little as you like. It stays between us."], ["Come Sunday", "11 AM worship. Come as you are."]],
+      "ask": "If you need someone to talk to or someone to pray with you, we're here."
+    },
+    "4": {
+      "kicker": "River of Life - Henry",
+      "headline": "Need someone to talk to? Text us.",
+      "sub": "Lonely? Grieving? Just worn out? We're here to listen and pray with you.",
+      "numberLabel": "Text us any time. Even just \"hi.\"",
+      "frontPromise": "Free. Private. No pressure. A real person from our church texts back.",
+      "backKicker": "You're not alone",
+      "backHead": "This time of year, a lot of people in our town are quietly hurting.",
+      "note": "Some lost someone this year. Some are just tired. If that's you, we'd count it an honor to hear from you, even a short text. You matter, and you are not alone.",
+      "steps": ["Text {PHONE}. Say hi, or text **HOPE** if you're not sure what to say.", "A real person from River of Life texts you back.", "We'll listen and pray with you. When you're ready, there's a seat saved for you on Sunday."]
+    },
+    "5": {
+      "kicker": "Dear neighbor,",
+      "headline": "Nobody should have to carry it alone.",
+      "sub": "Grief doesn't end when the decorations come down. If this winter feels heavy, our family would love to hear from you.",
+      "numberLabel": "Text to talk or for prayer",
+      "backKicker": "A note from the Coffields",
+      "note": "Maybe Christmas reminded you of who's missing. Maybe the house got quiet again. Whatever this winter feels like, we'd love to listen, and to pray with you if you'd like.\n\nWe can't fix everything, but we can listen, we can pray, and we can make sure you're not alone. No pressure, no list, just a neighbor who cares.",
+      "tilesHead": "Rather talk in person? Come as you are.",
+      "tiles": [["Sundays", "10 AM Christian Education · 11 AM Worship"], ["Wednesdays", "7 PM Bible Study"]],
+      "ask": "Need someone to talk to, or someone to pray for you?"
+    }
+  }
+}
