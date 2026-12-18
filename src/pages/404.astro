@@ -1,0 +1,47 @@
+---
+/**
+ * 404 (GitHub Pages serves dist/404.html for every missing address).
+ *
+ * Also forwards the old addresses people and Google learned while rol.church
+ * redirected to Church Center (infra/rol-church-redirect.js path mapping), so they
+ * keep working after go-live (docs/go-live.md 2.4): /calendar → /events/,
+ * /giving → /give/, /home → /, /registrations and /directory → Church Center.
+ */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/shared/PageHero.astro';
+import Section from '../components/ui/Section.astro';
+import Button from '../components/ui/Button.astro';
+import { CHURCH_CENTER_URL } from '../config/church';
+import { PAGE_HERO } from '../utils/pagePhotos';
+---
+
+<Base
+  title="Page not found | River of Life"
+  description="That page isn't here. Plan a visit, see upcoming events or give at River of Life, a Pentecostal church in Henry, IL."
+  image={PAGE_HERO.visit}
+  noindex
+>
+  <script is:inline define:vars={{ cc: CHURCH_CENTER_URL }}>
+    var MOVED = { '/calendar': '/events/', '/events/calendar': '/events/', '/giving': '/give/', '/home': '/',
+      '/registrations': cc + '/registrations', '/directory': cc + '/directory' };
+    var p = location.pathname.toLowerCase().replace(/\/+$/, '');
+    for (var from in MOVED) if (p === from || p.indexOf(from + '/') === 0) { location.replace(MOVED[from]); break; }
+  </script>
+  <PageHero title="Page not found" subtitle="That page isn't here, but you're always welcome." image={PAGE_HERO.visit} />
+  <Section>
+    <div class="nf">
+      <p>The link may be old or mistyped. Here are a few places to go:</p>
+      <div class="nf-actions">
+        <Button href="/next-steps/visit/" color="gold" icon="home">Plan Your Visit</Button>
+        <Button href="/events/" icon="calendar">See Upcoming Events</Button>
+        <Button href="/give/" icon="heart">Give Online</Button>
+      </div>
+    </div>
+  </Section>
+</Base>
+
+<style>
+  .nf { text-align: center; }
+  .nf p { font-size: 1.1rem; color: var(--color-text-light); margin-bottom: 1.5rem; }
+  .nf-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+</style>

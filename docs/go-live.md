@@ -66,7 +66,7 @@ when `location.hostname === 'rol.church'` (`ERROR_MONITORING.productionHost`). `
 GitHub, so it never reaches the page. "Happening now" event badges are red with white text **by design**
 (`.when-badge.is-now`, a real feature, not a dev alert).
 
-### 2.2 BLOCKER: dev is not hidden today (code change, one commit)
+### 2.2 DONE 2026-12-18: dev is hidden (robots meta + robots.txt shipped; analytics item 3 left for go day)
 
 Today dev serves `index, follow`, a canonical on dev, and a robots.txt that welcomes every crawler.
 
@@ -127,7 +127,7 @@ output unchanged. Ship this **before** go day (it only affects dev).
 (peaceiris adds `.nojekyll`, needed for the `_astro/` folder.) Also flip the comments in
 `src/config/church.ts` (SITE_URL doc) and the "dev.rol.church until launch" comment in deploy.yml.
 
-### 2.4 SHOULD-FIX: old addresses that will 404
+### 2.4 DONE 2026-12-18: old addresses forward (src/pages/404.astro)
 
 The CloudFront redirect sent `/calendar*`, `/giving*`, `/registrations*`, `/directory*` (and everything
 else → `/home`) to Church Center; people and Google have those. The new site has `/events/`, `/groups/`,
