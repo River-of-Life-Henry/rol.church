@@ -861,6 +861,19 @@
       "icon": "wrench"
     },
     {
+      "file": "header-board.jpg",
+      "kind": "group",
+      "size": [
+        1920,
+        1080
+      ],
+      "script": "Guiding our church",
+      "title": "Board",
+      "alt": "Board: Guiding our church",
+      "use": "Planning Center Groups → board → Settings → Image",
+      "icon": "group"
+    },
+    {
       "file": "event-iyc-2027.jpg",
       "kind": "header",
       "size": [1920, 1080],
