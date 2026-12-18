@@ -48,7 +48,6 @@ const { month, check = false } = Astro.props;
 // Subscribe QR (David, 2026-12-18): bottom left, same page as every Subscribe button (ca.rol.church)
 const subscribeQr = (await QRCode.toString(CALENDAR_SUBSCRIBE_URL, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#1a3a4a', light: '#ffffff' } }))
   .replace('<svg ', '<svg class="qr-code" role="img" aria-label="QR code: subscribe to the River of Life calendar" ');
-const subscribeHost = new URL(CALENDAR_SUBSCRIBE_URL).host;
 /** Columns (0-6) of week wi that a multi-day bar covers */
 const barCols = (wi: number) => new Set(month.spans[wi].flatMap(sp => Array.from({ length: sp.end - sp.start + 1 }, (_, j) => sp.start + j)));
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -106,7 +105,7 @@ const docTitle = `${month.title} Calendar${check ? ' (check copy)' : ''} | ${CHU
       <div class="foot">
       <a class="qr" href={CALENDAR_SUBSCRIBE_URL}>
         <Fragment set:html={subscribeQr} />
-        <span class="qr-text"><strong>Add our calendar to your phone</strong>Scan, or visit {subscribeHost}</span>
+        <span class="qr-text"><strong>Add the ROL calendar to your phone</strong></span>
       </a>
       <footer class="bottom">
         <strong>{CHURCH.name}</strong> <span>•</span> {CHURCH.location.street}, {CHURCH.location.city}, {CHURCH.location.state} <span>•</span> rol.church <span>•</span> Sundays {dayTimes('Sunday')} <span>•</span> Wednesdays {dayTimes('Wednesday')}
