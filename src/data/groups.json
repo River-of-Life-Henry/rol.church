@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T12:31:45-06:00",
+  "updated_at": "2026-12-18T15:51:24-06:00",
   "groups": [
     {
       "id": "2895651",
@@ -276,8 +276,8 @@
       "id": "2414324",
       "name": "Men",
       "slug": "men",
-      "description": "<div>Men of River of Life in Henry, IL get together once a month on a Saturday morning for breakfast, good conversation and prayer, and you're invited.<br><br>\n</div><ul>\n<li>A hot breakfast and time with other men who'll have your back</li>\n<li>Trips together, like the IL District Men's Conference</li>\n</ul><div>\n<br><strong>Who:</strong> men and young men 10 and up. Bring your son, your dad or a friend.<br><strong>Next step:</strong> no sign-up needed; just come to the next Men's Breakfast.</div>",
-      "schedule": "Meets monthly, normally on a Saturday morning for breakfast.",
+      "description": "<div>Men of River of Life in Henry, IL get together every few months on a Saturday morning for breakfast, good conversation and prayer, and you're invited.<br><br>\n</div><ul>\n<li>A hot breakfast and time with other men who'll have your back</li>\n<li>Trips together, like the IL District Men's Conference</li>\n</ul><div>\n<br><strong>Who:</strong> men and young men 10 and up. Bring your son, your dad or a friend.<br><strong>Next step:</strong> no sign-up needed; just come to the next Men's Breakfast.</div>",
+      "schedule": "Meets every few months, normally on a Saturday morning for breakfast.",
       "contactEmail": null,
       "enrollment": "request_to_join",
       "headerImage": "/groups/men_header.jpg",
