@@ -30,6 +30,15 @@ the pages ([`pco/pages.js`](pco/pages.js)).
 > correct, menu unchanged (Home · Live Stream · Calendar · Groups · Give). Drafts-only still applies
 > to everything else.
 
+> **Prepare a Place Revival, 2026-12-18 (drafts only, David):** new page `prepare-a-place`
+> (https://rolhenry.churchcenter.com/pages/prepare-a-place, "Prepare a Place Revival", Link only, not in the
+> menu; draft version 8040614, never published) and a Home card `home-revival.jpg` right under the Connect
+> Card (Home draft 8040615 = the published Home 7990478 + that one block). Signup cards link to
+> `/registrations` until the real signups exist: **TODO** swap `LINKS.revivalWork`, `LINKS.revivalMeals`,
+> `LINKS.revivalPrep` in `pages.js`, then `saveDraft('prepare-a-place')`. Take the Home card off after
+> Jan 10, 2027. Celebration Sunday is Sun Jan 10 (Pastor's plan said "January 9th", a Saturday).
+> Live Home and menu checked unchanged after saving.
+
 Researched and built 2026-12-07 by watching the block editor's own requests.
 Planning Center does **not** document this API (its public API at
 api.planningcenteronline.com has no Church Center pages), so it can change
@@ -47,6 +56,7 @@ Network while you click Save draft, and update this file.
 | Subscribe To ROL Calendar | `subscribe-to-rol-calendar` → /pages/subscribe-to-rol-calendar | **Draft**, images only: header + one card each for iPhone & iPad, Google, Outlook, Other apps, See all events | `subscribe-to-rol-calendar` |
 | Events | `events` → /pages/events | **Published** (2026-12-09, in the menu as Calendar): `events-subscribe.jpg` (→ Subscribe page) → Registrations ("Sign Up") → `events-groups.jpg` (→ Groups page) → CalendarEvents ("Upcoming Events", list, next 6, each recurring event once) → `see-all-events.jpg` (→ /calendar). **Draft 2026-12-18** adds `print-calendar.jpg` at the very bottom (→ https://dev.rol.church/print/calendar/this_month/, the website's printable month) | `events` |
 | Groups | `groups` → /pages/groups | **Draft** (new 2026-12-08), images only: header, one photo card per open group (Kids, Youth, Hyphen, Ladies, Men, Sages → that group's Church Center page), See all groups (→ /groups), Contact us. Linked from Home's Groups tile, the Events page's "Events by Group" card and the menu (drafts) | `groups` (cards: `GROUPS`) |
+| Prepare a Place Revival | `prepare-a-place` → /pages/prepare-a-place | **Draft** (2026-12-18), Link only, images only: `pap-header`, signup cards (`pap-work-shift`, `pap-meal`, `pap-prep` → `LINKS.revival*`, TODO real signups), day banners (`pap-vision-sunday`, `pap-work-days` → work signup, `pap-prayer-night`, `pap-celebration`), why tiles (Collection 2×2, no links: `pap-why-vision/unity/prayer/sacrifice`), `pap-projects`, `pap-kids`, `pap-contact` (→ contact form). Linked from Home's `home-revival.jpg` card (Home draft, under the Connect Card) | `prepare-a-place` |
 | Live Stream | `live-stream` | Published, in the menu, **empty and redirects to /home** (not YouTube) | by hand: fix or remove it from the menu |
 
 **Archived 2026-12-07** (Pages → Active ▾ → Archived to restore; their URLs redirect to Home):
@@ -368,6 +378,12 @@ group-sages 2412594, groups-see-all 2412370.
 Clean Events cards (2026-12-08): `events-subscribe.jpg` 2411913, `events-groups.jpg` 2411914.
 `print-calendar.jpg` (2026-12-18, Print Calendar, `choice` card with the `print` icon): shaped 2432853
 (`IMAGES_SHAPED`), uploaded from `https://dev.rol.church/preview/cc-upload/shaped/print-calendar.webp`.
+Prepare a Place Revival (2026-12-18, `IMAGES_SHAPED`, from `https://dev.rol.church/preview/cc-upload/shaped/<name>.webp`):
+home-revival 2432941, pap-header 2432942, pap-work-shift 2432943, pap-meal 2432944, pap-prep 2432946,
+pap-vision-sunday 2432947, pap-work-days 2432948, pap-prayer-night 2432949, pap-celebration 2432950,
+pap-why-vision 2432951, pap-why-unity 2432952, pap-why-prayer 2432953, pap-why-sacrifice 2432954,
+pap-projects 2432955, pap-kids 2432956, pap-contact 2432957. A Collection item with an empty `link_url`
+is accepted (the why tiles have no link).
 Clean Groups page (2026-12-08): `groups-header.jpg` 2412355, `group-kids.jpg` 2412356,
 `group-youth.jpg` 2412357, `group-hyphen.jpg` 2412358, `group-ladies.jpg` 2412359,
 `group-men.jpg` 2412360, `group-sages.jpg` 2412593, `groups-see-all.jpg` 2412362.
