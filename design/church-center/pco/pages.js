@@ -54,9 +54,9 @@
     // Prepare a Place Revival (Jan 3-10, 2027) signups, kept in Planning Center Registrations.
     // TODO(revival signups): swap these three for the real signup URLs when the Registrations exist
     // (https://rolhenry.churchcenter.com/registrations/events/<id>), then saveDraft('prepare-a-place').
-    revivalWork: `${CC}/registrations`, // TODO: "Work shift" signup (Jan 3-9, 9 AM / 1 PM / 5 PM)
-    revivalMeals: `${CC}/registrations`, // TODO: "Bring a meal" signup
-    revivalPrep: `${CC}/registrations`, // TODO: "Saturday Jan 2 prep crew" signup
+    revivalWork: `${CC}/registrations/events/4109095`, // Registrations: Prepare a Place Revival: Work Shifts (draft until opened)
+    revivalMeals: `${CC}/registrations/events/4109113`, // Registrations: Meals (draft until opened)
+    revivalPrep: `${CC}/registrations/events/4109122`, // Registrations: Saturday Prep Crew Jan 2 (draft until opened)
   };
 
   // Uploaded images, SQUARE (the first set): file name → active_storage_blob_id (uploaded 2026-12-07 from
