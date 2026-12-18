@@ -217,3 +217,13 @@ the fonts load and the month is fitted (David). It is skipped for automated brow
 (`navigator.webdriver`, HeadlessChrome) and when the address has `?noprint`; the monthly email job
 (`scripts/monthly_calendar_email.rb`) adds `?noprint`. The events page has a "Print This Month's
 Calendar" button under Subscribe (`PrintCalendarButton`, `PRINT_CALENDAR_URL` in utils/calendar.ts).
+
+## Pastor's one calendar text (2026-12-18)
+
+On the send day (14 days before month end) the monthly job also **texts** Pastor and David through
+Planning Center People SMS (`send_text` in `scripts/monthly_calendar_email.rb`, PCO ids in
+`TEXT_PASTOR` / `TEXT_DAVID`, repo secrets `ROL_PLANNING_CENTER_CLIENT_ID/SECRET`):
+"[ROL] <Month> calendar is ready for your OK. N events need a fix in Planning Center (in red):
+<check link> Print copy: <link>". This is the **only** calendar text Pastor gets: the daily calendar
+check (phonelive/pco-calendar-all-day-check) texts David only (reverted 2026-12-18, b489478).
+The email with both PDFs still goes too. MODE=david texts and emails David only.

@@ -24,7 +24,7 @@
 # Environment:
 #   MODE        dry-run (default): write the PDFs and the .eml to OUT_DIR, send nothing
 #               david:   send to David only (testing)
-#               send:    send to RECIPIENTS (Pastor, David copied)
+#               send:    email RECIPIENTS (Pastor, David copied) and text Pastor + David (PCO SMS)
 #   FORCE       1 = ignore the send-day check (manual runs)
 #   MONTH       yyyy-mm to print (default: next month, Central time)
 #   TODAY       yyyy-mm-dd to pretend it is (tests the send-day rule)
@@ -32,6 +32,7 @@
 #   OUT_DIR     where PDFs and the .eml go (default tmp/monthly-calendar)
 #   CHROME_BIN  Chrome/Chromium binary (default: found on PATH or in /Applications)
 #   SES_FROM_EMAIL, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION  (MODE david/send)
+#   ROL_PLANNING_CENTER_CLIENT_ID, ROL_PLANNING_CENTER_SECRET                (the text; MODE david/send)
 
 ENV['TZ'] = 'America/Chicago'
 
@@ -51,6 +52,12 @@ RECIPIENTS = {
   cc: ['david@davidplappert.com'],
 }.freeze
 DAVID = 'david@davidplappert.com'
+
+# The monthly calendar TEXT (Planning Center People SMS, the same way the daily calendar
+# check texts David): the ONLY calendar text Pastor gets (David, 2026-12-18; the daily
+# check in phonelive/pco-calendar-all-day-check texts David only). PCO person ids.
+TEXT_PASTOR = 140_403_632 # Andrew Coffield
+TEXT_DAVID = 13_451_237   # David Plappert
 REPLY_TO = 'david@davidplappert.com'
 
 # Days before the end of the month the email goes out. 14 = "2 weeks before the
@@ -221,15 +228,53 @@ def main
   puts "  wrote #{eml}"
 
   if mode == 'dry-run'
+    puts "DRY RUN text:\n#{text_body(month, title, base, info)}"
     puts "DRY RUN: nothing sent (would go to #{(RECIPIENTS[:to] + RECIPIENTS[:cc]).join(', ')} in MODE=send)"
     return
   end
+
+  send_text(month, title, base, info, mode)
 
   abort 'ERROR: SES_FROM_EMAIL is not set' if ENV['SES_FROM_EMAIL'].to_s.empty?
   require 'aws-sdk-ses'
   ses = Aws::SES::Client.new(region: ENV['AWS_REGION'] || 'us-east-1')
   ses.send_raw_email(source: from, destinations: to + cc, raw_message: { data: raw })
   puts "SENT to #{(to + cc).join(', ')}"
+end
+
+# The text: next month's calendar on the site, the red check copy first (what to approve/fix).
+def text_body(month, title, base, info)
+  missing = info[:problems].size
+  [
+    "[ROL] #{title} calendar is ready for your OK.",
+    missing.zero? ? 'Nothing is missing.' : "#{missing} event#{missing == 1 ? '' : 's'} need a fix in Planning Center (in red):",
+    "#{base}/print/calendar/#{month}/check/",
+    'Print copy:',
+    "#{base}/print/calendar/#{month}/",
+  ].join("\n")
+end
+
+# Sends the text through Planning Center People (POST people/v2/messaging_campaigns), to
+# Pastor and David in MODE=send, David only in MODE=david. Needs ROL_PLANNING_CENTER_CLIENT_ID
+# and ROL_PLANNING_CENTER_SECRET (repo secrets the syncs already use).
+def send_text(month, title, base, info, mode)
+  id = ENV['ROL_PLANNING_CENTER_CLIENT_ID'].to_s
+  secret = ENV['ROL_PLANNING_CENTER_SECRET'].to_s
+  if id.empty? || secret.empty?
+    warn 'WARN: Planning Center credentials not set; text not sent'
+    return
+  end
+  require 'net/http'
+  require 'json'
+  recipients = mode == 'send' ? [TEXT_PASTOR, TEXT_DAVID] : [TEXT_DAVID]
+  body = text_body(month, title, base, info)
+  uri = URI('https://api.planningcenteronline.com/people/v2/messaging_campaigns')
+  req = Net::HTTP::Post.new(uri, 'Content-Type' => 'application/json')
+  req.basic_auth(id, secret)
+  req.body = { data: { attributes: { body: body, recipient_ids: recipients.map(&:to_s) } } }.to_json
+  res = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(req) }
+  abort "ERROR: text not sent (#{res.code}): #{res.body[0, 300]}" unless res.is_a?(Net::HTTPSuccess)
+  puts "TEXT SENT to PCO people #{recipients.join(', ')}"
 end
 
 main if $PROGRAM_NAME == __FILE__
