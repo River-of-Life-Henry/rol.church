@@ -1,29 +1,6 @@
 {
-  "updated_at": "2026-12-15T08:15:25-06:00",
+  "updated_at": "2026-12-17T22:46:29-06:00",
   "events": [
-    {
-      "id": "206372620",
-      "name": "Ladies Bingo Blitz & Coffee",
-      "slug": "ladies-bingo-blitz-coffee",
-      "description": "<div>\n  Ladies Ministry Event\n</div>",
-      "summary": null,
-      "startsAt": "2026-09-18T18:00:00-05:00",
-      "endsAt": "2026-09-18T20:00:00-05:00",
-      "location": "River of Life Church - Henry, IL - 425 University Ave, Henry, IL 61537, USA",
-      "allDay": false,
-      "tags": [
-        "David-Import-2026"
-      ],
-      "groups": [
-        {
-          "id": "2414323",
-          "name": "Ladies"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
     {
       "id": "234969761",
       "name": "Central IL Hyphen Hangout",
