@@ -76,7 +76,11 @@ marked; vendor posts marked as opinion).
   verified by the `google-site-verification=…` value in the apex TXT set in Route 53 (kept alongside
   SPF and Apple; never replace that set, add to it). Sitemap `https://rol.church/sitemap-index.xml`
   submitted; key pages sent to "Request indexing". The Domain property also covers dev.rol.church.
-- **Bing Webmaster Tools:** see the status in go-live notes; sitemap submitted there too.
+- **Bing Webmaster Tools:** site `https://rol.church/` (Microsoft account david.plappert@rol.church),
+  verified by the Route 53 CNAME `e46aec8a1a455f8ba1b3ab0f92618058.rol.church → verify.bing.com` (keep it);
+  sitemap submitted. Bing's index also feeds Yahoo, DuckDuckGo, Copilot and ChatGPT search.
+- **Rich Results Test (/):** 2 Local business + 1 Organization item valid; one optional note (the
+  Organization's PO Box address has no `streetAddress`). Schema Markup Validator: 0 errors, 0 warnings.
 - **IndexNow:** key `5a7eb0ce647893a17022d838ae7ba25b`, served from
   `public/5a7eb0ce647893a17022d838ae7ba25b.txt` → https://rol.church/5a7eb0ce647893a17022d838ae7ba25b.txt
   (the file must contain exactly the key; don't delete or rename it). `scripts/indexnow.mjs` POSTs
