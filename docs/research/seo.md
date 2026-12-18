@@ -70,6 +70,19 @@ marked; vendor posts marked as opinion).
    real start times instead of all-day, a description and a header image on
    featured events.
 
+## Search engine registration (done 2026-12-18, at launch)
+
+- **Google Search Console:** Domain property `sc-domain:rol.church` (account david@phonelive.io),
+  verified by the `google-site-verification=…` value in the apex TXT set in Route 53 (kept alongside
+  SPF and Apple; never replace that set, add to it). Sitemap `https://rol.church/sitemap-index.xml`
+  submitted; key pages sent to "Request indexing". The Domain property also covers dev.rol.church.
+- **Bing Webmaster Tools:** see the status in go-live notes; sitemap submitted there too.
+- **IndexNow:** key `5a7eb0ce647893a17022d838ae7ba25b`, served from
+  `public/5a7eb0ce647893a17022d838ae7ba25b.txt` → https://rol.church/5a7eb0ce647893a17022d838ae7ba25b.txt
+  (the file must contain exactly the key; don't delete or rename it). `scripts/indexnow.mjs` POSTs
+  every sitemap URL to `https://api.indexnow.org/indexnow`; `deploy.yml` runs it after each prod
+  deploy (non-fatal). By hand: `node scripts/indexnow.mjs https://rol.church/events/`.
+
 ## Next (off-site, at launch when rol.church stops redirecting)
 
 - Set `SITE_URL: https://rol.church` in `.github/workflows/deploy.yml` (canonical, share tags,

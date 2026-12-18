@@ -84,6 +84,10 @@ jobs:
       - name: Upload to S3 + clear CloudFront (rol.church)
         if: steps.release.outputs.skip != 'true'
         run: scripts/deploy-s3.sh prod
+      - name: Ping IndexNow (Bing etc.) with the sitemap URLs (never fails the deploy)
+        if: success() && steps.release.outputs.skip != 'true'
+        continue-on-error: true
+        run: node scripts/indexnow.mjs
       - name: Notify Bugsnag of release
         if: success() && steps.release.outputs.skip != 'true'
         env:
