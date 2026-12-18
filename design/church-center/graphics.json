@@ -1114,8 +1114,8 @@
       "kind": "choice",
       "size": [1920, 480],
       "icon": "phone",
-      "title": "Call Pastor",
-      "script": "(248) 933-7080",
+      "title": "Questions?",
+      "script": "Call Pastor · (248) 933-7080",
       "alt": "Questions? Call Pastor Andrew Coffield: 248-933-7080.",
       "use": "Prepare a Place page → last. Link: tel:+12489337080 (Pastor's cell, David 2026-12-18). Source of truth for blocks/links: pco/pages.js"
     }
