@@ -1,5 +1,9 @@
 # Brand files
 
+**Brand & Theme Guide (PDF for designers):** [`guide/River-of-Life-Brand-Guide.pdf`](guide/River-of-Life-Brand-Guide.pdf),
+with machine-readable tokens in `guide/tokens.json`. Source: `guide/build/build.cjs` (`node brand/guide/build/build.cjs`);
+the written master guide is `docs/brand-guide.md`.
+
 ## Church Center (Planning Center Publishing → Customize)
 
 | Setting | Value |

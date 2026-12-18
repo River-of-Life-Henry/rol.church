@@ -14,6 +14,12 @@ is, **why**, **exactly how** (values you can copy) and **how we proved it**.
 Rules are written as **DO** / **DON'T** so a person or an AI can apply them
 without guessing.
 
+**Designer PDF:** [`brand/guide/River-of-Life-Brand-Guide.pdf`](../brand/guide/River-of-Life-Brand-Guide.pdf)
+(31 pages, US Letter) is this guide made print-ready for designers, printers and other tools:
+colors with RGB/CMYK, type scales for web/graphics/print/EDDM, slant %/angles, corners, spacing,
+components, Church Center, printable calendar and EDDM specs, a one-page quick reference and
+`brand/guide/tokens.json`. Rebuild it with `node brand/guide/build/build.cjs` (see `brand/guide/build/`).
+
 How to read this file (for AI tools): every rule is a bullet starting with
 **DO** or **DON'T**; every value is in a table or a code block; the machine
 copy of the core tokens is the JSON block in [§13](#13-machine-readable-summary).

@@ -1,0 +1,954 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>River of Life Brand &amp; Theme Guide</title><style>
+/* Design tokens: colors, fonts, sizes and slant amounts. Everything else reads these. */
+
+:root {
+  /* Brand teal, deepened from the logo's #2d9cca (white on it was 3.1:1) so
+     text on it and it as text pass WCAG AA (4.5:1): white on teal 5.0:1,
+     teal on --color-bg-alt 4.65:1. The logo image keeps the original. */
+  --color-teal: #22779a;
+  --color-teal-dark: #1b5d79;   /* hover / pressed: white on it 7.3:1 */
+  --color-teal-light: #54b2d9;  /* teal text on navy (footer, dark panels): 5.0:1 */
+  --color-gold: #f5c542;
+  --color-navy: #1a3a4a;
+  --color-navy-light: #2a4a5a;
+  --color-text: #1a3a4a;
+  --color-text-light: #4a6a7a;
+  --color-bg: #ffffff;
+  --color-bg-alt: #f0f7fa;
+  /* Missing-content red (the red "fill this in" helpers, the printable
+     calendar's check copy): white on it 6.5:1, it on white 6.5:1 */
+  --color-missing: #b3261e;
+  --font-sans: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-script: 'Dancing Script', cursive;
+  /* The fixed header's own height (without the hello bar): tall at the top of
+     the page, compact once scrolled or on pages that start compact (live,
+     pastor). base.css adds the hello bar to these to get --header-offset. */
+  --header-bar: 110px;
+  --header-bar-compact: 76px;
+  /* How far the page headers' bottom edge rises from left to right */
+  --hero-slant: clamp(28px, 5vw, 72px);
+  /* Smallest comfortable tap target (Apple HIG 44pt; Material 48dp) */
+  --tap: 44px;
+  --hello-bar-height: 44px;
+  /* How far the hello bar's slanted bottom reaches down over the header */
+  --hello-slant: 10px;
+  /* Boxes and full-width sections are slanted top and bottom, never square */
+  --box-slant: 16px;
+  /* Slanted boxes/widgets have rounded corners (the two corners the slant
+     leaves square: top-right and bottom-left), like the home hero cards */
+  --box-radius: 0.875rem;
+  --box-radius-sm: 0.5rem;
+  --section-slant: clamp(20px, 3vw, 44px);
+}
+
+
+/* Buttons: .btn plus size (.btn-large, .btn-cta) and color (.btn-gold, .btn-outline) modifiers. Rendered by components/ui/Button.astro. */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--color-teal);
+  color: white !important;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.btn:hover {
+  background: var(--color-teal-dark);
+  transform: translateY(-1px);
+}
+
+.btn svg {
+  width: 1.125em;
+  height: 1.125em;
+  flex-shrink: 0;
+}
+
+/* Phones and every touch screen (iPads too): every button is at least one
+   comfortable tap tall. Touch is detected with (pointer: coarse), not width. */
+@media (max-width: 768px), (pointer: coarse) {
+  .btn {
+    min-height: var(--tap);
+  }
+}
+
+.btn-large {
+  padding: 0.875rem 1.75rem;
+  font-size: 1rem;
+}
+
+.btn-large svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+
+/* Call-to-action size: the big sign-up / give / directions buttons */
+.btn-cta {
+  padding: 1rem 2.5rem;
+  font-size: 1.1rem;
+  border-radius: 0.5rem;
+}
+
+.btn-cta:hover {
+  transform: translateY(-2px);
+}
+
+.btn-cta svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+/* Gold (Plan Your Visit, Chillicothe sponsor buttons) */
+.btn-gold {
+  background: var(--color-gold);
+  color: var(--color-navy) !important;
+}
+
+.btn-gold:hover {
+  background: #e0a420;
+}
+
+.btn-cta.btn-gold {
+  font-weight: 700;
+}
+
+/* Ghost: outlined, for dark backgrounds */
+.btn-ghost {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6);
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+@font-face { font-family: 'Montserrat'; font-weight: 100 900; src: url('../../public/fonts/montserrat-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Dancing Script'; font-weight: 400 700; src: url('../../public/fonts/dancing-script-latin.woff2') format('woff2'); }
+@page { size: letter; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: 'Montserrat', sans-serif; color: var(--color-navy); font-size: 8.6pt; line-height: 1.5; background: #ddd; }
+.page { width: 8.5in; height: 11in; position: relative; overflow: hidden; background: #fff; break-after: page; margin: 0 auto; }
+.body { position: absolute; inset: .78in .6in .72in; }
+.op-body { position: absolute; top: 2.12in; left: .6in; right: .6in; bottom: .72in; }
+.content-end { height: 0; }
+/* running head: a teal slanted bar */
+.rh { position: absolute; top: 0; left: 0; right: 0; height: .5in; background: var(--color-navy); clip-path: polygon(0 0, 100% 0, 100% 62%, 0 100%); color: #fff; font-size: 7pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; padding: .13in .6in 0; }
+.rh b { color: var(--color-gold); margin-right: 6pt; }
+.rh-gold { position: absolute; top: 0; left: 0; right: 0; height: calc(.5in + 3pt); background: var(--color-gold); clip-path: polygon(0 0, 100% 0, 100% calc(62% + 3pt), 0 100%); }
+.pf { position: absolute; left: .6in; right: .6in; bottom: .3in; display: flex; justify-content: space-between; align-items: center; font-size: 6.8pt; color: var(--color-text-light); }
+.pf .pn { background: var(--color-gold); color: var(--color-navy); font-weight: 800; font-size: 8pt; padding: 5pt 10pt; clip-path: polygon(0 3pt, 100% 0, 100% calc(100% - 3pt), 0 100%); border-radius: 4pt; }
+/* section opener */
+.opener { position: absolute; top: 0; left: 0; right: 0; height: 1.85in; }
+.op-gold, .op-navy { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - .42in), 0 100%); }
+.op-gold { background: var(--color-gold); top: 5pt; bottom: -5pt; }
+.op-navy { background: radial-gradient(ellipse 60% 90% at 100% 0%, rgba(84,178,217,.35), transparent 70%), linear-gradient(115deg, var(--color-navy) 45%, var(--color-teal-dark)); display: flex; align-items: center; gap: .25in; padding: 0 .6in .3in; color: #fff; }
+.op-num { font-size: 46pt; font-weight: 800; color: var(--color-gold); line-height: 1; letter-spacing: -.02em; }
+.op-kick { font-family: 'Dancing Script'; font-weight: 700; font-size: 19pt; color: var(--color-gold); line-height: 1; }
+.op-title { font-size: 27pt; font-weight: 800; line-height: 1.05; letter-spacing: -.01em; margin-top: 3pt; }
+.lead { font-size: 9.6pt; line-height: 1.55; color: var(--color-text-light); margin-bottom: 8pt; }
+h2.pt { font-size: 17pt; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; margin-bottom: 8pt; }
+h3 { font-size: 10pt; font-weight: 800; margin: 10pt 0 4pt; color: var(--color-navy); }
+p { margin-bottom: 5pt; }
+.small { font-size: 7.4pt; line-height: 1.45; color: var(--color-text-light); }
+.muted { color: var(--color-text-light); }
+.kick { font-size: 7pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--color-teal-dark); }
+code { font-family: Menlo, monospace; font-size: .86em; color: var(--color-teal-dark); background: #eaf3f7; padding: 0 2pt; border-radius: 2pt; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: .22in; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .16in; }
+table { width: 100%; border-collapse: collapse; font-size: 7.4pt; line-height: 1.38; margin: 3pt 0 6pt; table-layout: fixed; }
+th { background: var(--color-navy); color: #fff; font-size: 6.4pt; text-transform: uppercase; letter-spacing: .08em; text-align: left; padding: 4pt 5pt; font-weight: 700; }
+th:first-child { border-top-left-radius: 4pt; } th:last-child { border-top-right-radius: 4pt; }
+td { padding: 3.2pt 5pt; border-bottom: .5pt solid #d6e4eb; vertical-align: top; overflow-wrap: anywhere; }
+tr:nth-child(even) td { background: #f6fafc; }
+table.tight { font-size: 6.9pt; } table.tight td { padding: 2.4pt 4pt; } table.tight th { padding: 3.5pt 4pt; }
+.pass { color: #1d6b3a; font-weight: 800; } .fail { color: var(--color-missing); font-weight: 800; }
+.note { background: var(--color-bg-alt); border-left: 4pt solid var(--color-gold); padding: 6pt 8pt; font-size: 7.6pt; border-radius: 0 6pt 6pt 0; margin: 6pt 0; }
+figure { margin: 0 0 6pt; } figure img { width: 100%; display: block; border-radius: 6pt; box-shadow: 0 1pt 4pt rgba(26,58,74,.18); }
+figcaption, .cap { font-size: 6.9pt; line-height: 1.4; color: var(--color-text-light); margin-top: 3pt; }
+.dd { display: grid; grid-template-columns: 1fr 1fr; gap: .14in; margin: 4pt 0; }
+.dd.one { grid-template-columns: 1fr; }
+.do, .dont { padding: calc(7pt + 7pt) 9pt 12pt; clip-path: polygon(0 7pt, 100% 0, 100% calc(100% - 7pt), 0 100%); border-radius: 8pt; font-size: 7.5pt; line-height: 1.45; }
+.do { background: #e6f2f7; } .dont { background: #f3f0e6; }
+.ddh { font-weight: 800; font-size: 7.2pt; letter-spacing: .14em; margin-bottom: 3pt; }
+.do .ddh { color: var(--color-teal-dark); } .dont .ddh { color: #8a5a00; }
+.dd ul { padding-left: 10pt; } .dd li { margin-bottom: 2.2pt; }
+.do li::marker { content: '✓  '; color: var(--color-teal); font-weight: 800; } .dont li::marker { content: '✕  '; color: #b07a00; font-weight: 800; }
+.sbox { display: block; clip-path: polygon(0 var(--s), 100% 0, 100% calc(100% - var(--s)), 0 100%); }
+/* cover */
+.cover { position: absolute; inset: 0; background: var(--color-navy); }
+.cv-photo { position: absolute; left: 0; right: 0; top: 0; height: 6.6in; background-size: cover; background-position: center 35%; clip-path: polygon(0 0, 100% 0, 100% calc(100% - .55in), 0 100%); }
+.cv-shade { position: absolute; left: 0; right: 0; top: 0; height: 6.6in; background: linear-gradient(180deg, rgba(26,58,74,0) 55%, rgba(26,58,74,.35)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - .55in), 0 100%); }
+.cv-gold { position: absolute; left: 0; right: 0; top: 6.05in; height: .55in; background: var(--color-gold); clip-path: polygon(0 100%, 100% 0, 100% 12pt, 0 calc(100% + 12pt)); }
+.cv-panel { position: absolute; left: .75in; right: .75in; top: 6.35in; color: #fff; }
+.cv-logo { width: 1.15in; height: 1.15in; position: absolute; right: 0; top: -5.9in; }
+.cv-kick { font-family: 'Dancing Script'; font-weight: 700; font-size: 30pt; color: var(--color-gold); margin-top: .35in; line-height: 1; }
+.cv-title { font-size: 40pt; font-weight: 800; letter-spacing: -.015em; line-height: 1.05; margin-top: 6pt; }
+.cv-sub { font-size: 14pt; font-weight: 600; color: var(--color-teal-light); margin-top: 8pt; }
+.cv-meta { font-size: 9pt; margin-top: .55in; font-weight: 600; letter-spacing: .02em; }
+.cv-meta2 { font-size: 7.5pt; margin-top: 5pt; color: rgba(255,255,255,.65); }
+/* toc */
+.toc { margin-top: 6pt; }
+.toc-r { display: flex; align-items: baseline; gap: 6pt; font-size: 9pt; padding: 3pt 0; }
+.toc-r.main { font-weight: 800; font-size: 11pt; padding-top: 7pt; }
+.toc-n { width: .32in; color: var(--color-gold); font-weight: 800; }
+.toc-r:not(.main) .toc-t { color: var(--color-text-light); }
+.toc-d { flex: 1; border-bottom: .8pt dotted #b9cdd7; transform: translateY(-3pt); }
+.toc-p { font-weight: 700; }
+.howto { position: absolute; left: 0; right: 0; bottom: 0; }
+/* logo */
+.logo-stage { height: 1.0in; display: flex; align-items: center; justify-content: center; border-radius: 8pt; clip-path: polygon(0 8pt, 100% 0, 100% calc(100% - 8pt), 0 100%); }
+.logo-stage.light { background: #fff; box-shadow: inset 0 0 0 .6pt #d6e4eb; } .logo-stage.dark { background: var(--color-navy); } .logo-stage.sq { height: 1.1in; }
+.diagram { width: 100%; display: block; }
+.diagram.mini { width: 100%; }
+.dts { display: grid; grid-template-columns: repeat(3, 1fr); gap: .16in; margin: 6pt 0 4pt; }
+.dt { position: relative; }
+.dt-stage { height: 1.12in; border-radius: 8pt; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 .6pt #d6e4eb; overflow: hidden; }
+.dt-x { position: absolute; top: 4pt; right: 4pt; width: 15pt; height: 15pt; border-radius: 50%; background: var(--color-missing); color: #fff; font-weight: 800; font-size: 8pt; display: flex; align-items: center; justify-content: center; }
+.dt-cap { font-size: 7.2pt; font-weight: 600; margin-top: 3pt; }
+/* color */
+.sws { display: grid; grid-template-columns: repeat(3, 1fr); gap: .14in; }
+.sw-c { height: .82in; padding: 12pt 10pt 8pt; clip-path: polygon(0 8pt, 100% 0, 100% calc(100% - 8pt), 0 100%); border-radius: 9pt; display: flex; flex-direction: column; justify-content: flex-end; }
+.sw-n { font-weight: 800; font-size: 10pt; } .sw-h { font-size: 8pt; font-weight: 600; opacity: .9; }
+.sw-m { font-size: 6.9pt; color: var(--color-text-light); line-height: 1.35; margin-top: 3pt; } .sw-m b { color: var(--color-navy); font-family: Menlo, monospace; font-size: 6.6pt; }
+.prop { display: flex; height: .42in; border-radius: 8pt; overflow: hidden; clip-path: polygon(0 6pt, 100% 0, 100% calc(100% - 6pt), 0 100%); font-size: 7.4pt; font-weight: 700; color: #fff; box-shadow: inset 0 0 0 .6pt #d6e4eb; }
+.prop div { display: flex; align-items: center; padding-left: 7pt; white-space: nowrap; }
+.chip { display: inline-block; width: 13pt; height: 13pt; border-radius: 3pt; box-shadow: inset 0 0 0 .5pt rgba(0,0,0,.2); }
+.cs { display: inline-block; padding: 1pt 6pt; font-weight: 700; border-radius: 3pt; font-size: 8pt; }
+.miss { background: var(--color-missing); color: #fff; padding: 6pt 8pt; border-radius: 6pt; font-size: 7.4pt; font-weight: 600; display: flex; gap: 5pt; align-items: center; }
+.wt { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5pt; font-size: 6.6pt; line-height: 1.3; }
+.wt > div > div { height: .36in; border-radius: 4pt; margin-bottom: 2pt; box-shadow: inset 0 0 0 .5pt rgba(0,0,0,.12); }
+/* type */
+.spec { background: var(--color-bg-alt); padding: 14pt 12pt 10pt; clip-path: polygon(0 8pt, 100% 0, 100% calc(100% - 8pt), 0 100%); border-radius: 10pt; }
+.spec-name { font-size: 24pt; font-weight: 800; letter-spacing: -.01em; margin-bottom: 4pt; }
+.spec-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 10.5pt; border-bottom: .5pt solid #d6e4eb; padding: 2.5pt 0; gap: 6pt; }
+.spec-row .muted { font-size: 6.4pt; text-align: right; }
+.spec-glyphs { font-size: 8.6pt; margin-top: 6pt; line-height: 1.45; color: var(--color-text-light); }
+.pair { margin: 6pt auto 2pt; width: 3.6in; background: var(--color-navy); color: #fff; text-align: center; padding: 16pt 10pt 14pt; clip-path: polygon(0 12pt, 100% 0, 100% calc(100% - 12pt), 0 100%); border-radius: 14pt; }
+.pair-k { font-family: 'Dancing Script'; font-weight: 700; color: var(--color-gold); font-size: 22pt; line-height: 1; }
+.pair-t { font-size: 28pt; font-weight: 800; letter-spacing: -.01em; line-height: 1.05; }
+.pair-l { font-size: 9pt; font-weight: 600; margin-top: 4pt; }
+.sig { display: flex; align-items: baseline; gap: .3in; flex-wrap: wrap; padding: 4pt 10pt; background: var(--color-bg-alt); border-radius: 8pt; }
+.sig span { transform: rotate(-3deg); display: inline-block; line-height: 1; }
+.sig div { width: 100%; font-size: 8.4pt; font-weight: 600; margin-top: 2pt; }
+/* spacing */
+.scale div { display: flex; align-items: center; gap: 6pt; font-size: 7.6pt; margin-bottom: 3pt; }
+.scale .bar { display: inline-block; height: 9pt; background: var(--color-teal); border-radius: 2pt; }
+.scale div b { width: .45in; display: inline-block; }
+.bps { display: flex; gap: 2pt; margin: 4pt 0; }
+.bps > div { background: var(--color-bg-alt); padding: 5pt 5pt; font-size: 6.8pt; line-height: 1.3; border-radius: 4pt; display: flex; flex-direction: column; }
+.bps > div:nth-child(odd) { background: #e1eef4; }
+.bps b { font-size: 9pt; color: var(--color-teal-dark); } .bps small { color: var(--color-text-light); font-size: 6.2pt; }
+/* components */
+.bdemo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6pt; margin-bottom: 6pt; }
+.bd { padding: 10pt 4pt !important; }
+.bd { padding: 10pt; border-radius: 8pt; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 .5pt #d6e4eb; font-size: 12px; }
+.bd .btn { text-decoration: none; font-size: 16px; white-space: nowrap; }
+.bd .btn-large, .bd .btn-cta { font-size: 16px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6pt; padding: 10pt; background: var(--color-bg-alt); border-radius: 10pt; clip-path: polygon(0 7pt, 100% 0, 100% calc(100% - 7pt), 0 100%); padding-top: 16pt; padding-bottom: 16pt; margin: 4pt 0 6pt; }
+.pill { display: inline-flex; align-items: center; gap: 4pt; padding: 5pt 11pt; border-radius: 999px; font-size: 8.4pt; font-weight: 600; }
+.pill.badge { font-size: 6.8pt; font-weight: 700; letter-spacing: .05em; padding: 2.5pt 7pt; }
+.pev { display: grid; grid-template-columns: repeat(3, 1fr); gap: .2in; margin-top: 12pt; }
+.pevw { position: relative; }
+.pev-k { position: absolute; right: 4pt; top: -15pt; font-family: 'Dancing Script'; font-weight: 700; font-size: 12pt; }
+.icons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2pt 4pt; }
+.ic { display: flex; align-items: center; gap: 3pt; font-size: 6pt; } .ic code { background: none; padding: 0; font-size: 5.8pt; }
+/* quick ref */
+.qr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .2in; }
+.qr h3 { margin-top: 4pt; }
+.qr-c { display: flex; align-items: center; gap: 5pt; font-size: 7.4pt; margin-bottom: 2.5pt; }
+.qr-c span { width: 16pt; height: 12pt; border-radius: 3pt; box-shadow: inset 0 0 0 .5pt rgba(0,0,0,.15); flex: none; }
+.qr-c i { color: var(--color-text-light); font-size: 6.4pt; }
+.qr-strip { display: flex; align-items: center; gap: 12pt; margin-top: 10pt; padding: 10pt; background: var(--color-bg-alt); border-radius: 10pt; }
+.qr-strip .btn { text-decoration: none; font-size: 14px; }
+.json { display: grid; grid-template-columns: 1fr 1fr; gap: .15in; }
+.json pre, pre.cmd { font-family: Menlo, monospace; font-size: 5.6pt; line-height: 1.32; background: #f3f8fa; padding: 7pt; border-radius: 6pt; white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.cmd { font-size: 7.4pt; }
+ul.small { padding-left: 12pt; } ul.small li { margin-bottom: 3pt; }
+@media print { body { background: none; } .page { margin: 0; } }
+</style></head><body>
+<section class="page" data-n="1">
+<div class="cover">
+  <div class="cv-photo" style="background-image:url('assets/cover.jpg')"></div>
+  <div class="cv-shade"></div>
+  <div class="cv-gold"></div>
+  <div class="cv-panel">
+    <img class="cv-logo" src="assets/logo/logo-dark.png">
+    <div class="cv-kick">Where life begins</div>
+    <div class="cv-title">Brand &amp; Theme Guide</div>
+    <div class="cv-sub">River of Life · Henry, Illinois</div>
+    <div class="cv-meta">Website · Church Center · Social · Link previews · Printable calendar · EDDM postcards</div>
+    <div class="cv-meta2">Version 1 · 2026-12-18 · built from the code in River-of-Life-Henry/rol.church</div>
+  </div>
+</div></section>
+<section class="page" data-n="2"><div class="body">
+<h2 class="pt">Contents</h2>
+<div class="toc"><div class="toc-r main"><span class="toc-n">01</span><span class="toc-t">Name, words &amp; voice</span><span class="toc-d"></span><span class="toc-p">3</span></div><div class="toc-r main"><span class="toc-n">02</span><span class="toc-t">Logo</span><span class="toc-d"></span><span class="toc-p">5</span></div><div class="toc-r main"><span class="toc-n">03</span><span class="toc-t">Color</span><span class="toc-d"></span><span class="toc-p">7</span></div><div class="toc-r main"><span class="toc-n">04</span><span class="toc-t">Type</span><span class="toc-d"></span><span class="toc-p">10</span></div><div class="toc-r main"><span class="toc-n">05</span><span class="toc-t">Nothing is square: the slant</span><span class="toc-d"></span><span class="toc-p">13</span></div><div class="toc-r main"><span class="toc-n">06</span><span class="toc-t">Spacing, grid &amp; screens</span><span class="toc-d"></span><span class="toc-p">16</span></div><div class="toc-r main"><span class="toc-n">07</span><span class="toc-t">Buttons, pills &amp; badges</span><span class="toc-d"></span><span class="toc-p">18</span></div><div class="toc-r main"><span class="toc-n">08</span><span class="toc-t">Real people, smiling</span><span class="toc-d"></span><span class="toc-p">21</span></div><div class="toc-r main"><span class="toc-n">09</span><span class="toc-t">Applications: website</span><span class="toc-d"></span><span class="toc-p">22</span></div><div class="toc-r"><span class="toc-n"></span><span class="toc-t">Applications: Church Center</span><span class="toc-d"></span><span class="toc-p">24</span></div><div class="toc-r"><span class="toc-n"></span><span class="toc-t">Applications: Church Center pages &amp; social</span><span class="toc-d"></span><span class="toc-p">25</span></div><div class="toc-r"><span class="toc-n"></span><span class="toc-t">Applications: printable calendar</span><span class="toc-d"></span><span class="toc-p">26</span></div><div class="toc-r"><span class="toc-n"></span><span class="toc-t">Applications: EDDM postcards</span><span class="toc-d"></span><span class="toc-p">27</span></div><div class="toc-r"><span class="toc-n"></span><span class="toc-t">Applications: EDDM look</span><span class="toc-d"></span><span class="toc-p">28</span></div><div class="toc-r main"><span class="toc-n">10</span><span class="toc-t">Quick reference</span><span class="toc-d"></span><span class="toc-p">29</span></div><div class="toc-r"><span class="toc-n"></span><span class="toc-t">Appendix: tokens (JSON)</span><span class="toc-d"></span><span class="toc-p">30</span></div><div class="toc-r"><span class="toc-n"></span><span class="toc-t">Sources &amp; updating</span><span class="toc-d"></span><span class="toc-p">31</span></div></div>
+<div class="howto">
+<div class="sbox" style="--s:12pt;background:#1a3a4a;color:#fff;border-radius:14pt;padding:calc(12pt + 10pt) 16pt;"><div style="font-family:'Dancing Script';font-size:15pt;color:#f5c542;font-weight:700">How to use this guide</div><div style="font-size:8.6pt;line-height:1.55;margin-top:4pt">Every value here was read or measured from the code that builds River of Life's website, Church Center graphics, printable calendar and postcards (December 2026). Give it to anyone making something for River of Life: a designer, a printer, a volunteer in Canva or an AI tool. The rules are written as <b>DO / DON'T</b>; values are in tables you can copy; the last pages are a one-page quick reference and the machine-readable tokens. When this guide and the code disagree, the code wins; rebuild the guide.</div></div>
+</div></div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">2</span></div></section>
+<section class="page" data-n="3">
+  <div class="opener"><div class="op-gold"></div><div class="op-navy">
+    <div class="op-num">01</div>
+    <div><div class="op-kick">Who we are</div><div class="op-title">Name, words &amp; voice</div></div>
+  </div></div>
+  <div class="op-body"><p class="lead">One look and one voice everywhere: the website, Church Center, Facebook, YouTube, link previews, the printed calendar and mailed postcards. When this guide and the code disagree, <b>the code wins</b> (<code>src/styles/tokens.css</code>, <code>src/config/church.ts</code>).</p>
+<div class="g2">
+<div>
+<h3>Name usage</h3>
+<table><colgroup><col style="width:36%"><col style="width:64%"></colgroup><thead><tr><th>Write</th><th>When</th></tr></thead><tbody><tr><td><b>River of Life</b></td><td>The church, in headlines, titles and body text (<code>CHURCH.name</code>)</td></tr><tr><td><b>River of Life - Henry</b></td><td>Naming the place: events, footer, Directions, Visit, About, Contact. A spaced hyphen, never an en dash or "of Henry"</td></tr><tr><td>River of Life Church</td><td>Accepted alternate name (search, directories) (<code>CHURCH.alternateNames</code>)</td></tr><tr><td>ROL / ROL Henry</td><td>Only where space forces it: hashtags, file names, a QR caption. Never in headlines</td></tr></tbody></table>
+<h3>Words we use</h3>
+<table><colgroup><col style="width:55%"><col style="width:45%"></colgroup><thead><tr><th>Say</th><th>Never say</th></tr></thead><tbody><tr><td><b>Pentecostal</b> church</td><td>"Apostolic" (church decision; checked in SEO text)</td></tr><tr><td>Member church of the United Pentecostal Church International (UPCI), in the footer only</td><td>"UPCI", "Oneness", "altar call" in headlines</td></tr><tr><td>Senior Pastor Andrew Coffield; Pastors Andrew &amp; Chelsea Coffield</td><td>Pastor names typed by hand in new places (use <code>CHURCH.pastors</code>)</td></tr><tr><td>Sunday 11 AM</td><td>"Sunday at 11:00 a.m. CST"</td></tr></tbody></table>
+</div>
+<div>
+<h3>Facts: never retyped</h3>
+<table><colgroup><col style="width:17%"><col style="width:50%"><col style="width:33%"></colgroup><thead><tr><th>Fact</th><th>Value</th><th>Source</th></tr></thead><tbody><tr><td>Slogan</td><td>*Where life begins*</td><td><code>CHURCH.slogan</code></td></tr><tr><td>Address</td><td>425 University Ave, Henry, IL 61537 (always links to /directions)</td><td><code>utils/locations.ts</code></td></tr><tr><td>Phone · email</td><td>(309) 364-3165 · info@rol.church</td><td><code>CHURCH.phone</code></td></tr><tr><td>Services</td><td>Sun 10 AM Christian Education, 11 AM Worship; Wed 7 PM Bible Study (Central)</td><td><code>SERVICE_TIMES</code></td></tr><tr><td>Kids · youth</td><td>Kids through 11 (Sun); Youth 12–18 (Wed 7:15–8:15 PM)</td><td><code>YOUTH_TIME</code></td></tr><tr><td>Website</td><td>rol.church</td><td><code>SITE_URL</code></td></tr><tr><td>Church Center</td><td>rolhenry.churchcenter.com</td><td><code>CHURCH_CENTER_URL</code></td></tr><tr><td>Social</td><td>facebook.com/rolhenry · youtube.com/@rol-henry</td><td><code>SOCIAL</code></td></tr></tbody></table>
+<div class="note">Graphics and print pull facts from config too: the Church Center renderer and the EDDM renderer read the phone number from <code>src/config/church.ts</code>, so one change updates everything.</div>
+</div>
+</div></div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">3</span></div></section>
+<section class="page" data-n="4"><div class="rh-gold"></div><div class="rh"><b>01</b>Name, words &amp; voice</div><div class="body"><h2 class="pt">Voice: a neighbor inviting a neighbor</h2>
+<p>Warm, plain, hopeful, short. Second person ("you"), contractions, sentence case for body text, Title Case for short titles and buttons. Lead with the person's benefit, then the detail. One clear next step per screen.</p>
+<table><colgroup><col style="width:50%"><col style="width:50%"></colgroup><thead><tr><th>DO write</th><th>DON'T write</th></tr></thead><tbody><tr><td>"We'd love to meet you."</td><td>"Visitors are encouraged to complete the guest form."</td></tr><tr><td>"Before you go, may we pray for you?"</td><td>"Submit your prayer request now!"</td></tr><tr><td>"Find your people"</td><td>"Join one of our many small group opportunities"</td></tr><tr><td>"Not sure? Just come. You're welcome."</td><td>Insider words in headlines</td></tr><tr><td>"Plan Your Visit", "Get Directions", "Watch Live"</td><td>"Click here", "Submit", "Open Henry in Google Maps"</td></tr><tr><td>"Everyone is welcome at every event. Bring a friend!"</td><td>Countdown urgency outside real service times</td></tr></tbody></table>
+<div class="dd"><div class="do"><div class="ddh">DO</div><ul><li>Use <b>verb + object</b> on every button ("Share a prayer request").</li><li>Keep titles to 2–5 words; put the detail in one short line under them.</li><li>Pair a title with <b>one</b> Dancing Script line: *Welcome home* / <b>River of Life</b>.</li><li>Proofread names and titles: "Senior Pastor Andrew Coffield" (title, then name).</li><li>Show missing Planning Center content as a red helper on the dev site, never invented copy.</li></ul></div><div class="dont"><div class="ddh">DON'T</div><ul><li>Pressure, guilt or use five buttons competing for attention.</li><li>Type a phone number, address, time or link by hand into a page or a graphic.</li><li>Mention the Chillicothe campus anywhere except <code>/chillicothe</code> and its own events.</li><li>Use ALL CAPS for more than 2–3 words (badges like "LIVE NOW", "FEATURED EVENT" are the exception).</li><li>Use "ROL" in public text except where space forces it.</li></ul></div></div>
+<h3>Tone by place</h3>
+<table><colgroup><col style="width:20%"><col style="width:34%"><col style="width:46%"></colgroup><thead><tr><th>Place</th><th>Tone</th><th>Example</th></tr></thead><tbody><tr><td>Website headers</td><td>Short, welcoming, one script line</td><td><b>Events</b> / *Everyone is welcome at every event. Bring a friend!*</td></tr><tr><td>Church Center graphics</td><td>Title + script kicker; readable at phone size</td><td>*New here?* / <b>Plan Your Visit</b></td></tr><tr><td>Pop-ups</td><td>A question, one action, a polite way out</td><td>*May we pray for you?* · Share a prayer request · No thanks</td></tr><tr><td>Print calendar</td><td>Names only, big; one script slogan</td><td><b>December</b> 2026 · River of Life · *Where life begins*</td></tr><tr><td>EDDM postcards</td><td>Personal, from the pastors' family; one action</td><td>"Text (309) 364-3165" · signed *Andrew* &amp; *Chelsea*</td></tr></tbody></table>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">4</span></div></section>
+<section class="page" data-n="5">
+  <div class="opener"><div class="op-gold"></div><div class="op-navy">
+    <div class="op-num">02</div>
+    <div><div class="op-kick">The mark</div><div class="op-title">Logo</div></div>
+  </div></div>
+  <div class="op-body"><p class="lead">A circle: a gold-and-blue river landscape (the Henry bridge over the Illinois River), with "RIVER of LIFE" in the logo teal beside it. The logo is artwork: it keeps its own colors, including its brighter teal <code>#2d9cca</code>.</p>
+<div class="g2" style="align-items:start">
+<div>
+<div class="logo-stage light"><img src="assets/logo/logo.png" style="width:2.6in"></div>
+<div class="cap">Full logo on white · <code>public/logo.png</code> (700×246), <code>logo.webp</code></div>
+<div class="logo-stage dark"><img src="assets/logo/logo.png" style="width:2.6in"></div>
+<div class="cap">Full logo on navy <code>#1a3a4a</code> (the header over photos uses it the same way)</div>
+<div class="g2" style="gap:.15in;margin-top:.1in">
+  <div><div class="logo-stage light sq"><img src="assets/logo/logo-light.png" style="width:1.05in"></div><div class="cap">Circle mark, light · <code>brand/church-center/logo-light.png</code></div></div>
+  <div><div class="logo-stage dark sq"><img src="assets/logo/logo-dark.png" style="width:1.05in"></div><div class="cap">Circle mark, dark (white rim) · <code>logo-dark.png</code></div></div>
+</div>
+</div>
+<div>
+<h3>Clear space</h3>
+<svg viewBox="0 0 300 200" class="diagram" style="width:82%">
+  <rect x="10" y="10" width="280" height="180" fill="#f0f7fa" stroke="#22779a" stroke-dasharray="4 3"/>
+  <rect x="55" y="55" width="90" height="90" fill="none" stroke="#1a3a4a" stroke-width=".6"/>
+  <image href="assets/logo/logo-light.png" x="55" y="55" width="90" height="90"/>
+  <text x="160" y="92" font-size="13" font-weight="700" fill="#22779a" font-family="Montserrat">RIVER</text>
+  <text x="160" y="112" font-size="13" font-weight="700" fill="#22779a" font-family="Montserrat">of LIFE</text>
+  <line x1="55" y1="10" x2="55" y2="55" stroke="#f5c542" stroke-width="2"/><text x="60" y="36" font-size="9" fill="#1a3a4a" font-family="Montserrat" font-weight="700">¼ H</text>
+  <line x1="10" y1="100" x2="55" y2="100" stroke="#f5c542" stroke-width="2"/><text x="16" y="94" font-size="9" fill="#1a3a4a" font-family="Montserrat" font-weight="700">¼ H</text>
+  <line x1="150" y1="145" x2="150" y2="190" stroke="#f5c542" stroke-width="2"/><text x="155" y="172" font-size="9" fill="#1a3a4a" font-family="Montserrat" font-weight="700">¼ H</text>
+  <line x1="268" y1="55" x2="268" y2="145" stroke="#1a3a4a" stroke-width="1"/><text x="248" y="103" font-size="9" fill="#1a3a4a" font-family="Montserrat" font-weight="700">H</text>
+</svg>
+<p class="small">Keep clear space of at least <b>¼ of the logo's height</b> on every side (no text, edges or busy photo inside it).</p>
+<h3>Minimum sizes</h3>
+<table><colgroup><col style="width:30%"><col style="width:40%"><col style="width:30%"></colgroup><thead><tr><th>Use</th><th>Full logo</th><th>Circle mark</th></tr></thead><tbody><tr><td>Screen (in use today)</td><td>199×70 px desktop header; 102×36 px phone header (measured)</td><td>16–32 px favicon, 180 apple-touch, 192/512 app icons</td></tr><tr><td>Screen minimum (recommended)</td><td>100 px wide</td><td>24 px (16 px favicon only)</td></tr><tr><td>Print minimum (recommended)</td><td>1.25 in wide</td><td>0.375 in (calendar uses 0.7 in)</td></tr></tbody></table>
+<p class="small">Sizes in use were measured on dev.rol.church; the "recommended" minimums are not enforced in code.</p>
+<h3>Files</h3>
+<table><colgroup><col style="width:55%"><col style="width:45%"></colgroup><thead><tr><th>File</th><th>Use</th></tr></thead><tbody><tr><td><code>public/logo.png</code> / <code>.webp</code></td><td>Website header, print, documents</td></tr><tr><td><code>favicon.ico/png</code>, <code>apple-touch-icon.png</code>, <code>icon-192/512.png</code>, <code>icon-mask.png</code></td><td>Browser tabs, home-screen icons (<code>scripts/make-icons.py</code>)</td></tr><tr><td><code>brand/church-center/logo-light.png</code> / <code>logo-dark.png</code></td><td>Church Center (1024×1024, transparent corners)</td></tr><tr><td><code>public/icon-512.png</code></td><td>Facebook / YouTube profile picture</td></tr></tbody></table>
+</div></div></div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">5</span></div></section>
+<section class="page" data-n="6"><div class="rh-gold"></div><div class="rh"><b>02</b>Logo</div><div class="body"><h2 class="pt">Logo: what not to do</h2>
+<p>Every example below is a real mistake to avoid. The fix is always the same: use the original file at its original proportions, on white, light blue or navy.</p>
+<div class="dts">
+<div class="dt"><div class="dt-stage" style="background:#fff"><img src="assets/logo/logo.png" style="width:1.6in;height:.42in"></div><div class="dt-x">✕</div><div class="dt-cap">Don't stretch or squash</div></div>
+<div class="dt"><div class="dt-stage" style="background:#fff"><img src="assets/logo/logo.png" style="width:1.5in;filter:hue-rotate(150deg) saturate(1.6)"></div><div class="dt-x">✕</div><div class="dt-cap">Don't recolor (the logo keeps #2d9cca and its gold)</div></div>
+<div class="dt"><div class="dt-stage" style="background:#fff"><img src="assets/logo/logo.png" style="width:1.5in;filter:drop-shadow(0 0 1.5px #e11) drop-shadow(0 0 1px #e11)"></div><div class="dt-x">✕</div><div class="dt-cap">Don't outline it</div></div>
+<div class="dt"><div class="dt-stage" style="background:#fff"><img src="assets/logo/logo.png" style="width:1.5in;filter:drop-shadow(4px 6px 4px rgba(0,0,0,.6))"></div><div class="dt-x">✕</div><div class="dt-cap">Don't add drop shadows or glows</div></div>
+<div class="dt"><div class="dt-stage" style="background:#fff"><img src="assets/logo/logo.png" style="width:1.4in;transform:rotate(-14deg)"></div><div class="dt-x">✕</div><div class="dt-cap">Don't rotate it (only boxes slant, never the logo)</div></div>
+<div class="dt"><div class="dt-stage" style="background:#1a3a4a"><div style="background:#fff;padding:6px"><img src="assets/logo/logo-light.png" style="width:.8in;display:block"></div></div><div class="dt-x">✕</div><div class="dt-cap">Don't put a white square behind the circle</div></div>
+<div class="dt"><div class="dt-stage" style="background:url('assets/photo-picnic.jpg') center/cover"><img src="assets/logo/logo.png" style="width:1.5in"></div><div class="dt-x">✕</div><div class="dt-cap">Don't put it on a busy photo without a navy panel</div></div>
+<div class="dt"><div class="dt-stage" style="background:#fff"><div style="font-family:'Dancing Script';font-size:22pt;color:#22779a;font-weight:700">River of Life</div></div><div class="dt-x">✕</div><div class="dt-cap">Don't redraw the wordmark in another font</div></div>
+<div class="dt"><div class="dt-stage" style="background:#22779a"><img src="assets/logo/logo.png" style="width:1.5in"></div><div class="dt-x">✕</div><div class="dt-cap">Don't use it on teal or gold (it disappears)</div></div>
+</div>
+<h3>Do</h3>
+<div class="g3">
+<div><div class="logo-stage light" style="height:1.05in;"><img src="assets/logo/logo.png" style="width:1.6in"></div><div class="cap">White `#ffffff`</div></div><div><div class="logo-stage " style="height:1.05in;background:#f0f7fa"><img src="assets/logo/logo.png" style="width:1.6in"></div><div class="cap">Light blue `#f0f7fa`</div></div><div><div class="logo-stage dark" style="height:1.05in;"><img src="assets/logo/logo.png" style="width:1.6in"></div><div class="cap">Navy `#1a3a4a` (or the dark-mode circle)</div></div>
+</div>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">6</span></div></section>
+<section class="page" data-n="7">
+  <div class="opener"><div class="op-gold"></div><div class="op-navy">
+    <div class="op-num">03</div>
+    <div><div class="op-kick">Color</div><div class="op-title">Color</div></div>
+  </div></div>
+  <div class="op-body"><p class="lead">Mostly white and light blue, navy for words, teal for the thing to tap, a touch of gold for "new / featured / start here". Use the CSS variable in code, never the hex.</p>
+<div class="sws"><div class="sw"><div class="sw-c" style="background:#22779a;color:#fff;"><div class="sw-n">Teal</div><div class="sw-h">#22779A</div></div><div class="sw-m"><b>--color-teal</b><br>Primary</div></div><div class="sw"><div class="sw-c" style="background:#1b5d79;color:#fff;"><div class="sw-n">Teal dark</div><div class="sw-h">#1B5D79</div></div><div class="sw-m"><b>--color-teal-dark</b><br>Primary, pressed</div></div><div class="sw"><div class="sw-c" style="background:#54b2d9;color:#1a3a4a;"><div class="sw-n">Teal light</div><div class="sw-h">#54B2D9</div></div><div class="sw-m"><b>--color-teal-light</b><br>Primary on dark</div></div><div class="sw"><div class="sw-c" style="background:#f5c542;color:#1a3a4a;"><div class="sw-n">Gold</div><div class="sw-h">#F5C542</div></div><div class="sw-m"><b>--color-gold</b><br>Accent</div></div><div class="sw"><div class="sw-c" style="background:#1a3a4a;color:#fff;"><div class="sw-n">Navy</div><div class="sw-h">#1A3A4A</div></div><div class="sw-m"><b>--color-navy</b><br>Ink / dark</div></div><div class="sw"><div class="sw-c" style="background:#2a4a5a;color:#fff;"><div class="sw-n">Navy light</div><div class="sw-h">#2A4A5A</div></div><div class="sw-m"><b>--color-navy-light</b><br>Dark, second</div></div><div class="sw"><div class="sw-c" style="background:#4a6a7a;color:#fff;"><div class="sw-n">Text light</div><div class="sw-h">#4A6A7A</div></div><div class="sw-m"><b>--color-text-light</b><br>Muted text</div></div><div class="sw"><div class="sw-c" style="background:#ffffff;color:#1a3a4a;box-shadow:inset 0 0 0 .6pt #c9d9e1"><div class="sw-n">White</div><div class="sw-h">#FFFFFF</div></div><div class="sw-m"><b>--color-bg</b><br>Page</div></div><div class="sw"><div class="sw-c" style="background:#f0f7fa;color:#1a3a4a;"><div class="sw-n">Light blue</div><div class="sw-h">#F0F7FA</div></div><div class="sw-m"><b>--color-bg-alt</b><br>Light panel</div></div></div>
+<h3>Proportion</h3>
+<div class="prop"><div style="flex:60;background:linear-gradient(90deg,#fff,#f0f7fa);color:#1a3a4a">60% white / light blue</div><div style="flex:25;background:#1a3a4a">25% navy</div><div style="flex:10;background:#22779a">10% teal</div><div style="flex:5;background:#f5c542;color:#1a3a4a">5%</div></div>
+<p class="small">Roughly 60 white/light · 25 navy · 10 teal · 5 gold. Gold is for one thing per screen. The logo's own teal <code>#2d9cca</code> is artwork only, never a UI color.</p>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">7</span></div></section>
+<section class="page" data-n="8"><div class="rh-gold"></div><div class="rh"><b>03</b>Color</div><div class="body"><h2 class="pt">Every color, for screen and print</h2>
+<table class="tight"><colgroup><col style="width:4%"><col style="width:17%"><col style="width:9%"><col style="width:12%"><col style="width:13%"><col style="width:13%"><col style="width:32%"></colgroup><thead><tr><th></th><th>Token</th><th>HEX</th><th>RGB</th><th>CMYK*</th><th>Nearest Pantone†</th><th>Role / use</th></tr></thead><tbody><tr><td><span class="chip" style="background:#22779a"></span></td><td><b>Teal</b><br><code>--color-teal</code></td><td>#22779A</td><td>34 · 119 · 154</td><td>82 · 34 · 13 · 9</td><td>7468 C <span class="muted">(ΔE 5)</span></td><td>Primary: Buttons, links, icons, countdown bar, spinner</td></tr><tr><td><span class="chip" style="background:#1b5d79"></span></td><td><b>Teal dark</b><br><code>--color-teal-dark</code></td><td>#1B5D79</td><td>27 · 93 · 121</td><td>88 · 44 · 22 · 21</td><td>7700 C <span class="muted">(ΔE 3)</span></td><td>Primary, pressed: Button hover, link text, gradients' dark end, subscribe button</td></tr><tr><td><span class="chip" style="background:#54b2d9"></span></td><td><b>Teal light</b><br><code>--color-teal-light</code></td><td>#54B2D9</td><td>84 · 178 · 217</td><td>59 · 11 · 3 · 0</td><td>298 C <span class="muted">(ΔE 6)</span></td><td>Primary on dark: Teal text on navy (footer links, dark panels)</td></tr><tr><td><span class="chip" style="background:#f5c542"></span></td><td><b>Gold</b><br><code>--color-gold</code></td><td>#F5C542</td><td>245 · 197 · 66</td><td>2 · 18 · 83 · 2</td><td>123 C <span class="muted">(ΔE 9)</span></td><td>Accent: Hello bar, "Plan a Visit", featured events, script lines on photos</td></tr><tr><td><span class="chip" style="background:#1a3a4a"></span></td><td><b>Navy</b><br><code>--color-navy</code></td><td>#1A3A4A</td><td>26 · 58 · 74</td><td>89 · 56 · 36 · 44</td><td>7546 C <span class="muted">(ΔE 4)</span></td><td>Ink / dark: Headings, body text, footer, dark panels, close buttons</td></tr><tr><td><span class="chip" style="background:#2a4a5a"></span></td><td><b>Navy light</b><br><code>--color-navy-light</code></td><td>#2A4A5A</td><td>42 · 74 · 90</td><td>85 · 53 · 36 · 31</td><td>7477 C <span class="muted">(ΔE 3)</span></td><td>Dark, second: Mobile menu gradient, secondary dark panels</td></tr><tr><td><span class="chip" style="background:#4a6a7a"></span></td><td><b>Text light</b><br><code>--color-text-light</code></td><td>#4A6A7A</td><td>74 · 106 · 122</td><td>75 · 45 · 33 · 11</td><td>5405 C <span class="muted">(ΔE 6)</span></td><td>Muted text: Lead paragraphs, captions, "No thanks"</td></tr><tr><td><span class="chip" style="background:#ffffff"></span></td><td><b>White</b><br><code>--color-bg</code></td><td>#FFFFFF</td><td>255 · 255 · 255</td><td>0 · 0 · 0 · 0</td><td>656 C <span class="muted">(ΔE 11)</span></td><td>Page: Page background</td></tr><tr><td><span class="chip" style="background:#f0f7fa"></span></td><td><b>Light blue</b><br><code>--color-bg-alt</code></td><td>#F0F7FA</td><td>240 · 247 · 250</td><td>5 · 2 · 2 · 0</td><td>656 C <span class="muted">(ΔE 7)</span></td><td>Light panel: Alternate sections, cards, toolbars, spinner track</td></tr><tr><td><span class="chip" style="background:#e0a420"></span></td><td><b>Gold hover</b><br><code>(not a token)</code></td><td>#E0A420</td><td>224 · 164 · 32</td><td>2 · 31 · 96 · 6</td><td>7555 C <span class="muted">(ΔE 5)</span></td><td>Hover on gold buttons</td></tr><tr><td><span class="chip" style="background:#b3261e"></span></td><td><b>Missing red</b><br><code>--color-missing</code></td><td>#B3261E</td><td>179 · 38 · 30</td><td>6 · 89 · 93 · 17</td><td>7626 C <span class="muted">(ΔE 6)</span></td><td>Dev-only "fill this in" helpers + the calendar check copy. Never in public design</td></tr><tr><td><span class="chip" style="background:#2d9cca"></span></td><td><b>Logo teal</b><br><code>(logo only)</code></td><td>#2D9CCA</td><td>45 · 156 · 202</td><td>71 · 18 · 3 · 1</td><td>7688 C <span class="muted">(ΔE 6)</span></td><td>The logo artwork. Not for UI</td></tr><tr><td><span class="chip" style="background:#1a7ba8"></span></td><td><b>CC theme now</b><br><code>(Church Center)</code></td><td>#1A7BA8</td><td>26 · 123 · 168</td><td>82 · 35 · 7 · 5</td><td>7468 C <span class="muted">(ΔE 8)</span></td><td>Church Center theme color today; recommended: #22779A</td></tr><tr><td><span class="chip" style="background:#ff7a7a"></span></td><td><b>Live red</b><br><code>(LivePopup)</code></td><td>#FF7A7A</td><td>255 · 122 · 122</td><td>0 · 58 · 37 · 0</td><td>7417 C <span class="muted">(ΔE 23)</span></td><td>LIVE text on navy (#ff0000 fails)</td></tr></tbody></table>
+<p class="small">* CMYK: converted from sRGB with the macOS <i>Generic CMYK</i> ICC profile, relative colorimetric (<code>brand/guide/build/cmyk.json</code>). It is a starting point: for a print job, send RGB/sRGB artwork (as the EDDM PDFs are) and let the printer convert with their press profile (e.g. GRACoL 2013 / SWOP), or ask for a hard proof.<br>
+† Pantone: not part of the brand. The nearest of a short candidate list by ΔE (CIE76; under ~5 is close, over 10 is only a family). Use it to start a swatch match with the printer, never as the official spot color.</p>
+<h3>Hover, pressed and tints</h3>
+<table><colgroup><col style="width:18%"><col style="width:27%"><col style="width:27%"><col style="width:28%"></colgroup><thead><tr><th>Thing</th><th>Rest</th><th>Hover / pressed</th><th>Notes</th></tr></thead><tbody><tr><td>Teal button</td><td><code>#22779a</code></td><td><code>#1b5d79</code> + lift 1px (2px on CTA)</td><td>transition .2s on background and transform</td></tr><tr><td>Gold button</td><td><code>#f5c542</code></td><td><code>#e0a420</code></td><td>Text stays navy</td></tr><tr><td>Ghost button</td><td>transparent, 2px inset white @ 60%</td><td>white @ 10% fill</td><td>On dark photos/panels</td></tr><tr><td>Link</td><td><code>#1b5d79</code></td><td><code>#22779a</code></td><td>Underlined inside paragraphs (offset .15em)</td></tr><tr><td>Photo overlay</td><td>navy → transparent gradients</td><td></td><td>Home hero cards: teal @ 65% (<code>rgba(34,119,154,.65)</code>)</td></tr><tr><td>Shadows</td><td><code>rgba(26,58,74,.15–.28)</code></td><td></td><td>Navy-tinted, never pure black (except pop-up backdrop)</td></tr></tbody></table>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">8</span></div></section>
+<section class="page" data-n="9"><div class="rh-gold"></div><div class="rh"><b>03</b>Color</div><div class="body"><h2 class="pt">Contrast: which text goes on which color</h2>
+<div class="g2" style="grid-template-columns:1.35fr 1fr">
+<div>
+<table class="tight"><colgroup><col style="width:11%"><col style="width:43%"><col style="width:14%"><col style="width:16%"><col style="width:16%"></colgroup><thead><tr><th>Sample</th><th>Text on background</th><th>Ratio</th><th>AA text 4.5</th><th>Large/UI 3.0</th></tr></thead><tbody><tr><td><span class="cs" style="background:#22779a;color:#ffffff;">Aa</span></td><td>#FFFFFF on #22779A</td><td>5.03:1</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr><tr><td><span class="cs" style="background:#1b5d79;color:#ffffff;">Aa</span></td><td>#FFFFFF on #1B5D79</td><td>7.27:1</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr><tr><td><span class="cs" style="background:#ffffff;color:#22779a;box-shadow:inset 0 0 0 .5pt #c9d9e1">Aa</span></td><td>#22779A on #FFFFFF</td><td>5.03:1</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr><tr><td><span class="cs" style="background:#f0f7fa;color:#22779a;">Aa</span></td><td>#22779A on #F0F7FA</td><td>4.65:1</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr><tr><td><span class="cs" style="background:#ffffff;color:#1b5d79;box-shadow:inset 0 0 0 .5pt #c9d9e1">Aa</span></td><td>#1B5D79 on #FFFFFF</td><td>7.27:1</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr><tr><td><span class="cs" style="background:#1a3a4a;color:#54b2d9;">Aa</span></td><td>#54B2D9 on #1A3A4A</td><td>5.00:1</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr><tr><td><span class="cs" style="background:#1a3a4a;color:#ffffff;">Aa</span></td><td>#FFFFFF on #1A3A4A</td><td>12.01:1</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr><tr><td><span class="cs" style="background:#f5c542;color:#1a3a4a;">Aa</span></td><td>#1A3A4A on #F5C542</td><td>7.41:1</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr><tr><td><span class="cs" style="background:#1a3a4a;color:#f5c542;">Aa</span></td><td>#F5C542 on #1A3A4A</td><td>7.41:1</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr><tr><td><span class="cs" style="background:#ffffff;color:#4a6a7a;box-shadow:inset 0 0 0 .5pt #c9d9e1">Aa</span></td><td>#4A6A7A on #FFFFFF</td><td>5.78:1</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr><tr><td><span class="cs" style="background:#f0f7fa;color:#4a6a7a;">Aa</span></td><td>#4A6A7A on #F0F7FA</td><td>5.34:1</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr><tr><td><span class="cs" style="background:#ffffff;color:#1a3a4a;box-shadow:inset 0 0 0 .5pt #c9d9e1">Aa</span></td><td>#1A3A4A on #FFFFFF</td><td>12.01:1</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr><tr><td><span class="cs" style="background:#1a3a4a;color:#ff7a7a;">Aa</span></td><td>#FF7A7A on #1A3A4A</td><td>4.76:1</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr><tr><td><span class="cs" style="background:#b3261e;color:#ffffff;">Aa</span></td><td>#FFFFFF on #B3261E</td><td>6.54:1</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr><tr><td><span class="cs" style="background:#1a7ba8;color:#ffffff;">Aa</span></td><td>#FFFFFF on #1A7BA8</td><td>4.73:1</td><td><span class="pass">PASS</span></td><td><span class="pass">PASS</span></td></tr><tr><td><span class="cs" style="background:#2d9cca;color:#ffffff;">Aa</span></td><td>#FFFFFF on #2D9CCA</td><td>3.13:1</td><td><span class="fail">FAIL</span></td><td><span class="pass">PASS</span></td></tr><tr><td><span class="cs" style="background:#f5c542;color:#ffffff;">Aa</span></td><td>#FFFFFF on #F5C542</td><td>1.62:1</td><td><span class="fail">FAIL</span></td><td><span class="fail">FAIL</span></td></tr><tr><td><span class="cs" style="background:#1a3a4a;color:#22779a;">Aa</span></td><td>#22779A on #1A3A4A</td><td>2.39:1</td><td><span class="fail">FAIL</span></td><td><span class="fail">FAIL</span></td></tr></tbody></table>
+<p class="small">WCAG 2.x relative luminance, computed by this guide's build from <code>tokens.css</code>. Normal text needs ≥ 4.5:1; large text (≥ 24px, or ≥ 18.66px bold) and UI parts ≥ 3:1.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Rules</h3>
+<div class="dd"><div class="do"><div class="ddh">DO</div><ul><li>Navy text on gold (gold buttons, hello bar).</li><li>Teal-light <code>#54b2d9</code> for teal text on navy.</li><li>White on teal <code>#22779a</code> or teal-dark.</li><li>Underline links inside paragraphs.</li></ul></div><div class="dont"><div class="ddh">DON'T</div><ul><li>White text on gold (1.62:1).</li><li>White on the logo teal <code>#2d9cca</code> (3.13:1).</li><li>Teal text on navy (2.39:1).</li><li>Pure red <code>#ff0000</code> on navy; live text uses <code>#ff7a7a</code>.</li><li>Add new colors without a token + contrast proof.</li></ul></div></div>
+<h3>Missing-content red (dev only)</h3>
+<div class="miss"><svg viewBox="0 0 24 24" width="14" height="14" fill="#fff" aria-hidden="true"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"/></svg> Missing: no time set · Planning Center → Calendar → Event → Times</div>
+<p class="small"><code>--color-missing #b3261e</code> marks Planning Center content that needs filling in. It shows on dev.rol.church and the calendar's check copy only (<code>SHOW_CONTENT_HELPERS</code>); the live site and the public calendar never show it. <b>Never use it in a design.</b></p>
+<h3>EDDM winter tints (illustration only)</h3>
+<div class="wt"><div><div style="background:#0e2430"></div><b>Night</b><br>#0E2430<br><span class="muted">CMYK 88 65 44 60</span></div><div><div style="background:#15303d"></div><b>Pine</b><br>#15303D<br><span class="muted">CMYK 89 60 42 52</span></div><div><div style="background:#c4dde9"></div><b>Frost</b><br>#C4DDE9<br><span class="muted">CMYK 21 6 5 0</span></div><div><div style="background:#dcebf3"></div><b>Ice</b><br>#DCEBF3<br><span class="muted">CMYK 12 5 3 0</span></div><div><div style="background:#eaf3f8"></div><b>Ice 2</b><br>#EAF3F8<br><span class="muted">CMYK 7 3 2 0</span></div></div>
+<p class="small">Derived from navy/teal for the 2027 winter postcard's sky, snow and drifts (<code>eddm/2027-02-winter-blues/v3/render.cjs</code>). Seasonal, for backgrounds and illustration only, never text or UI.</p>
+</div></div></div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">9</span></div></section>
+<section class="page" data-n="10">
+  <div class="opener"><div class="op-gold"></div><div class="op-navy">
+    <div class="op-num">04</div>
+    <div><div class="op-kick">Typography</div><div class="op-title">Type</div></div>
+  </div></div>
+  <div class="op-body"><p class="lead">Two families, both self-hosted variable fonts (SIL Open Font License): <b>Montserrat</b> for everything, <b>Dancing Script</b> for one warm accent line. Files: <code>public/fonts/montserrat-latin(-ext).woff2</code>, <code>dancing-script-latin(-ext).woff2</code>, declared in <code>src/styles/fonts.css</code>. Never load Google Fonts or another font.</p>
+<div class="g2" style="grid-template-columns:1.4fr 1fr">
+<div class="spec">
+  <div class="spec-name">Montserrat</div>
+  <div class="spec-row"><span style="font-weight:400">River of Life</span><span class="muted">400 · Regular · body text</span></div><div class="spec-row"><span style="font-weight:500">River of Life</span><span class="muted">500 · Medium · nav links (phone), EDDM body</span></div><div class="spec-row"><span style="font-weight:600">River of Life</span><span class="muted">600 · SemiBold · headings, buttons, h2/h3</span></div><div class="spec-row"><span style="font-weight:700">River of Life</span><span class="muted">700 · Bold · page titles, strong</span></div><div class="spec-row"><span style="font-weight:800">River of Life</span><span class="muted">800 · ExtraBold · graphics titles, calendar, share cards</span></div>
+  <div class="spec-glyphs">abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789 & — “”</div>
+</div>
+<div class="spec">
+  <div class="spec-name" style="font-family:'Dancing Script';font-weight:700;font-size:30pt;letter-spacing:0">Dancing Script</div>
+  <div class="spec-row"><span style="font-family:'Dancing Script';font-size:15pt;font-weight:400">Where life begins</span><span class="muted">400</span></div><div class="muted" style="font-size:6.4pt">site: page subtitles, kickers</div><div class="spec-row"><span style="font-family:'Dancing Script';font-size:15pt;font-weight:500">Where life begins</span><span class="muted">500</span></div><div class="muted" style="font-size:6.4pt">site: big script h2</div><div class="spec-row"><span style="font-family:'Dancing Script';font-size:15pt;font-weight:700">Where life begins</span><span class="muted">700</span></div><div class="muted" style="font-size:6.4pt">graphics + print: kickers, slogan</div>
+  <div class="spec-glyphs" style="font-family:'Dancing Script';font-size:12pt">abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789 & — “”</div>
+</div>
+</div>
+<div class="g2" style="margin-top:.12in">
+<div class="dd one"><div class="do"><div class="ddh">DO</div><ul><li>One Dancing Script line per block, as a kicker above or under a Montserrat title.</li><li>Body ≥ 16px on the web; 12px absolute minimum.</li><li><code>tabular-nums</code> for numbers that tick (the /live countdown).</li><li>Title Case for short titles and buttons; sentence case for body.</li></ul></div></div>
+<div class="dd one"><div class="dont"><div class="ddh">DON'T</div><ul><li>Set paragraphs, buttons, numbers, times, addresses or form labels in Dancing Script.</li><li>ALL CAPS for more than 2–3 words (badges and kickers excepted).</li><li>Synthetic bold/italic: use the real weights listed here.</li></ul></div></div>
+</div>
+<div class="pair"><div class="pair-k">Welcome home</div><div class="pair-t">River of Life</div><div class="pair-l">Sundays 10 &amp; 11 AM · Wednesdays 7 PM</div></div>
+<p class="cap" style="text-align:center">The pattern everywhere: gold Dancing Script kicker → big Montserrat title → one or two info lines.</p>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">10</span></div></section>
+<section class="page" data-n="11"><div class="rh-gold"></div><div class="rh"><b>04</b>Type</div><div class="body"><h2 class="pt">Web type scale (measured)</h2>
+<p>Measured with <code>getComputedStyle</code> on dev.rol.church pages at 1440px (desktop) and 390px (iPhone) wide, 2026-12-18. Root size 16px, so 1rem = 16px. Base: <code>html { line-height: 1.6 }</code>, body 400, headings 600.</p>
+<table class="tight"><colgroup><col style="width:17%"><col style="width:15%"><col style="width:19%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col style="width:12%"></colgroup><thead><tr><th>Role</th><th>Font · weight</th><th>Desktop size / line-height</th><th>Phone</th><th>Letter-spacing</th><th>Color</th><th>CSS</th></tr></thead><tbody><tr><td>Page header title (h1)</td><td>Montserrat 700</td><td>48px (3rem) / 76.8 (1.6)</td><td>32px / 51.2</td><td>.02em (0.96px)</td><td>White on photo</td><td><code>.page-hero h1</code></td></tr><tr><td>Page header subtitle</td><td>Dancing Script 400</td><td>24px / 38.4</td><td>24px</td><td>normal</td><td>White</td><td><code>.page-hero p</code></td></tr><tr><td>Section title (h2)</td><td>Montserrat 600</td><td>32px (2rem) / 51.2</td><td>32px (24px on some)</td><td>normal</td><td>Navy</td><td><code>.intro h2</code></td></tr><tr><td>Sub-section h2</td><td>Montserrat 600</td><td>24px / 38.4</td><td>24px</td><td>normal</td><td>Navy</td><td>About, Visit</td></tr><tr><td>Script h2</td><td>Dancing Script 500</td><td>40–48px / 1.6</td><td>28–32px</td><td>normal</td><td>Navy</td><td>Home, Visit</td></tr><tr><td>Card title (h3)</td><td>Montserrat 600</td><td>17.6px (1.1rem) / 28.2</td><td>17.6px</td><td>normal</td><td>Navy</td><td>steps, cards</td></tr><tr><td>Event name</td><td>Montserrat 600</td><td>32px / 41.6 (1.3)</td><td>24px / 31.2</td><td>normal</td><td>Navy / white</td><td><code>.event-name</code></td></tr><tr><td>Lead paragraph</td><td>Montserrat 400</td><td>17.6px (1.1rem) / 31.7 (1.8)</td><td>17.6px</td><td>normal</td><td>Text light</td><td><code>.intro p</code></td></tr><tr><td>Body text</td><td>Montserrat 400</td><td>16px / 28.8 (1.8) or 25.6 (1.6)</td><td>16px</td><td>normal</td><td>Navy</td><td><code>main p</code></td></tr><tr><td>Small text / captions</td><td>Montserrat 400</td><td>15.2px (.95rem) / 1.6</td><td>14.4–15.2px</td><td>normal</td><td>Text light</td><td>card bodies</td></tr><tr><td>Kicker (script)</td><td>Dancing Script 400</td><td>28px / 44.8</td><td>28px</td><td>normal</td><td>Teal</td><td><code>.kicker</code></td></tr><tr><td>Kicker (caps)</td><td>Montserrat 600</td><td>14.4px (.9rem) / 23</td><td>14.4px</td><td>.12em (1.73px)</td><td>Gold / teal-dark</td><td>day names, "EVENTS FOR"</td></tr><tr><td>Hero card title</td><td>Montserrat 700</td><td>24px</td><td>14.4px</td><td>.1em (2.4px), caps</td><td>White</td><td><code>.hero-card h2</code></td></tr><tr><td>Button <code>.btn</code></td><td>Montserrat 600</td><td>16px / 25.6</td><td>16px, ≥44px tall</td><td>.02em (0.32px)</td><td>White / navy</td><td>buttons.css</td></tr><tr><td>Button <code>.btn-cta</code></td><td>Montserrat 700</td><td>17.6px / 28.2</td><td>17.6px</td><td>.02em</td><td>White / navy</td><td>buttons.css</td></tr><tr><td>Header nav</td><td>Montserrat 600</td><td>15.2px</td><td>17.6px 500 (menu)</td><td>.02em</td><td>White / navy</td><td>Header.astro</td></tr><tr><td>Badges / flags</td><td>Montserrat 700</td><td>12px / 18, CAPS</td><td>12px</td><td>.05em (0.6px)</td><td>Navy on gold</td><td><code>.flag-featured</code></td></tr><tr><td>Date badge number</td><td>Montserrat 700</td><td>33.6px / 1</td><td>25.6px</td><td>normal</td><td>Navy on gold</td><td><code>.event-day-num</code></td></tr><tr><td>Footer invite (script)</td><td>Dancing Script 400</td><td>32px</td><td>28px</td><td>normal</td><td>White / gold</td><td>VisitInvite</td></tr></tbody></table>
+<h3>Text spacing rules</h3>
+<table><colgroup><col style="width:22%"><col style="width:48%"><col style="width:30%"></colgroup><thead><tr><th>Property</th><th>Value</th><th>Where</th></tr></thead><tbody><tr><td>Line-height: body</td><td>1.6 (base) · 1.8 for long body and lead paragraphs</td><td><code>html</code>, <code>.intro p</code>, <code>.lead-text</code></td></tr><tr><td>Line-height: titles</td><td>1.3 (event names), 1.02–1.12 (graphics/print titles), 1 (big numbers, script kickers)</td><td>EventCard, render.cjs, PrintCalendar</td></tr><tr><td>Letter-spacing: caps kickers</td><td>.08em – .16em (12–14px caps: .1–.12em; EDDM caps kicker .16em)</td><td>ServiceSchedule .12em, HeroCards .1em, calendar weekdays .1em</td></tr><tr><td>Letter-spacing: buttons</td><td>.02em (caps buttons .05em)</td><td><code>.btn</code>, <code>.card-btn</code></td></tr><tr><td>Letter-spacing: big titles</td><td>−.01em (graphics, calendar month) · +.02em (page h1)</td><td>render.cjs <code>.title</code>, PrintCalendar h1</td></tr><tr><td>Paragraph spacing</td><td>1rem (16px) after a title; 2rem before a button group; 3rem after an intro block</td><td><code>.intro h2</code>, <code>.signup-section</code>, <code>.intro</code></td></tr><tr><td>Measure</td><td>≤ 900px content column (<code>--content-width</code>), about 70–90 characters</td><td><code>.page-content &gt; .container</code></td></tr></tbody></table>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">11</span></div></section>
+<section class="page" data-n="12"><div class="rh-gold"></div><div class="rh"><b>04</b>Type</div><div class="body"><h2 class="pt">Type for graphics and print</h2>
+<div class="g2">
+<div>
+<h3 style="margin-top:0">Church Center graphics (px on a 1920-wide image)</h3>
+<p class="small">A 1920px image shows about 390px wide on a phone (÷5), so 60px ≈ 12px on screen. Titles weight 800, line-height 1.02, −.01em; script 700, line-height 1, gold.</p>
+<table class="tight"><colgroup><col style="width:22%"><col style="width:16%"><col style="width:22%"><col style="width:18%"><col style="width:22%"></colgroup><thead><tr><th>Kind</th><th>Script kicker</th><th>Title</th><th>Info lines</th><th>Other</th></tr></thead><tbody><tr><td>Header 1920×1080</td><td>120</td><td>136 (118 if &gt; 12 chars)</td><td>52 / 600 / 1.34</td><td>Logo 150 circle</td></tr><tr><td>Banner 1920×720</td><td>110</td><td>128 (104 if &gt; 18)</td><td>56 / 600 / 1.3</td><td>Pill 56 / 700, icon 58</td></tr><tr><td>Tile 1080×1080</td><td>96 (78 if &gt; 16)</td><td>150 (all six tiles)</td><td>—</td><td>Icon 104 in 170 gold circle</td></tr><tr><td>Choice 1920×480</td><td>84</td><td>120 (104 if &gt; 16)</td><td>—</td><td>Icon 140 in 230 circle, arrow 130</td></tr><tr><td>Group 1920×1080</td><td>84</td><td>130 centered</td><td>—</td><td>Badge 380 circle</td></tr><tr><td>Covers (FB/YouTube)</td><td>21 × u</td><td>29 × u</td><td>12.5 × u</td><td>u = phone crop width / 390; ≥ 10 CSS px on every device</td></tr></tbody></table>
+<h3>Link-preview share card (1200×630)</h3>
+<table><colgroup><col style="width:25%"><col style="width:75%"></colgroup><thead><tr><th>Part</th><th>Spec</th></tr></thead><tbody><tr><td>Kicker</td><td>Dancing Script 700, 40px, gold, 6px below</td></tr><tr><td>Title</td><td>Montserrat 800, 64px (54 if &gt; 22 chars, 46 if &gt; 34), line-height 1.05, white</td></tr><tr><td>Lines (≤ 3)</td><td>Montserrat 600, 24px / 1.4, <code>#e6eff3</code></td></tr><tr><td>Footer</td><td>52px logo + "rol.church" 800 24px gold</td></tr></tbody></table>
+<h3>Printable calendar (US Letter landscape)</h3>
+<table><colgroup><col style="width:25%"><col style="width:75%"></colgroup><thead><tr><th>Part</th><th>Spec</th></tr></thead><tbody><tr><td>Month · year</td><td>Month: Montserrat 800, 46px (34 in 6-week months), line-height 1, −.01em, white. Year · River of Life: 700, 20px, gold</td></tr><tr><td>Slogan</td><td>Dancing Script 700, 38px (30), gold</td></tr><tr><td>Weekdays</td><td>700, 13px, CAPS, .1em, white on navy bar</td></tr><tr><td>Day number</td><td>700, 19px (16), text-light; busy days 800 navy</td></tr><tr><td>Event names</td><td>800, line-height 1.15, <b>one size per page</b>: 24px stepping down 0.5px until the month fits; never a broken word</td></tr><tr><td>"Don't miss"</td><td>Dancing Script 700, 18px, navy, above gold blocks</td></tr><tr><td>Footer</td><td>600, 12.5px navy, teal separators; QR caption 10.5–11.5px</td></tr></tbody></table>
+</div>
+<div>
+<h3 style="margin-top:0">EDDM postcard (points, 6.25 × 9 in)</h3>
+<table class="tight"><colgroup><col style="width:22%"><col style="width:45%"><col style="width:33%"></colgroup><thead><tr><th>Element</th><th>Used in v3</th><th>Rule</th></tr></thead><tbody><tr><td>Front headline</td><td>Montserrat 800, 30–38 pt, line-height 1.12, −.005em</td><td>Research: 3–8 words; 40 pt+ ideal at arm's length</td></tr><tr><td>Script kicker</td><td>Dancing Script 700, 22–32 pt (gold on dark, teal on light)</td><td>One line, ≥ 28 pt on the front</td></tr><tr><td>Caps kicker (opt. 4)</td><td>700, 11 pt, CAPS, .16em, teal-light</td><td>Alternative to the script kicker</td></tr><tr><td>Sub-headline</td><td>600, 14–17 pt, line-height 1.35–1.5</td><td></td></tr><tr><td>Phone number</td><td>800, 30–34 pt; "TEXT" label 50% size, CAPS, .06em</td><td>Both sides; 30–44 pt; never script</td></tr><tr><td>Number pill</td><td>white 92%, radius .6 in (full), pad .08/.34 in, shadow 0 .04in .16in navy 28%</td><td>Sits on the snow</td></tr><tr><td>Letter / note</td><td>500, 11 pt, line-height 1.6–1.65</td><td>Research: 12 pt min, 13–14 preferred for 50+</td></tr><tr><td>Reversed text</td><td>white on navy ≥ 13 pt, semibold+</td><td>Research: ≥ 16 pt, 600+</td></tr><tr><td>Fine print</td><td>9–10.5 pt</td><td>9 pt absolute minimum (printer indicia excepted)</td></tr><tr><td>Signatures</td><td>"Andrew" Bradley Hand Bold 23 pt · "Chelsea" Savoye LET 34 pt, both rotated −3°; printed names 600 11.5 pt</td><td>macOS system fonts, embedded in the PDF</td></tr></tbody></table>
+<div class="sig"><span style="font-family:'Bradley Hand';font-weight:700;font-size:20pt">Andrew</span><span style="font-family:'Savoye LET';font-size:30pt">Chelsea</span><div>Pastor Andrew &amp; Chelsea Coffield</div></div>
+<p class="small">The signature style: a masculine hand and a feminine script side by side, flush left, tilted −3°, printed names below. Postcards only (personal letters from the pastors' family); not on the website.</p>
+<p class="small"><b>Smallest text anywhere:</b> web 12px (body 16px) · graphics ≥ 60px at 1920 wide (≈ 12px on a phone; covers ≥ 10 CSS px) · calendar 9px tags · postcard 9 pt (body 11–14 pt).</p>
+</div></div></div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">12</span></div></section>
+<section class="page" data-n="13">
+  <div class="opener"><div class="op-gold"></div><div class="op-navy">
+    <div class="op-num">05</div>
+    <div><div class="op-kick">Shape</div><div class="op-title">Nothing is square: the slant</div></div>
+  </div></div>
+  <div class="op-body"><p class="lead">The pastor doesn't like square edges. <b>Everything slants, rising from left to right</b>, parallel to the page headers' bottom edge, and keeps <b>rounded corners</b> on the two corners the slant leaves square (top-right and bottom-left). Top and bottom edges are parallel; the left and right sides stay vertical.</p>
+<div class="g2" style="grid-template-columns:1.15fr 1fr;align-items:start">
+<div><svg viewBox="0 0 520 230" class="diagram">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1a3a4a"/></marker></defs>
+  <rect x="40" y="30" width="400" height="170" fill="none" stroke="#b9cdd7" stroke-dasharray="4 3"/>
+  <path d="M40 62 L440 30 L440 168 L40 200 Z" fill="#22779a" opacity=".92"/>
+  <circle cx="40" cy="62" r="4" fill="#f5c542"/><circle cx="440" cy="30" r="4" fill="#f5c542"/><circle cx="440" cy="168" r="4" fill="#f5c542"/><circle cx="40" cy="200" r="4" fill="#f5c542"/>
+  <text x="46" y="80" font-size="11" fill="#fff" font-family="Menlo">0 S</text>
+  <text x="380" y="48" font-size="11" fill="#fff" font-family="Menlo">100% 0</text>
+  <text x="318" y="160" font-size="11" fill="#fff" font-family="Menlo">100% (100% − S)</text>
+  <text x="46" y="192" font-size="11" fill="#fff" font-family="Menlo">0 100%</text>
+  <line x1="25" y1="30" x2="25" y2="62" stroke="#1a3a4a" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="6" y="50" font-size="12" font-weight="700" fill="#1a3a4a" font-family="Montserrat">S</text>
+  <line x1="455" y1="168" x2="455" y2="200" stroke="#1a3a4a" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="462" y="188" font-size="12" font-weight="700" fill="#1a3a4a" font-family="Montserrat">S</text>
+  <path d="M120 120 L360 101" stroke="#f5c542" stroke-width="3" marker-end="url(#ar)"/>
+  <text x="170" y="138" font-size="11" font-weight="700" fill="#fff" font-family="Montserrat">rises left → right</text>
+  <text x="40" y="222" font-size="11" fill="#1a3a4a" font-family="Menlo">clip-path: polygon(0 S, 100% 0, 100% calc(100% − S), 0 100%)</text>
+</svg>
+<p class="small">The box drops by S on the left of its top edge and rises by S on the right of its bottom edge. Angle = atan(S ÷ width). Because S is a fixed length (not a %), a narrow box looks steeper than a wide one; that is intended.</p></div>
+<div>
+<h3 style="margin-top:0">Four slant sizes (tokens.css)</h3>
+<table><colgroup><col style="width:27%"><col style="width:33%"><col style="width:40%"></colgroup><thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead><tbody><tr><td><code>--hero-slant</code></td><td><code>clamp(28px, 5vw, 72px)</code></td><td>Page headers' bottom edge, home service bar, footer top (<code>.slant-bottom</code> / <code>.slant-top</code>)</td></tr><tr><td><code>--section-slant</code></td><td><code>clamp(20px, 3vw, 44px)</code></td><td>Full-width colored sections (<code>.slant-section</code>, top and bottom)</td></tr><tr><td><code>--box-slant</code></td><td><code>16px</code> (8px <code>.slant-box-sm</code>)</td><td>Cards, boxes, pop-ups, toolbars, menus</td></tr><tr><td><code>--hello-slant</code></td><td><code>10px</code> (6px ≤ 768)</td><td>Hello bar's bottom edge</td></tr></tbody></table>
+</div></div>
+<h3>The same slant as a percentage and an angle</h3>
+<table class="tight"><colgroup><col style="width:24%"><col style="width:15%"><col style="width:17%"><col style="width:15%"><col style="width:15%"><col style="width:14%"></colgroup><thead><tr><th>Element</th><th>Slant S</th><th>Size</th><th>S as % of width</th><th>S as % of height</th><th>Angle</th></tr></thead><tbody><tr><td>Page header @ 1440</td><td>72px (max)</td><td>1440 wide</td><td>5.0%</td><td>—</td><td>2.9°</td></tr><tr><td>Page header @ 1024</td><td>51.2px (5vw)</td><td>1024 wide</td><td>5.0%</td><td>—</td><td>2.9°</td></tr><tr><td>Page header @ 390</td><td>28px (min)</td><td>390 wide</td><td>7.2%</td><td>—</td><td>4.1°</td></tr><tr><td>Page header @ 1920</td><td>72px (max)</td><td>1920 wide</td><td>3.8%</td><td>—</td><td>2.1°</td></tr><tr><td>Section @ 1440</td><td>43.2px (3vw)</td><td>1440 wide</td><td>3.0%</td><td>—</td><td>1.7°</td></tr><tr><td>Section @ 390</td><td>20px (min)</td><td>390 wide</td><td>5.1%</td><td>—</td><td>2.9°</td></tr><tr><td>Event card</td><td>16px</td><td>900 × 301</td><td>1.8%</td><td>5.3%</td><td>1.0°</td></tr><tr><td>Group card / small card</td><td>16px</td><td>379 × 321</td><td>4.2%</td><td>5.0%</td><td>2.4°</td></tr><tr><td>Home hero card</td><td>28px (own)</td><td>402 × 350</td><td>7.0%</td><td>8.0%</td><td>4.0°</td></tr><tr><td>Hello bar</td><td>10px</td><td>1440 × 54</td><td>0.7%</td><td>18.5%</td><td>0.4°</td></tr><tr><td>Form pop-up</td><td>18px (own)</td><td>540 wide</td><td>3.3%</td><td>—</td><td>1.9°</td></tr><tr><td>Print calendar event block</td><td>8px (6 compact)</td><td>≈ 1.4 in (134px) wide</td><td>6.0%</td><td>≈ 15–25%</td><td>3.4°</td></tr></tbody></table>
+<p class="small">Rule of thumb for new work: <b>page-wide bands ≈ 5% of the width (≈ 2–3°)</b>, sections ≈ 3%, boxes a fixed 16px at screen size (≈ 1–4°). In print, 0.12–0.2 in on a full-width band and 8px (0.08 in) on small blocks.</p></div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">13</span></div></section>
+<section class="page" data-n="14"><div class="rh-gold"></div><div class="rh"><b>05</b>Nothing is square: the slant</div><div class="body"><h2 class="pt">The slant beyond the website</h2>
+<div class="g2" style="grid-template-columns:1.1fr 1fr;align-items:start">
+<div><svg viewBox="-10 -10 500 310" class="diagram">
+  <rect x="240" y="0" width="240" height="270" fill="#9db7c4"/><text x="362.5" y="135" font-size="11" text-anchor="middle" fill="#fff" font-family="Montserrat" font-weight="700">photo, framed on faces</text>
+  <path d="M0 0 L310 0 L266.5 270 L0 270 Z" fill="#1a3a4a"/>
+  <path d="M306.25 0 L313.75 0 L270.25 270 L262.75 270 Z" fill="#f5c542"/>
+  <path d="M0 21.599999999999998 L480 0 L480 248.4 L0 270 Z" fill="none" stroke="#54b2d9" stroke-width="1.2" stroke-dasharray="5 3"/>
+  <path d="M14.399999999999999 36 L465.6 15.047999999999998 L465.6 234 L14.399999999999999 255.6" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="2 2"/>
+  <circle cx="46.25" cy="53.75" r="18.75" fill="#fff" opacity=".85"/>
+  <text x="27.5" y="95" font-size="30" fill="#f5c542" font-family="Dancing Script" font-weight="700">Find your people</text>
+  <text x="27.5" y="130" font-size="34" fill="#fff" font-family="Montserrat" font-weight="800">Groups</text>
+  <rect x="27.5" y="147.5" width="175" height="13" fill="#fff" opacity=".5"/><rect x="27.5" y="165" width="140" height="13" fill="#fff" opacity=".5"/>
+  <text x="0" y="286" font-size="9" fill="#1a3a4a" font-family="Montserrat">navy panel edge (1240,0)→(1066,1080): lean 174/1080 = 0.161 → 9.2° from vertical · gold slash 30px</text>
+  <text x="0" y="298" font-size="9" fill="#1a3a4a" font-family="Montserrat">dashed: slant-box cut (S = 4.5% of W = 86.39999999999999px, radius 2.4% = 46px) · dotted: clear space 3% of W = 57.599999999999994px</text>
+</svg></div>
+<div>
+<h3 style="margin-top:0">Two kinds of slant</h3>
+<p class="small"><b>1. Slanted edges</b> (top/bottom of boxes and bands): rise left → right by a small amount (2–5% of width).<br><b>2. Slanted panel edges</b> (graphics, share cards, postcards): a near-vertical edge between a navy panel and the photo, leaning right at the top by about <b>9°</b>, with a gold slash drawn on the same line. Same direction: the shape "rises" to the right.</p>
+<table class="tight"><colgroup><col style="width:30%"><col style="width:30%"><col style="width:22%"><col style="width:18%"></colgroup><thead><tr><th>Graphic</th><th>Panel edge</th><th>Lean</th><th>Slash</th></tr></thead><tbody><tr><td>CC header 1920×1080</td><td>(1240,0)→(1066,1080)</td><td>0.161 = 9.2°</td><td>gold 30px</td></tr><tr><td>CC banner 1920×720</td><td>(1200,0)→(1056,720)</td><td>0.200 = 11.3°</td><td>26px gold/teal</td></tr><tr><td>FB / YouTube covers</td><td>through the safe area</td><td>0.161 = 9.1°</td><td>6 × u px</td></tr><tr><td>Choice 1920×480</td><td>(W−250,0)→(W−330,480)</td><td>0.167 = 9.5°</td><td>gold 22px</td></tr><tr><td>Share card 1200×630</td><td>(640,0)→(540,630)</td><td>0.159 = 9.0°</td><td>gold 14px</td></tr></tbody></table>
+</div></div>
+<table class="tight"><colgroup><col style="width:26%"><col style="width:50%"><col style="width:24%"></colgroup><thead><tr><th>Medium</th><th>Horizontal slants</th><th>% / angle</th></tr></thead><tbody><tr><td>Church Center tile 1080²</td><td>navy band top edge (0,720)→(1080,650); gold line 18px on it</td><td>6.5% of width · 3.7°</td></tr><tr><td>Church Center group header</td><td>navy band, 86px over 1920; gold line 22px; faint white bands behind</td><td>4.5% · 2.6°</td></tr><tr><td>Church Center shaped cut (all images)</td><td>shape.py: S = 0.045 × W, corner radius 0.024 × W, clear space 0.03 × W</td><td>4.5% · 2.6°</td></tr><tr><td>Print calendar (11 × 8.5 in)</td><td>header box &amp; weekday bar: 16px; event blocks 8px (6 compact)</td><td>16/1008 = 1.6% on the header</td></tr><tr><td>EDDM postcard v3 (9.25 × 6.5 in)</td><td>photo edges lean .55–.7 in over 3.75–5.75 in of height; bottom edges .25–.4 in over 5–5.45 in</td><td>see below</td></tr></tbody></table>
+<h3>EDDM v3 photo slants</h3>
+<table class="tight"><colgroup><col style="width:12%"><col style="width:38%"><col style="width:17%"><col style="width:15%"><col style="width:18%"></colgroup><thead><tr><th>Option</th><th>Clip (inches)</th><th>Lean / height</th><th>Angle</th><th>Lean as % of card height (6.5 in)</th></tr></thead><tbody><tr><td>1 front</td><td>left edge .55 over 5.75</td><td>9.6%</td><td>5.5°</td><td>8.5%</td></tr><tr><td>2 back</td><td>right edge .55 over 3.75</td><td>14.7%</td><td>8.3°</td><td>8.5%</td></tr><tr><td>3 front</td><td>left edge .65 over 4.95; bottom .4 over 5.0 wide</td><td>13.1% · 8.0%</td><td>7.5° · 4.6°</td><td>10.0%</td></tr><tr><td>4 front</td><td>right edge .6 over 3.95; bottom .25 over 5.45 wide</td><td>15.2% · 4.6%</td><td>8.6° · 2.6°</td><td>9.2%</td></tr><tr><td>5 front</td><td>right edge .7 over 5.1</td><td>13.7%</td><td>7.8°</td><td>10.8%</td></tr></tbody></table>
+<p class="small">Print rule of thumb: a photo's slanted edge leans <b>7.5–9°</b> (about .55–.7 in on a 6.5 in card, 8.5–11% of the height); a slanted bottom edge 3–5°.</p>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">14</span></div></section>
+<section class="page" data-n="15"><div class="rh-gold"></div><div class="rh"><b>05</b>Nothing is square: the slant</div><div class="body"><h2 class="pt">Corners, outlines and shadows</h2>
+<div class="g2" style="align-items:start">
+<div><svg viewBox="0 0 360 150" class="diagram">
+  <path d="M20 40 L340 14 L340 110 L20 136 Z" fill="#f0f7fa" stroke="#c9d9e1" stroke-dasharray="3 3"/>
+  <rect x="20" y="14" width="320" height="122" rx="14" fill="none" stroke="#c9d9e1" stroke-width=".6"/>
+  <path d="M20 40 L326 15 Q340 14 340 28 L340 110 L34 136 Q20 137 20 122 Z" fill="#22779a"/>
+  <circle cx="340" cy="14" r="16" fill="none" stroke="#f5c542" stroke-width="2"/><circle cx="20" cy="136" r="16" fill="none" stroke="#f5c542" stroke-width="2"/>
+  <text x="180" y="80" text-anchor="middle" font-size="12" fill="#fff" font-family="Montserrat" font-weight="700">rounded: top-right + bottom-left</text>
+  <text x="180" y="96" text-anchor="middle" font-size="10" fill="#fff" font-family="Montserrat">the two slanted (sharp-angled) corners stay crisp</text>
+</svg>
+<p class="small"><code>.slant-box</code> = <code>clip-path</code> + <code>border-radius: var(--box-radius)</code>. The radius shows only on the two corners the slant leaves square: <b>top-right and bottom-left</b>. Never set <code>border-radius: 0</code> on a slanted box (checked by <code>slant-radius-audit.js</code>).</p>
+</div>
+<div>
+<table class="tight"><colgroup><col style="width:26%"><col style="width:16%"><col style="width:28%"><col style="width:30%"></colgroup><thead><tr><th>Radius</th><th>px</th><th>% of a typical box</th><th>Used on</th></tr></thead><tbody><tr><td><code>--box-radius</code> .875rem</td><td>14px</td><td>14/301 = 4.7% of an event card's height; 1.6% of its width</td><td>Every slanted box/widget</td></tr><tr><td><code>--box-radius-sm</code> .5rem</td><td>8px</td><td>18.2% of a 44px bar</td><td><code>.slant-box-sm</code>, calendar blocks, date badge</td></tr><tr><td>Event / group card (own)</td><td>12px</td><td>3.7% of a group card</td><td>EventCard, GroupCard</td></tr><tr><td>Home hero card (own)</td><td>16px</td><td>4.6%</td><td>HeroCards</td></tr><tr><td><code>.btn</code></td><td>6px (.375rem)</td><td>14.3% of a 42px button</td><td>Standard buttons</td></tr><tr><td><code>.btn-large</code> / <code>.btn-cta</code></td><td>8px (.5rem)</td><td></td><td>Big actions</td></tr><tr><td>Pills</td><td>999px (fully round)</td><td>50% of height</td><td>Event actions, chips, badges, header CTA, hero-card buttons (32px), prayer button (50px)</td></tr><tr><td>Church Center graphics</td><td>2.4% of width</td><td>46px on 1920; panels 36px, cards 40px</td><td>shape.py / render.cjs</td></tr><tr><td>EDDM</td><td>.08–.6 in</td><td>boxes .16 in, photo frames .08 in, number pill .6 in (full)</td><td>render.cjs v3</td></tr></tbody></table>
+</div></div>
+<div class="g2" style="margin-top:.1in">
+<div>
+<h3>No outlines on slanted boxes</h3>
+<div class="g2" style="gap:.15in">
+<div><div class="sbox" style="--s:10pt;background:#f0f7fa;color:#1a3a4a;border-radius:10pt;padding:calc(10pt + 10pt) 12pt;border-left:5pt solid #f5c542"><b>Fill</b> or a left stripe</div><div class="cap">✓ fill + gold left stripe (6px on the web)</div></div>
+<div><div class="sbox" style="--s:10pt;border:1.5pt solid #22779a;border-radius:10pt;padding:16pt 12pt;color:#1a3a4a"><b>Full outline</b></div><div class="cap">✕ the slant cuts the border off top and bottom</div></div>
+</div>
+</div>
+<div>
+<h3>Shadows</h3>
+<table class="tight"><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th>What</th><th>Value</th></tr></thead><tbody><tr><td>Slanted box (web)</td><td><code>filter: drop-shadow(...)</code> on the parent: clip-path cuts box-shadow</td></tr><tr><td>Featured event / cards</td><td><code>0 18px 44px rgba(26,58,74,.28)</code></td></tr><tr><td>Photos</td><td><code>0 8px 24px rgba(26,58,74,.15)</code></td></tr><tr><td>Menus</td><td><code>drop-shadow(0 8px 18px rgba(0,0,0,.22))</code> + navy drop</td></tr><tr><td>Form pop-up</td><td><code>0 20px 40px rgba(0,0,0,.35)</code>; backdrop <code>rgba(10,25,35,.6)</code> + 3px blur</td></tr><tr><td>Graphics icon circle</td><td><code>0 10px 30px rgba(0,0,0,.3)</code></td></tr><tr><td>Print</td><td>a copy of the shape nudged 2px down, navy at 24% (never <code>filter</code>: Chrome rasterizes it)</td></tr><tr><td>EDDM</td><td><code>0 .05in .12in rgba(10,30,40,.38)</code> photos; pill <code>0 .04in .16in</code> @ 28%</td></tr></tbody></table>
+</div></div></div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">15</span></div></section>
+<section class="page" data-n="16">
+  <div class="opener"><div class="op-gold"></div><div class="op-navy">
+    <div class="op-num">06</div>
+    <div><div class="op-kick">Spacing &amp; layout</div><div class="op-title">Spacing, grid &amp; screens</div></div>
+  </div></div>
+  <div class="op-body"><p class="lead">The site has no spacing tokens, but its CSS uses a steady 4px-based rhythm. These are the values counted in <code>src/</code> (most used first: 1rem ×68, .5rem ×60, 2rem ×56, 1.5rem ×53, 3rem ×40, .75rem ×39).</p>
+<div class="g2" style="grid-template-columns:1fr 1.2fr;align-items:start">
+<div>
+<h3 style="margin-top:0">Spacing scale</h3>
+<div class="scale"><div><span class="bar" style="width:5.2pt"></span><b>0.25rem</b> 4px</div><div><span class="bar" style="width:10.4pt"></span><b>0.5rem</b> 8px</div><div><span class="bar" style="width:15.600000000000001pt"></span><b>0.75rem</b> 12px</div><div><span class="bar" style="width:20.8pt"></span><b>1rem</b> 16px</div><div><span class="bar" style="width:31.200000000000003pt"></span><b>1.5rem</b> 24px</div><div><span class="bar" style="width:41.6pt"></span><b>2rem</b> 32px</div><div><span class="bar" style="width:62.400000000000006pt"></span><b>3rem</b> 48px</div><div><span class="bar" style="width:83.2pt"></span><b>4rem</b> 64px</div></div>
+<p class="small">Use these steps; in-betweens (.6, .4, 1.25rem) exist for fine tuning inside components.</p>
+</div>
+<div>
+<table class="tight"><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th>Thing</th><th>Value</th></tr></thead><tbody><tr><td>Page section padding</td><td><code>4rem 2rem</code> (64/32px); <code>3rem 1.25rem</code> on phones (<code>.compact-mobile</code>)</td></tr><tr><td>Content width</td><td>900px default (<code>--content-width</code>); 1000–1200px for grids</td></tr><tr><td>Intro block</td><td>centered, h2 margin-bottom 1rem, block margin-bottom 3rem</td></tr><tr><td>Card padding</td><td><code>1.5rem</code> (+ <code>--box-slant</code> top/bottom); event cards 36px; slant boxes <code>calc(var(--box-slant) + 1.25rem) 1.5rem</code></td></tr><tr><td>Grid gaps</td><td>1.5rem card grids; 1.25rem event lists; .5rem chips</td></tr><tr><td>Header</td><td>110px tall at top, 76px scrolled; 64px ≤ 1024 (hamburger)</td></tr><tr><td>Header offset</td><td>everything at the top pads <code>var(--header-offset)</code>, never a pixel value</td></tr><tr><td>Hello bar</td><td>44px + 10px slant (6px ≤ 768)</td></tr><tr><td>Tap target</td><td><code>--tap</code> 44px on phones and every touch screen (<code>(pointer: coarse)</code>)</td></tr></tbody></table>
+</div></div>
+<h3>Breakpoints (the only five)</h3>
+<div class="bps"><div style="flex:375"><b>xs</b><span>≤ 375</span><small>iPhone SE / mini, small Android</small></div><div style="flex:105"><b>sm</b><span>≤ 480</span><small>Most phones (390–430)</small></div><div style="flex:288"><b>md</b><span>≤ 768</span><small>iPad mini portrait, phones landscape</small></div><div style="flex:256"><b>lg</b><span>≤ 1024</span><small>iPads, small laptops: hamburger menu</small></div><div style="flex:256"><b>xl</b><span>≤ 1280</span><small>Laptops</small></div><div style="flex:300"><b>—</b><span>≤ 1281+</span><small>Desktop (1440, 1920)</small></div></div>
+<p class="small">Media queries are <code>max-width</code> only, from <code>src/config/breakpoints.json</code>; <code>scripts/check-breakpoints.mjs</code> fails the build on any other width. Visual checks run at 13 sizes: 360, 375, 390, 430, 481, 667 (landscape), 768, 820, 1024, 1025, 1280, 1440, 1920.</p>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">16</span></div></section>
+<section class="page" data-n="17"><div class="rh-gold"></div><div class="rh"><b>06</b>Spacing, grid &amp; screens</div><div class="body"><h2 class="pt">Safe areas and print margins</h2>
+<h3 style="margin-top:0">Social covers: words only in the safe area</h3>
+<div class="g3"><svg viewBox="0 0 232.00000000000003 103.51219512195122" class="diagram mini"><rect x="1" y="1" width="230.00000000000003" height="87.51219512195122" fill="#1a3a4a"/><rect x="38.16463414634147" y="5.487804878048781" width="155.6707317073171" height="78.53658536585367" fill="#22779a" opacity=".55" stroke="#f5c542" stroke-dasharray="3 2"/><text x="116.00000000000001" y="48.75609756097561" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Montserrat">safe 1110×560</text><text x="1" y="100.51219512195122" font-size="8.5" fill="#1a3a4a" font-family="Montserrat" font-weight="600">facebook-page-cover · 1640×624</text></svg><svg viewBox="0 0 232.00000000000003 136.0487804878049" class="diagram mini"><rect x="1" y="1" width="230.00000000000003" height="120.04878048780489" fill="#1a3a4a"/><rect x="31.853658536585368" y="7.731707317073171" width="168.2926829268293" height="106.58536585365854" fill="#22779a" opacity=".55" stroke="#f5c542" stroke-dasharray="3 2"/><text x="116.00000000000001" y="65.02439024390245" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Montserrat">safe 1200×760</text><text x="1" y="133.0487804878049" font-size="8.5" fill="#1a3a4a" font-family="Montserrat" font-weight="600">facebook-group-cover · 1640×856</text></svg><svg viewBox="0 0 232 145.375" class="diagram mini"><rect x="1" y="1" width="230" height="129.375" fill="#1a3a4a"/><rect x="46.55078125" y="46.685546875" width="138.8984375" height="38.00390625" fill="#22779a" opacity=".55" stroke="#f5c542" stroke-dasharray="3 2"/><text x="116" y="69.6875" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Montserrat">safe 1546×423</text><text x="1" y="142.375" font-size="8.5" fill="#1a3a4a" font-family="Montserrat" font-weight="600">youtube-banner · 2560×1440</text></svg></div>
+<p class="small">From <code>design/church-center/graphics.json</code> (the code wins over older notes). Each cover lists the device views it must survive (desktop, phone, TV) and the profile-picture circle drawn over it; <code>render.cjs</code> fails if any word, logo or face falls outside a view or under an overlay, or shows smaller than 10 CSS px.</p>
+<div class="g2" style="align-items:start">
+<div>
+<table class="tight"><colgroup><col style="width:30%"><col style="width:22%"><col style="width:48%"></colgroup><thead><tr><th>Format</th><th>Size</th><th>Keep text inside</th></tr></thead><tbody><tr><td>Link-preview card</td><td>1200×630</td><td>left 560px, middle 540px of height (survives X 2:1 and square crops)</td></tr><tr><td>Church Center header/banner</td><td>1920×1080 / 1920×720</td><td>the slant shape minus 3% of W (58px) clear space</td></tr><tr><td>Church Center group header</td><td>1920×1080</td><td>the centered 540px-radius circle (PCO shows a 64px circle thumbnail)</td></tr><tr><td>Facebook page cover</td><td>1640×624</td><td>1110×560 centered (phones show the middle 1110×624)</td></tr><tr><td>Facebook group cover</td><td>1640×856</td><td>1200×760; phones cut ~220px each side</td></tr><tr><td>YouTube banner</td><td>2560×1440</td><td>1546×423 centered (TV shows all)</td></tr></tbody></table>
+</div>
+<div>
+<table class="tight"><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th>Print piece</th><th>Margins</th></tr></thead><tbody><tr><td>Printable calendar</td><td>Letter landscape 11 × 8.5 in, <code>@page margin: 0</code>; sheet padding .3 in top, .38 in sides, .26 in bottom</td></tr><tr><td>EDDM postcard</td><td>9 × 6.25 in trim + .125 in bleed (9.25 × 6.5 file); text .375 in inside trim (.5 in from file edge)</td></tr><tr><td>EDDM address side</td><td>top-right 3.25 × 1.375 in (from trim) kept clear for the printer's indicia + address</td></tr><tr><td>This guide</td><td>Letter portrait, .6 in sides</td></tr></tbody></table>
+</div></div>
+<h3>Layout rules</h3>
+<div class="dd"><div class="do"><div class="ddh">DO</div><ul><li>Pad slanted blocks by slant + padding: <code>calc(var(--box-slant) + 1.25rem)</code>; one-edge slants use <code>--slant-pad-top/bottom</code>.</li><li>Let colored slanted blocks that meet share one slant (no white streaks: <code>seam-audit.js</code>).</li><li>Reserve space for anything that appears later (no layout jump).</li></ul></div><div class="dont"><div class="ddh">DON'T</div><ul><li>Let anything sit in a slant's cut-off corner or under the fixed header.</li><li>Let a page scroll sideways at any size.</li><li>Overlap a page header with the next block.</li></ul></div></div>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">17</span></div></section>
+<section class="page" data-n="18">
+  <div class="opener"><div class="op-gold"></div><div class="op-navy">
+    <div class="op-num">07</div>
+    <div><div class="op-kick">Components</div><div class="op-title">Buttons, pills &amp; badges</div></div>
+  </div></div>
+  <div class="op-body"><p class="lead">Rendered below with the site's real <code>buttons.css</code> and <code>tokens.css</code>. In code always use <code>&lt;Button icon="…"&gt;</code>: every button has an icon.</p>
+<div>
+<div>
+<div class="bdemo">
+<div class="bd" style="background:#fff"><a class="btn "><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>Get Directions</a></div>
+<div class="bd" style="background:#fff"><a class="btn btn-large"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch Live</a></div>
+<div class="bd" style="background:#fff"><a class="btn btn-cta"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Give Online</a></div>
+<div class="bd" style="background:#fff"><a class="btn btn-cta btn-gold"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm-7-8h5v5h-5z"/></svg>Plan Your Visit</a></div>
+<div class="bd" style="background:#1a3a4a"><a class="btn btn-large btn-ghost"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>Learn More</a></div>
+</div>
+</div>
+<div>
+<table class="tight"><colgroup><col style="width:17%"><col style="width:25%"><col style="width:22%"><col style="width:11%"><col style="width:25%"></colgroup><thead><tr><th>Class</th><th>Padding</th><th>Font</th><th>Radius</th><th>Colors / hover</th></tr></thead><tbody><tr><td><code>.btn</code></td><td>.5rem 1rem (8/16px)</td><td>16px 600, .02em</td><td>6px</td><td>teal / white → teal-dark, lift 1px</td></tr><tr><td><code>.btn-large</code></td><td>.875rem 1.75rem</td><td>16px</td><td>6px</td><td>same; icon 1.25em</td></tr><tr><td><code>.btn-cta</code></td><td>1rem 2.5rem (16/40px)</td><td>17.6px (gold: 700)</td><td>8px</td><td>lift 2px on hover</td></tr><tr><td><code>.btn-gold</code></td><td>—</td><td>navy text</td><td>—</td><td>gold → <code>#e0a420</code></td></tr><tr><td><code>.btn-ghost</code></td><td>—</td><td>white</td><td>—</td><td>inset 2px white 60% → 10% fill</td></tr></tbody></table>
+<p class="small">Icon 1.125em (1.25em on large/CTA), gap .5rem. Phones and touch screens: <code>min-height: 44px</code>. One primary button per section; make the second a link or ghost.</p>
+</div></div>
+<h3>Pills, chips and badges</h3>
+<div class="pills">
+<span class="pill" style="background:#f5c542;color:#1a3a4a"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg> View Details</span>
+<span class="pill" style="background:#1a3a4a;color:#fff;box-shadow:inset 0 0 0 1pt rgba(255,255,255,.6)"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm-7-8h5v5h-5z"/></svg> Add to Calendar</span>
+<span class="pill" style="background:#f5c542;color:#1a3a4a">Plan a Visit</span>
+<span class="pill" style="background:#fff;color:#1a3a4a;box-shadow:inset 0 0 0 .8pt #c9d9e1">Hyphen</span>
+<span class="pill badge" style="background:#f5c542;color:#1a3a4a"><svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg> FEATURED EVENT</span>
+<span class="pill badge" style="background:#1a3a4a;color:#fff">THIS WEEK</span>
+<span class="pill badge" style="background:#1a3a4a;color:#ff7a7a"><span style="width:6pt;height:6pt;border-radius:50%;background:#ff7a7a;display:inline-block"></span> LIVE NOW</span>
+<span class="pill" style="background:#fff;color:#22779a;box-shadow:0 2pt 6pt rgba(0,0,0,.15)">PLAN NOW</span>
+</div>
+<table class="tight"><colgroup><col style="width:24%"><col style="width:76%"></colgroup><thead><tr><th>Piece</th><th>Spec (measured)</th></tr></thead><tbody><tr><td>Event action pill</td><td>radius 999px, 44px tall, padding 8.8 / 17.6px, 15.2px 600; primary gold/navy, secondary 1px white-60% outline on navy</td></tr><tr><td>Group chip</td><td>white, 1px <code>#c9d9e1</code>-like outline, 44px tall (tap), 13.6px 600, padding 4.8 / 12.8px</td></tr><tr><td>Badge / flag</td><td>12px 700 CAPS .05em, padding 2.4 / 8.8px, radius 999px: gold "FEATURED EVENT" (star icon), navy "THIS WEEK / TOMORROW"</td></tr><tr><td>Header "Plan a Visit"</td><td>gold pill, navy 600 text, on every page and size</td></tr><tr><td>Hero-card button</td><td>white pill (radius 32px), 14px 600 CAPS .05em, padding 14 / 32px, teal text</td></tr><tr><td>Prayer button</td><td>white pill (50px radius), pastor photo in a teal ring, shadow <code>0 4px 20px rgba(0,0,0,.15)</code>; desktop</td></tr></tbody></table>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">18</span></div></section>
+<section class="page" data-n="19"><div class="rh-gold"></div><div class="rh"><b>07</b>Buttons, pills &amp; badges</div><div class="body"><h2 class="pt">Cards and event blocks</h2>
+<figure style=""><img src="assets/shots/event-featured.jpg"><figcaption><b>Featured event</b> (<code>EventCard</code> featured): navy slant box, gold date badge (88×96, radius 8), gold "FEATURED EVENT" badge, title 32px 600 white, meta 16px with gold icons, gold "View Details" + outline "Add to Calendar" pills. The photo fades in on the right. Always the same navy-and-gold card, wherever a featured event appears.</figcaption></figure>
+<figure style=""><img src="assets/shots/event-card.jpg"><figcaption><b>Regular event</b> (<code>EventCard</code>): light-blue <code>#f0f7fa</code> slant box (16px slant, 12px radius), navy date badge, navy title, teal-dark icons, photo on the right. Group names link to their group; "Whole Church" for all-church events.</figcaption></figure>
+<div class="g3" style="align-items:start">
+<figure style=""><img src="assets/shots/group-card.jpg"><figcaption><b>Group card</b>: photo header with the group name in white 20px 700, 12px radius, shadow <code>0 4px 15px rgba(0,0,0,.08)</code>.</figcaption></figure>
+<div style="grid-column:span 2"><figure style=""><img src="assets/shots/hero-cards.jpg"><figcaption><b>Home hero cards</b>: teal at 65% over the photo, 28px slant, 16px radius, caps title .1em, white pill button.</figcaption></figure></div>
+</div>
+<h3>Print event blocks (calendar)</h3>
+<div class="pev">
+<div class="pevw"><div class="sbox" style="--s:6pt;background:#1a3a4a;color:#fff;border-radius:6pt;padding:9pt 8pt;font-weight:800;font-size:10pt;line-height:1.15;box-shadow:none">Church-wide event</div><div class="cap">navy: .slant-box-sm, 8px slant, 8px radius, 800 names, shadow = shape copy 2px lower @ 24% navy</div></div><div class="pevw"><div class="sbox" style="--s:6pt;background:#22779a;color:#fff;border-radius:6pt;padding:9pt 8pt;font-weight:800;font-size:10pt;line-height:1.15;box-shadow:none">A group's event</div><div class="cap">teal: .slant-box-sm, 8px slant, 8px radius, 800 names, shadow = shape copy 2px lower @ 24% navy</div></div><div class="pevw"><div class="pev-k">Don't miss</div><div class="sbox" style="--s:6pt;background:#f5c542;color:#1a3a4a;border-radius:6pt;padding:9pt 8pt;font-weight:800;font-size:10pt;line-height:1.15;box-shadow:none">Featured event</div><div class="cap">gold: .slant-box-sm, 8px slant, 8px radius, 800 names, shadow = shape copy 2px lower @ 24% navy</div></div>
+</div>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">19</span></div></section>
+<section class="page" data-n="20"><div class="rh-gold"></div><div class="rh"><b>07</b>Buttons, pills &amp; badges</div><div class="body"><h2 class="pt">Site chrome, pop-ups and icons</h2>
+<figure style=""><img src="assets/shots/header.jpg"><figcaption><b>Header + page title</b> on a photo: white nav 15.2px 600, gold "Plan a Visit" pill. The page header's bottom edge slants by <code>--hero-slant</code>.</figcaption></figure>
+<div class="g2">
+<figure style=""><img src="assets/shots/service-info.jpg"><figcaption><b>Service bar</b> (home): navy, <code>.slant-bottom</code> 72px, gold caps labels .1em.</figcaption></figure>
+<figure style=""><img src="assets/shots/visit-invite.jpg"><figcaption><b>Visit invite</b> atop every footer: Dancing Script line + gold button.</figcaption></figure>
+</div>
+<figure style=""><img src="assets/shots/footer.jpg"><figcaption><b>Footer</b>: navy, <code>.slant-top</code> (takes the section slant when a slanted section ends the page), teal-light links, UPCI fellowship line.</figcaption></figure>
+<div class="g2" style="grid-template-columns:1fr 1.25fr;align-items:start">
+<div>
+<h3 style="margin-top:0">Pop-ups (native &lt;dialog&gt;)</h3>
+<table class="tight"><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th>Pop-up</th><th>Look</th></tr></thead><tbody><tr><td>Form pop-up</td><td><code>.slant-box</code>, <code>--box-slant: 18px</code>, white, width <code>min(540px, 100vw − 2rem)</code>; 200px photo (150 phones) with slanted bottom; navy 44px close circle with white rim; full-screen sheet ≤ 480px</td></tr><tr><td>"Watch live?"</td><td>slant box, red LIVE NOW pill, teal "Watch Live", "Not now"</td></tr><tr><td>"May we pray for you?"</td><td>slant box, pastor photo in a teal ring, navy title, teal button, "No thanks"; desktop exit-intent only</td></tr></tbody></table>
+<p class="small">One action and a plain way out. Never two pop-ups at once, never on arrival, never exit-intent on phones.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Icons (<code>src/utils/icons.ts</code>)</h3>
+<div class="icons"><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7 1.49 0 2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg></span><code>puzzle</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg></span><code>fire</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M12 22c4.97 0 9-4.03 9-9-4.97 0-9 4.03-9 9zM5.6 10.25c0 1.38 1.12 2.5 2.5 2.5.53 0 1.01-.16 1.42-.44l-.02.19c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5l-.02-.19c.4.28.89.44 1.42.44 1.38 0 2.5-1.12 2.5-2.5 0-1-.59-1.85-1.43-2.25.84-.4 1.43-1.25 1.43-2.25 0-1.38-1.12-2.5-2.5-2.5-.53 0-1.01.16-1.42.44l.02-.19C14.5 2.12 13.38 1 12 1S9.5 2.12 9.5 3.5l.02.19c-.4-.28-.89-.44-1.42-.44-1.38 0-2.5 1.12-2.5 2.5 0 1 .59 1.85 1.43 2.25-.84.4-1.43 1.25-1.43 2.25zM12 5.5c1.38 0 2.5 1.12 2.5 2.5s-1.12 2.5-2.5 2.5S9.5 9.38 9.5 8s1.12-2.5 2.5-2.5zM3 13c0 4.97 4.03 9 9 9 0-4.97-4.03-9-9-9z"/></svg></span><code>flower</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.9 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM2 21h18v-2H2v2z"/></svg></span><code>coffee</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M17 12h2L12 2 5.05 12H7l-3.9 6h6.92v4h3.96v-4H21z"/></svg></span><code>tree</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M12 10.9c-.61 0-1.1.49-1.1 1.1s.49 1.1 1.1 1.1c.61 0 1.1-.49 1.1-1.1s-.49-1.1-1.1-1.1zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z"/></svg></span><code>compass</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg></span><code>wrench</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></span><code>arrowLeft</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></span><code>arrowRight</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></span><code>book</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm-7-8h5v5h-5z"/></svg></span><code>calendar</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg></span><code>calendarEvent</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM5 8V6h14v2H5zm2 4h10v2H7v-2zm0 4h7v2H7v-2z"/></svg></span><code>calendarNote</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg></span><code>car</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M19 14V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zm-9-1c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-6v11c0 1.1-.9 2-2 2H4v-2h17V7h2z"/></svg></span><code>cash</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg></span><code>chat</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></span><code>checkCircle</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></span><code>close</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M12 2L2 7v2h2v11h6v-5h4v5h6V9h2V7L12 2zm0 2.84L18 8v10h-2v-5H8v5H6V8l6-3.16z"/></svg></span><code>churchCenter</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg></span><code>clipboardCheck</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/></svg></span><code>clock</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg></span><code>contactCard</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg></span><code>creditCard</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></span><code>email</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></span><code>facebook</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z"/></svg></span><code>feedback</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></span><code>group</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span><code>heart</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg></span><code>home</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></span><code>moon</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></span><code>music</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg></span><code>pauseCircle</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M16.5 12c1.38 0 2.49-1.12 2.49-2.5S17.88 7 16.5 7C15.12 7 14 8.12 14 9.5s1.12 2.5 2.5 2.5zM9 11c1.66 0 2.99-1.34 2.99-3S10.66 5 9 5C7.34 5 6 6.34 6 8s1.34 3 3 3zm7.5 3c-1.83 0-5.5.92-5.5 2.75V19h11v-2.25c0-1.83-3.67-2.75-5.5-2.75zM9 13c-2.33 0-7 1.17-7 3.5V19h7v-2.25c0-.85.33-2.34 2.37-3.47C10.5 13.1 9.66 13 9 13z"/></svg></span><code>people</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></span><code>person</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span><code>phone</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57-.35-.11-.74-.03-1.02.24l-2.2 2.2c-2.83-1.44-5.15-3.75-6.59-6.59l2.2-2.21c.28-.26.36-.65.25-1C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1zM12 3v10l3-3h6V3h-9z"/></svg></span><code>phoneAlt</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg></span><code>smartphone</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg></span><code>print</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></span><code>pin</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span><code>play</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg></span><code>schedule</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg></span><code>school</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></span><code>share</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><code>star</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M13 2v8h8c0-4.42-3.58-8-8-8zm6.32 13.89C20.37 14.54 21 12.84 21 11H6.44l-.95-2H2v2h2.22s1.89 4.07 2.12 4.42c-1.1.59-1.84 1.75-1.84 3.08C4.5 20.43 6.07 22 8 22c1.76 0 3.22-1.3 3.46-3h2.08c.24 1.7 1.7 3 3.46 3 1.93 0 3.5-1.57 3.5-3.5 0-1.04-.46-1.97-1.18-2.61zM8 20c-.83 0-1.5-.67-1.5-1.5S7.17 17 8 17s1.5.67 1.5 1.5S8.83 20 8 20zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></span><code>stroller</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12zm-5-6l-7 4V7l7 4z"/></svg></span><code>tv</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8zm0 18c-3.35 0-6-2.57-6-6.2 0-2.34 1.95-5.44 6-9.14 4.05 3.7 6 6.79 6 9.14 0 3.63-2.65 6.2-6 6.2z"/></svg></span><code>water</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z"/></svg></span><code>waterFilled</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></span><code>youtube</code></div><div class="ic"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="#22779a" aria-hidden="true"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0C.707 3.42-.149 5.677.021 12c-.17 6.323.684 8.579 4.364 8.816 3.599.245 11.626.246 15.23 0C23.293 20.58 24.149 18.323 23.979 12c.17-6.323-.684-8.579-4.364-8.816zM9 16V8l8 4-8 4z"/></svg></span><code>youtubePlay</code></div></div>
+<p class="small">Material-style 24×24 paths, <code>fill="currentColor"</code>, same color as their text (or navy in a gold circle on graphics). No inline SVGs, emoji or other sets.</p>
+</div></div>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">20</span></div></section>
+<section class="page" data-n="21">
+  <div class="opener"><div class="op-gold"></div><div class="op-navy">
+    <div class="op-num">08</div>
+    <div><div class="op-kick">Photography</div><div class="op-title">Real people, smiling</div></div>
+  </div></div>
+  <div class="op-body"><p class="lead"><b>Real River of Life people, smiling, from the last 3 years.</b> That is the brand more than any color.</p>
+<div class="g3">
+<figure style=""><img src="assets/cover.jpg"><figcaption>✓ A big smiling family group outdoors (Oct 2025): faces visible, real moment.</figcaption></figure>
+<figure style=""><img src="assets/photo-picnic.jpg"><figcaption>✓ Families together at a church picnic (May 2026).</figcaption></figure>
+<figure style=""><img src="assets/photo-christmas.jpg"><figcaption>✓ Church family by the River of Life sign (Dec 2024; ages out Dec 2027).</figcaption></figure>
+</div>
+<div class="g2" style="margin-top:.08in">
+<div class="dd"><div class="do"><div class="ddh">DO</div><ul><li>Use our own people: baptisms, picnics, kids' events, worship, people at the River of Life sign.</li><li>Keep faces in frame at every size: photos carry face data (<code>src/data/photo_faces.json</code>, Apple Vision) and <code>&lt;Photo&gt;</code> / <code>FaceFrame</code> keep every face clear of slants, captions and the header.</li><li>Prefer 2023+ photos (current pastors) and the color-corrected home slides.</li><li>Use the WebP twin on the web (~40% smaller); JPEG for share cards.</li><li>Put text on a navy panel or a navy gradient, never straight on a busy photo.</li></ul></div><div class="dont"><div class="ddh">DON'T</div><ul><li>Use photos of people older than <b>3 years</b> (<code>PHOTO_MAX_AGE_YEARS = 3</code>; the build fails). Logos and buildings are exempt.</li><li>Use stock photos, backs of heads, slides/graphics as photos, empty rooms, blurry or dark shots.</li><li>Show the same photo twice (visual fingerprints remove copies).</li><li>Crop a head off, or put faces in the group header images (those are icon artwork).</li><li>Use a retired photo on the website.</li></ul></div></div>
+<div>
+<h3 style="margin-top:0">The rules in code</h3>
+<table class="tight"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><thead><tr><th>Rule</th><th>Enforced by</th></tr></thead><tbody><tr><td>≤ 3 years old (date in the file name <code>_YYYYMMDD_</code>)</td><td><code>scripts/check-photos.mjs</code> (build), <code>render.cjs</code> (graphics)</td></tr><tr><td>Faces known for every photo</td><td><code>scripts/check-faces.mjs</code>; new photos: <code>python3 scripts/update-photo-faces.py</code></td></tr><tr><td>Faces visible at every size</td><td><code>tools/visual-diff/face-audit.js</code></td></tr><tr><td>No duplicates</td><td><code>scripts/photo_fingerprint.rb</code></td></tr><tr><td>Hand-picked page photos</td><td><code>src/utils/pagePhotos.ts</code> (<code>PAGE_HERO</code>, <code>HOME_SLIDES</code>)</td></tr><tr><td>Retired photos</td><td><code>RETIRED_PHOTOS</code> in <code>src/utils/images.ts</code></td></tr></tbody></table>
+<h3>Retired photos</h3>
+<p class="small">Taken off the website on request; kept on disk (postcards may use them). Today: the Coffield family portrait, Pastor in the red shirt (<code>…1398537739107818</code>, retired 2026-12-18). It still appears in the 2027 winter postcard drafts and in four Church Center/social graphics rendered before the retirement (home header, Contact us, Facebook page cover, YouTube banner): swap those when they are next rendered. This guide leaves them out.</p>
+<h3>Sources</h3>
+<p class="small">Facebook page posts → <code>sync_facebook_photos.rb</code> (face-cropped 16:9, <code>public/hero/fb_YYYYMMDD_*.jpg</code>); Planning Center team and group photos; Sunday stream frames (<code>stream_*</code>); <code>design/worship-photos/</code> (29 reviewed worship photos).</p>
+</div></div>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">21</span></div></section>
+<section class="page" data-n="22">
+  <div class="opener"><div class="op-gold"></div><div class="op-navy">
+    <div class="op-num">09</div>
+    <div><div class="op-kick">Applications</div><div class="op-title">The website</div></div>
+  </div></div>
+  <div class="op-body"><p class="lead">rol.church (dev.rol.church until launch). Astro static site, GitHub Pages. Every page: a slanted photo header with one title and one script line, then sections; "Plan a Visit" always one tap away.</p>
+<div class="g2" style="grid-template-columns:2.25fr 1fr;align-items:start">
+<figure style=""><img src="assets/shots/events-desktop.jpg"><figcaption>Events page at 1440px: gold hello bar, slanted header photo + script line, the featured event, the toolbar (group chips | subscribe + print).</figcaption></figure>
+<figure style=""><img src="assets/shots/home-phone.jpg"><figcaption>Home at 390px (iPhone): hamburger header, gold hello bar, hero cards stacked.</figcaption></figure>
+</div></div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">22</span></div></section>
+<section class="page" data-n="23"><div class="rh-gold"></div><div class="rh"><b>09</b>Applications</div><div class="body"><h2 class="pt">Link previews (share cards)</h2>
+<div class="g2" style="grid-template-columns:1.2fr 1fr;align-items:start">
+<div>
+<figure style=""><img src="assets/share-events.jpg"><figcaption>The /events/ card as shared (built at deploy by <code>src/utils/shareCardImage.ts</code>).</figcaption></figure>
+<svg viewBox="0 0 1200 660" class="diagram">
+  <rect width="1200" height="630" fill="#9db7c4"/>
+  <path d="M0 0 L640 0 L540 630 L0 630 Z" fill="#1a3a4a"/>
+  <path d="M633 0 L647 0 L547 630 L533 630 Z" fill="#f5c542"/>
+  <rect x="0" y="45" width="560" height="540" fill="none" stroke="#f5c542" stroke-width="4" stroke-dasharray="14 8"/>
+  <text x="60" y="230" font-family="Dancing Script" font-weight="700" font-size="40" fill="#f5c542">Kicker 40</text>
+  <text x="60" y="300" font-family="Montserrat" font-weight="800" font-size="64" fill="#fff">Title 64</text>
+  <text x="60" y="350" font-family="Montserrat" font-weight="600" font-size="24" fill="#e6eff3">Lines 24 / 1.4 (max 3)</text>
+  <circle cx="86" cy="530" r="26" fill="#fff"/><text x="126" y="538" font-family="Montserrat" font-weight="800" font-size="24" fill="#f5c542">rol.church</text>
+  <text x="880" y="320" text-anchor="middle" font-family="Montserrat" font-weight="700" font-size="30" fill="#fff">page header photo, framed on faces</text>
+  <text x="0" y="656" font-family="Montserrat" font-size="22" fill="#1a3a4a">1200×630 · text block left 60, width 500 · safe: left 560 px, middle 540 px · panel edge (640,0)→(540,630) · slash 14 px</text>
+</svg>
+</div>
+<div>
+<table class="tight"><colgroup><col style="width:28%"><col style="width:72%"></colgroup><thead><tr><th>Spec</th><th>Value</th></tr></thead><tbody><tr><td>Size / format</td><td>1200×630 JPEG, 60–120 KB (build fails &gt; 300 KB; WhatsApp fails ~300). Never WebP (LinkedIn)</td></tr><tr><td>Layout</td><td>navy panel left with one slanted edge + gold slash; photo right</td></tr><tr><td>Safe area</td><td>all words in the left 560px and the middle 540px of height</td></tr><tr><td>Kicker</td><td>Dancing Script 700, 40px gold</td></tr><tr><td>Title</td><td>Montserrat 800, 64 / 54 / 46px by length, line-height 1.05</td></tr><tr><td>Lines</td><td>≤ 3, Montserrat 600 24px</td></tr><tr><td>Events</td><td>date, time and place as the lines</td></tr><tr><td>Default</td><td><code>public/og-default.jpg</code></td></tr><tr><td>Per page</td><td>add new pages to <code>PAGE_CARDS</code> in <code>src/utils/shareCards.ts</code></td></tr></tbody></table>
+<figure style=""><img src="assets/og-default.jpg"><figcaption>Default card (<code>og-default.jpg</code>).</figcaption></figure>
+</div></div>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">23</span></div></section>
+<section class="page" data-n="24"><div class="rh-gold"></div><div class="rh"><b>09</b>Applications</div><div class="body"><h2 class="pt">Church Center graphics</h2>
+<p>Church Center has no custom HTML, CSS or fonts: the brand arrives through the theme color, the logos and <b>images</b> made by <code>design/church-center/render.cjs</code> from <code>graphics.json</code> (colors read from <code>tokens.css</code>, icons from <code>icons.ts</code>, photos ≤ 3 years and framed on faces). Branded graphics go in Image blocks (never cropped). Scripts save drafts; a person publishes.</p>
+<div class="g2" style="align-items:start">
+<figure style=""><img src="assets/cc/groups-header.jpg"><figcaption><b>header</b> 1920×1080: navy panel left, gold slash on its 9° edge, logo 150, script 120, title 136, info lines 52.</figcaption></figure>
+<figure style=""><img src="assets/cc/plan-your-visit.jpg"><figcaption><b>banner</b> 1920×720: script 110, title 128, pill button (56px 700, gold+navy or teal+white, radius full).</figcaption></figure>
+</div>
+<div class="g3" style="grid-template-columns:1fr 1fr 2fr;align-items:start">
+<figure style=""><img src="assets/cc/tile-give.jpg"><figcaption><b>tile</b> 1080×1080: gold icon circle 170, navy band with gold line, title 150.</figcaption></figure>
+<figure style=""><img src="assets/cc/tile-groups.jpg"><figcaption>All six tiles share one title size.</figcaption></figure>
+<div>
+<figure style=""><img src="assets/cc/subscribe-apple.jpg"><figcaption><b>choice</b> 1920×480: no photo; gold icon circle 230, title 120, script 84, white arrow on a teal-dark slanted end with a gold slash.</figcaption></figure>
+<figure style=""><img src="assets/cc/header-kids.jpg"><figcaption><b>group</b> 1920×1080: no faces (icon artwork); teal gradient, navy band + gold line, gold badge 380 with 14px navy ring; everything inside the centered circle PCO crops to.</figcaption></figure>
+</div></div>
+<table class="tight"><colgroup><col style="width:34%"><col style="width:33%"><col style="width:33%"></colgroup><thead><tr><th>Setting</th><th>Now</th><th>Recommended</th></tr></thead><tbody><tr><td>Theme color (light + dark, Auto off)</td><td><code>#1A7BA8</code> (white on it 4.73:1)</td><td><code>#22779A</code> to match the site teal (5.03:1)</td></tr><tr><td>Logos</td><td><code>brand/church-center/logo-light.png</code> / <code>logo-dark.png</code></td><td>same</td></tr><tr><td>Navigation</td><td>Home · Events · Give · Groups · More</td><td>same</td></tr></tbody></table>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">24</span></div></section>
+<section class="page" data-n="25"><div class="rh-gold"></div><div class="rh"><b>09</b>Applications</div><div class="body"><h2 class="pt">Church Center pages and social covers</h2>
+<div>
+<div>
+<figure style=""><img src="assets/cc/facebook-group-cover.jpg"><figcaption><b>Facebook group cover</b> 1640×856 (safe 1200×760): same look as the Church Center headers, text panel inside the safe area, people to the right.</figcaption></figure>
+<div class="g2"><figure style=""><img src="assets/cc/service-times.jpg"><figcaption><b>banner</b> without a button: kicker, title, info lines.</figcaption></figure>
+<figure style=""><img src="assets/cc/print-calendar.jpg"><figcaption><b>choice</b> card linking to the printable calendar.</figcaption></figure></div>
+<table class="tight"><colgroup><col style="width:28%"><col style="width:17%"><col style="width:17%"><col style="width:38%"></colgroup><thead><tr><th>Asset</th><th>Size</th><th>Safe area</th><th>File</th></tr></thead><tbody><tr><td>Facebook page cover</td><td>1640×624</td><td>1110×560</td><td><code>out/facebook-page-cover.jpg</code></td></tr><tr><td>Facebook group cover</td><td>1640×856</td><td>1200×760</td><td><code>out/facebook-group-cover.jpg</code></td></tr><tr><td>YouTube banner</td><td>2560×1440</td><td>1546×423</td><td><code>out/youtube-banner.jpg</code></td></tr><tr><td>Profile picture</td><td>circle</td><td>the whole circle</td><td><code>public/icon-512.png</code></td></tr></tbody></table>
+<p class="small">Files are in <code>design/church-center/out/</code>. The current page cover and YouTube banner use a now-retired photo (see Photography), so they are not shown here.</p>
+</div></div>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">25</span></div></section>
+<section class="page" data-n="26"><div class="rh-gold"></div><div class="rh"><b>09</b>Applications</div><div class="body"><h2 class="pt">Printable calendar</h2>
+<figure style="width:100%"><img src="assets/print-calendar.jpg"><figcaption>December 2026, public copy (<code>/print/calendar/this_month/</code>): built from Planning Center on every deploy, never retyped.</figcaption></figure>
+<div class="g2" style="align-items:start">
+<table class="tight"><colgroup><col style="width:22%"><col style="width:78%"></colgroup><thead><tr><th>Part</th><th>Spec</th></tr></thead><tbody><tr><td>Sheet</td><td>US Letter landscape 11 × 8.5 in, <code>@page { margin: 0 }</code>, padding .3 / .38 / .26 in; light-blue screen background</td></tr><tr><td>Header</td><td>navy slant box (16px slant, 14px radius): logo circle .7 in with white rim, month 46px 800, year · River of Life 20px gold, slogan script 38px gold</td></tr><tr><td>Weekday bar</td><td>navy <code>.slant-box-sm</code>, 13px 700 CAPS .1em white, 7 columns, .14 in gap</td></tr><tr><td>Events</td><td>names only (no times or places); navy = church-wide, teal = a group, gold + "Don't miss" = featured</td></tr><tr><td>Footer</td><td>QR to ca.rol.church with "Always have the latest ROL events on your phone"; one line of facts, teal dots</td></tr><tr><td>Check copy (dev)</td><td>the same page with missing items in <code>--color-missing</code> red + a fix list</td></tr></tbody></table>
+<div>
+<div class="dd"><div class="do"><div class="ddh">DO</div><ul><li>Keep every event name the same size (largest that fits, from 24px).</li><li>Draw print shadows as a shape copy, never <code>filter</code> (Chrome rasterizes filtered text).</li><li>Use <code>print-color-adjust: exact</code> so the navy prints.</li></ul></div><div class="dont"><div class="ddh">DON'T</div><ul><li>Break a word mid-word to fit.</li><li>Add times or locations to the public copy.</li><li>Print the check copy for the public.</li></ul></div></div>
+<p class="small">Source: <code>src/components/print/PrintCalendar.astro</code>, <code>PrintEventBlock.astro</code>; docs: <code>docs/printable-calendar.md</code>.</p>
+</div></div>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">26</span></div></section>
+<section class="page" data-n="27"><div class="rh-gold"></div><div class="rh"><b>09</b>Applications</div><div class="body"><h2 class="pt">EDDM postcards: print spec</h2>
+<div class="g2" style="grid-template-columns:1.25fr 1fr;align-items:start">
+<div><svg viewBox="-4 -18 462 300" class="diagram">
+  <rect x="0" y="0" width="370" height="260" fill="#f0f7fa" stroke="#b3c7d1"/>
+  <rect x="5" y="5" width="360" height="250" fill="#fff" stroke="#c0392b" stroke-width="1.4"/>
+  <rect x="20" y="20" width="330" height="220" fill="none" stroke="#22779a" stroke-dasharray="5 3" stroke-width="1.2"/>
+  <rect x="235" y="5" width="130" height="55" fill="#f5c542" opacity=".35" stroke="#1a3a4a" stroke-dasharray="3 2"/>
+  <text x="300" y="29.8" text-anchor="middle" font-size="10" font-weight="700" fill="#1a3a4a" font-family="Montserrat">USPS indicia + address</text>
+  <text x="300" y="41" text-anchor="middle" font-size="9" fill="#1a3a4a" font-family="Montserrat">3.25 × 1.375 in, keep clear</text>
+  <text x="185" y="124" text-anchor="middle" font-size="16" font-weight="800" fill="#1a3a4a" font-family="Montserrat">address side (back)</text>
+  <text x="185" y="142" text-anchor="middle" font-size="13" fill="#1a3a4a" font-family="Montserrat">text and faces inside the dashed line</text>
+  <text x="0" y="-8" font-size="13" fill="#1a3a4a" font-family="Montserrat" font-weight="700">file 9.25 × 6.5 in (bleed)</text>
+  <text x="376" y="9" font-size="12" fill="#c0392b" font-family="Montserrat" font-weight="700">trim</text><text x="376" y="20" font-size="12" fill="#c0392b" font-family="Montserrat">9 × 6.25</text>
+  <text x="376" y="50" font-size="12" fill="#22779a" font-family="Montserrat" font-weight="700">safe</text><text x="376" y="61" font-size="12" fill="#22779a" font-family="Montserrat">.375 in</text><text x="376" y="72" font-size="12" fill="#22779a" font-family="Montserrat">inside trim</text>
+  <text x="0" y="278" font-size="13" fill="#1a3a4a" font-family="Montserrat">bleed .125 in on every side · trim · safe (.5 in from the file edge)</text>
+</svg></div>
+<div>
+<table class="tight"><colgroup><col style="width:25%"><col style="width:75%"></colgroup><thead><tr><th>Spec</th><th>Value</th></tr></thead><tbody><tr><td>Size</td><td>6.25 × 9 in postcard (smallest EDDM flat), landscape</td></tr><tr><td>Stock</td><td>100# gloss cover, full color both sides</td></tr><tr><td>Artwork</td><td>print-ready PDF at 9.25 × 6.5 in (1/8 in bleed); fonts embedded; one PDF per side</td></tr><tr><td>Safe</td><td>text .375 in inside trim</td></tr><tr><td>Address side</td><td>top-right 3.25 × 1.375 in (from trim) clear; the printer prints the indicia over our background (no white box needed); keep the top 1.375 in quiet</td></tr><tr><td>Indicia</td><td>printer's nonprofit permit (Homewood, IL #130), ECRWSS, "Postal Customer"; ≥ 4 pt caps</td></tr><tr><td>Printer</td><td>Excel Printing &amp; Mailing; template <code>eddm/2026-03-spring/design/…Excel_Template_6.25x9_EDDM_spec.pdf</code></td></tr><tr><td>Color</td><td>built in sRGB from the brand tokens; the printer converts. Ask for a proof</td></tr></tbody></table>
+</div></div>
+<div class="g2" style="margin-top:.05in">
+<figure style=""><img src="assets/eddm/option-1-front-guides.jpg"><figcaption>v3 option 1 front with guides: trim (red), safe (blue dashed).</figcaption></figure>
+<figure style=""><img src="assets/eddm/option-1-back-guides.jpg"><figcaption>v3 option 1 back with the USPS block marked.</figcaption></figure>
+</div>
+<p class="small">Source: <code>eddm/2027-02-winter-blues/v3/render.cjs</code> + <code>copy.json</code>; spec: <code>eddm/CLAUDE.md</code>; research: <code>research/design.md</code>. Drafts (not yet mailed); they use a family photo that is retired from the website but kept for postcards.</p>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">27</span></div></section>
+<section class="page" data-n="28"><div class="rh-gold"></div><div class="rh"><b>09</b>Applications</div><div class="body"><h2 class="pt">EDDM postcards: the look</h2>
+<div class="g2">
+<figure style=""><img src="assets/eddm/option-2-front.jpg"><figcaption>Option 2 front.</figcaption></figure>
+<figure style=""><img src="assets/eddm/option-4-front.jpg"><figcaption>Option 4 front: caps kicker variant.</figcaption></figure>
+</div>
+<figure style="width:72%;margin:0 auto"><img src="assets/eddm/option-1-back.jpg"><figcaption>Option 1 back: icy background, script kicker in teal, pastors' note, signatures, the number in a pill on the snow.</figcaption></figure>
+<div class="dd"><div class="do"><div class="ddh">DO</div><ul><li>One call to action, on both sides: "TEXT (309) 364-3165", 30–44 pt, Montserrat 800.</li><li>Real local people; slanted photo edges leaning 7.5–9°, bleeding off the card.</li><li>Seasonal art (snow, drifts, night sky) in tints derived from navy/teal.</li><li>One script line (≥ 28 pt on the front) and the two-hand signature on the back.</li><li>Keep brand colors around a photo whose clothing isn't brand-colored.</li></ul></div><div class="dont"><div class="ddh">DON'T</div><ul><li>Script for the number, times or address.</li><li>Body under 11 pt (research says 12–14 pt for readers 50+) or anything under 9 pt.</li><li>Reversed (white) text under 13 pt or lighter than 600.</li><li>Anything in the indicia corner, or faces/text within .375 in of trim.</li></ul></div></div>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">28</span></div></section>
+<section class="page" data-n="29">
+  <div class="opener"><div class="op-gold"></div><div class="op-navy">
+    <div class="op-num">10</div>
+    <div><div class="op-kick">One page</div><div class="op-title">Quick reference</div></div>
+  </div></div>
+  <div class="op-body">
+<div class="qr">
+<div class="qr-col">
+<h3>Colors</h3>
+<div class="qr-c"><span style="background:#22779a"></span><b>Teal</b> #22779A <i>82/34/13/9</i></div><div class="qr-c"><span style="background:#1b5d79"></span><b>Teal dark</b> #1B5D79 <i>88/44/22/21</i></div><div class="qr-c"><span style="background:#54b2d9"></span><b>Teal light</b> #54B2D9 <i>59/11/3/0</i></div><div class="qr-c"><span style="background:#f5c542"></span><b>Gold</b> #F5C542 <i>2/18/83/2</i></div><div class="qr-c"><span style="background:#1a3a4a"></span><b>Navy</b> #1A3A4A <i>89/56/36/44</i></div><div class="qr-c"><span style="background:#2a4a5a"></span><b>Navy light</b> #2A4A5A <i>85/53/36/31</i></div><div class="qr-c"><span style="background:#4a6a7a"></span><b>Text light</b> #4A6A7A <i>75/45/33/11</i></div><div class="qr-c"><span style="background:#f0f7fa"></span><b>Light blue</b> #F0F7FA <i>5/2/2/0</i></div>
+<div class="qr-c"><span style="background:#e0a420"></span><b>Gold hover</b> #E0A420</div>
+<div class="qr-c"><span style="background:#2d9cca"></span><b>Logo teal</b> #2D9CCA <i>artwork only</i></div>
+<p class="small">Text on: teal/teal-dark → white · navy → white, teal-light, gold · gold → navy · white → navy, text-light, teal. Never white on gold.</p>
+<h3>Fonts</h3>
+<p class="small"><b>Montserrat</b> 400 body · 600 headings/buttons · 700 titles · 800 graphics/print<br><b style="font-family:'Dancing Script';font-size:11pt">Dancing Script</b> one accent line: 400–500 web, 700 graphics/print</p>
+<p class="small">Web: h1 48/32px · h2 32px · h3 17.6px · body 16px/1.6–1.8 · lead 17.6px/1.8 · caps kickers .1–.16em · buttons .02em</p>
+</div>
+<div class="qr-col">
+<h3>Slant</h3>
+<p class="small"><code>polygon(0 S, 100% 0, 100% calc(100% − S), 0 100%)</code>, rises left → right</p>
+<table class="tight"><colgroup><col style="width:36%"><col style="width:38%"><col style="width:26%"></colgroup><thead><tr><th></th><th>S</th><th>≈</th></tr></thead><tbody><tr><td>Page header</td><td>clamp(28px, 5vw, 72px)</td><td>5% W · 2–4°</td></tr><tr><td>Section</td><td>clamp(20px, 3vw, 44px)</td><td>3% W</td></tr><tr><td>Box</td><td>16px (sm 8px)</td><td>1–4°</td></tr><tr><td>Graphics cut</td><td>4.5% W</td><td>2.6°</td></tr><tr><td>Panel edges</td><td>lean .16</td><td>9°</td></tr><tr><td>EDDM photo edge</td><td>.55–.7 in</td><td>7.5–9°</td></tr></tbody></table>
+<h3>Corners</h3>
+<p class="small">Box 14px (.875rem) · small 8px · cards 12px · btn 6px / CTA 8px · pills 999px · graphics 2.4% W. Round the top-right + bottom-left of slanted boxes. No outlines on slanted boxes.</p>
+<h3>Spacing</h3>
+<p class="small">4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 px · section 64/32 (phone 48/20) · content 900px · tap 44px · breakpoints 375 / 480 / 768 / 1024 / 1280</p>
+</div>
+<div class="qr-col">
+<h3>Sizes</h3>
+<table class="tight"><colgroup><col style="width:38%"><col style="width:62%"></colgroup><thead><tr><th>Asset</th><th>px / in</th></tr></thead><tbody><tr><td>Share card</td><td>1200×630, text left 560</td></tr><tr><td>CC header</td><td>1920×1080</td></tr><tr><td>CC banner</td><td>1920×720</td></tr><tr><td>CC tile</td><td>1080×1080</td></tr><tr><td>CC choice</td><td>1920×480</td></tr><tr><td>CC group</td><td>1920×1080, circle r540</td></tr><tr><td>FB page</td><td>1640×624 (safe 1110×560)</td></tr><tr><td>FB group</td><td>1640×856 (safe 1200×760)</td></tr><tr><td>YouTube</td><td>2560×1440 (safe 1546×423)</td></tr><tr><td>Calendar</td><td>Letter landscape</td></tr><tr><td>EDDM</td><td>9 × 6.25 + .125 bleed; safe .375</td></tr></tbody></table>
+<h3>Words</h3>
+<p class="small">River of Life · River of Life - Henry · <b>Pentecostal</b> (never Apostolic) · <i>Where life begins</i> · verb + object buttons · facts from config</p>
+<h3>Photos</h3>
+<p class="small">Our people, smiling, ≤ 3 years, faces in frame, no stock, no repeats, no retired photos.</p>
+</div>
+</div>
+<div class="qr-strip"><span class="sbox" style="--s:6pt;background:#1a3a4a;color:#fff;border-radius:8pt;padding:11pt 14pt"><span style="font-family:'Dancing Script';color:#f5c542;font-size:14pt;font-weight:700">Welcome home</span> <b style="font-size:13pt;font-weight:800;margin-left:6pt">River of Life</b></span><a class="btn btn-cta btn-gold"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm-7-8h5v5h-5z"/></svg>Plan Your Visit</a><a class="btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>Get Directions</a></div>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">29</span></div></section>
+<section class="page" data-n="30"><div class="rh-gold"></div><div class="rh">Appendix</div><div class="body"><h2 class="pt">Appendix: machine-readable tokens</h2>
+<p class="small">The same values as <code>brand/guide/tokens.json</code> (written by this build) for AI tools, Canva brand kits and other apps. Updates <code>docs/brand-guide.md</code> §13 with CMYK, spacing, type and print values.</p>
+<div class="json"><pre>{
+ "brand": "River of Life",
+ "location_name": "River of Life - Henry",
+ "slogan": "Where life begins",
+ "say": ["Pentecostal", "River of Life - Henry"],
+ "never_say": ["Apostolic"],
+ "colors": {
+  "teal": "#22779a",
+  "teal_dark": "#1b5d79",
+  "teal_light": "#54b2d9",
+  "gold": "#f5c542",
+  "navy": "#1a3a4a",
+  "navy_light": "#2a4a5a",
+  "text": "#1a3a4a",
+  "text_light": "#4a6a7a",
+  "bg": "#ffffff",
+  "bg_alt": "#f0f7fa",
+  "missing": "#b3261e",
+  "gold_hover": "#e0a420",
+  "logo_teal_artwork_only": "#2d9cca"
+ },
+ "cmyk_generic_profile": {
+  "teal": [82, 34, 13, 9],
+  "teal_dark": [88, 44, 22, 21],
+  "teal_light": [59, 11, 3, 0],
+  "gold": [2, 18, 83, 2],
+  "gold_hover": [2, 31, 96, 6],
+  "navy": [89, 56, 36, 44],
+  "navy_light": [85, 53, 36, 31],
+  "text_light": [75, 45, 33, 11],
+  "bg": [0, 0, 0, 0],
+  "bg_alt": [5, 2, 2, 0],
+  "missing": [6, 89, 93, 17],
+  "logo_teal": [71, 18, 3, 1],
+  "cc_theme": [82, 35, 7, 5],
+  "live_red": [0, 58, 37, 0],
+  "w_night": [88, 65, 44, 60],
+  "w_ice": [12, 5, 3, 0],
+  "w_ice2": [7, 3, 2, 0],
+  "w_frost": [21, 6, 5, 0],
+  "w_pine": [89, 60, 42, 52]
+ },
+ "text_on": {
+  "teal": "#ffffff",
+  "teal_dark": "#ffffff",
+  "navy": ["#ffffff", "#54b2d9", "#f5c542"],
+  "gold": "#1a3a4a",
+  "white": ["#1a3a4a", "#4a6a7a", "#22779a", "#1b5d79"]
+ },
+ "never_text_on": {
+  "gold": "#ffffff",
+  "navy": "#22779a",
+  "logo_teal": "#ffffff"
+ },
+ "fonts": {
+  "sans": "Montserrat 400/500/600/700/800 (variable)",
+  "script": "Dancing Script 400-700, one accent line max",
+  "signatures_postcards_only": ["Bradley Hand Bold", "Savoye LET"]
+ },
+ "type_web_px": {
+  "h1": [48, 32],
+  "h2": 32,
+  "h3": 17.6,
+  "body": 16,
+  "lead": 17.6,
+  "line_height": {
+   "base": 1.6,
+   "long": 1.8
+  },
+  "letter_spacing_em": {</pre><pre>   "button": 0.02,
+   "h1": 0.02,
+   "caps_kicker": [0.1, 0.16],
+   "graphics_title": -0.01
+  }
+ },
+ "shape": {
+  "rule": "everything slants rising left to right; slanted boxes keep rounded corners (top-right, bottom-left)",
+  "polygon": "polygon(0 S, 100% 0, 100% calc(100% - S), 0 100%)",
+  "hero_slant": "clamp(28px, 5vw, 72px)",
+  "section_slant": "clamp(20px, 3vw, 44px)",
+  "box_slant_px": 16,
+  "box_slant_sm_px": 8,
+  "hello_slant_px": 10,
+  "box_radius_rem": 0.875,
+  "box_radius_sm_rem": 0.5,
+  "graphics_cut": {
+   "$comment": "The slant-box cut shape.py makes (shares of the width) and the clear space render.cjs keeps every word, logo, icon and button inside it (checked on every render).",
+   "slant": 0.045,
+   "radius": 0.024,
+   "pad": 0.03
+  },
+  "panel_edge_lean": 0.161,
+  "panel_edge_deg": 9.1
+ },
+ "spacing_px": [4, 8, 12, 16, 24, 32, 48, 64],
+ "content_width_px": 900,
+ "tap_target_px": 44,
+ "breakpoints_px": [375, 480, 768, 1024, 1280],
+ "church_center_theme_color": {
+  "now": "#1A7BA8",
+  "recommended": "#22779A"
+ },
+ "graphic_sizes": {
+  "share_card": [1200, 630],
+  "church_center_header": [1920, 1080],
+  "church_center_banner": [1920, 720],
+  "church_center_tile": [1080, 1080],
+  "church_center_choice": [1920, 480],
+  "church_center_group": [1920, 1080],
+  "facebook_page_cover": {
+   "size": [1640, 624],
+   "safe": [1110, 560]
+  },
+  "facebook_group_cover": {
+   "size": [1640, 856],
+   "safe": [1200, 760]
+  },
+  "youtube_banner": {
+   "size": [2560, 1440],
+   "safe": [1546, 423]
+  }
+ },
+ "print": {
+  "calendar": "US Letter landscape, @page margin 0",
+  "eddm": {
+   "trim_in": [9, 6.25],
+   "bleed_in": 0.125,
+   "safe_in": 0.375,
+   "usps_corner_in": [3.25, 1.375],
+   "min_pt": 9
+  }
+ },
+ "photos": {
+  "people": "real River of Life people, smiling, faces visible",
+  "max_age_years": 3,
+  "no": ["stock", "backs of heads", "slides", "duplicates", "retired photos"]
+ }
+}</pre></div>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">30</span></div></section>
+<section class="page" data-n="31"><div class="rh-gold"></div><div class="rh">Appendix</div><div class="body"><h2 class="pt">Sources and how to update this guide</h2>
+<table><colgroup><col style="width:32%"><col style="width:68%"></colgroup><thead><tr><th>Topic</th><th>Source of truth in the repo</th></tr></thead><tbody><tr><td>Colors, fonts, slants, radii, sizes</td><td><code>src/styles/tokens.css</code>, <code>slant.css</code>, <code>buttons.css</code>, <code>layout.css</code>, <code>base.css</code>, <code>fonts.css</code></td></tr><tr><td>Facts (name, phone, times, links)</td><td><code>src/config/church.ts</code>, <code>src/utils/locations.ts</code></td></tr><tr><td>Breakpoints</td><td><code>src/config/breakpoints.json</code></td></tr><tr><td>Icons</td><td><code>src/utils/icons.ts</code></td></tr><tr><td>Photos</td><td><code>src/utils/pagePhotos.ts</code>, <code>src/utils/images.ts</code>, <code>src/data/photo_faces.json</code></td></tr><tr><td>Share cards</td><td><code>src/utils/shareCards.ts</code>, <code>shareCardImage.ts</code>, <code>docs/research/social-sharing.md</code></td></tr><tr><td>Church Center + social graphics</td><td><code>design/church-center/render.cjs</code>, <code>graphics.json</code>, <code>README.md</code>, <code>API.md</code></td></tr><tr><td>Printable calendar</td><td><code>src/components/print/PrintCalendar.astro</code>, <code>docs/printable-calendar.md</code></td></tr><tr><td>EDDM postcards</td><td><code>eddm/CLAUDE.md</code>, <code>eddm/2027-02-winter-blues/v3/render.cjs</code>, <code>research/design.md</code></td></tr><tr><td>Written guide</td><td><code>docs/brand-guide.md</code> (master text), <code>docs/styles.md</code>, <code>docs/conventions.md</code></td></tr></tbody></table>
+<h3>Rebuild this PDF</h3>
+<pre class="cmd">node brand/guide/build/measure.cjs   # re-measure the live type scale (dev.rol.church)
+node brand/guide/build/shoot.cjs     # re-shoot site components
+node brand/guide/build/build.cjs     # index.html + River-of-Life-Brand-Guide.pdf + tokens.json</pre>
+<p class="small">Needs <code>tools/visual-diff/node_modules</code> (playwright-core) and a Chrome. CMYK values come from <code>build/cmyk.json</code> (sRGB → macOS Generic CMYK, relative colorimetric, via Python Pillow ImageCms); re-run that conversion if a token changes. The build fails if any page's content overflows its sheet.</p>
+<h3>What this guide could not determine from the code</h3>
+<ul class="small">
+<li><b>Pantone spot colors</b>: the brand has none. The nearest candidates are estimates; get a printer swatch match if a spot color is ever needed.</li>
+<li><b>Press CMYK</b>: the values use a generic profile; the printer's profile decides the real numbers.</li>
+<li><b>Logo minimum sizes</b>: not set in code; the sizes in use were measured and the minimums are recommendations.</li>
+<li><b>Logo vector file</b>: only PNG/WebP exist in the repo (largest: 1024 px circle, 700 px full logo). Ask the church for the original artwork for large print.</li>
+<li><b>Spacing tokens</b>: the site has none; the scale is counted from the CSS.</li>
+</ul>
+</div><div class="pf"><span>River of Life · Brand &amp; Theme Guide · 2026-12-18</span><span class="pn">31</span></div></section>
+</body></html>
