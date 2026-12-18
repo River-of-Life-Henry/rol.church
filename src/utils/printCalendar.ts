@@ -24,6 +24,10 @@ import { SPOTS, type SpotKey } from './contentCheck';
 export interface PrintEvent {
   id: string;
   name: string;
+  /** Group line under the name ("Youth", "Everyone"); no times or locations */
+  group: string;
+  /** Block color: featured = gold "Don't miss", group = teal, church-wide = navy */
+  kind: 'featured' | 'group' | 'church';
   /** What's missing, for the red "check" copy (empty = nothing) */
   problems: SpotKey[];
 }
@@ -55,7 +59,11 @@ interface RawEvent {
   allDay?: boolean;
   tags?: string[];
   groups?: { id: string; name: string }[];
+  featured?: boolean;
 }
+
+/** "All Church Events" reads as "Everyone" (as on the old block calendar) */
+const groupLabel = (g: { name: string }) => (/all church/i.test(g.name) ? 'Everyone' : g.name.trim());
 
 /** When Planning Center events were last synced (printed into the page for the email job) */
 export const EVENTS_UPDATED_AT: string = (eventsJson as { updated_at?: string }).updated_at || '';
@@ -112,7 +120,12 @@ function eventsByDay(): Map<string, PrintEvent[]> {
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const map = new Map<string, PrintEvent[]>();
   for (const e of raw) {
-    const ev: PrintEvent = { id: e.id, name: e.name.trim(), problems: problemsFor(e) };
+    const groups = (e.groups || []).map(groupLabel);
+    const churchWide = !groups.length || groups.every(g => g === 'Everyone');
+    const ev: PrintEvent = {
+      id: e.id, name: e.name.trim(), group: groups.join(' · '),
+      kind: e.featured ? 'featured' : churchWide ? 'church' : 'group', problems: problemsFor(e),
+    };
     for (const day of eventDays(e)) {
       const list = map.get(day) || [];
       if (!list.some(x => x.id === ev.id)) list.push(ev);

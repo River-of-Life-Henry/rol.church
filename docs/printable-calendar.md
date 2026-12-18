@@ -142,3 +142,13 @@ the monthly email into it and kept them separate, sharing the rules instead:
 
 Pastor was added back to the daily text on 2026-12-18 (`recipient_ids` in that repo's
 `config.rb`; he was off it from 2026-11-13). Its test mode still texts David only.
+
+## Look (2026-12-18, David: "the one with the blocks")
+
+The page copies the block-style calendar David liked (made in the Claude app, Dec 2026; not in any repo):
+slanted navy header band (logo circle, big month, "year • River of Life" in gold, *Where life begins*),
+a slanted navy weekday bar, big day numbers (navy on days with events, gray otherwise) and each event as
+a slanted block: **navy** = church-wide, **teal** = one group's event, **gold** with a script
+*Don't miss* = featured. Blocks show the **name and group only: no times, no locations**. Each day's
+names get the largest size (up to 24px) that fits; a day that still doesn't fit goes compact (no group
+line, tighter padding). The check copy turns blocks with something missing **red** and names what's missing.

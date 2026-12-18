@@ -1,8 +1,12 @@
 ---
 /**
- * PrintCalendar — a whole printable document: one US Letter landscape page
- * with the month grid (event names only: no times, no locations), sized so
- * the names are as large as the busiest day allows.
+ * PrintCalendar — a whole printable document: one US Letter landscape page,
+ * in the block style of the hand-off calendar David liked (2026-12-18): slanted
+ * navy header (logo, month, year · River of Life, "Where life begins"), slanted
+ * weekday bar, and each event as a slanted block: navy (church-wide), teal (a
+ * group's event), gold "Don't miss" (featured). Blocks show the event name and
+ * its group only: no times, no locations (David). Names are as large as the
+ * busiest day allows.
  *
  *   <PrintCalendar month={printMonth('2027-01')} />           public copy
  *   <PrintCalendar month={printMonth('2027-01')} check />     red "what's missing" copy
@@ -12,9 +16,8 @@
  * one with where to fix it in Planning Center. Only the dev site builds the
  * check copy (pages/print/calendar/[month]/check.astro).
  *
- * Text size: the inline script tries the largest size (--name-size) first and
- * steps down until every day fits (no word broken, nothing cut off), letting
- * up to two very busy days shrink on their own. The sheet has a fixed 11in × 8.5in size
+ * Text size: each day's blocks get the largest size (up to 24px) at which they
+ * fit (no word broken, nothing cut off), so a busy day doesn't shrink the month. The sheet has a fixed 11in × 8.5in size
  * on screen too, so what fits on screen fits on paper. Headless Chrome prints
  * it to PDF for the monthly email (scripts/monthly_calendar_email.rb).
  *
@@ -23,7 +26,7 @@
  */
 import '../../styles/fonts.css';
 import '../../styles/tokens.css';
-import { CHURCH } from '../../config/church';
+import { CHURCH, dayTimes } from '../../config/church';
 import { PROBLEM_LABELS, EVENTS_UPDATED_AT, dateRanges, monthProblems, whereToFix, type PrintMonth } from '../../utils/printCalendar';
 
 interface Props {
@@ -36,6 +39,8 @@ const { month, check = false } = Astro.props;
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const problems = check ? monthProblems(month) : [];
 const eventCount = new Set(month.weeks.flat().flatMap(d => d.events.map(e => e.id))).size;
+const [year] = month.key.split('-');
+const monthName = month.title.replace(/\s*\d{4}$/, '');
 const docTitle = `${month.title} Calendar${check ? ' (check copy)' : ''} | ${CHURCH.name}`;
 ---
 
@@ -51,20 +56,26 @@ const docTitle = `${month.title} Calendar${check ? ' (check copy)' : ''} | ${CHU
   <body class:list={{ check }} data-month={month.key} data-events={eventCount} data-problems={problems.length} data-updated={EVENTS_UPDATED_AT}>
     <main class="sheet">
       <header class="top">
-        <img class="logo" src="/logo.png" alt={CHURCH.name} width="700" height="246" />
-        <h1>{month.title}</h1>
+        <img class="mark" src="/icon-512.png" alt="" width="512" height="512" />
+        <div class="title">
+          <h1>{monthName}</h1>
+          <p class="sub">{year} <span>•</span> {CHURCH.name}</p>
+        </div>
         <p class="slogan">{CHURCH.slogan}</p>
       </header>
 
+      <div class="dows">{WEEKDAYS.map(d => <div>{d}</div>)}</div>
+
       <div class="grid" style={`--weeks:${month.weeks.length}`}>
-        {WEEKDAYS.map(d => <div class="dow">{d}</div>)}
         {month.weeks.flat().map(day => (
-          <div class:list={['cell', { out: !day.inMonth }]}>
+          <div class:list={['cell', { out: !day.inMonth, busy: day.events.length > 0 }]}>
             {day.inMonth && <span class="num">{day.day}</span>}
+            {day.events.some(ev => ev.kind === 'featured') && <span class="dont-miss">Don’t miss</span>}
             <ul class="names">
               {day.events.map(ev => (
-                <li class:list={{ flagged: check && ev.problems.length > 0 }}>
-                  {ev.name}
+                <li class:list={['ev', ev.kind, { flagged: check && ev.problems.length > 0 }]}>
+                  <span class="name">{ev.name}</span>
+                  {ev.group && <span class="grp">{ev.group}</span>}
                   {check && ev.problems.length > 0 && (
                     <span class="why">{ev.problems.map(p => PROBLEM_LABELS[p]).join(' · ')}</span>
                   )}
@@ -76,8 +87,8 @@ const docTitle = `${month.title} Calendar${check ? ' (check copy)' : ''} | ${CHU
       </div>
 
       <footer class="bottom">
-        {CHURCH.location.label} · Everyone is welcome · {CHURCH.phone}
-        {check && <span class="flag-note"> · CHECK COPY: red = missing in Planning Center (see page 2)</span>}
+        {CHURCH.name} <span>•</span> {CHURCH.location.street}, {CHURCH.location.city}, {CHURCH.location.state} <span>•</span> rol.church <span>•</span> Sundays {dayTimes('Sunday')} <span>•</span> Wednesdays {dayTimes('Wednesday')}
+        {check && <span class="flag-note"> • CHECK COPY: red = missing in Planning Center (see page 2)</span>}
       </footer>
     </main>
 
@@ -116,25 +127,31 @@ const docTitle = `${month.title} Calendar${check ? ' (check copy)' : ''} | ${CHU
       (function () {
         var grid = document.querySelector('.grid');
         if (!grid) return;
-        var MAX = 22, MIN = 10, OUTLIERS = 2;
+        var MAX = 24, MIN = 10;
         var cells = [].slice.call(grid.querySelectorAll('.cell'));
         // A day overflows when its names are taller than the box or a word is
         // wider than the column (words never break mid-word).
         var over = function (c) {
           if (c.scrollHeight > c.clientHeight + 0.5) return true;
-          return [].some.call(c.querySelectorAll('li'), function (li) { return li.scrollWidth > li.clientWidth + 0.5; });
+          return [].some.call(c.querySelectorAll('.name, .grp'), function (el) { return el.scrollWidth > el.clientWidth + 0.5; });
         };
+        // Each day gets its own largest size (so a busy day doesn't shrink the month)
         function fit() {
-          cells.forEach(function (c) { c.style.removeProperty('--name-size'); });
-          var size = MAX;
-          for (; size > MIN; size -= 0.5) {
-            grid.style.setProperty('--name-size', size + 'px');
-            if (cells.filter(over).length <= OUTLIERS) break;
-          }
+          var sizes = [];
+          var shrink = function (c) {
+            var sz = MAX;
+            c.style.setProperty('--name-size', sz + 'px');
+            for (var floor = c.classList.contains('tight') ? 9 : MIN; over(c) && sz > floor; sz -= 0.5) c.style.setProperty('--name-size', (sz - 0.5) + 'px');
+            return sz;
+          };
           cells.forEach(function (c) {
-            for (var s = size; over(c) && s > 6; s -= 0.5) c.style.setProperty('--name-size', (s - 0.5) + 'px');
+            c.classList.remove('tight');
+            var sz = shrink(c);
+            // Still too much for the day: compact blocks (no group line, less padding), fit again
+            if (over(c)) { c.classList.add('tight'); sz = shrink(c); }
+            if (c.querySelector('.ev')) sizes.push(sz);
           });
-          document.body.setAttribute('data-name-size', String(size));
+          document.body.setAttribute('data-name-size', sizes.length ? Math.min.apply(null, sizes) + '-' + Math.max.apply(null, sizes) : '');
           document.body.setAttribute('data-fitted', cells.some(over) ? 'overflow' : 'yes');
         }
         fit();
@@ -163,42 +180,55 @@ const docTitle = `${month.title} Calendar${check ? ' (check copy)' : ''} | ${CHU
         .sheet { margin: 0; box-shadow: none; break-after: page; }
         .sheet:last-of-type { break-after: auto; }
       }
-      .top { display: grid; grid-template-columns: 1.6in 1fr 1.6in; align-items: center; margin-bottom: 0.12in; }
-      .logo { width: 1.6in; height: auto; }
-      .top h1 {
-        margin: 0; text-align: center; font-size: 34px; font-weight: 600; letter-spacing: 0.14em;
-        text-transform: uppercase; color: var(--navy);
+      .sheet { padding: 0 0 0.22in; }
+      /* Header: navy band slanting up to the right (brand slant), logo circle, month, slogan */
+      .top {
+        position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.22in;
+        background: var(--navy); color: #fff; padding: 0.3in 0.45in 0.3in;
+        clip-path: polygon(0 0.22in, 100% 0, 100% calc(100% - 0.22in), 0 100%);
       }
-      .slogan { margin: 0; text-align: right; font-family: 'Dancing Script', cursive; font-size: 22px; color: var(--teal); }
+      .mark { width: 0.8in; height: 0.8in; border-radius: 50%; border: 3px solid #fff; background: #fff; }
+      .title h1 { margin: 0; font-size: 52px; line-height: 1; font-weight: 800; letter-spacing: -0.01em; }
+      .sub { margin: 0.04in 0 0; font-size: 22px; font-weight: 700; color: var(--color-gold); }
+      .sub span { margin: 0 0.12in; }
+      .slogan { margin: 0; align-self: start; font-family: 'Dancing Script', cursive; font-weight: 700; font-size: 40px; color: var(--color-gold); }
+      /* Weekday bar: its own slant */
+      .dows {
+        display: grid; grid-template-columns: repeat(7, 1fr); margin: 0.08in 0.4in 0.04in;
+        background: var(--navy); color: #fff; padding: 0.08in 0 0.07in; border-radius: 4px;
+        clip-path: polygon(0 0.07in, 100% 0, 100% calc(100% - 0.07in), 0 100%);
+      }
+      .dows div { text-align: center; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
       .grid {
-        flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, 1fr);
-        grid-template-rows: auto repeat(var(--weeks), minmax(0, 1fr));
-        border-top: 1px solid var(--line); border-left: 1px solid var(--line);
+        flex: 1; min-height: 0; margin: 0 0.4in; display: grid; grid-template-columns: repeat(7, 1fr);
+        grid-template-rows: repeat(var(--weeks), minmax(0, 1fr)); column-gap: 0.1in;
         --name-size: 16px;
       }
-      .dow {
-        padding: 5px 0; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
-        text-transform: uppercase; background: var(--navy); color: #fff;
-        border-right: 1px solid var(--navy);
+      .cell { position: relative; min-height: 0; overflow: hidden; padding: 0.04in 0 0.03in; display: flex; flex-direction: column; }
+      .num { font-size: 19px; font-weight: 800; line-height: 1; color: #7d95a3; }
+      .cell.busy .num { color: var(--navy); }
+      .dont-miss { position: absolute; right: 0.02in; top: 0.17in; font-family: 'Dancing Script', cursive; font-weight: 700; font-size: 16px; color: var(--navy); }
+      .names { list-style: none; margin: 0.05in 0 0; padding: 0 0.04in 0.04in 0; flex: 1; display: flex; flex-direction: column; gap: 0.05in; font-size: var(--name-size); }
+      /* Event block: slanted, rounded, soft shadow; name big, group small */
+      .ev {
+        position: relative; padding: 0.08in 0.09in 0.09in; color: #fff; background: var(--navy);
+        clip-path: polygon(0 0.05in, 100% 0, 100% calc(100% - 0.05in), 0 100%);
+        filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.18));
+        overflow-wrap: normal; word-break: normal; hyphens: manual;
       }
-      .cell {
-        position: relative; min-height: 0; overflow: hidden; padding: 4px 5px 4px;
-        border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
-        display: flex; flex-direction: column;
-      }
-      .cell.out { background: #f4f7f9; }
-      .num { font-size: 12px; font-weight: 700; color: var(--teal); line-height: 1; }
-      .names {
-        list-style: none; margin: 0; padding: 0 1px; flex: 1; display: flex; flex-direction: column;
-        justify-content: center; gap: 0.35em; font-size: var(--name-size);
-      }
-      .names li {
-        text-align: center; font-weight: 600; line-height: 1.15; text-transform: uppercase;
-        letter-spacing: 0.03em; overflow-wrap: normal; word-break: normal; hyphens: manual;
-      }
-      .names li.flagged { color: var(--red); }
-      .why { display: block; font-size: 0.7em; font-weight: 700; letter-spacing: 0.04em; margin-top: 0.15em; }
-      .bottom { margin-top: 0.08in; text-align: center; font-size: 11px; font-weight: 600; color: var(--navy); letter-spacing: 0.04em; }
+      .ev.group { background: var(--teal); }
+      .ev.featured { background: var(--color-gold); color: var(--navy); }
+      .ev.flagged { background: var(--red); color: #fff; }
+      .name { display: block; font-weight: 800; line-height: 1.12; }
+      .grp { display: block; font-size: max(0.62em, 10px); font-weight: 600; margin-top: 0.15em; opacity: 0.95; }
+      .why { display: block; font-size: 0.6em; font-weight: 800; letter-spacing: 0.04em; margin-top: 0.2em; text-transform: uppercase; }
+      .cell.tight .grp { display: none; }
+      .cell.tight .num { font-size: 15px; }
+      .cell.tight .dont-miss { top: 0.12in; }
+      .cell.tight .ev { padding: 0.05in 0.07in 0.06in; }
+      .cell.tight .names { gap: 0.04in; margin-top: 0.03in; }
+      .bottom { margin-top: 0.06in; text-align: center; font-size: 13px; font-weight: 700; color: var(--navy); }
+      .bottom span { margin: 0 0.06in; }
       .flag-note { color: var(--red); }
       .list { height: auto; min-height: 8.5in; overflow: visible; }
       .list h2 { margin: 0 0 0.15in; font-size: 22px; color: var(--red); }
