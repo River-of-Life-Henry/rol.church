@@ -54,17 +54,14 @@ exists, including by the 14th-17th, when the email goes out).
 The site is static, so `this_month/` etc. can't be worked out when someone opens them. Two things
 keep them right:
 
-1. **Built as the right month.** `[month]/index.astro` builds each alias as the month it means at
-   build time, Central time (`PRINT_ALIASES`, `monthKeyFrom()` in `utils/printCalendar.ts`). The
-   site rebuilds on every push, after every Planning Center sync (every few hours), and
-   `deploy.yml` has a **schedule at 06:20 UTC on the 1st** (12:20 AM CST / 1:20 AM CDT) so the
-   aliases roll over right after midnight even if nothing else changed.
-2. **A tiny inline script** (only on the alias pages, `follow` prop of `PrintCalendar`) compares the
-   browser's current month in America/Chicago with the built month (`data-month`). If they
-   differ (opened in the minutes between midnight and the rebuild, or a cached copy), it checks
-   that `/print/calendar/<yyyy-mm>/` exists and `location.replace()`s to it. Tested with a fake
-   clock: Jan 1 00:30 Central sends `this_month` to 2027-01, `last-month` to 2026-12,
-   `next_month` to 2027-02; Dec 31 23:30 Central stays on 2026-12.
+**They redirect; they are not copies** (David, 2026-12-18). GitHub Pages can't send a server
+301, so each alias (`[month]/index.astro`, `PRINT_ALIASES` in `utils/printCalendar.ts`) is a tiny
+page: an inline script in `<head>` works out the month in America/Chicago **when the link is
+opened** and `location.replace()`s to `/print/calendar/<yyyy-mm>/` (the address bar shows the real
+month page; Back skips the alias). Without JavaScript, a 1-second meta refresh goes to the month the
+alias meant at build time, and a "Continue" link is on the page. The month pages themselves are
+rebuilt on every push and Planning Center sync, plus `deploy.yml`'s schedule at 06:20 UTC on the 1st,
+so the target month page always exists (last month through ~3 months ahead: `printMonthKeys()`).
 
 The aliases are under `/print/`, so they are noindex, out of the sitemap and disallowed in
 robots.txt like the other print pages (`INTERNAL_PATHS`).

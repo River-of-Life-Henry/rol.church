@@ -26,10 +26,6 @@
  * on screen too, so what fits on screen fits on paper. Headless Chrome prints
  * it to PDF for the monthly email (scripts/monthly_calendar_email.rb).
  *
- * `follow` (the this_month / last_month / next_month pages): months from now;
- * an inline script jumps to the right /print/calendar/<yyyy-mm>/ if the month
- * has turned since the site was built.
- *
  * Its own <html> (no Base layout: no header, footer or tracking); noindex.
  * Docs: docs/printable-calendar.md.
  */
@@ -44,11 +40,9 @@ interface Props {
   month: PrintMonth;
   /** Red "what's missing" copy */
   check?: boolean;
-  /** Static month link: months from now (-1, 0, 1); keeps the page on the right month */
-  follow?: number;
 }
 
-const { month, check = false, follow } = Astro.props;
+const { month, check = false } = Astro.props;
 /** Columns (0-6) of week wi that a multi-day bar covers */
 const barCols = (wi: number) => new Set(month.spans[wi].flatMap(sp => Array.from({ length: sp.end - sp.start + 1 }, (_, j) => sp.start + j)));
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -68,23 +62,7 @@ const docTitle = `${month.title} Calendar${check ? ' (check copy)' : ''} | ${CHU
     <title>{docTitle}</title>
     <link rel="icon" href="/favicon.png" />
   </head>
-  <body class:list={{ check }} data-month={month.key} data-events={eventCount} data-problems={problems.length} data-updated={EVENTS_UPDATED_AT} data-follow={follow}>
-    {follow !== undefined && (
-      <script is:inline>
-        // Static month link (this_month / last_month / next_month): the page was built as the month it
-        // meant then; if the month (Central time) has turned since, go to the right month's page.
-        (function () {
-          var off = Number(document.body.getAttribute('data-follow'));
-          var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'numeric' }).formatToParts(new Date());
-          var get = function (t) { return Number(parts.filter(function (p) { return p.type === t; })[0].value); };
-          var d = new Date(Date.UTC(get('year'), get('month') - 1 + off, 1));
-          var want = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
-          if (want === document.body.getAttribute('data-month')) return;
-          var url = '/print/calendar/' + want + '/';
-          fetch(url, { method: 'HEAD' }).then(function (r) { if (r.ok) location.replace(url); }).catch(function () {});
-        })();
-      </script>
-    )}
+  <body class:list={{ check }} data-month={month.key} data-events={eventCount} data-problems={problems.length} data-updated={EVENTS_UPDATED_AT}>
     <main class:list={['sheet', { six: month.weeks.length === 6 }]}>
       <div class="sh-top"><header class="top slant-box">
         <img class="mark" src="/icon-512.png" alt="" width="512" height="512" />
