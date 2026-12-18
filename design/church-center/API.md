@@ -24,10 +24,11 @@ the pages ([`pco/pages.js`](pco/pages.js)).
 > 301-redirects everything except mapped paths to Church Center, `infra/CLAUDE.md`, so
 > rol.church/print/… would not work yet).
 >
-> **Events page, 2026-12-18:** Print Calendar card added at the bottom and saved as a **draft**
-> (page version 8040289). David asked to publish it ("publish the draft - link to dev site for now");
-> Claude's Publish click was blocked by its own safety check, so a person presses **Publish** in the
-> block editor. The drafts-only rule still stands for everything else.
+> **Events page, 2026-12-18:** Print Calendar card added at the bottom (page version 8040289) and
+> **published 2026-12-18** at David's explicit request ("publish ... Church Center Events page"),
+> link https://dev.rol.church/print/calendar/this_month/. Checked live: card at the bottom, link
+> correct, menu unchanged (Home · Live Stream · Calendar · Groups · Give). Drafts-only still applies
+> to everything else.
 
 Researched and built 2026-12-07 by watching the block editor's own requests.
 Planning Center does **not** document this API (its public API at
