@@ -122,7 +122,7 @@ const sign = (color = C.navy) => `<div style="margin-top:.2in;text-align:left">
       <span style="font-family:'Bradley Hand';font-weight:700;font-size:23pt;transform:rotate(-3deg);display:inline-block">Andrew</span>
       <span style="font-family:'Savoye LET';font-size:34pt;transform:rotate(-3deg);display:inline-block">Chelsea</span>
     </div>
-    <div style="font-size:11.5pt;font-weight:600;color:${color};margin-top:.06in">Pastor Andrew &amp; Chelsea Coffield</div>
+    <div style="font-size:11.5pt;font-weight:600;color:${color};margin-top:.16in">Pastor Andrew &amp; Chelsea Coffield</div>
   </div>`;
 /** "Text (309) 364-3165": the only call to action. */
 const textNumber = (size = 30, color = C.navy, label = 'Text') => `<div style="font-weight:800;font-size:${size}pt;line-height:1.1;white-space:nowrap;color:${color}"><span style="font-size:${Math.round(size * 0.5)}pt;letter-spacing:.06em;margin-right:.1in;vertical-align:${(size * 0.0035).toFixed(3)}in;text-transform:uppercase">${label}</span>${PHONE}</div>`;
@@ -130,17 +130,17 @@ const textNumber = (size = 30, color = C.navy, label = 'Text') => `<div style="f
 const backCta = (left = SAFE, right = SAFE) => `
   <div class="abs center" style="left:${left}in;right:${right}in;bottom:${SAFE - 0.05}in;z-index:6">
     <div style="font-size:13.5pt;font-weight:700">${esc(COPY.shared.ask)}</div>
-    <div style="margin-top:.04in">${textNumber(32)}</div>
-    <div style="font-size:10pt;font-weight:500;color:${C.textLight};margin-top:.06in">${esc(COPY.shared.services)}</div>
+    <div style="margin-top:.08in">${textNumber(32)}</div>
+    <div style="font-size:10pt;font-weight:500;color:${C.textLight};margin-top:.1in">${esc(COPY.shared.services)}</div>
   </div>`;
 /** Left column of every back: kicker, headline, note, signature. Headings centered, note left in a centered column. */
 const letter = (o, { width = 5.0, top = SAFE, head = 19, note = 12.5 } = {}) => `
   <div class="abs" style="left:${SAFE}in;top:${top}in;bottom:1.85in;width:${width}in;z-index:6;display:flex;flex-direction:column;justify-content:space-evenly">
     <div>
       <div class="script center" style="font-size:26pt;color:${C.teal}">${esc(o.backKicker)}</div>
-      ${o.backHead ? `<h1 class="center" style="font-size:${head}pt;margin-top:.08in">${rich(o.backHead)}</h1>` : ''}
+      ${o.backHead ? `<h1 class="center" style="font-size:${head}pt;line-height:1.3;margin-top:.2in">${rich(o.backHead)}</h1>` : ''}
     </div>
-    <p style="font-size:${note}pt">${rich(o.note)}</p>
+    <p style="font-size:${note}pt;line-height:1.75">${rich(o.note)}</p>
     ${sign().replace('margin-top:.2in;', '')}
   </div>`;
 const smallLogo = (style) => `<img src="${IMG.logo}" style="position:absolute;height:.42in;z-index:6;${style}">`;
@@ -168,9 +168,9 @@ const OPTIONS = {
       ${drifts({ h: 1.75, back: W_.frost })}
       ${letter(o)}
       <div class="abs center" style="left:${IND_LEFT + 0.1}in;right:${SAFE}in;top:${IND_BOTTOM + 0.35}in;z-index:6">
-        <img src="${IMG.mark}" style="height:.6in;display:block;margin:0 auto .12in">
+        <img src="${IMG.mark}" style="height:.6in;display:block;margin:0 auto .2in">
         <div style="font-size:12pt;font-weight:700">River of Life - Henry</div>
-        <div style="font-size:11pt;line-height:1.5;margin-top:.06in">Sundays 10 AM Christian Education<br>11 AM Worship<br>Wednesdays 7 PM Bible Study</div>
+        <div style="font-size:11pt;line-height:1.85;margin-top:.14in">Sundays 10 AM Christian Education<br>11 AM Worship<br>Wednesdays 7 PM Bible Study</div>
       </div>
       ${backCta()}`,
   }),
@@ -196,8 +196,8 @@ const OPTIONS = {
       <div class="abs center" style="left:${SAFE}in;top:3.72in;width:4.45in;font-size:11pt;font-weight:600;color:${C.textLight};z-index:6">Pastor Andrew &amp; Chelsea Coffield and their boys</div>
       <div class="abs" style="left:5.3in;right:${SAFE}in;top:${IND_BOTTOM + 0.05}in;bottom:1.85in;z-index:6;display:flex;flex-direction:column;justify-content:space-evenly">
         <div><div class="script center" style="font-size:22pt;color:${C.teal}">${esc(o.backKicker)}</div>
-        <h1 class="center" style="font-size:15pt;margin-top:.04in">${rich(o.backHead)}</h1></div>
-        <p style="font-size:11pt;line-height:1.42">${rich(o.note)}</p>
+        <h1 class="center" style="font-size:15pt;line-height:1.3;margin-top:.14in">${rich(o.backHead)}</h1></div>
+        <p style="font-size:11pt;line-height:1.6">${rich(o.note)}</p>
         ${sign().replace('margin-top:.2in;', '')}
       </div>
       ${backCta()}`,
@@ -270,8 +270,8 @@ const OPTIONS = {
       ${drifts({ h: 1.75, back: W_.frost, seed: 20 })}
       ${letter(o, { note: 12.5, width: 5.05 })}
       <div class="abs center" style="left:${IND_LEFT + 0.1}in;right:${SAFE}in;top:${IND_BOTTOM + 0.3}in;z-index:6">
-        <div style="font-size:12pt;font-weight:700;line-height:1.4">Rather talk in person?<br>Come as you are.</div>
-        <div style="font-size:11pt;line-height:1.55;margin-top:.12in"><b style="color:${C.teal}">Sundays</b><br>10 AM Christian Education<br>11 AM Worship<br><b style="color:${C.teal}">Wednesdays</b><br>7 PM Bible Study</div>
+        <div style="font-size:12pt;font-weight:700;line-height:1.5">Rather talk in person?<br>Come as you are.</div>
+        <div style="font-size:11pt;line-height:1.85;margin-top:.2in"><b style="color:${C.teal}">Sundays</b><br>10 AM Christian Education<br>11 AM Worship<br><b style="color:${C.teal}">Wednesdays</b><br>7 PM Bible Study</div>
       </div>
       ${backCta()}`,
   }),
