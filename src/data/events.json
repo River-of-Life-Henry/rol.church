@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T11:35:43-06:00",
+  "updated_at": "2026-12-18T12:00:41-06:00",
   "events": [
     {
       "id": "234969761",
@@ -776,7 +776,12 @@
       "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": false,
       "tags": [],
-      "groups": [],
+      "groups": [
+        {
+          "id": "2421710",
+          "name": "Kids"
+        }
+      ],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
