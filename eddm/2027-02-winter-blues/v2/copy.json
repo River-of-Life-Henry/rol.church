@@ -1,8 +1,10 @@
 {
-  "_note": "Version 2 copy (David, 2026-12-18): winter imagery, just 'Text (309) 364-3165' (no keyword), no crisis line, signature + name together on the left, more space, centered. {PHONE} = church phone from config; **bold** and \\n allowed.",
+  "_note": "Version 2 copy (David, 2026-12-18): winter imagery, just 'Text (309) 364-3165' (no keyword), no crisis line, signature + name together on the left, more space, centered. {PHONE} = church phone from config; **bold** and \\n allowed. 2026-12-18 later: texting only (not calling/talking, except in person at services); replies come from Andrew or Chelsea, a real person, never automated. Calls are welcome too, but will most likely reach voicemail (David).",
   "shared": {
-    "ask": "Need someone to talk to, or someone to pray for you?",
-    "services": "Sundays 10 AM & 11 AM  ·  Wednesdays 7 PM  ·  425 University Ave, Henry"
+    "ask": "Need someone to text with, or someone to pray for you?",
+    "services": "Sundays 10 AM & 11 AM  ·  Wednesdays 7 PM  ·  425 University Ave, Henry",
+    "real": "Andrew or Chelsea will text you back, never a robot.",
+    "call": "Calling? Leave a voicemail and we'll call back."
   },
   "options": {
     "1": {
@@ -11,40 +13,53 @@
       "headline": "Winter feels long.",
       "sub": "You don't have to walk through it alone.",
       "backKicker": "A note from our family",
-      "backHead": "If you need someone to talk to,\nwe're here.",
-      "note": "We know winter can be hard, especially after the holidays. Maybe you're missing someone, or you just feel alone. You don't have to carry that by yourself. Send us a text anytime. We'd be glad to listen, and to pray for you if you'd like."
+      "backHead": "If you need someone to text with,\nwe're here.",
+      "note": "We know winter can be hard, especially after the holidays. Maybe you're missing someone, or you just feel alone. You don't have to carry that by yourself. Send us a text anytime. We'll read every one ourselves, and we'd be glad to pray for you."
     },
     "2": {
       "name": "Text Conversation",
       "kicker": "Just text us",
       "headline": "If the holidays were hard, you're not alone.",
-      "sub": "Someone to talk to.\nSomeone to pray for you.",
+      "sub": "Someone to text with.\nSomeone to pray for you.",
       "thread": [
-        ["me", "Hi. I got your card. This is my first winter without my husband, and the house is so quiet."],
-        ["them", "Hi, this is River of Life. We're so glad you texted, and we're so sorry. Would you like to talk, or can we pray for you?"],
-        ["me", "Could you pray for me?"],
-        ["them", "We'd be honored. We're praying for you right now, and we're here anytime you want to talk."]
+        [
+          "me",
+          "Hi. I got your card. This is my first winter without my husband, and the house is so quiet."
+        ],
+        [
+          "them",
+          "Hi, it's Chelsea, Pastor Andrew's wife. I'm so glad you texted, and I'm so sorry. Could Andrew and I pray for you?"
+        ],
+        [
+          "me",
+          "Yes, please. Thank you."
+        ],
+        [
+          "them",
+          "We're praying for you right now. Text me anytime, day or night. You're not alone."
+        ]
       ],
       "backKicker": "From our family to yours",
       "backHead": "We're glad you're our neighbor.",
-      "note": "We're raising our three boys right here, and we love this community. We also know some winters are heavy. If you need someone to talk to or someone to pray with you, just text us. A real person will text you back."
+      "note": "We're raising our three boys right here, and we love this community. We also know some winters are heavy. Text us anytime. Andrew or I will text you back ourselves.",
+      "threadFrom": "Chelsea Coffield"
     },
     "3": {
       "name": "Light for the Gray Days",
       "kicker": "Light for the gray days",
       "headline": "Feeling heavy this winter?",
-      "headline2": "Let's talk.",
+      "headline2": "Send us a text.",
       "sub": "You don't have to have it all together,\nand you don't have to be a church person.",
       "verse": "“Come unto me, all ye that labour and are heavy laden,\nand I will give you rest.”  Matthew 11:28",
       "backKicker": "We're your neighbors",
       "backHead": "Reaching out is a brave thing to do.\nIt can start with one text.",
-      "note": "You don't have to have it all together to reach out, and you don't have to be a church person. Just send a text. We'll listen, we'll pray with you if you'd like, and we'll never pressure you."
+      "note": "You don't have to have it all together to reach out, and you don't have to be a church person. Just send a text. We'll read it ourselves, we'll pray with you if you'd like, and we'll never pressure you."
     },
     "4": {
       "name": "Snowy Evening",
       "kicker": "River of Life - Henry",
       "headline": "When winter gets quiet,\nwe're a text away.",
-      "sub": "Someone to talk to. Someone to pray for you.",
+      "sub": "Someone to text with. Someone to pray for you.",
       "backKicker": "You're not alone",
       "backHead": "This time of year, a lot of people in our town are quietly hurting.",
       "note": "Some lost someone this year. Some are just tired. If that's you, we'd count it an honor to hear from you, even a short text. You matter, and you are not alone."

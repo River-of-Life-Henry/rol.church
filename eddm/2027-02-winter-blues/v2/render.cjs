@@ -131,11 +131,15 @@ const backCta = (left = SAFE, right = SAFE) => `
   <div class="abs center" style="left:${left}in;right:${right}in;bottom:${SAFE - 0.05}in;z-index:6">
     <div style="font-size:13.5pt;font-weight:700">${esc(COPY.shared.ask)}</div>
     <div style="margin-top:.08in">${textNumber(32)}</div>
-    <div style="font-size:10pt;font-weight:500;color:${C.textLight};margin-top:.1in">${esc(COPY.shared.services)}</div>
+    <div style="font-size:10.5pt;font-weight:600;font-style:italic;margin-top:.05in;white-space:nowrap">${esc(COPY.shared.real)}&nbsp;&nbsp;${esc(COPY.shared.call)}</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:.1in;margin-top:.08in;font-size:10pt;font-weight:500;color:${C.navy}">
+      <img src="${IMG.mark}" style="height:.3in;display:block">
+      <span><b>River of Life - Henry</b>&nbsp;&nbsp;·&nbsp;&nbsp;${esc(COPY.shared.services)}</span>
+    </div>
   </div>`;
 /** Left column of every back: kicker, headline, note, signature. Headings centered, note left in a centered column. */
 const letter = (o, { width = 5.0, top = SAFE, head = 19, note = 12.5 } = {}) => `
-  <div class="abs" style="left:${SAFE}in;top:${top}in;bottom:1.85in;width:${width}in;z-index:6;display:flex;flex-direction:column;justify-content:space-evenly">
+  <div class="abs" style="left:${SAFE}in;top:${top}in;bottom:2.05in;width:${width}in;z-index:6;display:flex;flex-direction:column;justify-content:space-evenly">
     <div>
       <div class="script center" style="font-size:26pt;color:${C.teal}">${esc(o.backKicker)}</div>
       ${o.backHead ? `<h1 class="center" style="font-size:${head}pt;line-height:1.3;margin-top:.2in">${rich(o.backHead)}</h1>` : ''}
@@ -194,7 +198,7 @@ const OPTIONS = {
       ${drifts({ h: 1.75, back: W_.frost, seed: 9 })}
       <div class="snapshot" style="left:${SAFE + 0.05}in;top:${SAFE}in;width:4.35in;height:3.1in;transform:rotate(-2deg);z-index:6"><div class="photo"></div></div>
       <div class="abs center" style="left:${SAFE}in;top:3.72in;width:4.45in;font-size:11pt;font-weight:600;color:${C.textLight};z-index:6">Pastor Andrew &amp; Chelsea Coffield and their boys</div>
-      <div class="abs" style="left:5.3in;right:${SAFE}in;top:${IND_BOTTOM + 0.05}in;bottom:1.85in;z-index:6;display:flex;flex-direction:column;justify-content:space-evenly">
+      <div class="abs" style="left:5.3in;right:${SAFE}in;top:${IND_BOTTOM + 0.05}in;bottom:2.05in;z-index:6;display:flex;flex-direction:column;justify-content:space-evenly">
         <div><div class="script center" style="font-size:22pt;color:${C.teal}">${esc(o.backKicker)}</div>
         <h1 class="center" style="font-size:15pt;line-height:1.3;margin-top:.14in">${rich(o.backHead)}</h1></div>
         <p style="font-size:11pt;line-height:1.6">${rich(o.note)}</p>
@@ -284,7 +288,7 @@ function phone(thread, { left, top, w, h }) {
       <div style="position:absolute;left:50%;top:.08in;width:.95in;height:.2in;margin-left:-.475in;border-radius:.1in;background:#0b1820"></div>
       <div style="padding:.42in .16in .1in;text-align:center;border-bottom:1px solid #e6e9ec;background:#f7f8fa">
         <img src="${IMG.mark}" style="height:.42in;display:block;margin:0 auto .03in">
-        <div style="font-size:9pt;font-weight:600;color:#333">River of Life</div>
+        <div style="font-size:9pt;font-weight:600;color:#333">${esc(O[2].threadFrom || 'River of Life')}</div>
       </div>
       <div style="padding:.14in .12in;display:flex;flex-direction:column;gap:.09in">
         ${thread.map(([who, t]) => `<div style="display:flex;justify-content:${who === 'me' ? 'flex-end' : 'flex-start'}"><div style="max-width:2.2in;font-size:9.5pt;line-height:1.35;padding:.07in .11in;border-radius:.16in;${who === 'me' ? 'background:#1f8bff;color:#fff;border-bottom-right-radius:.04in' : 'background:#e9e9eb;color:#111;border-bottom-left-radius:.04in'}">${esc(t)}</div></div>`).join('')}
