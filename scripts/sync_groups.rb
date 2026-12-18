@@ -107,11 +107,21 @@ def sync_groups
         response = api.groups.v2.groups.get(
           per_page: 100,
           offset: offset,
-          where: { church_center_visible: true }
+          where: { church_center_visible: true },
+          include: "enrollment"
         )
 
         groups = response["data"] || []
         break if groups.empty?
+
+        # Enrollment ("Closed for enrollment" = strategy "closed"): closed groups are kept off
+        # the site's lists automatically (David, 2026-12-18; utils/groups.ts isUnlistedGroup)
+        enrollments = (response["included"] || []).select { |i| i["type"] == "Enrollment" }
+                                                  .to_h { |i| [i["id"], i["attributes"]] }
+        groups.each do |g|
+          eid = g.dig("relationships", "enrollment", "data", "id")
+          g["_enrollment"] = enrollments[eid] if eid
+        end
 
         all_groups.concat(groups)
         offset += 100
@@ -320,6 +330,8 @@ def process_group(api, group, mutex, errors)
     description: description,
     schedule: schedule,
     contactEmail: contact_email,
+    # "open_signup" | "request_to_join" | "closed" (Planning Center Groups → Settings → Enrollment)
+    enrollment: group.dig("_enrollment", "strategy"),
     headerImage: has_image ? "/groups/#{image_filename}.jpg" : nil,
     hasHeaderImage: has_image,
     leaders: leaders

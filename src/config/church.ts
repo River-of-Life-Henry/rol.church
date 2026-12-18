@@ -6,6 +6,7 @@
  * Addresses live in utils/locations.ts (HENRY); the live-stream windows live in
  * utils/liveSchedule.ts.
  */
+import groupsData from '../data/groups.json';
 import { HENRY } from '../utils/locations';
 import type { IconName } from '../utils/icons';
 
@@ -111,8 +112,17 @@ export const GIVING_URL = givingUrl();
  * Planning Center groups that are internal teams or catch-alls: not in the
  * menu or on /groups, kept out of search (noindex) and the sitemap. Their
  * pages still build (events link to them).
+ *
+ * Two sources (David, 2026-12-18):
+ *  - every group set to **Closed** for enrollment in Planning Center Groups (synced as
+ *    `enrollment: "closed"` in data/groups.json by scripts/sync_groups.rb), automatically,
+ *    however many groups are added, removed or changed;
+ *  - plus this hand list, for open groups that still shouldn't be listed.
  */
-export const UNLISTED_GROUPS = ['all-church-events', 'board', 'leadership', 'maintenance']; // board: David, 2026-12-18
+const HIDDEN_GROUPS = ['all-church-events', 'board', 'leadership', 'maintenance'];
+const CLOSED_GROUPS = ((groupsData as { groups?: { slug: string; enrollment?: string | null }[] }).groups || [])
+  .filter(g => g.enrollment === 'closed').map(g => g.slug);
+export const UNLISTED_GROUPS = [...new Set([...HIDDEN_GROUPS, ...CLOSED_GROUPS])];
 
 /** Pages that stay live by direct link but are left out of the sitemap. */
 /**

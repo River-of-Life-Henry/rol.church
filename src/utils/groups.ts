@@ -11,7 +11,8 @@
  * writes the name over the photo itself, so it uses the group's plain photo
  * (GROUP_PHOTOS) instead; otherwise every name would show twice.
  *
- * UNLISTED_GROUPS (config/church.ts) still get a page, just not a listing.
+ * UNLISTED_GROUPS (config/church.ts: every group Closed for enrollment in Planning Center,
+ * automatically, plus a hand list) still get a page, just not a listing.
  */
 import groupsJson from '../data/groups.json';
 import { UNLISTED_GROUPS } from '../config/church';
