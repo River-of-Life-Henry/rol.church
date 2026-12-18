@@ -453,12 +453,19 @@ function auditCover({ views, faces, margin, minCss, edge, edgeR }) {
 function choice(g) {
   const [W, H] = g.size;
   return page(`
-${CLEAR ? '' : `<div style="position:absolute; inset:0; background:var(--color-navy)"></div>
+${CLEAR ? '' : `<div style="position:absolute; inset:0; background:${g.chain ? 'linear-gradient(100deg, var(--color-navy) 0%, var(--color-teal-dark) 140%)' : 'var(--color-navy)'}"></div>
 <div style="position:absolute; inset:0; width:${W}px; height:${H}px; background:var(--color-teal-dark); clip-path:polygon(${W - 250}px 0, ${W}px 0, ${W}px ${H}px, ${W - 330}px ${H}px)"></div>`}
 ${edgeSlash({ y0: 0, y1: H, topX: W - 250, botX: W - 330, w: 22, color: 'var(--color-gold)', W, H })}
 <div class="arrow" style="position:absolute; right:70px; top:0; bottom:0; display:flex; align-items:center; transform:translateY(${lift(W, W - 135)}px)"><span class="keep" style="display:flex">${icon('arrowRight', 130, 'white')}</span></div>
+${g.chain ? (() => {
+  // Connected set (David, 2026-12-18): one gold line runs through the circles of stacked cards,
+  // first → down, middle → through, last → up, so the three read as one path.
+  const cx = 205, cy = H / 2 + lift(W, 205), w = 16;
+  const top = g.chain === 'first' ? cy : -40, bottom = g.chain === 'last' ? cy : H + 40;
+  return `<div style="position:absolute; left:${cx - w / 2}px; top:${top}px; width:${w}px; height:${bottom - top}px; background:var(--color-gold); border-radius:${w}px"></div>`;
+})() : ''}
 <div style="position:absolute; left:90px; top:0; bottom:0; display:flex; align-items:center; gap:64px; width:${W - 520}px">
-  <div class="keep" style="flex:none; width:230px; height:230px; border-radius:50%; background:var(--color-gold); display:flex; align-items:center; justify-content:center; transform:translateY(${lift(W, 205)}px)">${g.number ? `<span style="font-family:Montserrat, sans-serif; font-weight:800; font-size:150px; line-height:1; color:var(--color-navy)">${esc(String(g.number))}</span>` : icon(g.icon, 140, 'var(--color-navy)')}</div>
+  <div class="keep" style="flex:none; width:230px; height:230px; border-radius:50%; background:var(--color-gold);${g.chain ? ' box-shadow:0 0 0 14px var(--color-navy), 0 0 0 26px var(--color-gold);' : ''} display:flex; align-items:center; justify-content:center; transform:translateY(${lift(W, 205)}px)">${g.number ? `<span style="font-family:Montserrat, sans-serif; font-weight:800; font-size:150px; line-height:1; color:var(--color-navy)">${esc(String(g.number))}</span>` : icon(g.icon, 140, 'var(--color-navy)')}</div>
   <div class="fit" style="transform:translateY(${lift(W, 900)}px)">
     <div class="title" style="font-size:${g.title.length > 16 ? 104 : 120}px; white-space:nowrap">${esc(g.title)}</div>
     ${g.script ? `<div class="script" style="font-size:84px; margin-top:16px; white-space:nowrap">${esc(g.script)}</div>` : ''}
