@@ -1,12 +1,15 @@
 ---
 /**
  * PrintCalendar — a whole printable document: one US Letter landscape page,
- * in the block style of the hand-off calendar David liked (2026-12-18): slanted
- * navy header (logo, month, year · River of Life, "Where life begins"), slanted
- * weekday bar, and each event as a slanted block: navy (church-wide), teal (a
- * group's event), gold "Don't miss" (featured). Blocks show the event name and
- * its group only: no times, no locations (David). Names are as large as the
- * busiest day allows.
+ * in the block style of the calendar David liked (2026-12-18), drawn with the
+ * brand (docs/brand-guide.md): token colors only, Montserrat plus one Dancing
+ * Script line, and every shape a .slant-box (rises left to right, rounded on
+ * the corners the slant leaves square) with a soft drop shadow on its wrapper.
+ * Navy header box (logo, month, year · River of Life, "Where life begins"),
+ * navy weekday bar, and each event as a block (PrintEventBlock.astro): navy
+ * (church-wide), teal (a group's event), gold with a "Don't miss" kicker
+ * (featured). Blocks show the event name and its group only: no times, no
+ * locations (David). Multi-day events are one bar across their days.
  *
  *   <PrintCalendar month={printMonth('2027-01')} />           public copy
  *   <PrintCalendar month={printMonth('2027-01')} check />     red "what's missing" copy
@@ -16,16 +19,24 @@
  * one with where to fix it in Planning Center. Only the dev site builds the
  * check copy (pages/print/calendar/[month]/check.astro).
  *
- * Text size: each day's blocks get the largest size (up to 24px) at which they
- * fit (no word broken, nothing cut off), so a busy day doesn't shrink the month. The sheet has a fixed 11in × 8.5in size
+ * Text size: every event name on the page is the same size, the largest (up to
+ * 24px) at which the month fits (no word broken, nothing cut off). Busy weeks
+ * get taller rows; if it still doesn't fit, up to two of the busiest weeks go
+ * compact (no group line, tighter padding) before the size drops. The sheet has a fixed 11in × 8.5in size
  * on screen too, so what fits on screen fits on paper. Headless Chrome prints
  * it to PDF for the monthly email (scripts/monthly_calendar_email.rb).
+ *
+ * `follow` (the this_month / last_month / next_month pages): months from now;
+ * an inline script jumps to the right /print/calendar/<yyyy-mm>/ if the month
+ * has turned since the site was built.
  *
  * Its own <html> (no Base layout: no header, footer or tracking); noindex.
  * Docs: docs/printable-calendar.md.
  */
 import '../../styles/fonts.css';
 import '../../styles/tokens.css';
+import '../../styles/slant.css';
+import PrintEventBlock from './PrintEventBlock.astro';
 import { CHURCH, dayTimes } from '../../config/church';
 import { PROBLEM_LABELS, EVENTS_UPDATED_AT, dateRanges, monthProblems, whereToFix, type PrintMonth } from '../../utils/printCalendar';
 
@@ -33,9 +44,13 @@ interface Props {
   month: PrintMonth;
   /** Red "what's missing" copy */
   check?: boolean;
+  /** Static month link: months from now (-1, 0, 1); keeps the page on the right month */
+  follow?: number;
 }
 
-const { month, check = false } = Astro.props;
+const { month, check = false, follow } = Astro.props;
+/** Columns (0-6) of week wi that a multi-day bar covers */
+const barCols = (wi: number) => new Set(month.spans[wi].flatMap(sp => Array.from({ length: sp.end - sp.start + 1 }, (_, j) => sp.start + j)));
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const problems = check ? monthProblems(month) : [];
 const eventCount = new Set(month.weeks.flat().flatMap(d => d.events.map(e => e.id))).size;
@@ -53,42 +68,60 @@ const docTitle = `${month.title} Calendar${check ? ' (check copy)' : ''} | ${CHU
     <title>{docTitle}</title>
     <link rel="icon" href="/favicon.png" />
   </head>
-  <body class:list={{ check }} data-month={month.key} data-events={eventCount} data-problems={problems.length} data-updated={EVENTS_UPDATED_AT}>
-    <main class="sheet">
-      <header class="top">
+  <body class:list={{ check }} data-month={month.key} data-events={eventCount} data-problems={problems.length} data-updated={EVENTS_UPDATED_AT} data-follow={follow}>
+    {follow !== undefined && (
+      <script is:inline>
+        // Static month link (this_month / last_month / next_month): the page was built as the month it
+        // meant then; if the month (Central time) has turned since, go to the right month's page.
+        (function () {
+          var off = Number(document.body.getAttribute('data-follow'));
+          var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'numeric' }).formatToParts(new Date());
+          var get = function (t) { return Number(parts.filter(function (p) { return p.type === t; })[0].value); };
+          var d = new Date(Date.UTC(get('year'), get('month') - 1 + off, 1));
+          var want = d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
+          if (want === document.body.getAttribute('data-month')) return;
+          var url = '/print/calendar/' + want + '/';
+          fetch(url, { method: 'HEAD' }).then(function (r) { if (r.ok) location.replace(url); }).catch(function () {});
+        })();
+      </script>
+    )}
+    <main class:list={['sheet', { six: month.weeks.length === 6 }]}>
+      <div class="sh-top"><header class="top slant-box">
         <img class="mark" src="/icon-512.png" alt="" width="512" height="512" />
         <div class="title">
           <h1>{monthName}</h1>
           <p class="sub">{year} <span>•</span> {CHURCH.name}</p>
         </div>
         <p class="slogan">{CHURCH.slogan}</p>
-      </header>
+      </header></div>
 
-      <div class="dows">{WEEKDAYS.map(d => <div>{d}</div>)}</div>
+      <div class="dows slant-box slant-box-sm">{WEEKDAYS.map(d => <div>{d}</div>)}</div>
 
       <div class="grid" style={`--weeks:${month.weeks.length}`}>
-        {month.weeks.flat().map(day => (
-          <div class:list={['cell', { out: !day.inMonth, busy: day.events.length > 0 }]}>
-            {day.inMonth && <span class="num">{day.day}</span>}
-            {day.events.some(ev => ev.kind === 'featured') && <span class="dont-miss">Don’t miss</span>}
-            <ul class="names">
-              {day.events.map(ev => (
-                <li class:list={['ev', ev.kind, { flagged: check && ev.problems.length > 0 }]}>
-                  <span class="name">{ev.name}</span>
-                  {ev.group && <span class="grp">{ev.group}</span>}
-                  {check && ev.problems.length > 0 && (
-                    <span class="why">{ev.problems.map(p => PROBLEM_LABELS[p]).join(' · ')}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
+        {month.weeks.map((week, wi) => (
+          <div class="week" style={`--bars:${month.spans[wi].length}`}>
+            {week.map((day, i) => (
+              <div class:list={['head', { out: !day.inMonth, busy: day.events.length > 0 }]} style={`grid-column:${i + 1}`}>
+                {day.inMonth && <span class="num">{day.day}</span>}
+              </div>
+            ))}
+            {month.spans[wi].map((sp, k) => (
+              <PrintEventBlock event={sp.event} check={check} bar room={k > 0} style={`grid-column:${sp.start + 1} / ${sp.end + 2};grid-row:${k + 2}`} />
+            ))}
+            {week.map((_, i) => (
+              <ul class="names" style={`grid-column:${i + 1};grid-row:${barCols(wi).has(i) ? month.spans[wi].length + 2 : `2 / span ${month.spans[wi].length + 1}`}`}>
+                {month.singles[wi][i].map((ev, j) => (
+                  <PrintEventBlock event={ev} check={check} room={j > 0 || barCols(wi).has(i)} />
+                ))}
+              </ul>
+            ))}
           </div>
         ))}
       </div>
 
       <footer class="bottom">
-        {CHURCH.name} <span>•</span> {CHURCH.location.street}, {CHURCH.location.city}, {CHURCH.location.state} <span>•</span> rol.church <span>•</span> Sundays {dayTimes('Sunday')} <span>•</span> Wednesdays {dayTimes('Wednesday')}
-        {check && <span class="flag-note"> • CHECK COPY: red = missing in Planning Center (see page 2)</span>}
+        <strong>{CHURCH.name}</strong> <span>•</span> {CHURCH.location.street}, {CHURCH.location.city}, {CHURCH.location.state} <span>•</span> rol.church <span>•</span> Sundays {dayTimes('Sunday')} <span>•</span> Wednesdays {dayTimes('Wednesday')}
+        {check && <em class="flag-note"> • CHECK COPY: red = missing (page 2)</em>}
       </footer>
     </main>
 
@@ -120,39 +153,36 @@ const docTitle = `${month.title} Calendar${check ? ' (check copy)' : ''} | ${CHU
     )}
 
     <script is:inline>
-      // Text size: the largest size at which every day fits, allowing up to two
-      // very busy days to shrink on their own (so one long name doesn't make the
-      // whole month small). Runs after the web fonts load (Montserrat is wider
-      // than the fallback) and again before printing.
+      // Text size (David): every event name on the page is the same size, the largest
+      // that fits. Busy weeks take taller rows (grid rows grow to their content); if
+      // the month still doesn't fit, up to two of the busiest weeks go compact (no
+      // group line, tighter padding) before the size drops. Words never break: a word
+      // wider than its block counts as not fitting. Runs after the web fonts load
+      // (Montserrat is wider than the fallback) and again before printing.
       (function () {
         var grid = document.querySelector('.grid');
         if (!grid) return;
-        var MAX = 24, MIN = 10;
-        var cells = [].slice.call(grid.querySelectorAll('.cell'));
-        // A day overflows when its names are taller than the box or a word is
-        // wider than the column (words never break mid-word).
-        var over = function (c) {
-          if (c.scrollHeight > c.clientHeight + 0.5) return true;
-          return [].some.call(c.querySelectorAll('.name, .grp'), function (el) { return el.scrollWidth > el.clientWidth + 0.5; });
+        var MAX = 24, MIN = 9;
+        var weeks = [].slice.call(grid.querySelectorAll('.week'));
+        var wordsOver = function () {
+          return [].some.call(grid.querySelectorAll('.name, .grp'), function (el) { return el.scrollWidth > el.clientWidth + 0.5; });
         };
-        // Each day gets its own largest size (so a busy day doesn't shrink the month)
+        var tallOver = function () { return grid.scrollHeight > grid.clientHeight + 0.5; };
+        var over = function () { return wordsOver() || tallOver(); };
         function fit() {
-          var sizes = [];
-          var shrink = function (c) {
-            var sz = MAX;
-            c.style.setProperty('--name-size', sz + 'px');
-            for (var floor = c.classList.contains('tight') ? 9 : MIN; over(c) && sz > floor; sz -= 0.5) c.style.setProperty('--name-size', (sz - 0.5) + 'px');
-            return sz;
-          };
-          cells.forEach(function (c) {
-            c.classList.remove('tight');
-            var sz = shrink(c);
-            // Still too much for the day: compact blocks (no group line, less padding), fit again
-            if (over(c)) { c.classList.add('tight'); sz = shrink(c); }
-            if (c.querySelector('.ev')) sizes.push(sz);
-          });
-          document.body.setAttribute('data-name-size', sizes.length ? Math.min.apply(null, sizes) + '-' + Math.max.apply(null, sizes) : '');
-          document.body.setAttribute('data-fitted', cells.some(over) ? 'overflow' : 'yes');
+          var size = MAX;
+          for (; size >= MIN; size -= 0.5) {
+            grid.style.setProperty('--name-size', size + 'px');
+            weeks.forEach(function (w) { w.classList.remove('tight'); });
+            if (wordsOver()) continue;
+            if (!tallOver()) break;
+            var busiest = weeks.slice().sort(function (a, b) { return b.offsetHeight - a.offsetHeight; }).slice(0, 2);
+            var ok = busiest.some(function (w) { w.classList.add('tight'); return !over(); });
+            if (ok) break;
+          }
+          document.body.setAttribute('data-name-size', String(size));
+          document.body.setAttribute('data-tight', String(grid.querySelectorAll('.week.tight').length));
+          document.body.setAttribute('data-fitted', over() ? 'overflow' : 'yes');
         }
         fit();
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
@@ -161,83 +191,123 @@ const docTitle = `${month.title} Calendar${check ? ' (check copy)' : ''} | ${CHU
     </script>
 
     <style is:global>
+      /* Brand only (docs/brand-guide.md): token colors (styles/tokens.css), Montserrat with one
+         Dancing Script line per block, .slant-box shapes (styles/slant.css), shadows on wrappers. */
       @page { size: letter landscape; margin: 0; }
-      /* Brand colors from styles/tokens.css; red is the missing-content red (MissingContent.astro) */
-      :root { --navy: var(--color-navy); --teal: var(--color-teal); --red: #b3261e; --line: #c9d6dd; }
+      :root { --shade: color-mix(in srgb, var(--color-navy) 24%, transparent); }
       * { box-sizing: border-box; }
-      html, body { margin: 0; padding: 0; background: #e9eef1; }
+      html, body { margin: 0; padding: 0; background: var(--color-bg-alt); }
       body {
-        font-family: 'Montserrat', system-ui, sans-serif; color: var(--navy);
+        font-family: var(--font-sans); color: var(--color-navy);
         -webkit-print-color-adjust: exact; print-color-adjust: exact;
       }
+      /* The sheet: 11in x 8.5in on screen and paper; content stays 0.3in+ from every
+         edge so home printers (which can't print to the edge) don't cut anything */
       .sheet {
-        width: 11in; height: 8.5in; margin: 0.25in auto; padding: 0.35in 0.4in 0.3in;
-        background: #fff; display: flex; flex-direction: column; overflow: hidden;
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+        width: 11in; height: 8.5in; margin: 0.25in auto; padding: 0.3in 0.38in 0.26in;
+        background: var(--color-bg); display: flex; flex-direction: column; overflow: hidden;
+        box-shadow: 0 4px 18px var(--shade);
       }
       @media print {
-        html, body { background: #fff; }
+        html, body { background: var(--color-bg); }
         .sheet { margin: 0; box-shadow: none; break-after: page; }
         .sheet:last-of-type { break-after: auto; }
       }
-      .sheet { padding: 0 0 0.22in; }
-      /* Header: navy band slanting up to the right (brand slant), logo circle, month, slogan */
+      /* Header: a navy slant box with the logo circle, month, year and slogan */
       .top {
-        position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.22in;
-        background: var(--navy); color: #fff; padding: 0.3in 0.45in 0.3in;
-        clip-path: polygon(0 0.22in, 100% 0, 100% calc(100% - 0.22in), 0 100%);
+        display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.24in;
+        background: var(--color-navy); color: var(--color-bg);
+        padding: calc(var(--box-slant) + 0.07in) 0.4in calc(var(--box-slant) + 0.07in);
       }
-      .mark { width: 0.8in; height: 0.8in; border-radius: 50%; border: 3px solid #fff; background: #fff; }
-      .title h1 { margin: 0; font-size: 52px; line-height: 1; font-weight: 800; letter-spacing: -0.01em; }
-      .sub { margin: 0.04in 0 0; font-size: 22px; font-weight: 700; color: var(--color-gold); }
-      .sub span { margin: 0 0.12in; }
-      .slogan { margin: 0; align-self: start; font-family: 'Dancing Script', cursive; font-weight: 700; font-size: 40px; color: var(--color-gold); }
-      /* Weekday bar: its own slant */
+      /* Shadows: a soft two-step strip under each slant box (same slant and corners, nudged
+         down), drawn as shapes, not filter: drop-shadow, which Chrome turns into a picture in
+         the PDF (blurry text, no fonts). Looks the same on screen and on paper. */
+      .sh-top, .sh { position: relative; }
+      .sh-top::before, .sh-top::after, .sh::before, .sh::after {
+        content: ''; position: absolute; inset: 0; z-index: 0; background: var(--shade);
+        clip-path: polygon(0 var(--box-slant), 100% 0, 100% calc(100% - var(--box-slant)), 0 100%);
+        border-radius: var(--box-radius); transform: translateY(2px);
+      }
+      .sh-top::after, .sh::after { opacity: 0.45; transform: translateY(4px); }
+      .sh-top::after { transform: translateY(5px); }
+      .sh::before, .sh::after { border-radius: var(--box-radius-sm); }
+      .sh-top > *, .sh > * { position: relative; z-index: 1; }
+      .mark { width: 0.7in; height: 0.7in; border-radius: 50%; border: 3px solid var(--color-bg); background: var(--color-bg); }
+      .title h1 { margin: 0; font-size: 46px; line-height: 1; font-weight: 800; letter-spacing: -0.01em; }
+      .sub { margin: 0.04in 0 0; font-size: 20px; font-weight: 700; color: var(--color-gold); }
+      .sub span { margin: 0 0.1in; }
+      .slogan { margin: 0; font-family: var(--font-script); font-weight: 700; font-size: 38px; color: var(--color-gold); }
+      /* Weekday bar: a small navy slant box */
       .dows {
-        display: grid; grid-template-columns: repeat(7, 1fr); margin: 0.08in 0.4in 0.04in;
-        background: var(--navy); color: #fff; padding: 0.08in 0 0.07in; border-radius: 4px;
-        clip-path: polygon(0 0.07in, 100% 0, 100% calc(100% - 0.07in), 0 100%);
+        display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 0.14in; margin: 0.14in 0 0.06in;
+        background: var(--color-navy); color: var(--color-bg); padding: calc(var(--box-slant) + 0.01in) 0;
       }
-      .dows div { text-align: center; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+      .dows div { text-align: center; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+      /* Weeks: rows share the height, a busy week grows to fit its blocks */
       .grid {
-        flex: 1; min-height: 0; margin: 0 0.4in; display: grid; grid-template-columns: repeat(7, 1fr);
-        grid-template-rows: repeat(var(--weeks), minmax(0, 1fr)); column-gap: 0.1in;
+        flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(var(--weeks), 1fr); row-gap: 0.06in;
         --name-size: 16px;
       }
-      .cell { position: relative; min-height: 0; overflow: hidden; padding: 0.04in 0 0.03in; display: flex; flex-direction: column; }
-      .num { font-size: 19px; font-weight: 800; line-height: 1; color: #7d95a3; }
-      .cell.busy .num { color: var(--navy); }
-      .dont-miss { position: absolute; right: 0.02in; top: 0.17in; font-family: 'Dancing Script', cursive; font-weight: 700; font-size: 16px; color: var(--navy); }
-      .names { list-style: none; margin: 0.05in 0 0; padding: 0 0.04in 0.04in 0; flex: 1; display: flex; flex-direction: column; gap: 0.05in; font-size: var(--name-size); }
-      /* Event block: slanted, rounded, soft shadow; name big, group small */
+      /* A week: day numbers, then one row per multi-day bar, then each day's own events (a day
+         no bar crosses starts its events right under its number) */
+      .week {
+        display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+        grid-template-rows: auto repeat(var(--bars), auto) 1fr; column-gap: 0.14in; row-gap: 0.08in;
+        align-content: start; padding-top: 0.05in;
+      }
+      .head { grid-row: 1; padding-left: 0.04in; }
+      .num { font-size: 19px; font-weight: 700; line-height: 1; color: var(--color-text-light); }
+      .head.busy .num { font-weight: 800; color: var(--color-navy); }
+      .names { list-style: none; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 0.08in; }
+      /* An event: wrapper (shadow, kicker) > .sh > the clipped slant box */
+      .evw { position: relative; min-width: 0; font-size: var(--name-size); }
+      .evw.room { margin-top: 20px; }
+      .sh { --box-slant: 8px; } /* = .slant-box-sm, for the shadow strips */
       .ev {
-        position: relative; padding: 0.08in 0.09in 0.09in; color: #fff; background: var(--navy);
-        clip-path: polygon(0 0.05in, 100% 0, 100% calc(100% - 0.05in), 0 100%);
-        filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.18));
+        padding: calc(var(--box-slant) + 0.02in) 0.1in calc(var(--box-slant) + 0.03in) 0.11in;
+        color: var(--color-bg); background: var(--color-navy);
         overflow-wrap: normal; word-break: normal; hyphens: manual;
       }
-      .ev.group { background: var(--teal); }
-      .ev.featured { background: var(--color-gold); color: var(--navy); }
-      .ev.flagged { background: var(--red); color: #fff; }
-      .name { display: block; font-weight: 800; line-height: 1.12; }
-      .grp { display: block; font-size: max(0.62em, 10px); font-weight: 600; margin-top: 0.15em; opacity: 0.95; }
-      .why { display: block; font-size: 0.6em; font-weight: 800; letter-spacing: 0.04em; margin-top: 0.2em; text-transform: uppercase; }
-      .cell.tight .grp { display: none; }
-      .cell.tight .num { font-size: 15px; }
-      .cell.tight .dont-miss { top: 0.12in; }
-      .cell.tight .ev { padding: 0.05in 0.07in 0.06in; }
-      .cell.tight .names { gap: 0.04in; margin-top: 0.03in; }
-      .bottom { margin-top: 0.06in; text-align: center; font-size: 13px; font-weight: 700; color: var(--navy); }
-      .bottom span { margin: 0 0.06in; }
-      .flag-note { color: var(--red); }
-      .list { height: auto; min-height: 8.5in; overflow: visible; }
-      .list h2 { margin: 0 0 0.15in; font-size: 22px; color: var(--red); }
-      .list h3 { margin: 0.25in 0 0.08in; font-size: 16px; }
+      .ev.group { background: var(--color-teal); }
+      .ev.featured { background: var(--color-gold); color: var(--color-navy); }
+      .ev.flagged { background: var(--color-missing); color: var(--color-bg); }
+      .dont-miss {
+        position: absolute; right: 0.06in; bottom: 100%; margin-bottom: 1px; line-height: 1;
+        font-family: var(--font-script); font-weight: 700; font-size: 18px; color: var(--color-navy);
+      }
+      .name { display: block; font-weight: 800; line-height: 1.15; }
+      .grp { display: block; font-size: max(0.64em, 10px); font-weight: 600; margin-top: 0.2em; }
+      .bar .grp { display: inline; margin: 0 0 0 0.6em; }
+      .bar .name { display: inline; }
+      .why { display: block; font-size: max(0.6em, 9px); font-weight: 800; letter-spacing: 0.04em; margin-top: 0.2em; text-transform: uppercase; }
+      /* A busy week that still doesn't fit: no group line, tighter blocks */
+      .week.tight { row-gap: 0.05in; }
+      .week.tight .names { gap: 0.05in; }
+      .week.tight .grp { display: none; }
+      .week.tight .sh { --box-slant: 6px; }
+      .week.tight .ev { --box-slant: 6px; padding: calc(var(--box-slant) + 0.01in) 0.08in calc(var(--box-slant) + 0.02in) 0.09in; }
+      /* 6-week months: a shorter header so the rows (and the names) stay big */
+      .six .top { gap: 0.2in; padding-top: calc(var(--box-slant) + 0.01in); padding-bottom: calc(var(--box-slant) + 0.01in); }
+      .six .mark { width: 0.54in; height: 0.54in; }
+      .six .title h1 { font-size: 34px; }
+      .six .sub { font-size: 16px; margin-top: 0.02in; }
+      .six .slogan { font-size: 30px; }
+      .six .dows { margin-top: 0.1in; }
+      .six .grid { row-gap: 0.04in; }
+      .six .num { font-size: 16px; }
+      .bottom { margin-top: 0.12in; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--color-navy); }
+      .bottom span { margin: 0 0.07in; color: var(--color-teal); }
+      .flag-note { color: var(--color-missing); font-style: normal; font-weight: 800; }
+      /* Check copy page 2 */
+      .list { height: auto; min-height: 8.5in; overflow: visible; padding: 0.45in 0.5in; }
+      .list h2 { margin: 0 0 0.18in; font-size: 22px; color: var(--color-missing); }
+      .list h3 { margin: 0.28in 0 0.08in; font-size: 16px; }
       .list table { width: 100%; border-collapse: collapse; font-size: 13px; }
-      .list th, .list td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-      .list th { background: var(--navy); color: #fff; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
-      .list td:last-child { color: var(--red); font-weight: 700; }
-      .fixes { font-size: 13px; line-height: 1.5; padding-left: 1.2em; }
+      .list th, .list td { text-align: left; padding: 7px 10px; vertical-align: top; }
+      .list tbody tr:nth-child(odd) { background: var(--color-bg-alt); }
+      .list th { background: var(--color-navy); color: var(--color-bg); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+      .list td:last-child { color: var(--color-missing); font-weight: 700; }
+      .fixes { font-size: 13px; line-height: 1.55; padding-left: 1.2em; }
       .note { font-size: 12px; color: var(--color-text-light); }
     </style>
   </body>

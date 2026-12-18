@@ -1,0 +1,41 @@
+---
+/**
+ * PrintEventBlock — one event on the printable calendar (PrintCalendar.astro):
+ * a brand slant box (styles/slant.css .slant-box.slant-box-sm: rises left to
+ * right, rounded on the two corners the slant leaves square) inside a wrapper
+ * that carries the soft drop shadow (clip-path cuts box-shadow). Featured
+ * events are gold with navy text and a Dancing Script "Don't miss" kicker just
+ * above the block's top-right. Used for single-day blocks and multi-day bars.
+ *
+ *   <PrintEventBlock event={ev} check={check} room={i > 0} />
+ *
+ * `room`: the block isn't directly under the day numbers, so a featured
+ * kicker needs its own space above it.
+ */
+import { PROBLEM_LABELS, type PrintEvent } from '../../utils/printCalendar';
+
+interface Props {
+  event: PrintEvent;
+  check?: boolean;
+  room?: boolean;
+  bar?: boolean;
+  style?: string;
+}
+
+const { event, check = false, room = false, bar = false, style } = Astro.props;
+const flagged = check && event.problems.length > 0;
+const Tag = bar ? 'div' : 'li';
+// "Party/Practice" may wrap after the slash (a zero-width space), so one long pair doesn't shrink the month
+const name = event.name.replace(/\//g, '/\u200B');
+---
+
+<Tag class:list={['evw', event.kind, { room: room && event.kind === 'featured', bar }]} style={style}>
+  {event.kind === 'featured' && <span class="dont-miss">Don’t miss</span>}
+  <div class="sh">
+    <div class:list={['ev', 'slant-box', 'slant-box-sm', event.kind, { flagged }]}>
+      <span class="name">{name}</span>
+      {event.group && <span class="grp">{event.group}</span>}
+      {flagged && <span class="why">{event.problems.map(p => PROBLEM_LABELS[p]).join(' · ')}</span>}
+    </div>
+  </div>
+</Tag>

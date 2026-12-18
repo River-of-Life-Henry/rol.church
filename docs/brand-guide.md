@@ -135,6 +135,7 @@ the Illinois River) with "RIVER of LIFE" in teal beside it.
 | `--color-text-light` | `#4a6a7a` | Muted text | Lead paragraphs, captions, "No thanks" |
 | `--color-bg` | `#ffffff` | Page | Page background |
 | `--color-bg-alt` | `#f0f7fa` | Light panel | Alternate sections, cards, spinner track |
+| `--color-missing` | `#b3261e` | Missing-content red | The red "fill this in" helpers (dev site only) and the printable calendar's check copy. Never in public design |
 | (logo only) | `#2d9cca` | Logo teal | The logo artwork. Not for UI |
 | (not a token yet) | `#e0a420` | Gold hover | Hover on gold buttons |
 
@@ -165,6 +166,8 @@ hue, deeper: `#22779a` gives **5.03:1**. The logo keeps its original color.
 | Text light `#4a6a7a` | Light blue bg `#f0f7fa` | 5.34:1 | PASS | PASS |
 | Gold `#f5c542` | Navy `#1a3a4a` | 7.41:1 | PASS | PASS |
 | Red live text `#ff7a7a` | Navy `#1a3a4a` | 4.76:1 | PASS | PASS |
+| White `#ffffff` | Missing red `#b3261e` | 6.54:1 | PASS | PASS |
+| Missing red `#b3261e` | White `#ffffff` | 6.54:1 | PASS | PASS |
 | White `#ffffff` | Church Center theme now `#1a7ba8` | 4.73:1 | PASS | PASS |
 | White `#ffffff` | Logo teal `#2d9cca` | 3.13:1 | **FAIL** | PASS |
 | White `#ffffff` | Gold `#f5c542` | 1.62:1 | **FAIL** | **FAIL** |
@@ -242,6 +245,9 @@ footer top, header menus, the "Watch live?", prayer and form pop-ups.
 - **DON'T** square anything off, and don't set `border-radius: 0` on a slanted box.
 - **DON'T** overlap a page header or hide anything under the fixed header
   (pad with `var(--header-offset)`).
+- **Print** (the printable calendar, `docs/printable-calendar.md`): same `.slant-box` classes, but
+  draw the shadow as a shape under the box (a copy of the slant nudged down, navy at ~24%), not
+  `filter: drop-shadow`: Chrome prints filtered content as a picture (blurry text, no fonts).
 - Graphics (Church Center, social) carry the same slant: a slanted navy panel
   over the photo, rising left to right.
 
@@ -519,6 +525,7 @@ parts ≥ 3.0 (WCAG 2.2 SC 1.4.3 / 1.4.11: https://www.w3.org/TR/WCAG22/#contras
     "text_light": "#4a6a7a",
     "bg": "#ffffff",
     "bg_alt": "#f0f7fa",
+    "missing_red_helpers_only": "#b3261e",
     "logo_teal_artwork_only": "#2d9cca"
   },
   "text_on": {

@@ -18,11 +18,12 @@ Planning Center, so it is never retyped and always matches the website and subsc
 
 | URL | What | Built on |
 |---|---|---|
-| `/print/calendar/` | Links to every month that can be printed | every build |
+| `/print/calendar/` | The three static links (big buttons) and every month that can be printed | every build |
+| `/print/calendar/this_month/`, `/last_month/`, `/next_month/` (also `this-month/`, `last-month/`, `next-month/`) | **Static links** (David, 2026-12-18) that always show the right month: safe to text out, put on the website, a QR code or a bookmark | every build |
 | `/print/calendar/<yyyy-mm>/` | **Public copy**: one US Letter landscape page, event **names only** (no times, no locations), as large as the month allows | every build |
 | `/print/calendar/<yyyy-mm>/check/` | **Check copy**: the same page with every event missing a **time**, **location** or **group** in red (with a short "no time · no location" tag), plus a second page listing each one with where to fix it in Planning Center | dev site only (`SHOW_CONTENT_HELPERS`), like the red missing-content helpers |
 
-Open a month on https://dev.rol.church/print/calendar/ and print it (Chrome: landscape, margins
+Open a month on https://dev.rol.church/print/calendar/ (or text https://dev.rol.church/print/calendar/this_month/) and print it (Chrome: landscape, margins
 none or default; the page sets `@page { size: letter landscape; margin: 0 }`).
 
 All `/print/` pages are internal: `INTERNAL_PATHS` in `src/config/church.ts` (robots.txt
@@ -44,8 +45,29 @@ published, no "hidden" tag, `isListedOnWebsite()`). A multi-day event appears on
 (Regular Services calendar) are not on the website and not on the printout; add a recurring event to
 the River of Life calendar if it should be.
 
-**Months**: this month through the last month the synced events fully cover. `sync_events.rb` syncs
-12 weeks ahead, so next month always exists by the 14th-17th, when the email goes out.
+**Months**: last month through the last month the synced events fully cover. `sync_events.rb` keeps
+the past 90 days (so last month is always complete) and syncs 12 weeks ahead (so next month always
+exists, including by the 14th-17th, when the email goes out).
+
+### Static month links and rollover
+
+The site is static, so `this_month/` etc. can't be worked out when someone opens them. Two things
+keep them right:
+
+1. **Built as the right month.** `[month]/index.astro` builds each alias as the month it means at
+   build time, Central time (`PRINT_ALIASES`, `monthKeyFrom()` in `utils/printCalendar.ts`). The
+   site rebuilds on every push, after every Planning Center sync (every few hours), and
+   `deploy.yml` has a **schedule at 06:20 UTC on the 1st** (12:20 AM CST / 1:20 AM CDT) so the
+   aliases roll over right after midnight even if nothing else changed.
+2. **A tiny inline script** (only on the alias pages, `follow` prop of `PrintCalendar`) compares the
+   browser's current month in America/Chicago with the built month (`data-month`). If they
+   differ (opened in the minutes between midnight and the rebuild, or a cached copy), it checks
+   that `/print/calendar/<yyyy-mm>/` exists and `location.replace()`s to it. Tested with a fake
+   clock: Jan 1 00:30 Central sends `this_month` to 2027-01, `last-month` to 2026-12,
+   `next_month` to 2027-02; Dec 31 23:30 Central stays on 2026-12.
+
+The aliases are under `/print/`, so they are noindex, out of the sitemap and disallowed in
+robots.txt like the other print pages (`INTERNAL_PATHS`).
 
 **Missing rules** (check copy) are the same three as the daily calendar text
 (`pco-calendar-all-day-check`): *no time* (all-day event: in Planning Center that means nobody set a
@@ -53,14 +75,25 @@ time), *no location* (blank), *no group* (no connected group). "Where to fix it"
 `SPOTS` in `src/utils/contentCheck.ts`, the same text as the site's red helpers.
 
 **Text size** (the "make the font larger" part): the page is a fixed 11in × 8.5in sheet on screen
-and on paper, so what fits on screen fits when printed. An inline script tries 22px names first and
-steps down by 0.5px until every day fits: nothing taller than its box and **no word broken
-mid-word** (words are never hyphenated or split; a word wider than the column counts as not
-fitting). Up to two very busy days may shrink on their own so one long name doesn't make the whole
-month small. It runs after the web fonts load and again before printing, and records the result on
-`<body>`: `data-name-size` (e.g. `16.5`) and `data-fitted="yes"` (or `overflow`). The email job
-refuses to send a calendar that isn't `yes`. Measured on 2026-12-18: December 19.5px, January
-16.5px (two busy days smaller), February 17px; Pastor's Canva calendar used about 9px.
+and on paper, so what fits on screen fits when printed. **Every event name on a page is the same
+size** (David): an inline script tries 24px and steps down by 0.5px until the month fits: nothing
+cut off and **no word broken mid-word** (a word wider than its block counts as not fitting; a name
+may wrap after a "/", e.g. "Party/ Practice"). Weeks share the height, but a busy week's row grows
+to fit its blocks. If the month doesn't fit at a size, up to **two of the busiest weeks go compact**
+(`.week.tight`: no group line, smaller slant and padding) before the size drops. 6-week months get a
+shorter header. It runs after the web fonts load and again before printing, and records the result
+on `<body>`: `data-name-size` (e.g. `14.5`), `data-tight` (weeks compacted) and `data-fitted="yes"`
+(or `overflow`). The email job refuses to send a calendar that isn't `yes`. Measured 2026-12-18
+(headless Chrome, as the email job prints): November 15px, December 14.5px, January (6 weeks, busy
+Jan 3 and 10) 12.5-13.5px, February 13-14px; check copies about 1px smaller (the red "no time"
+lines). Pastor's Canva calendar used about 9px.
+
+**Print checks** (2026-12-18, `--print-to-pdf` exactly like `monthly_calendar_email.rb`, and
+Playwright `page.pdf`, Letter landscape, margin 0): public copies are exactly 1 page, check copies 2
+(grid + list), 792 × 612 pt; Montserrat and Dancing Script embedded (`pdffonts`); the only image is
+the logo (all text is real text: `pdftotext` reads it); everything stays 0.26in+ inside the paper
+edge so home printers don't cut it. The check copy's "→" arrows come from a system font (Montserrat
+has no arrow).
 
 ## The monthly email (`.github/workflows/monthly-calendar.yml`)
 
@@ -143,12 +176,39 @@ the monthly email into it and kept them separate, sharing the rules instead:
 Pastor was added back to the daily text on 2026-12-18 (`recipient_ids` in that repo's
 `config.rb`; he was off it from 2026-11-13). Its test mode still texts David only.
 
-## Look (2026-12-18, David: "the one with the blocks")
+## Look (2026-12-18, David: "the one with the blocks", then "use the branding guide")
 
-The page copies the block-style calendar David liked (made in the Claude app, Dec 2026; not in any repo):
-slanted navy header band (logo circle, big month, "year • River of Life" in gold, *Where life begins*),
-a slanted navy weekday bar, big day numbers (navy on days with events, gray otherwise) and each event as
-a slanted block: **navy** = church-wide, **teal** = one group's event, **gold** with a script
-*Don't miss* = featured. Blocks show the **name and group only: no times, no locations**. Each day's
-names get the largest size (up to 24px) that fits; a day that still doesn't fit goes compact (no group
-line, tighter padding). The check copy turns blocks with something missing **red** and names what's missing.
+The layout follows the block-style calendar David liked (made in the Claude app, Dec 2026; not in
+any repo), but every color, font and shape comes from the brand (**docs/brand-guide.md**), not from
+that screenshot (David: "the screenshot was a template or direction"; "we need the slant and rounded
+corners"; "shadows, rounded corners, not so harsh and hard, more spacing"):
+
+- **Shapes**: the header, the weekday bar and every event block or bar are `.slant-box` (header,
+  `--box-slant` 16px, `--box-radius`) or `.slant-box.slant-box-sm` (8px, `--box-radius-sm`) from
+  `styles/slant.css`: they rise left to right and are rounded on the two corners the slant leaves
+  square. No outlines.
+- **Shadows**: a soft two-step strip under each box (same slant and corners, nudged 2px and 4px
+  down, navy at 24%), drawn as shapes (`.sh::before/::after`). Not `filter: drop-shadow`: Chrome
+  turns filtered content into a picture in the PDF (text became an image, fonts weren't embedded).
+- **Colors** (tokens only, brand-guide §3 PASS pairs): header and weekday bar navy with white text,
+  gold year line and gold *Where life begins* (gold on navy 7.4:1); **church-wide events navy**
+  (white 12:1), **group events teal** (white 5.0:1), **featured events gold with navy text** (7.4:1)
+  and a Dancing Script *Don't miss* kicker just above the block's top-right (Dec 20 Christmas
+  Program; works on a multi-day bar too); day numbers navy on days with events,
+  `--color-text-light` otherwise (5.8:1); footer navy with teal separators; the check copy's red is
+  `--color-missing` (the site's missing-content red, white on it 6.5:1). The brand's 60/25/10/5
+  proportion holds: the page is mostly white, navy is the most common block (church-wide is about
+  half of all events), teal next, gold only for the rare featured event.
+- **Type**: Montserrat everywhere, Dancing Script only for the slogan (header) and the *Don't miss*
+  kicker (one script line per block).
+- **Spacing**: 0.14in between day columns, 0.08in between blocks and between a day number and its
+  first block, roomier padding inside blocks; a day no bar crosses starts its blocks right under
+  its number.
+
+Blocks show the **name and group only: no times, no locations**. The group line is left off when the
+group's name is already in the title, and never says "Everyone". Multi-day events are one bar across
+their days in each week. The check copy turns blocks with something missing **red** and names what's
+missing.
+
+Before/after screenshots (2026-12-18): `/private/tmp/claude-501/s/386690937683/scratchpad/print-qa/`
+(temporary).

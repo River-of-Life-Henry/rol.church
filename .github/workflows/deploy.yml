@@ -8,6 +8,11 @@ on:
       - '.github/workflows/deploy-webhooks.yml'
       - 'eddm/**'            # EDDM postcard archive: not part of the site
   workflow_dispatch:
+  # Just after midnight Central on the 1st (06:20 UTC = 12:20 AM CST / 1:20 AM CDT): rebuild so
+  # /print/calendar/this_month/, last_month/ and next_month/ roll over to the new month
+  # (their inline script already jumps to the right month in between; docs/printable-calendar.md)
+  schedule:
+    - cron: '20 6 1 * *'
 
 permissions:
   contents: read

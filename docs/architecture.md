@@ -87,7 +87,7 @@ the home page.
 | `/about`, `/about/pastor`, `/about/contact` | `pages/about/*.astro` | About, pastor bio, contact (service times, socials from config) |
 | `/chillicothe` | `pages/chillicothe.astro` | Campus sponsorship page: live by direct link only (not in the menu or sitemap, `noindex`); the only page that mentions Chillicothe |
 | `/content-check` | `pages/content-check.astro` (+ `content-check.txt.ts`) | Admin: everything to update in Planning Center (unlisted, `noindex`) |
-| `/print/calendar/`, `/print/calendar/<yyyy-mm>/` (+ `/check/` on dev) | `pages/print/calendar/**` → `components/print/PrintCalendar.astro` | Printable month calendar, event names only; the check copy marks missing time/location/group in red. Internal (`INTERNAL_PATHS`, `noindex`, not in the sitemap). See [printable-calendar.md](printable-calendar.md) |
+| `/print/calendar/`, `/print/calendar/<yyyy-mm>/` (+ `/check/` on dev), `/print/calendar/this_month/` (`last_month`, `next_month`, hyphen forms too) | `pages/print/calendar/**` → `components/print/PrintCalendar.astro` | Printable month calendar, event names only; the check copy marks missing time/location/group in red. Internal (`INTERNAL_PATHS`, `noindex`, not in the sitemap). See [printable-calendar.md](printable-calendar.md) |
 
 ## Data flow
 

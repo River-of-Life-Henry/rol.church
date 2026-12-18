@@ -533,9 +533,12 @@ one US Letter landscape month grid with event names only, sized to the largest t
 |---|---|---|
 | `month` | `PrintMonth` | from `printMonth('2027-01')` (`utils/printCalendar.ts`) |
 | `check` | `boolean` | red marks on events missing a time, location or group, plus a page listing them (dev site only) |
+| `follow` | `number` | static month links (`this_month` 0, `last_month` -1, `next_month` 1): an inline script jumps to the right month if it has turned since the build |
 
-Used by `pages/print/calendar/[month]/index.astro` and `[month]/check.astro`; printed to PDF by the
-monthly email job. Details: [printable-calendar.md](printable-calendar.md).
+Used by `pages/print/calendar/[month]/index.astro` (months and the static links) and `[month]/check.astro`; printed to PDF by the
+monthly email job. Each event is a `PrintEventBlock` (`components/print/PrintEventBlock.astro`:
+props `event`, `check`, `room`, `bar`, `style`): a `.slant-box.slant-box-sm` block (navy, teal, or gold
+with the *Don't miss* kicker) inside a wrapper that draws its shadow strip. Details: [printable-calendar.md](printable-calendar.md).
 
 ## How props, classes and scoped styles pass through
 

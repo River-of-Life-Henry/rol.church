@@ -2,16 +2,27 @@
 /**
  * /print/calendar/<yyyy-mm>/ — the public printable month calendar (event
  * names only, no red marks, on every build). Months: utils/printCalendar.ts
- * printMonthKeys(). Docs: docs/printable-calendar.md.
+ * printMonthKeys().
+ *
+ * Also the static links /print/calendar/this_month/, last_month/, next_month/
+ * (and this-month/, last-month/, next-month/): built as the month they mean
+ * when the site was built (Central time); `follow` makes the page jump to the
+ * right month if the month has turned since (see PrintCalendar.astro).
+ * Docs: docs/printable-calendar.md.
  */
 import PrintCalendar from '../../../../components/print/PrintCalendar.astro';
-import { printMonth, printMonthKeys } from '../../../../utils/printCalendar';
+import { printMonth, printMonthKeys, monthKeyFrom, PRINT_ALIASES } from '../../../../utils/printCalendar';
 
 export function getStaticPaths() {
-  return printMonthKeys().map(month => ({ params: { month } }));
+  return [
+    ...printMonthKeys().map(month => ({ params: { month }, props: { follow: undefined } })),
+    ...Object.entries(PRINT_ALIASES).map(([month, offset]) => ({ params: { month }, props: { follow: offset } })),
+  ];
 }
 
-const month = printMonth(Astro.params.month as string);
+const { follow } = Astro.props as { follow?: number };
+const key = follow === undefined ? (Astro.params.month as string) : monthKeyFrom(follow);
+const month = printMonth(key);
 ---
 
-<PrintCalendar month={month} />
+<PrintCalendar month={month} follow={follow} />

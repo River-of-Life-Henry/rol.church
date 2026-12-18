@@ -14,6 +14,9 @@
   --color-text-light: #4a6a7a;
   --color-bg: #ffffff;
   --color-bg-alt: #f0f7fa;
+  /* Missing-content red (the red "fill this in" helpers, the printable
+     calendar's check copy): white on it 6.5:1, it on white 6.5:1 */
+  --color-missing: #b3261e;
   --font-sans: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-script: 'Dancing Script', cursive;
   /* The fixed header's own height (without the hello bar): tall at the top of

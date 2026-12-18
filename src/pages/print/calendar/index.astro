@@ -1,16 +1,24 @@
 ---
 /**
- * /print/calendar/ — links to every printable month (public copy, and on the
- * dev site the red check copy). Unlisted, noindex, blocked in robots.txt
- * (INTERNAL_PATHS). Docs: docs/printable-calendar.md.
+ * /print/calendar/ — the three static month links (this_month, last_month,
+ * next_month: always the right month, safe to put anywhere), then every
+ * printable month (public copy, and on the dev site the red check copy).
+ * Unlisted, noindex, blocked in robots.txt (INTERNAL_PATHS).
+ * Docs: docs/printable-calendar.md.
  */
-import { printMonth, printMonthKeys } from '../../../utils/printCalendar';
+import { printMonth, printMonthKeys, monthKeyFrom } from '../../../utils/printCalendar';
 import { SHOW_CONTENT_HELPERS } from '../../../utils/contentCheck';
-import { CHURCH } from '../../../config/church';
+import { CHURCH, SITE_URL } from '../../../config/church';
 import '../../../styles/fonts.css';
 import '../../../styles/tokens.css';
+import '../../../styles/slant.css';
 
 const months = printMonthKeys().map(k => printMonth(k));
+const quick = [
+  { slug: 'last_month', label: 'Last month', offset: -1 },
+  { slug: 'this_month', label: 'This month', offset: 0 },
+  { slug: 'next_month', label: 'Next month', offset: 1 },
+].map(q => ({ ...q, title: printMonth(monthKeyFrom(q.offset)).title }));
 ---
 
 <!doctype html>
@@ -26,7 +34,20 @@ const months = printMonthKeys().map(k => printMonth(k));
     <main>
       <h1>Printable calendars</h1>
       <p>Event names only (no times or locations). Open a month, then print it (US Letter, landscape).</p>
-      <ul>
+      <h2>Links that always show the right month</h2>
+      <ul class="quick">
+        {quick.map(q => (
+          <li>
+            <a class="slant-box slant-box-sm" href={`/print/calendar/${q.slug}/`}>
+              <strong>{q.label}</strong>
+              <em>now {q.title}</em>
+              <span>{SITE_URL.replace(/^https?:\/\//, '')}/print/calendar/{q.slug}/</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <h2>Every month</h2>
+      <ul class="months">
         {months.map(m => (
           <li>
             <a href={`/print/calendar/${m.key}/`}>{m.title}</a>
@@ -36,9 +57,18 @@ const months = printMonthKeys().map(k => printMonth(k));
       </ul>
     </main>
     <style>
-      body { font-family: var(--font-sans); color: var(--color-navy); margin: 2rem; line-height: 1.6; }
+      body { font-family: var(--font-sans); color: var(--color-navy); margin: 2rem; line-height: 1.6; background: var(--color-bg); }
+      h2 { font-size: 1.1rem; margin-top: 1.75rem; }
       a { color: var(--color-teal-dark); font-weight: 600; }
-      a.check { color: #b3261e; }
+      a.check { color: var(--color-missing); }
+      .quick { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem; }
+      .quick a {
+        display: block; min-width: 15rem; text-decoration: none; background: var(--color-navy); color: var(--color-bg);
+        padding: calc(var(--box-slant) + 0.6rem) 1.25rem;
+      }
+      .quick strong { display: block; font-size: 1.25rem; }
+      .quick em { display: block; font-style: normal; color: var(--color-gold); }
+      .quick span { font-size: 0.85rem; color: var(--color-teal-light); }
     </style>
   </body>
 </html>
