@@ -920,11 +920,23 @@
       "use": "Prepare a Place page → Image block 1 (top). No link. Source of truth for blocks/links: pco/pages.js"
     },
     {
+      "file": "pap-ways.jpg",
+      "kind": "banner",
+      "size": [1920, 720],
+      "photo": "/hero/fb_20261108_147553505345372_1409048868056705_p1409046671390258.jpg",
+      "script": "Three ways to help",
+      "title": "Pick One, or All Three",
+      "lines": ["1 Work a shift · 2 Bring a meal", "3 Saturday prep crew"],
+      "alt": "Three ways to help with the Prepare a Place Revival: 1, work a shift; 2, bring a meal; 3, join the Saturday prep crew. Sign up below.",
+      "use": "Prepare a Place page → right above the three numbered signup cards. No link. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
       "file": "pap-work-shift.jpg",
       "kind": "choice",
       "size": [1920, 480],
       "icon": "schedule",
-      "title": "Sign Up to Work",
+      "number": 1,
+      "title": "Work a Shift",
       "script": "Shifts at 9 AM, 1 PM & 5 PM",
       "alt": "Sign up for a work shift: Sunday January 3 to Saturday January 9, shifts start at 9 AM, 1 PM and 5 PM.",
       "use": "Prepare a Place page → after the header. Link: the work-shift signup (LINKS.revivalWork in pco/pages.js). Source of truth for blocks/links: pco/pages.js"
@@ -934,6 +946,7 @@
       "kind": "choice",
       "size": [1920, 480],
       "icon": "coffee",
+      "number": 2,
       "title": "Bring a Meal",
       "script": "Help feed our volunteers",
       "alt": "Bring a meal: sign up to make or bring food for the volunteers.",
@@ -944,6 +957,7 @@
       "kind": "choice",
       "size": [1920, 480],
       "icon": "wrench",
+      "number": 3,
       "title": "Saturday Prep Crew",
       "script": "Jan 2: carpet, tile & supplies",
       "alt": "Saturday prep crew, January 2: help rip up carpet and tile and pick up materials.",

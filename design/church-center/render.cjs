@@ -458,7 +458,7 @@ ${CLEAR ? '' : `<div style="position:absolute; inset:0; background:var(--color-n
 ${edgeSlash({ y0: 0, y1: H, topX: W - 250, botX: W - 330, w: 22, color: 'var(--color-gold)', W, H })}
 <div class="arrow" style="position:absolute; right:70px; top:0; bottom:0; display:flex; align-items:center; transform:translateY(${lift(W, W - 135)}px)"><span class="keep" style="display:flex">${icon('arrowRight', 130, 'white')}</span></div>
 <div style="position:absolute; left:90px; top:0; bottom:0; display:flex; align-items:center; gap:64px; width:${W - 520}px">
-  <div class="keep" style="flex:none; width:230px; height:230px; border-radius:50%; background:var(--color-gold); display:flex; align-items:center; justify-content:center; transform:translateY(${lift(W, 205)}px)">${icon(g.icon, 140, 'var(--color-navy)')}</div>
+  <div class="keep" style="flex:none; width:230px; height:230px; border-radius:50%; background:var(--color-gold); display:flex; align-items:center; justify-content:center; transform:translateY(${lift(W, 205)}px)">${g.number ? `<span style="font-family:Montserrat, sans-serif; font-weight:800; font-size:150px; line-height:1; color:var(--color-navy)">${esc(String(g.number))}</span>` : icon(g.icon, 140, 'var(--color-navy)')}</div>
   <div class="fit" style="transform:translateY(${lift(W, 900)}px)">
     <div class="title" style="font-size:${g.title.length > 16 ? 104 : 120}px; white-space:nowrap">${esc(g.title)}</div>
     ${g.script ? `<div class="script" style="font-size:84px; margin-top:16px; white-space:nowrap">${esc(g.script)}</div>` : ''}
