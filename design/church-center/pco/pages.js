@@ -493,20 +493,11 @@
       B.image('pap-work-shift.jpg', 'Sign up for a work shift: Sunday January 3 to Saturday January 9, shifts start at 9 AM, 1 PM and 5 PM.', LINKS.revivalWork),
       B.image('pap-meal.jpg', 'Bring a meal: sign up to make or bring food for the volunteers.', LINKS.revivalMeals),
       B.image('pap-prep.jpg', 'Saturday prep crew, January 2: help rip up carpet and tile and pick up materials.', LINKS.revivalPrep),
-      B.image('pap-vision-sunday.jpg', 'Sunday, January 3: Vision Sunday. Our 2027 theme is Not My Will. Write a Scripture or a prayer on the foyer floor before it is covered.'),
-      B.image('pap-work-days.jpg', 'January 3 to 9: the work. Shifts start at 9 AM, 1 PM and 5 PM every day, with meals for every volunteer. Sign up for a shift.', LINKS.revivalWork),
       B.image('pap-prayer-night.jpg', 'Wednesday, January 6: Dual Prayer Night. We pray together in the Henry fellowship hall and at the prospective Chillicothe campus.'),
-      B.image('pap-celebration.jpg', 'Sunday, January 10: Celebration Sunday. Look what God has done! Volunteer appreciation lunch after the service.'),
-      // Why: the four pillars, 2 × 2 (no links)
-      B.tiles([
-        ['pap-why-vision.jpg', 'Vision: we are reminded why we are building.', ''],
-        ['pap-why-unity.jpg', 'Unity: every person has a place in the work.', ''],
-        ['pap-why-prayer.jpg', 'Prayer: we are asking God to do what no renovation can accomplish.', ''],
-        ['pap-why-sacrifice.jpg', 'Sacrifice: we give our time, energy, skills and resources to build together.', ''],
-      ], 2, 2),
       B.image('pap-projects.jpg', 'The projects: paint the fellowship hall, nursery designs and sound panels, restrooms, doors and ceiling tiles, soft-white lighting, and a new foyer floor.'),
       B.image('pap-kids.jpg', 'Kids can help too.'),
-      B.image('pap-contact.jpg', 'Questions about Prepare a Place? We\'re happy to help. Contact us.', form(FORMS.contact)),
+      // Call Pastor (David, 2026-12-18): Pastor Andrew Coffield's cell, from his email signature
+      B.image('pap-contact.jpg', 'Questions? Call Pastor Andrew Coffield: 248-933-7080.', 'tel:+12489337080'),
     ]],
 
     // Groups (David, 2026-12-08): our own group list instead of Church Center's /groups (which

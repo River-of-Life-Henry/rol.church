@@ -1113,11 +1113,11 @@
       "file": "pap-contact.jpg",
       "kind": "choice",
       "size": [1920, 480],
-      "icon": "chat",
-      "title": "Questions?",
-      "script": "We're happy to help",
-      "alt": "Questions about Prepare a Place? We're happy to help. Contact us.",
-      "use": "Prepare a Place page → last. Link: Contact form (/people/forms/1102449). Source of truth for blocks/links: pco/pages.js"
+      "icon": "phone",
+      "title": "Call Pastor",
+      "script": "(248) 933-7080",
+      "alt": "Questions? Call Pastor Andrew Coffield: 248-933-7080.",
+      "use": "Prepare a Place page → last. Link: tel:+12489337080 (Pastor's cell, David 2026-12-18). Source of truth for blocks/links: pco/pages.js"
     }
   ]
 }
