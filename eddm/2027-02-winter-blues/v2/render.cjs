@@ -114,8 +114,16 @@ const frostCorners = () => `<div class="abs" style="inset:0;z-index:4;pointer-ev
   radial-gradient(circle at 0 100%, rgba(255,255,255,.9) 0, rgba(255,255,255,0) 1.4in)"></div>`;
 
 // ---- shared blocks -----------------------------------------------------------------------
-/** Signature and name stacked together, left-aligned (David). */
-const sign = (color = C.navy) => `<div style="margin-top:.2in;text-align:left"><img src="${IMG.sig}" style="height:.5in;display:block;margin-left:-.04in"><div style="font-size:11.5pt;font-weight:600;color:${color};margin-top:.02in">Pastor Andrew &amp; Chelsea Coffield</div></div>`;
+/** Signatures (David, 2026-12-18): "Andrew" in a masculine hand, "Chelsea" in a feminine script,
+ *  side by side and flush left, with the printed names under them. Fonts are macOS system fonts
+ *  (Bradley Hand Bold, Savoye LET); Chrome embeds them in the print PDF. */
+const sign = (color = C.navy) => `<div style="margin-top:.2in;text-align:left">
+    <div style="display:flex;align-items:baseline;gap:.4in;color:${color};line-height:1">
+      <span style="font-family:'Bradley Hand';font-weight:700;font-size:23pt;transform:rotate(-3deg);display:inline-block">Andrew</span>
+      <span style="font-family:'Savoye LET';font-size:34pt;transform:rotate(-3deg);display:inline-block">Chelsea</span>
+    </div>
+    <div style="font-size:11.5pt;font-weight:600;color:${color};margin-top:.06in">Pastor Andrew &amp; Chelsea Coffield</div>
+  </div>`;
 /** "Text (309) 364-3165": the only call to action. */
 const textNumber = (size = 30, color = C.navy, label = 'Text') => `<div style="font-weight:800;font-size:${size}pt;line-height:1.1;white-space:nowrap;color:${color}"><span style="font-size:${Math.round(size * 0.5)}pt;letter-spacing:.06em;margin-right:.1in;vertical-align:${(size * 0.0035).toFixed(3)}in;text-transform:uppercase">${label}</span>${PHONE}</div>`;
 /** Back-side bottom: the ask + number on the snow, services in small type. Centered. */
