@@ -29,6 +29,9 @@ the pages ([`pco/pages.js`](pco/pages.js)).
 > signup links (Registrations 4109095 / 4109113 / 4109122) and the new kids card (2432981,
 > "Every person has a place / Kids Can Help Too"). The **Home** draft with the revival card under Connect
 > stays a DRAFT; don't publish Home until David says to link it.
+> Republished 2026-12-18 (draft 8040721): "Three ways to help" banner (2432993) + numbered cards 1/2/3
+> (2432994-2432996); Vision Sunday, The Work, Celebration and the why tiles removed; last card = Call Pastor
+> (248) 933-7080 → tel:+12489337080 (2432997).
 > **Events page, 2026-12-18:** Print Calendar card added at the bottom (page version 8040289) and
 > **published 2026-12-18** at David's explicit request ("publish ... Church Center Events page"),
 > link https://dev.rol.church/print/calendar/this_month/. Checked live: card at the bottom, link
