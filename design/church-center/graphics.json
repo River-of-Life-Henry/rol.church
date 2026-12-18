@@ -512,11 +512,11 @@
       "script": "Men & young men",
       "title": "Men",
       "lines": [
-        "Monthly Saturday breakfast"
+        "Saturday breakfast every few months"
       ],
       "button": "Learn more",
       "icon": "group",
-      "alt": "Men: Men & young men, Monthly Saturday breakfast. Learn more.",
+      "alt": "Men: Men & young men, Saturday breakfast every few months. Learn more.",
       "use": "Groups → Image block 6. Link: /groups/unique/men. Photo: GROUP_PHOTOS.men in src/utils/pagePhotos.ts. Source of truth for blocks/links: pco/pages.js"
     },
     {

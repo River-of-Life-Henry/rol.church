@@ -264,7 +264,7 @@
     ['youth', 'life-stages', 'Youth: ages 12 to 18, Wednesdays 7:15 PM. Learn more.'],
     ['hyphen', 'life-stages', 'Hyphen: single young adults, ages 18 to 30, monthly. Learn more.'],
     ['ladies', 'unique', 'Ladies: women of every age, every other month. Learn more.'],
-    ['men', 'unique', 'Men: men and young men, monthly Saturday breakfast. Learn more.'],
+    ['men', 'unique', 'Men: men and young men, Saturday breakfast every few months. Learn more.'],
     ['sages', 'life-stages', 'Sages: ages 55 and up. Learn more.'],
   ];
 
