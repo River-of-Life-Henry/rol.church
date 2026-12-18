@@ -894,6 +894,183 @@
       "lines": ["North American Youth Congress", "July 28–30 · Indianapolis, IN", "Ages 12–30 · Sign up now"],
       "alt": "Come with us! NAYC 2027, the North American Youth Congress, July 28 to 30 in Indianapolis, Indiana. Ages 12 to 30. Sign up now.",
       "use": "Planning Center Registrations → NAYC 2027 – North American Youth Congress (signup 4022962) → image; Calendar → North American Youth Congress (NAYC 2027) (event 23402501) → image"
+    },
+    {
+      "file": "home-revival.jpg",
+      "kind": "banner",
+      "size": [1920, 720],
+      "photo": "/hero/fb_20251012_147553505345372_1090757146552547.jpg",
+      "accent": "gold",
+      "script": "Revival · Jan 3–10",
+      "title": "Prepare a Place",
+      "button": "See the plan",
+      "icon": "fire",
+      "alt": "Prepare a Place Revival, January 3 to 10: a week of prayer and work to get our church ready. See the plan and sign up.",
+      "use": "Home → Image block 3, right under the Connect Card (draft 2026-12-18). Link: Prepare a Place page (/pages/prepare-a-place). Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "pap-header.jpg",
+      "kind": "header",
+      "size": [1920, 1080],
+      "photo": "/hero/fb_20251012_147553505345372_1090757146552547.jpg",
+      "script": "Revival 2027",
+      "title": "Prepare a Place",
+      "lines": ["January 3–10", "River of Life - Henry", "", "Every person has a place"],
+      "alt": "Prepare a Place Revival 2027, January 3 to 10 at River of Life - Henry. Every person has a place in the work.",
+      "use": "Prepare a Place page → Image block 1 (top). No link. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "pap-work-shift.jpg",
+      "kind": "choice",
+      "size": [1920, 480],
+      "icon": "schedule",
+      "title": "Sign Up to Work",
+      "script": "Shifts at 9 AM, 1 PM & 5 PM",
+      "alt": "Sign up for a work shift: Sunday January 3 to Saturday January 9, shifts start at 9 AM, 1 PM and 5 PM.",
+      "use": "Prepare a Place page → after the header. Link: the work-shift signup (LINKS.revivalWork in pco/pages.js). Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "pap-meal.jpg",
+      "kind": "choice",
+      "size": [1920, 480],
+      "icon": "coffee",
+      "title": "Bring a Meal",
+      "script": "Help feed our volunteers",
+      "alt": "Bring a meal: sign up to make or bring food for the volunteers.",
+      "use": "Prepare a Place page. Link: the meal signup (LINKS.revivalMeals in pco/pages.js). Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "pap-prep.jpg",
+      "kind": "choice",
+      "size": [1920, 480],
+      "icon": "wrench",
+      "title": "Saturday Prep Crew",
+      "script": "Jan 2: carpet, tile & supplies",
+      "alt": "Saturday prep crew, January 2: help rip up carpet and tile and pick up materials.",
+      "use": "Prepare a Place page. Link: the Saturday prep signup (LINKS.revivalPrep in pco/pages.js). Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "pap-vision-sunday.jpg",
+      "kind": "banner",
+      "size": [1920, 720],
+      "photo": "/hero/fb_20250309_147553505345372_927633952864868_p927632362865027.jpg",
+      "script": "Sunday, Jan 3",
+      "title": "Vision Sunday",
+      "lines": ["Theme: Not My Will", "Write a Scripture on the floor"],
+      "alt": "Sunday, January 3: Vision Sunday. Our 2027 theme is Not My Will. Write a Scripture or a prayer on the foyer floor before it is covered.",
+      "use": "Prepare a Place page → schedule. No link. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "pap-work-days.jpg",
+      "kind": "banner",
+      "size": [1920, 720],
+      "photo": "/hero/fb_20260706_147553505345372_1299624472332479_p1299624202332506.jpg",
+      "accent": "gold",
+      "script": "Jan 3–9",
+      "title": "The Work",
+      "lines": ["Shifts 9 AM · 1 PM · 5 PM", "Meals for every volunteer"],
+      "alt": "January 3 to 9: the work. Shifts start at 9 AM, 1 PM and 5 PM every day, with meals for every volunteer. Sign up for a shift.",
+      "use": "Prepare a Place page → schedule. Link: the work-shift signup (LINKS.revivalWork). Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "pap-prayer-night.jpg",
+      "kind": "banner",
+      "size": [1920, 720],
+      "photo": "photos/prayer_20260726_park-altar.jpg",
+      "fill": 0.45,
+      "script": "Wednesday, Jan 6",
+      "title": "Prayer Night",
+      "lines": ["Henry fellowship hall", "& the Chillicothe campus"],
+      "alt": "Wednesday, January 6: Dual Prayer Night. We pray together in the Henry fellowship hall and at the prospective Chillicothe campus.",
+      "use": "Prepare a Place page → schedule. No link. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "pap-celebration.jpg",
+      "kind": "banner",
+      "size": [1920, 720],
+      "photo": "/hero/fb_20241013_147553505345372_828078592820405_p828076629487268.jpg",
+      "accent": "gold",
+      "script": "Sunday, Jan 10",
+      "title": "Celebration!",
+      "lines": ["Look what God has done!", "Volunteer lunch after service"],
+      "alt": "Sunday, January 10: Celebration Sunday. Look what God has done! Volunteer appreciation lunch after the service.",
+      "use": "Prepare a Place page → schedule. No link. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "pap-why-vision.jpg",
+      "kind": "tile",
+      "size": [1080, 1080],
+      "photo": "/hero/fb_20250207_147553505345372_906995144928749.jpg",
+      "icon": "compass",
+      "title": "Vision",
+      "script": "Why we build",
+      "alt": "Vision: we are reminded why we are building.",
+      "use": "Prepare a Place page → Collection tile 1 (why). No link. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "pap-why-unity.jpg",
+      "kind": "tile",
+      "size": [1080, 1080],
+      "photo": "/hero/fb_20250125_147553505345372_898235835804680.jpg",
+      "icon": "group",
+      "title": "Unity",
+      "script": "Everyone has a place",
+      "alt": "Unity: every person has a place in the work.",
+      "use": "Prepare a Place page → Collection tile 2 (why). No link. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "pap-why-prayer.jpg",
+      "kind": "tile",
+      "size": [1080, 1080],
+      "photo": "/hero/fb_20250803_147553505345372_1034749692153293_p1034748855486710.jpg",
+      "icon": "fire",
+      "title": "Prayer",
+      "script": "Only God can do this",
+      "alt": "Prayer: we are asking God to do what no renovation can accomplish.",
+      "use": "Prepare a Place page → Collection tile 3 (why). No link. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "pap-why-sacrifice.jpg",
+      "kind": "tile",
+      "size": [1080, 1080],
+      "photo": "photos/give_20261209_friends.jpg",
+      "icon": "heart",
+      "title": "Sacrifice",
+      "script": "We build together",
+      "alt": "Sacrifice: we give our time, energy, skills and resources to build together.",
+      "use": "Prepare a Place page → Collection tile 4 (why). No link. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "pap-projects.jpg",
+      "kind": "header",
+      "size": [1920, 1080],
+      "photo": "/hero/fb_20241221_147553505345372_874907168137547_p874905468137717.jpg",
+      "script": "What we'll do",
+      "title": "The Projects",
+      "lines": ["Paint the fellowship hall", "Nursery art & sound panels", "Restrooms, doors & ceiling", "Soft-white lighting", "A new foyer floor"],
+      "alt": "The projects: paint the fellowship hall, nursery designs and sound panels, restrooms, doors and ceiling tiles, soft-white lighting, and a new foyer floor.",
+      "use": "Prepare a Place page → after the why tiles. No link. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "pap-kids.jpg",
+      "kind": "banner",
+      "size": [1920, 720],
+      "photo": "/hero/fb_20241013_147553505345372_828078592820405.jpg",
+      "script": "Kids can help too",
+      "title": "Notes of Thanks",
+      "lines": ["Supervised, away from the work"],
+      "alt": "Kids can help too: they write notes of encouragement for the volunteers, supervised and away from the construction areas.",
+      "use": "Prepare a Place page. No link. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
+      "file": "pap-contact.jpg",
+      "kind": "choice",
+      "size": [1920, 480],
+      "icon": "chat",
+      "title": "Questions?",
+      "script": "We're happy to help",
+      "alt": "Questions about Prepare a Place? We're happy to help. Contact us.",
+      "use": "Prepare a Place page → last. Link: Contact form (/people/forms/1102449). Source of truth for blocks/links: pco/pages.js"
     }
   ]
 }

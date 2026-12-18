@@ -58,6 +58,24 @@
   "h": 864,
   "w": 891
  },
+ "design/church-center/photos/prayer_20260726_park-altar.jpg": {
+  "faces": [
+   [
+    323,
+    1070,
+    84,
+    84
+   ],
+   [
+    411,
+    1427,
+    102,
+    102
+   ]
+  ],
+  "h": 2048,
+  "w": 1536
+ },
  "design/church-center/photos/stream_20261129_pulpit.jpg": {
   "faces": [
    [
