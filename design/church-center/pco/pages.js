@@ -1,7 +1,7 @@
 /*
  * River of Life · Church Center pages as code (Planning Center Publishing)
  * =======================================================================
- * Builds the Church Center pages (Home, Next Steps, Subscribe To ROL Calendar, Events),
+ * Builds the Church Center pages (Home, Next Steps, Subscribe To ROL Calendar, Events, Groups, Prepare a Place),
  * graphics only (Events also has Planning Center's live Registrations and Calendar blocks), and SAVES THEM AS DRAFTS. It never publishes:
  * publishing is a human step in Publishing → Content → Pages → (page) → Publish.
  *
@@ -51,6 +51,12 @@
     // calendar to calendar page in church center"). dev.rol.church until the site launches: rol.church
     // 301-redirects to Church Center today (infra/CLAUDE.md), so change this when the site moves.
     printCalendar: 'https://dev.rol.church/print/calendar/this_month/',
+    // Prepare a Place Revival (Jan 3-10, 2027) signups, kept in Planning Center Registrations.
+    // TODO(revival signups): swap these three for the real signup URLs when the Registrations exist
+    // (https://rolhenry.churchcenter.com/registrations/events/<id>), then saveDraft('prepare-a-place').
+    revivalWork: `${CC}/registrations`, // TODO: "Work shift" signup (Jan 3-9, 9 AM / 1 PM / 5 PM)
+    revivalMeals: `${CC}/registrations`, // TODO: "Bring a meal" signup
+    revivalPrep: `${CC}/registrations`, // TODO: "Saturday Jan 2 prep crew" signup
   };
 
   // Uploaded images, SQUARE (the first set): file name → active_storage_blob_id (uploaded 2026-12-07 from
@@ -122,6 +128,8 @@
     'subscribe-outlook.jpg': 2414668, 'subscribe-other.jpg': 2417982, 'see-all-events.jpg': 2414670,
     'connect-card.jpg': 2419204,
     'print-calendar.jpg': 2432853, // 2026-12-18: Events page, last card (Print Calendar)
+    // 2026-12-18: Prepare a Place Revival page + its Home card (drafts)
+    // (ids added after upload)
   };
   // BACKUP: before 2026-12-11, button text differed from banner to banner.
   const IMAGES_SHAPED_BTN_MIXED = {
@@ -266,6 +274,8 @@
 
   const CONNECT_ALT = "Here today? Say hi! Fill out the Connect Card: let us know you're here and how we can pray for you.";
 
+  const REVIVAL_ALT = 'Prepare a Place Revival, January 3 to 10: a week of prayer and work to get our church ready. See the plan and sign up.';
+
   const TIMES = '<strong>Sunday</strong><br>Christian Education · 10:00 AM<br>Worship Service · 11:00 AM<br><br><strong>Wednesday</strong><br>Bible Study · 7:00 PM';
 
   // ---------------------------------------------------------------- API ----
@@ -404,6 +414,9 @@
       // Connect Card, not Plan Your Visit (David, 2026-12-09): people on Church Center are usually
       // already AT church, so the card is for everyone in the room: guests and regulars.
       B.image('connect-card.jpg', CONNECT_ALT, form(FORMS.connect)),
+      // Prepare a Place Revival card, right under the Connect Card (David, 2026-12-18; draft).
+      // Take it off after the revival (Jan 10, 2027).
+      B.image('home-revival.jpg', REVIVAL_ALT, page('prepare-a-place')),
       B.tiles([
         // Watch Live goes straight to YouTube (no Church Center page), like the old "Watch ROL Live" button
         ['tile-watch-live.jpg', 'Watch Live: Sundays and Wednesdays', LINKS.youtube],
@@ -465,6 +478,31 @@
       B.image('see-all-events.jpg', 'See all River of Life events', `${CC}/calendar`),
       // Last (David, 2026-12-18: "put it at the bottom"): the website's printable month (LINKS.printCalendar)
       B.image('print-calendar.jpg', "Print the River of Life calendar: this month, ready to print", LINKS.printCalendar),
+    ]],
+
+    // Prepare a Place Revival 2027 (David, 2026-12-18; Pastor's plan, Jan 3-10, 2027). Link only, not in
+    // the menu; linked from Home's card under the Connect Card. Graphics only. Signup cards → LINKS.revival*
+    // (TODO: real Registrations URLs). Celebration Sunday is Sun Jan 10 (the plan said "January 9th", a Saturday).
+    // Kids: supervised encouragement notes, never in the work areas (the plan's safety section).
+    'prepare-a-place': async () => ['Prepare a Place Revival', [
+      B.image('pap-header.jpg', 'Prepare a Place Revival 2027, January 3 to 10 at River of Life - Henry. Every person has a place in the work.'),
+      B.image('pap-work-shift.jpg', 'Sign up for a work shift: Sunday January 3 to Saturday January 9, shifts start at 9 AM, 1 PM and 5 PM.', LINKS.revivalWork),
+      B.image('pap-meal.jpg', 'Bring a meal: sign up to make or bring food for the volunteers.', LINKS.revivalMeals),
+      B.image('pap-prep.jpg', 'Saturday prep crew, January 2: help rip up carpet and tile and pick up materials.', LINKS.revivalPrep),
+      B.image('pap-vision-sunday.jpg', 'Sunday, January 3: Vision Sunday. Our 2027 theme is Not My Will. Write a Scripture or a prayer on the foyer floor before it is covered.'),
+      B.image('pap-work-days.jpg', 'January 3 to 9: the work. Shifts start at 9 AM, 1 PM and 5 PM every day, with meals for every volunteer. Sign up for a shift.', LINKS.revivalWork),
+      B.image('pap-prayer-night.jpg', 'Wednesday, January 6: Dual Prayer Night. We pray together in the Henry fellowship hall and at the prospective Chillicothe campus.'),
+      B.image('pap-celebration.jpg', 'Sunday, January 10: Celebration Sunday. Look what God has done! Volunteer appreciation lunch after the service.'),
+      // Why: the four pillars, 2 × 2 (no links)
+      B.tiles([
+        ['pap-why-vision.jpg', 'Vision: we are reminded why we are building.', ''],
+        ['pap-why-unity.jpg', 'Unity: every person has a place in the work.', ''],
+        ['pap-why-prayer.jpg', 'Prayer: we are asking God to do what no renovation can accomplish.', ''],
+        ['pap-why-sacrifice.jpg', 'Sacrifice: we give our time, energy, skills and resources to build together.', ''],
+      ], 2, 2),
+      B.image('pap-projects.jpg', 'The projects: paint the fellowship hall, nursery designs and sound panels, restrooms, doors and ceiling tiles, soft-white lighting, and a new foyer floor.'),
+      B.image('pap-kids.jpg', 'Kids can help too: they write notes of encouragement for the volunteers, supervised and away from the construction areas.'),
+      B.image('pap-contact.jpg', 'Questions about Prepare a Place? We\'re happy to help. Contact us.', form(FORMS.contact)),
     ]],
 
     // Groups (David, 2026-12-08): our own group list instead of Church Center's /groups (which
