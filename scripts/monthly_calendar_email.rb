@@ -112,6 +112,13 @@ def inspect_page(url, month)
     size: html[/data-name-size="([^"]*)"/, 1], problems: rows }
 end
 
+# "Dec 18, 10:35 AM" (Central) from the page's ISO time; the raw value if it won't parse
+def as_of(iso)
+  Time.parse(iso.to_s).localtime.strftime('%b %-d, %-I:%M %p')
+rescue ArgumentError
+  iso.to_s
+end
+
 def email_body(title, public_url, check_url, info)
   lines = []
   lines << 'Pastor,'
@@ -136,7 +143,7 @@ def email_body(title, public_url, check_url, info)
   lines << "Print it any time: #{public_url}"
   lines << "Check copy online: #{check_url}"
   lines << ''
-  lines << "(Sent automatically #{DAYS_BEFORE_MONTH_END} days before the end of each month. Planning Center data as of #{info[:updated]}.)"
+  lines << "(Sent automatically #{DAYS_BEFORE_MONTH_END} days before the end of each month. Planning Center data as of #{as_of(info[:updated])}.)"
   lines.join("\n")
 end
 
