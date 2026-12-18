@@ -1,0 +1,214 @@
+---
+/**
+ * PrintCalendar — a whole printable document: one US Letter landscape page
+ * with the month grid (event names only: no times, no locations), sized so
+ * the names are as large as the busiest day allows.
+ *
+ *   <PrintCalendar month={printMonth('2027-01')} />           public copy
+ *   <PrintCalendar month={printMonth('2027-01')} check />     red "what's missing" copy
+ *
+ * `check` marks events missing a time, location or group in red (the same
+ * rules as the daily calendar-check text) and adds a second page listing each
+ * one with where to fix it in Planning Center. Only the dev site builds the
+ * check copy (pages/print/calendar/[month]/check.astro).
+ *
+ * Text size: the inline script tries the largest size (--name-size) first and
+ * steps down until every day fits (no word broken, nothing cut off), letting
+ * up to two very busy days shrink on their own. The sheet has a fixed 11in × 8.5in size
+ * on screen too, so what fits on screen fits on paper. Headless Chrome prints
+ * it to PDF for the monthly email (scripts/monthly_calendar_email.rb).
+ *
+ * Its own <html> (no Base layout: no header, footer or tracking); noindex.
+ * Docs: docs/printable-calendar.md.
+ */
+import '../../styles/fonts.css';
+import '../../styles/tokens.css';
+import { CHURCH } from '../../config/church';
+import { PROBLEM_LABELS, EVENTS_UPDATED_AT, dateRanges, monthProblems, whereToFix, type PrintMonth } from '../../utils/printCalendar';
+
+interface Props {
+  month: PrintMonth;
+  /** Red "what's missing" copy */
+  check?: boolean;
+}
+
+const { month, check = false } = Astro.props;
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const problems = check ? monthProblems(month) : [];
+const eventCount = new Set(month.weeks.flat().flatMap(d => d.events.map(e => e.id))).size;
+const docTitle = `${month.title} Calendar${check ? ' (check copy)' : ''} | ${CHURCH.name}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{docTitle}</title>
+    <link rel="icon" href="/favicon.png" />
+  </head>
+  <body class:list={{ check }} data-month={month.key} data-events={eventCount} data-problems={problems.length} data-updated={EVENTS_UPDATED_AT}>
+    <main class="sheet">
+      <header class="top">
+        <img class="logo" src="/logo.png" alt={CHURCH.name} width="700" height="246" />
+        <h1>{month.title}</h1>
+        <p class="slogan">{CHURCH.slogan}</p>
+      </header>
+
+      <div class="grid" style={`--weeks:${month.weeks.length}`}>
+        {WEEKDAYS.map(d => <div class="dow">{d}</div>)}
+        {month.weeks.flat().map(day => (
+          <div class:list={['cell', { out: !day.inMonth }]}>
+            {day.inMonth && <span class="num">{day.day}</span>}
+            <ul class="names">
+              {day.events.map(ev => (
+                <li class:list={{ flagged: check && ev.problems.length > 0 }}>
+                  {ev.name}
+                  {check && ev.problems.length > 0 && (
+                    <span class="why">{ev.problems.map(p => PROBLEM_LABELS[p]).join(' · ')}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <footer class="bottom">
+        {CHURCH.location.label} · Everyone is welcome · {CHURCH.phone}
+        {check && <span class="flag-note"> · CHECK COPY: red = missing in Planning Center (see page 2)</span>}
+      </footer>
+    </main>
+
+    {check && (
+      <section class="sheet list">
+        <h2>{month.title}: {problems.length ? `${problems.length} event${problems.length === 1 ? '' : 's'} to fix in Planning Center` : 'nothing missing'}</h2>
+        {problems.length > 0 ? (
+          <table>
+            <thead><tr><th>Event</th><th>Date(s)</th><th>Missing</th></tr></thead>
+            <tbody>
+              {problems.map(({ event, dates }) => (
+                <tr>
+                  <td>{event.name}</td>
+                  <td>{dateRanges(dates)}</td>
+                  <td>{event.problems.map(p => PROBLEM_LABELS[p]).join(', ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : <p>Every event this month has a time, a location and a group.</p>}
+        <h3>Where to fix it</h3>
+        <ul class="fixes">
+          {Object.keys(PROBLEM_LABELS).map(p => (
+            <li><strong>{PROBLEM_LABELS[p as keyof typeof PROBLEM_LABELS]}:</strong> {whereToFix(p as keyof typeof PROBLEM_LABELS)}</li>
+          ))}
+        </ul>
+        <p class="note">The public copy prints event names only (no times or locations). Fixing these keeps the website, the subscribed calendars and this page right.</p>
+      </section>
+    )}
+
+    <script is:inline>
+      // Text size: the largest size at which every day fits, allowing up to two
+      // very busy days to shrink on their own (so one long name doesn't make the
+      // whole month small). Runs after the web fonts load (Montserrat is wider
+      // than the fallback) and again before printing.
+      (function () {
+        var grid = document.querySelector('.grid');
+        if (!grid) return;
+        var MAX = 22, MIN = 10, OUTLIERS = 2;
+        var cells = [].slice.call(grid.querySelectorAll('.cell'));
+        // A day overflows when its names are taller than the box or a word is
+        // wider than the column (words never break mid-word).
+        var over = function (c) {
+          if (c.scrollHeight > c.clientHeight + 0.5) return true;
+          return [].some.call(c.querySelectorAll('li'), function (li) { return li.scrollWidth > li.clientWidth + 0.5; });
+        };
+        function fit() {
+          cells.forEach(function (c) { c.style.removeProperty('--name-size'); });
+          var size = MAX;
+          for (; size > MIN; size -= 0.5) {
+            grid.style.setProperty('--name-size', size + 'px');
+            if (cells.filter(over).length <= OUTLIERS) break;
+          }
+          cells.forEach(function (c) {
+            for (var s = size; over(c) && s > 6; s -= 0.5) c.style.setProperty('--name-size', (s - 0.5) + 'px');
+          });
+          document.body.setAttribute('data-name-size', String(size));
+          document.body.setAttribute('data-fitted', cells.some(over) ? 'overflow' : 'yes');
+        }
+        fit();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+        window.addEventListener('beforeprint', fit);
+      })();
+    </script>
+
+    <style is:global>
+      @page { size: letter landscape; margin: 0; }
+      /* Brand colors from styles/tokens.css; red is the missing-content red (MissingContent.astro) */
+      :root { --navy: var(--color-navy); --teal: var(--color-teal); --red: #b3261e; --line: #c9d6dd; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; background: #e9eef1; }
+      body {
+        font-family: 'Montserrat', system-ui, sans-serif; color: var(--navy);
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      .sheet {
+        width: 11in; height: 8.5in; margin: 0.25in auto; padding: 0.35in 0.4in 0.3in;
+        background: #fff; display: flex; flex-direction: column; overflow: hidden;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+      }
+      @media print {
+        html, body { background: #fff; }
+        .sheet { margin: 0; box-shadow: none; break-after: page; }
+        .sheet:last-of-type { break-after: auto; }
+      }
+      .top { display: grid; grid-template-columns: 1.6in 1fr 1.6in; align-items: center; margin-bottom: 0.12in; }
+      .logo { width: 1.6in; height: auto; }
+      .top h1 {
+        margin: 0; text-align: center; font-size: 34px; font-weight: 600; letter-spacing: 0.14em;
+        text-transform: uppercase; color: var(--navy);
+      }
+      .slogan { margin: 0; text-align: right; font-family: 'Dancing Script', cursive; font-size: 22px; color: var(--teal); }
+      .grid {
+        flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, 1fr);
+        grid-template-rows: auto repeat(var(--weeks), minmax(0, 1fr));
+        border-top: 1px solid var(--line); border-left: 1px solid var(--line);
+        --name-size: 16px;
+      }
+      .dow {
+        padding: 5px 0; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+        text-transform: uppercase; background: var(--navy); color: #fff;
+        border-right: 1px solid var(--navy);
+      }
+      .cell {
+        position: relative; min-height: 0; overflow: hidden; padding: 4px 5px 4px;
+        border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+        display: flex; flex-direction: column;
+      }
+      .cell.out { background: #f4f7f9; }
+      .num { font-size: 12px; font-weight: 700; color: var(--teal); line-height: 1; }
+      .names {
+        list-style: none; margin: 0; padding: 0 1px; flex: 1; display: flex; flex-direction: column;
+        justify-content: center; gap: 0.35em; font-size: var(--name-size);
+      }
+      .names li {
+        text-align: center; font-weight: 600; line-height: 1.15; text-transform: uppercase;
+        letter-spacing: 0.03em; overflow-wrap: normal; word-break: normal; hyphens: manual;
+      }
+      .names li.flagged { color: var(--red); }
+      .why { display: block; font-size: 0.7em; font-weight: 700; letter-spacing: 0.04em; margin-top: 0.15em; }
+      .bottom { margin-top: 0.08in; text-align: center; font-size: 11px; font-weight: 600; color: var(--navy); letter-spacing: 0.04em; }
+      .flag-note { color: var(--red); }
+      .list { height: auto; min-height: 8.5in; overflow: visible; }
+      .list h2 { margin: 0 0 0.15in; font-size: 22px; color: var(--red); }
+      .list h3 { margin: 0.25in 0 0.08in; font-size: 16px; }
+      .list table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      .list th, .list td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      .list th { background: var(--navy); color: #fff; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+      .list td:last-child { color: var(--red); font-weight: 700; }
+      .fixes { font-size: 13px; line-height: 1.5; padding-left: 1.2em; }
+      .note { font-size: 12px; color: var(--color-text-light); }
+    </style>
+  </body>
+</html>

@@ -154,13 +154,14 @@ export const PRAYER_POPUP = {
 /**
  * Internal files that are deployed but must never be crawled, indexed or read
  * by AI: the admin list of Planning Center fixes, the internal slide deck and
- * /preview/ (pages to show the pastor, e.g. /preview/social/, the social redesign).
+ * /preview/ (pages to show the pastor, e.g. /preview/social/, the social redesign)
+ * and /print/ (the printable month calendars, docs/printable-calendar.md).
  * public/robots.txt disallows each one; scripts/check-seo.mjs fails the build
  * if robots.txt misses one, if the sitemap or llms.txt lists one, or if any
  * docs/research/design file (.md, docs/, design/) ends up in dist/.
  * (docs/ and design/ themselves are never deployed: only dist/ is.)
  */
-export const INTERNAL_PATHS = ['/presentation.html', '/preview/'];
+export const INTERNAL_PATHS = ['/presentation.html', '/preview/', '/print/'];
 
 /**
  * Short, easy-to-say links for announcements, printed cards, QR codes and texts

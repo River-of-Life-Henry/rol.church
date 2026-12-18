@@ -1,0 +1,20 @@
+---
+/**
+ * /print/calendar/<yyyy-mm>/check/ — the same calendar with events missing a
+ * time, location or group in red, plus a page listing them (for Pastor and
+ * whoever keeps Planning Center up to date). Dev site only, like the red
+ * missing-content helpers (SHOW_CONTENT_HELPERS): a rol.church build has no
+ * such pages. Docs: docs/printable-calendar.md.
+ */
+import PrintCalendar from '../../../../components/print/PrintCalendar.astro';
+import { printMonth, printMonthKeys } from '../../../../utils/printCalendar';
+import { SHOW_CONTENT_HELPERS } from '../../../../utils/contentCheck';
+
+export function getStaticPaths() {
+  return SHOW_CONTENT_HELPERS ? printMonthKeys().map(month => ({ params: { month } })) : [];
+}
+
+const month = printMonth(Astro.params.month as string);
+---
+
+<PrintCalendar month={month} check />

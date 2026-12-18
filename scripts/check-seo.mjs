@@ -44,6 +44,8 @@ for (const file of await files(dist, ['.html'])) {
   const page = path.replace(/\/+/g, '/');
   const html = await readFile(file, 'utf8');
   if (page === '/presentation/' || file.endsWith('presentation.html')) continue; // internal deck (noindex)
+  // Printable calendars (docs/printable-calendar.md): bare print documents, only noindex required
+  if (page.startsWith('/print/')) { if (!/<meta name="robots" content="noindex/.test(html)) problems.push(`${page}: print page without noindex`); continue; }
   if (page.startsWith('/preview/')) { if (!/<meta name="robots" content="noindex/.test(html)) problems.push(`${page}: preview page without noindex`); continue; } // internal previews
   const err = msg => problems.push(`${page}: ${msg}`);
   const noindex = /<meta name="robots" content="noindex/.test(html);

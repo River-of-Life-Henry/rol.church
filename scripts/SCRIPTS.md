@@ -50,6 +50,13 @@ lanes 1-4 without Facebook (hero images only).
 | `sync_cloudflare_video.rb` | Syncs latest video | 2-4s | `cloudflare_video.json`, `live.astro` |
 | `sync_facebook_photos.rb` | Syncs FB photos | 30-120s | `fb_*.jpg`, `facebook_sync_state.json` |
 
+### Monthly calendar email
+
+`monthly_calendar_email.rb` (not part of `sync_all.rb`; run by `.github/workflows/monthly-calendar.yml`):
+prints next month's `/print/calendar/` pages from dev.rol.church to PDF with headless Chrome and
+emails them to Pastor via SES, 14 days before month end. `MODE=dry-run` (default) writes the PDFs
+and `.eml` only. See `docs/printable-calendar.md`.
+
 ### Shared Modules
 
 | Module | Purpose |

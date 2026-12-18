@@ -56,7 +56,7 @@ tools/visual-diff/           Screenshot + pixel-diff tool (docs/visual-testing.m
 docs/                        These docs
 webhooks/                    AWS Lambda: Planning Center webhooks → trigger the sync
 infra/                       Domain/redirect infrastructure (CloudFront)
-.github/workflows/           deploy.yml, daily-sync.yml, sync-cloudflare-video.yml,
+.github/workflows/           deploy.yml, daily-sync.yml, monthly-calendar.yml, sync-cloudflare-video.yml,
                              deploy-webhooks.yml
 ```
 
@@ -87,6 +87,7 @@ the home page.
 | `/about`, `/about/pastor`, `/about/contact` | `pages/about/*.astro` | About, pastor bio, contact (service times, socials from config) |
 | `/chillicothe` | `pages/chillicothe.astro` | Campus sponsorship page: live by direct link only (not in the menu or sitemap, `noindex`); the only page that mentions Chillicothe |
 | `/content-check` | `pages/content-check.astro` (+ `content-check.txt.ts`) | Admin: everything to update in Planning Center (unlisted, `noindex`) |
+| `/print/calendar/`, `/print/calendar/<yyyy-mm>/` (+ `/check/` on dev) | `pages/print/calendar/**` → `components/print/PrintCalendar.astro` | Printable month calendar, event names only; the check copy marks missing time/location/group in red. Internal (`INTERNAL_PATHS`, `noindex`, not in the sitemap). See [printable-calendar.md](printable-calendar.md) |
 
 ## Data flow
 
@@ -159,4 +160,7 @@ button), the Church Center modal script and click/scroll tracking.
 - `daily-sync.yml`: every 6 hours (and on demand / via webhooks) runs the
   Ruby sync, commits changed data and photos, which triggers a deploy.
 - `sync-cloudflare-video.yml`: Sunday video sync.
+- `monthly-calendar.yml`: 14 days before each month's end, prints next month's
+  `/print/calendar/` pages to PDF and emails them to Pastor
+  ([printable-calendar.md](printable-calendar.md)).
 - `deploy-webhooks.yml`: deploys the Lambda in `webhooks/`.

@@ -1,0 +1,44 @@
+---
+/**
+ * /print/calendar/ — links to every printable month (public copy, and on the
+ * dev site the red check copy). Unlisted, noindex, blocked in robots.txt
+ * (INTERNAL_PATHS). Docs: docs/printable-calendar.md.
+ */
+import { printMonth, printMonthKeys } from '../../../utils/printCalendar';
+import { SHOW_CONTENT_HELPERS } from '../../../utils/contentCheck';
+import { CHURCH } from '../../../config/church';
+import '../../../styles/fonts.css';
+import '../../../styles/tokens.css';
+
+const months = printMonthKeys().map(k => printMonth(k));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Printable calendars | {CHURCH.name}</title>
+    <link rel="icon" href="/favicon.png" />
+  </head>
+  <body>
+    <main>
+      <h1>Printable calendars</h1>
+      <p>Event names only (no times or locations). Open a month, then print it (US Letter, landscape).</p>
+      <ul>
+        {months.map(m => (
+          <li>
+            <a href={`/print/calendar/${m.key}/`}>{m.title}</a>
+            {SHOW_CONTENT_HELPERS && <> · <a class="check" href={`/print/calendar/${m.key}/check/`}>check copy (missing items in red)</a></>}
+          </li>
+        ))}
+      </ul>
+    </main>
+    <style>
+      body { font-family: var(--font-sans); color: var(--color-navy); margin: 2rem; line-height: 1.6; }
+      a { color: var(--color-teal-dark); font-weight: 600; }
+      a.check { color: #b3261e; }
+    </style>
+  </body>
+</html>

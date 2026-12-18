@@ -1,0 +1,17 @@
+---
+/**
+ * /print/calendar/<yyyy-mm>/ — the public printable month calendar (event
+ * names only, no red marks, on every build). Months: utils/printCalendar.ts
+ * printMonthKeys(). Docs: docs/printable-calendar.md.
+ */
+import PrintCalendar from '../../../../components/print/PrintCalendar.astro';
+import { printMonth, printMonthKeys } from '../../../../utils/printCalendar';
+
+export function getStaticPaths() {
+  return printMonthKeys().map(month => ({ params: { month } }));
+}
+
+const month = printMonth(Astro.params.month as string);
+---
+
+<PrintCalendar month={month} />

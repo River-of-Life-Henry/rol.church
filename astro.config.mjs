@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { UNLISTED_PAGES, IS_DEV_SITE, CONTENT_CHECK_PATHS } from './src/config/church.ts';
+import { UNLISTED_PAGES, IS_DEV_SITE, CONTENT_CHECK_PATHS, INTERNAL_PATHS } from './src/config/church.ts';
 import { rm, readdir, readFile } from 'fs/promises';
 import { fileURLToPath } from 'url';
 import path from 'path';
@@ -43,8 +43,12 @@ export default defineConfig({
     sitemap({
       // Unlisted pages (config/church.ts UNLISTED_PAGES: /chillicothe, internal groups)
       // stay live by direct link but are left out of the sitemap
-      // (exact path match: /visit/ is a short link, /next-steps/visit/ is listed)
-      filter: (page) => !UNLISTED_PAGES.includes(new URL(page).pathname),
+      // (exact path match: /visit/ is a short link, /next-steps/visit/ is listed).
+      // Internal folders (INTERNAL_PATHS ending in "/", e.g. /print/) are left out whole.
+      filter: (page) => {
+        const path = new URL(page).pathname;
+        return !UNLISTED_PAGES.includes(path) && !INTERNAL_PATHS.some(p => p.endsWith('/') && path.startsWith(p));
+      },
     }),
   ],
 });

@@ -270,6 +270,17 @@ Bugsnag is integrated across all components of the system.
 - **Concurrency:** Only one deployment at a time (waits for in-progress)
 - **Note:** Simultaneous deployments cause CloudFormation errors
 
+### monthly-calendar.yml - Monthly Calendar Email to Pastor
+- **Triggers:** cron 13:15 UTC on the 14th-17th; sends only on the day exactly 14 days before the
+  month's last day (Central); manual (`mode`: dry-run / david / send, `month`, `force`)
+- **What it does:** `scripts/monthly_calendar_email.rb` prints next month's
+  `https://dev.rol.church/print/calendar/<yyyy-mm>/` (public, names only) and `/check/` (missing
+  time/location/group in red) to PDF with headless Chrome and emails both via SES to Pastor
+  (`RECIPIENTS` in the script; David cc). PDFs + .eml kept as the run artifact. Testing never emails
+  Pastor (dry-run / david modes). Docs: `docs/printable-calendar.md`
+- The daily missing-items **text** is a separate repo (`pco-calendar-all-day-check`, PCO SMS to David
+  and Pastor); same three rules. Why separate: docs/printable-calendar.md
+
 ### sync-cloudflare-video.yml - Sunday Video Sync
 - **Triggers:** Sunday afternoons after service
 - **What it does:** Syncs latest video from Cloudflare Stream

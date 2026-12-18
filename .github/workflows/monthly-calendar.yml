@@ -1,0 +1,85 @@
+name: Monthly Calendar Email
+
+# Two weeks before the end of each month, email Pastor next month's printable
+# calendar as two PDFs: the public copy and a CHECK copy with events missing a
+# time, location or group in red. scripts/monthly_calendar_email.rb prints
+# https://dev.rol.church/print/calendar/<yyyy-mm>/ (and /check/) with headless
+# Chrome and sends them with AWS SES. Docs: docs/printable-calendar.md.
+#
+# When: "2 weeks before the end of the month" isn't a cron expression, so the
+# cron runs on the only days it can fall on (the 14th-17th) and the script
+# sends only when today (Central) is exactly 14 days before the month's last
+# day: Feb 14 (Feb 15 in a leap year), the 16th of 30-day months, the 17th of
+# 31-day months. The other runs log "Not the send day" and stop.
+# 13:15 UTC = 7:15 AM CST / 8:15 AM CDT, the same day in Central either way.
+#
+# Missed or failed? Run it by hand: Actions → Monthly Calendar Email → Run
+# workflow, mode "send" (force is on for manual runs).
+
+on:
+  schedule:
+    - cron: '15 13 14-17 * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run (PDFs + email as an artifact, nothing sent), david (send to David only), send (Pastor, David copied)'
+        type: choice
+        options: [dry-run, david, send]
+        default: dry-run
+      month:
+        description: 'Month to print, yyyy-mm (blank = next month)'
+        required: false
+        default: ''
+      force:
+        description: 'Ignore the send-day rule (manual runs normally do)'
+        type: boolean
+        default: true
+
+concurrency:
+  group: monthly-calendar
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  email:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+          working-directory: scripts
+
+      - name: Chrome version
+        # Preinstalled on GitHub's Ubuntu runners
+        run: google-chrome --version
+
+      - name: Print and email the calendar
+        working-directory: scripts
+        env:
+          MODE: ${{ github.event_name == 'schedule' && 'send' || inputs.mode }}
+          FORCE: ${{ github.event_name == 'schedule' && '0' || (inputs.force && '1' || '0') }}
+          MONTH: ${{ inputs.month }}
+          OUT_DIR: ${{ runner.temp }}/monthly-calendar
+          SES_FROM_EMAIL: ${{ secrets.SES_FROM_EMAIL }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_ROL }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_ROL }}
+          AWS_REGION: us-east-1
+        run: bundle exec ruby monthly_calendar_email.rb
+
+      - name: Keep the PDFs and the email
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: monthly-calendar
+          path: ${{ runner.temp }}/monthly-calendar
+          if-no-files-found: ignore
+          retention-days: 30

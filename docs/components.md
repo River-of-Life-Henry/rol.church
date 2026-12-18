@@ -522,6 +522,21 @@ Mounted by `layouts/Base.astro` (or the Footer); you don't add these to pages.
 
 ---
 
+## Print documents
+
+### PrintCalendar
+
+`components/print/PrintCalendar.astro`: a whole printable document (its own `<html>`, no `Base`):
+one US Letter landscape month grid with event names only, sized to the largest text that fits.
+
+| Prop | Type | |
+|---|---|---|
+| `month` | `PrintMonth` | from `printMonth('2027-01')` (`utils/printCalendar.ts`) |
+| `check` | `boolean` | red marks on events missing a time, location or group, plus a page listing them (dev site only) |
+
+Used by `pages/print/calendar/[month]/index.astro` and `[month]/check.astro`; printed to PDF by the
+monthly email job. Details: [printable-calendar.md](printable-calendar.md).
+
 ## How props, classes and scoped styles pass through
 
 Astro scopes a component's `<style>` to elements rendered **in that file**
