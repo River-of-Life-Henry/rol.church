@@ -35,7 +35,7 @@ the pages ([`pco/pages.js`](pco/pages.js)).
 > menu; draft version 8040614, never published) and a Home card `home-revival.jpg` right under the Connect
 > Card (Home draft 8040615 = the published Home 7990478 + that one block). Signup cards link to
 > `/registrations` until the real signups exist: **TODO** swap `LINKS.revivalWork`, `LINKS.revivalMeals`,
-> `LINKS.revivalPrep` in `pages.js`, then `saveDraft('prepare-a-place')`. Take the Home card off after
+> `LINKS.revivalPrep` in `pages.js` (done 2026-12-18: Registrations 4109095 / 4109113 / 4109122, draft 8040654), then `saveDraft('prepare-a-place')`. Take the Home card off after
 > Jan 10, 2027. Celebration Sunday is Sun Jan 10 (Pastor's plan said "January 9th", a Saturday).
 > Live Home and menu checked unchanged after saving.
 
@@ -398,6 +398,10 @@ giving form or preselect Monthly. A test draft page `give` exists (never publish
 without an image (e.g. the calendar-only version) made the first labeled Events cards
 (2411915, 2411916) return 404. If `loadImages` fails with "reading 'attributes'", re-upload
 that image and update its id here and in `pages.js`.
+**2026-12-18:** `plan-your-visit.jpg` (2419203) is gone (404), so `saveDraft`/`saveAll` fail until it is
+re-uploaded. Workaround used for the Prepare a Place draft (8040654): `const m = { ...ROLCC.IMAGES_SHAPED };
+delete m['plan-your-visit.jpg']; ROLCC.useImages(m);` then `saveDraft('prepare-a-place')` (that page doesn't use it).
+Re-upload it before saving any page that does (Home / Next Steps).
 
 ### Customize (theme and logos)
 
