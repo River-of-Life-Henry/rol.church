@@ -1,0 +1,3 @@
+*.png
+!contact-sheet.png
+.page.html

@@ -1,0 +1,78 @@
+{
+  "_note": "Version 4 copy (2026-12-18). Pastor Andrew Coffield (iMessage): move away from winter; one side introduces our family to the community, the back shows we're community focused / a growing church; 'just using the raw branding'. Front = Meet the Coffields; back = community + groups + the facts. {PHONE} comes from src/config/church.ts; service times from SERVICE_TIMES; address from utils/locations.ts. **bold** and \\n allowed.",
+  "shared": {
+    "textCall": "Text or call",
+    "real": "Andrew or Chelsea will text you back.",
+    "voicemail": "Calls may go to voicemail; we'll call you back.",
+    "groups": [
+      [
+        "Kids",
+        "birth to 11 · Sundays 10 AM"
+      ],
+      [
+        "Youth",
+        "ages 12 to 18 · Wednesdays"
+      ],
+      [
+        "Hyphen",
+        "young adults 18 to 30 · monthly"
+      ],
+      [
+        "Ladies",
+        "fun & friendship · every other month"
+      ],
+      [
+        "Men",
+        "Saturday breakfast · monthly"
+      ]
+    ]
+  },
+  "options": {
+    "1": {
+      "name": "Hi Henry",
+      "kicker": "Hi, Henry!",
+      "headline": "We're the\nCoffields.",
+      "body": "Andrew, Chelsea and our three boys love calling this town home. We're the pastors at River of Life - Henry, and we'd love to meet you.",
+      "backKicker": "Right here in Henry",
+      "backHead": "A growing\nchurch family",
+      "backBody": "Every week we see new faces: people of every age finding friends, faith and a place to belong.",
+      "backList": "Something for every age"
+    },
+    "2": {
+      "name": "Meet Your Neighbors",
+      "kicker": "Meet your neighbors,",
+      "headline": "the Coffields",
+      "body": "That's Pastor Andrew, Chelsea and our three boys. We're raising our family right here, and we're so glad to be your neighbors.",
+      "backKicker": "Kids to grandparents",
+      "backHead": "There's a place\nfor everyone",
+      "backBody": "Whatever your age or season of life, there's a seat saved for you."
+    },
+    "3": {
+      "name": "A Family Serving Our Town",
+      "kicker": "Hello, neighbor!",
+      "headline": "A family serving our town",
+      "body": "We're Andrew and Chelsea Coffield, pastors of River of Life - Henry. Our three boys keep us busy, and serving this community keeps us grateful.",
+      "backKicker": "Out and about in Henry",
+      "backHead": "Community is who we are",
+      "backBody": "Hayrides, potlucks, kids' parties and Fall Fest: we love doing life with our neighbors. **Come be part of it.**"
+    },
+    "4": {
+      "name": "We'd Love to Meet You",
+      "kicker": "From the Coffields",
+      "headline": "We'd love to\nmeet you.",
+      "body": "You may have heard River of Life has new pastors. That's us! Andrew, Chelsea and our three boys are glad to be part of this town.",
+      "backKicker": "Wherever you are in life",
+      "backHead": "Find your people.",
+      "backBody": "Friendships here start on a Sunday morning, at Wednesday Bible Study or over a men's breakfast. You'll be welcomed, never pressured."
+    },
+    "5": {
+      "name": "From Our Family to Yours",
+      "kicker": "Dear neighbor,",
+      "headline": "From our family\nto yours.",
+      "body": "Hello from Pastor Andrew, Chelsea and our three boys! We love Henry, and we'd count it a joy to meet you and your family.",
+      "backKicker": "There's room for you",
+      "backHead": "Come grow\nwith us.",
+      "backBody": "River of Life is a friendly Pentecostal church that keeps growing, with new families, new friends and lots of kids. Come as you are."
+    }
+  }
+}
