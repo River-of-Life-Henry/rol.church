@@ -135,11 +135,13 @@ const backCta = (left = SAFE, right = SAFE) => `
   </div>`;
 /** Left column of every back: kicker, headline, note, signature. Headings centered, note left in a centered column. */
 const letter = (o, { width = 5.0, top = SAFE, head = 19, note = 12.5 } = {}) => `
-  <div class="abs" style="left:${SAFE}in;top:${top}in;width:${width}in;z-index:6">
-    <div class="script center" style="font-size:26pt;color:${C.teal}">${esc(o.backKicker)}</div>
-    ${o.backHead ? `<h1 class="center" style="font-size:${head}pt;margin:.08in 0 .16in">${rich(o.backHead)}</h1>` : '<div style="height:.12in"></div>'}
+  <div class="abs" style="left:${SAFE}in;top:${top}in;bottom:1.85in;width:${width}in;z-index:6;display:flex;flex-direction:column;justify-content:space-evenly">
+    <div>
+      <div class="script center" style="font-size:26pt;color:${C.teal}">${esc(o.backKicker)}</div>
+      ${o.backHead ? `<h1 class="center" style="font-size:${head}pt;margin-top:.08in">${rich(o.backHead)}</h1>` : ''}
+    </div>
     <p style="font-size:${note}pt">${rich(o.note)}</p>
-    ${sign()}
+    ${sign().replace('margin-top:.2in;', '')}
   </div>`;
 const smallLogo = (style) => `<img src="${IMG.logo}" style="position:absolute;height:.42in;z-index:6;${style}">`;
 
@@ -192,11 +194,11 @@ const OPTIONS = {
       ${drifts({ h: 1.75, back: W_.frost, seed: 9 })}
       <div class="snapshot" style="left:${SAFE + 0.05}in;top:${SAFE}in;width:4.35in;height:3.1in;transform:rotate(-2deg);z-index:6"><div class="photo"></div></div>
       <div class="abs center" style="left:${SAFE}in;top:3.72in;width:4.45in;font-size:11pt;font-weight:600;color:${C.textLight};z-index:6">Pastor Andrew &amp; Chelsea Coffield and their boys</div>
-      <div class="abs" style="left:5.3in;right:${SAFE}in;top:${IND_BOTTOM + 0.08}in;z-index:6">
-        <div class="script center" style="font-size:22pt;color:${C.teal}">${esc(o.backKicker)}</div>
-        <h1 class="center" style="font-size:15pt;margin:.04in 0 .1in">${rich(o.backHead)}</h1>
+      <div class="abs" style="left:5.3in;right:${SAFE}in;top:${IND_BOTTOM + 0.05}in;bottom:1.85in;z-index:6;display:flex;flex-direction:column;justify-content:space-evenly">
+        <div><div class="script center" style="font-size:22pt;color:${C.teal}">${esc(o.backKicker)}</div>
+        <h1 class="center" style="font-size:15pt;margin-top:.04in">${rich(o.backHead)}</h1></div>
         <p style="font-size:11pt;line-height:1.42">${rich(o.note)}</p>
-        ${sign()}
+        ${sign().replace('margin-top:.2in;', '')}
       </div>
       ${backCta()}`,
   }),
