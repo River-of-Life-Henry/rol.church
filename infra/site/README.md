@@ -39,7 +39,9 @@ Re-run), or `git tag -a v1.0.2 <old-sha> -m rollback && git push origin v1.0.2`.
   `https://rol.church` + same path and query; everything else passes through.
   (The old `rol-church-redirect` function, which sent everything to Church Center, is detached but kept.)
 - Response headers policy **`rol-church-site-headers`** (`cb979c1b-…`): HSTS 1 year (no subdomains,
-  no preload), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`.
+  no preload), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
+  and CORS `Access-Control-Allow-Origin: *` (as GitHub Pages sent; Church Center uploads fetch
+  `/preview/cc-upload/...` from the page, and fail without it).
 - Cache policy CachingOptimized; `deploy-s3.sh` sets `max-age=300` on pages and `immutable` on
   `_astro/*`, then invalidates `/*`.
 - **US visitors only** (David, 2026-12-18): geo restriction allow-list `US`; everyone else gets a

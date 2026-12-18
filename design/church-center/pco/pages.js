@@ -142,7 +142,7 @@
     'find-us.jpg': 2414646, 'google-review.jpg': 2414647, 'events-subscribe.jpg': 2414648,
     'events-groups.jpg': 2414649, 'groups-header.jpg': 2414650, 'group-kids.jpg': 2414651,
     'group-youth.jpg': 2414652, 'group-hyphen.jpg': 2414653, 'group-ladies.jpg': 2414654,
-    'group-men.jpg': 2414655, 'group-sages.jpg': 2414656, 'groups-see-all.jpg': 2414658,
+    'group-men.jpg': 2433288, 'group-sages.jpg': 2414656, 'groups-see-all.jpg': 2414658,
     'next-steps-header.jpg': 2414659, 'step-foundations.jpg': 2414660, 'step-baptism.jpg': 2414661,
     'step-volunteer.jpg': 2414662, 'service-times.jpg': 2414663, 'contact-us.jpg': 2414664,
     'subscribe-header.jpg': 2414665, 'subscribe-apple.jpg': 2414666, 'subscribe-google.jpg': 2414667,

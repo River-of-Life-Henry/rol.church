@@ -573,3 +573,6 @@ Youth Ministries" logo) and Ladies ("Pursue") pictures are in `versions/group-he
 
 The website does not use these (the name would show twice): it uses each group's plain photo,
 `groupHeaderPhoto()` in `src/utils/groups.ts`.
+
+
+**2026-12-18 Men's breakfast "every few months":** `group-men.jpg` re-rendered and uploaded (blob **2433288**); Groups page published (draft 8041318 = live blocks, `IMAGES_SHAPED_BTN_MIXED` — the live Groups page's image set — with only the Men card changed). Note: the live Groups page uses `IMAGES_SHAPED_BTN_MIXED`, not `IMAGES_SHAPED`; save Groups drafts with that set or every card image changes.
