@@ -44,3 +44,10 @@ export const CHURCH_CALENDAR = {
   /** Any other calendar app: copy the feed's link */
   other: `${SUBSCRIBE_PAGE}?copy`,
 } as const;
+
+/**
+ * Printable calendar for the current month (David, 2026-12-18): a static link that forwards to
+ * /print/calendar/<yyyy-mm>/ for this month (Central time). Used by PrintCalendarButton
+ * (events page) and the Church Center Events page card.
+ */
+export const PRINT_CALENDAR_URL = '/print/calendar/this_month/';

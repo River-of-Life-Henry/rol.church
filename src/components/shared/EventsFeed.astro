@@ -23,6 +23,7 @@
  */
 import EventMonths from './EventMonths.astro';
 import AddToCalendar from './AddToCalendar.astro';
+import PrintCalendarButton from './PrintCalendarButton.astro';
 import EventCard from './EventCard.astro';
 import { upcomingEvents } from '../../utils/eventFeed';
 import type { GroupRef } from '../../utils/eventGroups';
@@ -85,6 +86,7 @@ const subscribeLabel = group ? `Subscribe to ${group.name} Events Calendar` : 'S
         <div class="toolbar-subscribe">
           <span class="toolbar-label">Never miss an event</span>
           <AddToCalendar variant="subscribe" label={subscribeLabel} />
+          <PrintCalendarButton />
         </div>
       </div>
     ) : (

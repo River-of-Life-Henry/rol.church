@@ -209,3 +209,11 @@ missing.
 
 Before/after screenshots (2026-12-18): `/private/tmp/claude-501/s/386690937683/scratchpad/print-qa/`
 (temporary).
+
+## Opens the print dialog (2026-12-18)
+
+Opening any printable month (or the check copy) pops up the browser's print dialog by itself once
+the fonts load and the month is fitted (David). It is skipped for automated browsers
+(`navigator.webdriver`, HeadlessChrome) and when the address has `?noprint`; the monthly email job
+(`scripts/monthly_calendar_email.rb`) adds `?noprint`. The events page has a "Print This Month's
+Calendar" button under Subscribe (`PrintCalendarButton`, `PRINT_CALENDAR_URL` in utils/calendar.ts).

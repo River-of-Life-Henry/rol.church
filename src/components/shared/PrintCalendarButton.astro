@@ -1,0 +1,52 @@
+---
+/**
+ * PrintCalendarButton — "Print This Month's Calendar": opens this month's printable calendar
+ * (PRINT_CALENDAR_URL → /print/calendar/<yyyy-mm>/, utils/calendar.ts) in a new tab.
+ * Same pill look as the Subscribe button it sits under on the events page (EventsFeed toolbar).
+ *
+ *   <PrintCalendarButton />
+ *
+ * Tracked as `print_calendar` (utils/analytics track()).
+ */
+import Icon from '../ui/Icon.astro';
+import { PRINT_CALENDAR_URL } from '../../utils/calendar';
+
+interface Props {
+  /** Button text */
+  label?: string;
+}
+const { label = "Print This Month's Calendar" } = Astro.props;
+---
+
+<a href={PRINT_CALENDAR_URL} target="_blank" rel="noopener" class="print-cal-btn" data-print-cal>
+  <Icon name="print" size={16} />
+  {label}
+</a>
+
+<script>
+  import { track } from '../../utils/analytics';
+
+  document.querySelectorAll<HTMLAnchorElement>('a[data-print-cal]').forEach(el => {
+    el.addEventListener('click', () => track('print_calendar', { event_category: 'events', event_label: 'this_month' }));
+  });
+</script>
+
+<style>
+  .print-cal-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--tap);
+    padding: 0.55rem 1.25rem;
+    border-radius: 999px;
+    border: 1.5px solid rgba(26, 58, 74, 0.18);
+    background: white;
+    color: var(--color-navy);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .print-cal-btn :global(svg) { color: var(--color-teal); flex-shrink: 0; }
+  .print-cal-btn:hover { border-color: var(--color-teal); color: var(--color-teal-dark); }
+</style>

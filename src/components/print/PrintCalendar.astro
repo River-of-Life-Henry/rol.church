@@ -175,6 +175,13 @@ const docTitle = `${month.title} Calendar${check ? ' (check copy)' : ''} | ${CHU
         }
         fit();
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+        // Open the print dialog on its own (David, 2026-12-18), once the fonts are in and the
+        // month is fitted. Never for automated browsers (the monthly email prints with headless
+        // Chrome and adds ?noprint) and never when ?noprint is in the address.
+        var auto = !navigator.webdriver && !/HeadlessChrome/.test(navigator.userAgent) && !/[?&]noprint\b/.test(location.search);
+        if (auto) (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
+          setTimeout(function () { fit(); window.print(); }, 350);
+        });
         window.addEventListener('beforeprint', fit);
       })();
     </script>

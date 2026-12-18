@@ -561,3 +561,10 @@ Astro scopes a component's `<style>` to elements rendered **in that file**
 When you write a new `ui/` component, follow the same pattern: accept
 `[attr: string]: unknown` in `Props`, destructure `...attrs` and spread it on
 the root element.
+
+### PrintCalendarButton (`components/shared/PrintCalendarButton.astro`)
+
+"Print This Month's Calendar" pill (print icon) that opens `PRINT_CALENDAR_URL`
+(`/print/calendar/this_month/`, utils/calendar.ts) in a new tab; the printable page opens the print
+dialog itself. Used once: the events page toolbar, under the Subscribe button (EventsFeed). Tracked as
+`print_calendar`. Props: `label` (default "Print This Month's Calendar").

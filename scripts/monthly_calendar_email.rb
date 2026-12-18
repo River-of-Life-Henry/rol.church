@@ -192,8 +192,8 @@ def main
   month = ENV['MONTH'].to_s.empty? ? next_month_key(today) : ENV['MONTH']
   title = Date.strptime(month, '%Y-%m').strftime('%B %Y')
   base = (ENV['BASE_URL'] || 'https://dev.rol.church').chomp('/')
-  public_url = "#{base}/print/calendar/#{month}/"
-  check_url = "#{base}/print/calendar/#{month}/check/"
+  public_url = "#{base}/print/calendar/#{month}/?noprint"
+  check_url = "#{base}/print/calendar/#{month}/check/?noprint"
   out_dir = ENV['OUT_DIR'] || File.expand_path('../tmp/monthly-calendar', __dir__)
   FileUtils.mkdir_p(out_dir)
 
