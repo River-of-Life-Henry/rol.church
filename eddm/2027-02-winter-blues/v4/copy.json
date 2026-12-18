@@ -1,9 +1,8 @@
 {
-  "_note": "Version 4 copy (2026-12-18). Pastor Andrew Coffield (iMessage): move away from winter; one side introduces our family to the community, the back shows we're community focused / a growing church; 'just using the raw branding'. Front = Meet the Coffields; back = community + groups + the facts. {PHONE} comes from src/config/church.ts; service times from SERVICE_TIMES; address from utils/locations.ts. **bold** and \\n allowed. 2026-12-18 David: cards go to Henry AND Lacon; the church is in Henry; the Coffields live in Chillicothe, so never say they live in town / are neighbors here.",
+  "_note": "Version 4 copy (2026-12-18). Pastor Andrew Coffield (iMessage): move away from winter; one side introduces our family to the community, the back shows we're community focused / a growing church; 'just using the raw branding'. Front = Meet the Coffields; back = community + groups + the facts. {PHONE} comes from src/config/church.ts; service times from SERVICE_TIMES; address from utils/locations.ts. **bold** and \\n allowed. 2026-12-18 David: cards go to Henry and maybe Lacon (say 'our community' / 'our area', never name the towns); the church is in Henry; the Coffields live in Chillicothe, so never say they live in town / are neighbors here.",
   "shared": {
     "textCall": "Text or call",
     "real": "Andrew or Chelsea will text you back.",
-    "voicemail": "Calls may go to voicemail; we'll call you back.",
     "groups": [
       [
         "Kids",
@@ -42,7 +41,7 @@
       "name": "Meet Your Pastors",
       "kicker": "Meet your pastors,",
       "headline": "the Coffields",
-      "body": "That's Pastor Andrew, Chelsea and our three boys. We pastor River of Life in Henry, and we're so glad to serve families in Henry and Lacon.",
+      "body": "That's Pastor Andrew, Chelsea and our three boys. We pastor River of Life in Henry, and we're so glad to serve families across our community.",
       "backKicker": "Kids to grandparents",
       "backHead": "There's a place\nfor everyone",
       "backBody": "Whatever your age or season of life, there's a seat saved for you."
@@ -60,7 +59,7 @@
       "name": "We'd Love to Meet You",
       "kicker": "From the Coffields",
       "headline": "We'd love to\nmeet you.",
-      "body": "You may have heard River of Life has new pastors. That's us! Andrew, Chelsea and our three boys are glad to serve Henry, Lacon and everyone in between.",
+      "body": "You may have heard River of Life has new pastors. That's us! Andrew, Chelsea and our three boys are glad to serve our area.",
       "backKicker": "Wherever you are in life",
       "backHead": "Find your people.",
       "backBody": "Friendships here start on a Sunday morning, at Wednesday Bible Study or over a men's breakfast. You'll be welcomed, never pressured."
@@ -69,7 +68,7 @@
       "name": "From Our Family to Yours",
       "kicker": "Dear neighbor,",
       "headline": "From our family\nto yours.",
-      "body": "Hello from Pastor Andrew, Chelsea and our three boys! We love serving Henry and Lacon, and we'd count it a joy to meet you and your family.",
+      "body": "Hello from Pastor Andrew, Chelsea and our three boys! We love serving our community, and we'd count it a joy to meet you and your family.",
       "backKicker": "There's room for you",
       "backHead": "Come grow\nwith us.",
       "backBody": "River of Life is a friendly Pentecostal church that keeps growing, with new families, new friends and lots of kids. Come as you are."

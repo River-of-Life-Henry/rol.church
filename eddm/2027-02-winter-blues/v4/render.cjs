@@ -150,7 +150,7 @@ const sign = (color = C.navy, nameColor = color) => `<div style="text-align:left
 const phoneBlock = ({ size = 22, color = C.navy, label = C.teal, sub = color, align = 'left', subs = true } = {}) => `<div style="text-align:${align}">
     <div class="eyebrow" style="color:${label}">${esc(S.textCall)}</div>
     <div style="font-weight:800;font-size:${size}pt;line-height:1.15;white-space:nowrap;color:${color}">${esc(PHONE)}</div>
-    ${subs ? `<div style="font-size:10pt;font-weight:500;line-height:1.45;margin-top:.04in;color:${sub}">${esc(S.real)}<br>${esc(S.voicemail)}</div>` : ''}
+    ${subs ? `<div style="font-size:10pt;font-weight:500;line-height:1.45;margin-top:.04in;color:${sub}">${esc(S.real)}</div>` : ''}
   </div>`;
 /** Logo mark + River of Life - Henry + street address. */
 const placeBlock = ({ color = C.navy, sub = color, mark = 0.62 } = {}) => `<div style="display:flex;align-items:center;gap:.14in">
