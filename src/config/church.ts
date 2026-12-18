@@ -112,7 +112,7 @@ export const GIVING_URL = givingUrl();
  * menu or on /groups, kept out of search (noindex) and the sitemap. Their
  * pages still build (events link to them).
  */
-export const UNLISTED_GROUPS = ['all-church-events', 'leadership', 'maintenance'];
+export const UNLISTED_GROUPS = ['all-church-events', 'board', 'leadership', 'maintenance']; // board: David, 2026-12-18
 
 /** Pages that stay live by direct link but are left out of the sitemap. */
 /**

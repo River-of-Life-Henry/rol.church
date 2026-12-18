@@ -34,7 +34,7 @@ import { CHURCH, SOCIAL, SOCIAL_LINKS, GIVING_URL, FORMS, formUrl,
 | `SHORT_LINKS` | Short links → pages (`/visit/`, `/new/`, `/im-new/` → Plan Your Visit), built by `pages/[short].astro`: forward at once, with the target's title, canonical and share card; noindex, not in the sitemap | |
 | `FORMS` | Planning Center People form ids by key: `visit`, `foundations`, `baptism`, `volunteer`, `contact`, `prayer` | `<Button form="visit">`, `formUrl('prayer')` |
 | `formUrl(key)` | Full form URL | |
-| `UNLISTED_GROUPS` | Internal Planning Center groups (`all-church-events`, `leadership`, `maintenance`): not in the menu or on /groups, `noindex`, not in the sitemap | Header, groups pages |
+| `UNLISTED_GROUPS` | Internal Planning Center groups (`all-church-events`, `board`, `leadership`, `maintenance`): not in the menu or on /groups, `noindex`, not in the sitemap | Header, groups pages |
 | `UNLISTED_PAGES` | Pages left out of the sitemap (`/chillicothe/` + unlisted groups) | `astro.config.mjs` |
 | `SERVICE_TIMES` | `[{ day: 'Sunday', services: [{ time: '10 AM', name: 'Christian Education' }, …], ends: '12:30 PM' }, { day: 'Wednesday', …, ends: '8 PM' }]` | footer, contact, visit, about, service bar, schema opening hours, llms.txt |
 | `dayTimes(day)` | "10 AM & 11 AM" | service bar |
