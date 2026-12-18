@@ -46,6 +46,11 @@
     youtube: 'https://www.youtube.com/@rol-henry',
     googleReview: 'https://g.page/r/CdJKOcIPSdp8EAE/review',
     directions: 'https://www.google.com/maps/dir/?api=1&destination=425+University+Ave%2C+Henry%2C+IL+61537',
+    // The website's printable calendar: forwards to the current month (Central time) when opened.
+    // The ONE Church Center link to the website besides ca.rol.church (David, 2026-12-18: "add printable
+    // calendar to calendar page in church center"). dev.rol.church until the site launches: rol.church
+    // 301-redirects to Church Center today (infra/CLAUDE.md), so change this when the site moves.
+    printCalendar: 'https://dev.rol.church/print/calendar/this_month/',
   };
 
   // Uploaded images, SQUARE (the first set): file name → active_storage_blob_id (uploaded 2026-12-07 from
@@ -116,6 +121,7 @@
     'subscribe-header.jpg': 2414665, 'subscribe-apple.jpg': 2414666, 'subscribe-google.jpg': 2414667,
     'subscribe-outlook.jpg': 2414668, 'subscribe-other.jpg': 2417982, 'see-all-events.jpg': 2414670,
     'connect-card.jpg': 2419204,
+    'print-calendar.jpg': 2432853, // 2026-12-18: Events page, last card (Print Calendar)
   };
   // BACKUP: before 2026-12-11, button text differed from banner to banner.
   const IMAGES_SHAPED_BTN_MIXED = {
@@ -449,6 +455,7 @@
     // Center shows nothing when there are none), Events by Group card, the next 6 events (CalendarEvents, list), then a
     // "See all events" card to Church Center's full calendar (/calendar; see CAL_LIMIT for why).
     // The two live blocks are the only non-image blocks we use: they can't be pictures.
+    // Then, at the very bottom, the Print Calendar card (2026-12-18).
     // Home's Events tile, the Subscribe page's "See all events" card and the menu link here.
     events: async () => ['Events', [
       B.image('events-subscribe.jpg', 'Subscribe to the River of Life calendar', page('subscribe-to-rol-calendar')),
@@ -456,6 +463,8 @@
       B.image('events-groups.jpg', "Events by group: see each group's events", page('groups')),
       B.calendar(),
       B.image('see-all-events.jpg', 'See all River of Life events', `${CC}/calendar`),
+      // Last (David, 2026-12-18: "put it at the bottom"): the website's printable month (LINKS.printCalendar)
+      B.image('print-calendar.jpg', "Print the River of Life calendar: this month, ready to print", LINKS.printCalendar),
     ]],
 
     // Groups (David, 2026-12-08): our own group list instead of Church Center's /groups (which
