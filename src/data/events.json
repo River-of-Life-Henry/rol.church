@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T10:35:28-06:00",
+  "updated_at": "2026-12-18T11:35:43-06:00",
   "events": [
     {
       "id": "234969761",
@@ -745,6 +745,38 @@
           "name": "All Church Events"
         }
       ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "246175262",
+      "name": "No Midweek Bible Study",
+      "slug": "no-midweek-bible-study",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-12-16T19:00:00-06:00",
+      "endsAt": "2026-12-16T20:00:00-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [],
+      "groups": [],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "246175379",
+      "name": "Kids Christmas Play Practice",
+      "slug": "kids-christmas-play-practice",
+      "description": "",
+      "summary": null,
+      "startsAt": "2026-12-16T19:00:00-06:00",
+      "endsAt": "2026-12-16T20:00:00-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [],
+      "groups": [],
       "featured": false,
       "imageUrl": null,
       "registrationUrl": null
