@@ -191,9 +191,10 @@ jobs:
         if: steps.git-check.outputs.changes == 'true'
         run: |
           # GitHub Actions pushes using GITHUB_TOKEN don't trigger other workflows
-          # So we explicitly trigger the deploy workflow
-          gh workflow run "Deploy to GitHub Pages" --ref main
-          echo "SUCCESS: Triggered Deploy to GitHub Pages workflow"
+          # So we explicitly trigger the deploy workflow: rebuild dev.rol.church (main) and
+          # rol.church (latest release tag + this new data), both on S3/CloudFront
+          gh workflow run deploy.yml --ref main -f target=both
+          echo "SUCCESS: Triggered Deploy site (dev + prod)"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

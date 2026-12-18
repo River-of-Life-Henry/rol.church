@@ -1,86 +1,97 @@
-name: Deploy to GitHub Pages
+name: Deploy site
 
+# Hosting (Dec 2026): both sites are S3 website buckets behind CloudFront (infra/site/README.md).
+#   push to main            → dev.rol.church  (test copy: red missing-content helpers, hidden from search)
+#   push a tag (any name)   → rol.church      (the tagged code, plus the latest synced data from main)
+#   workflow_dispatch       → target: both / dev / prod. daily-sync.yml calls this with "both" after
+#                              new Planning Center/Facebook/video data lands, so prod's events, groups
+#                              and photos stay current between releases (code only changes on a tag).
+#   schedule (the 1st)      → both: rebuild so /print/calendar/this_month/ etc. roll to the new month
 on:
   push:
     branches: [main]
-    paths-ignore:
+    tags: ['*']
+    paths-ignore:            # (path filters don't apply to tag pushes)
       - 'webhooks/**'
       - '.github/workflows/deploy-webhooks.yml'
       - 'eddm/**'            # EDDM postcard archive: not part of the site
   workflow_dispatch:
-  # Just after midnight Central on the 1st (06:20 UTC = 12:20 AM CST / 1:20 AM CDT): rebuild so
-  # /print/calendar/this_month/, last_month/ and next_month/ roll over to the new month
-  # (their inline script already jumps to the right month in between; docs/printable-calendar.md)
+    inputs:
+      target:
+        description: 'Which site to rebuild (prod = latest tag + latest synced data)'
+        type: choice
+        options: [both, dev, prod]
+        default: both
+  # Just after midnight Central on the 1st (06:20 UTC)
   schedule:
     - cron: '20 6 1 * *'
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_ROL }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_ROL }}
 
 jobs:
-  build:
+  dev:
+    if: github.ref_type == 'branch' && (github.event_name != 'workflow_dispatch' || inputs.target != 'prod')
     runs-on: ubuntu-latest
+    concurrency: { group: deploy-dev, cancel-in-progress: false }
+    environment: { name: dev, url: https://dev.rol.church }
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version: "22"
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build Astro
-        run: npm run build
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: "22", cache: npm }
+      - run: npm ci
+      - name: Build dev copy (red helpers, check calendars; hidden from search)
+        run: npm run build && node scripts/check-golive.mjs dev
         env:
-          # The public address for canonical links, share tags, sitemap and
-          # robots.txt (src/config/church.ts). dev.rol.church until launch,
-          # because rol.church still redirects to Church Center.
           SITE_URL: https://dev.rol.church
+      - name: Upload to S3 + clear CloudFront (dev.rol.church)
+        run: scripts/deploy-s3.sh dev
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: ./dist
-
-      - name: Notify Bugsnag of build
-        if: success()
+  prod:
+    if: github.ref_type == 'tag' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.target != 'dev')
+    runs-on: ubuntu-latest
+    concurrency: { group: deploy-prod, cancel-in-progress: false }
+    environment: { name: production, url: https://rol.church }
+    steps:
+      - uses: actions/checkout@v6
+        with: { fetch-depth: 0, fetch-tags: true }
+      - name: Pick the release (this tag, or the newest tag) and add the latest synced data
+        id: release
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then TAG="${{ github.ref_name }}"
+          else TAG=$(git tag --sort=-creatordate | head -1); fi
+          if [ -z "$TAG" ]; then echo "No release tag yet: nothing to deploy to rol.church."; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git fetch origin main
+          git checkout -q "$TAG"
+          # Synced content (daily-sync.yml writes exactly these) always comes from main
+          git checkout origin/main -- src/data public/hero public/team public/groups src/pages/live.astro
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Deploying $TAG ($(git rev-parse --short HEAD)) + data from main $(git rev-parse --short origin/main)"
+      - uses: actions/setup-node@v6
+        if: steps.release.outputs.skip != 'true'
+        with: { node-version: "22", cache: npm }
+      - if: steps.release.outputs.skip != 'true'
+        run: npm ci
+      - name: Build rol.church (no dev helpers; go-live checks)
+        if: steps.release.outputs.skip != 'true'
+        run: npm run build && node scripts/check-golive.mjs prod
+        env:
+          SITE_URL: https://rol.church
+      - name: Upload to S3 + clear CloudFront (rol.church)
+        if: steps.release.outputs.skip != 'true'
+        run: scripts/deploy-s3.sh prod
+      - name: Notify Bugsnag of release
+        if: success() && steps.release.outputs.skip != 'true'
         env:
           BUGSNAG_API_KEY: ${{ secrets.BUGSNAG_API_KEY }}
         run: |
-          curl -X POST "https://build.bugsnag.com/" \
-            -H "Content-Type: application/json" \
-            -d '{
-              "apiKey": "'"$BUGSNAG_API_KEY"'",
-              "appVersion": "1.0.0",
-              "releaseStage": "production",
-              "sourceControl": {
-                "provider": "github",
-                "repository": "https://github.com/${{ github.repository }}",
-                "revision": "${{ github.sha }}"
-              },
-              "metadata": {
-                "buildNumber": "${{ github.run_number }}",
-                "branch": "${{ github.ref_name }}"
-              }
-            }'
-
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+          curl -s -X POST "https://build.bugsnag.com/" -H "Content-Type: application/json" -d '{
+            "apiKey": "'"$BUGSNAG_API_KEY"'", "appVersion": "${{ steps.release.outputs.tag }}",
+            "releaseStage": "production",
+            "sourceControl": { "provider": "github", "repository": "https://github.com/${{ github.repository }}",
+                               "revision": "'"$(git rev-parse HEAD)"'" },
+            "metadata": { "buildNumber": "${{ github.run_number }}" } }'
