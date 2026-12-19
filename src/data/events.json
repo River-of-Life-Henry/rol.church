@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T09:15:45-06:00",
+  "updated_at": "2026-12-19T09:45:40-06:00",
   "events": [
     {
       "id": "168340968",
@@ -459,27 +459,6 @@
       "registrationUrl": null
     },
     {
-      "id": "207227133",
-      "name": "Midweek Bible Study",
-      "slug": "midweek-bible-study",
-      "description": "",
-      "summary": null,
-      "startsAt": "2026-11-04T19:00:00-06:00",
-      "endsAt": "2026-11-04T20:00:00-06:00",
-      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
-      "allDay": false,
-      "tags": [],
-      "groups": [
-        {
-          "id": "2895651",
-          "name": "All Church Events"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
-    {
       "id": "206372650",
       "name": "Youth Friendsgiving",
       "slug": "youth-friendsgiving",
@@ -547,27 +526,6 @@
       "registrationUrl": null
     },
     {
-      "id": "207227134",
-      "name": "Midweek Bible Study",
-      "slug": "midweek-bible-study",
-      "description": "",
-      "summary": null,
-      "startsAt": "2026-11-11T19:00:00-06:00",
-      "endsAt": "2026-11-11T20:00:00-06:00",
-      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
-      "allDay": false,
-      "tags": [],
-      "groups": [
-        {
-          "id": "2895651",
-          "name": "All Church Events"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
-    {
       "id": "206372653",
       "name": "Leadership Retreat",
       "slug": "leadership-retreat",
@@ -603,27 +561,6 @@
       "tags": [
         "David-Import-2026"
       ],
-      "groups": [
-        {
-          "id": "2895651",
-          "name": "All Church Events"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
-    {
-      "id": "207227135",
-      "name": "Midweek Bible Study",
-      "slug": "midweek-bible-study",
-      "description": "",
-      "summary": null,
-      "startsAt": "2026-11-18T19:00:00-06:00",
-      "endsAt": "2026-11-18T20:00:00-06:00",
-      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
-      "allDay": false,
-      "tags": [],
       "groups": [
         {
           "id": "2895651",
@@ -721,27 +658,6 @@
       "registrationUrl": null
     },
     {
-      "id": "207227137",
-      "name": "Midweek Bible Study",
-      "slug": "midweek-bible-study",
-      "description": "",
-      "summary": null,
-      "startsAt": "2026-12-02T19:00:00-06:00",
-      "endsAt": "2026-12-02T20:00:00-06:00",
-      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
-      "allDay": false,
-      "tags": [],
-      "groups": [
-        {
-          "id": "2895651",
-          "name": "All Church Events"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
-    {
       "id": "244078349",
       "name": "Youth Christmas Party",
       "slug": "youth-christmas-party",
@@ -756,27 +672,6 @@
         {
           "id": "2414319",
           "name": "Youth"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
-    {
-      "id": "207227138",
-      "name": "Midweek Bible Study",
-      "slug": "midweek-bible-study",
-      "description": "",
-      "summary": null,
-      "startsAt": "2026-12-09T19:00:00-06:00",
-      "endsAt": "2026-12-09T20:00:00-06:00",
-      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
-      "allDay": false,
-      "tags": [],
-      "groups": [
-        {
-          "id": "2895651",
-          "name": "All Church Events"
         }
       ],
       "featured": false,
@@ -863,27 +758,6 @@
       "tags": [
         "David-Import-2026"
       ],
-      "groups": [
-        {
-          "id": "2895651",
-          "name": "All Church Events"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
-    {
-      "id": "207227139",
-      "name": "Midweek Bible Study",
-      "slug": "midweek-bible-study",
-      "description": "",
-      "summary": null,
-      "startsAt": "2026-12-16T19:00:00-06:00",
-      "endsAt": "2026-12-16T20:00:00-06:00",
-      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
-      "allDay": false,
-      "tags": [],
       "groups": [
         {
           "id": "2895651",
