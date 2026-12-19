@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T07:55:48-06:00",
+  "updated_at": "2026-12-19T08:00:45-06:00",
   "events": [
     {
       "id": "168340968",
@@ -1131,13 +1131,13 @@
       "registrationUrl": null
     },
     {
-      "id": "246225320",
+      "id": "246225340",
       "name": "Prepare a Place Revival",
       "slug": "prepare-a-place-revival",
       "description": "",
       "summary": null,
       "startsAt": "2027-01-06T09:00:00-06:00",
-      "endsAt": "2027-01-06T21:00:00-06:00",
+      "endsAt": "2027-01-06T17:00:00-06:00",
       "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": false,
       "tags": [],
@@ -1299,27 +1299,6 @@
       "registrationUrl": null
     },
     {
-      "id": "207227144",
-      "name": "Midweek Bible Study",
-      "slug": "midweek-bible-study",
-      "description": "",
-      "summary": null,
-      "startsAt": "2027-01-20T19:00:00-06:00",
-      "endsAt": "2027-01-20T20:00:00-06:00",
-      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
-      "allDay": false,
-      "tags": [],
-      "groups": [
-        {
-          "id": "2895651",
-          "name": "All Church Events"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
-    {
       "id": "242655178",
       "name": "Regional Hyphen Events",
       "slug": "regional-hyphen-events",
@@ -1349,27 +1328,6 @@
       "startsAt": "2027-01-24T17:00:00-06:00",
       "endsAt": "2027-01-24T20:00:00-06:00",
       "location": "",
-      "allDay": false,
-      "tags": [],
-      "groups": [
-        {
-          "id": "2895651",
-          "name": "All Church Events"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
-    {
-      "id": "245421284",
-      "name": "Midweek Bible Study",
-      "slug": "midweek-bible-study",
-      "description": "",
-      "summary": null,
-      "startsAt": "2027-01-27T19:00:00-06:00",
-      "endsAt": "2027-01-27T20:00:00-06:00",
-      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": false,
       "tags": [],
       "groups": [
@@ -1446,27 +1404,6 @@
       "registrationUrl": null
     },
     {
-      "id": "207227146",
-      "name": "Midweek Bible Study",
-      "slug": "midweek-bible-study",
-      "description": "",
-      "summary": null,
-      "startsAt": "2027-02-03T19:00:00-06:00",
-      "endsAt": "2027-02-03T20:00:00-06:00",
-      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
-      "allDay": false,
-      "tags": [],
-      "groups": [
-        {
-          "id": "2895651",
-          "name": "All Church Events"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
-    {
       "id": "242654004",
       "name": "Section 9 Youth Rally",
       "slug": "section-9-youth-rally",
@@ -1509,27 +1446,6 @@
       "registrationUrl": null
     },
     {
-      "id": "207227147",
-      "name": "Midweek Bible Study",
-      "slug": "midweek-bible-study",
-      "description": "",
-      "summary": null,
-      "startsAt": "2027-02-10T19:00:00-06:00",
-      "endsAt": "2027-02-10T20:00:00-06:00",
-      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
-      "allDay": false,
-      "tags": [],
-      "groups": [
-        {
-          "id": "2895651",
-          "name": "All Church Events"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
-    {
       "id": "242950000",
       "name": "Hyphen Skiing & Tubing",
       "slug": "hyphen-skiing-tubing",
@@ -1544,27 +1460,6 @@
         {
           "id": "2414318",
           "name": "Hyphen"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
-    {
-      "id": "207227148",
-      "name": "Midweek Bible Study",
-      "slug": "midweek-bible-study",
-      "description": "",
-      "summary": null,
-      "startsAt": "2027-02-17T19:00:00-06:00",
-      "endsAt": "2027-02-17T20:00:00-06:00",
-      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
-      "allDay": false,
-      "tags": [],
-      "groups": [
-        {
-          "id": "2895651",
-          "name": "All Church Events"
         }
       ],
       "featured": false,
@@ -1761,27 +1656,6 @@
       "registrationUrl": null
     },
     {
-      "id": "207227150",
-      "name": "Midweek Bible Study",
-      "slug": "midweek-bible-study",
-      "description": "",
-      "summary": null,
-      "startsAt": "2027-03-03T19:00:00-06:00",
-      "endsAt": "2027-03-03T20:00:00-06:00",
-      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
-      "allDay": false,
-      "tags": [],
-      "groups": [
-        {
-          "id": "2895651",
-          "name": "All Church Events"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
-    {
       "id": "242950280",
       "name": "Section 9 Ladies Event",
       "slug": "section-9-ladies-event",
@@ -1818,27 +1692,6 @@
           "id": "2421710",
           "name": "Kids"
         },
-        {
-          "id": "2895651",
-          "name": "All Church Events"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null
-    },
-    {
-      "id": "207227151",
-      "name": "Midweek Bible Study",
-      "slug": "midweek-bible-study",
-      "description": "",
-      "summary": null,
-      "startsAt": "2027-03-10T19:00:00-06:00",
-      "endsAt": "2027-03-10T20:00:00-06:00",
-      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
-      "allDay": false,
-      "tags": [],
-      "groups": [
         {
           "id": "2895651",
           "name": "All Church Events"
