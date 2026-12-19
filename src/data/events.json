@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T07:46:19-06:00",
+  "updated_at": "2026-12-19T07:50:37-06:00",
   "events": [
     {
       "id": "168340968",
@@ -879,15 +879,15 @@
       "registrationUrl": null
     },
     {
-      "id": "242949949",
-      "name": "Prepare a Place Revival",
-      "slug": "prepare-a-place-revival",
+      "id": "245663758",
+      "name": "Vision Casting & Special Business Meeting",
+      "slug": "vision-casting-special-business-meeting",
       "description": "",
       "summary": null,
-      "startsAt": "2027-01-03T00:00:00-06:00",
-      "endsAt": "2027-01-10T23:59:59-06:00",
+      "startsAt": "2027-01-03T10:00:00-06:00",
+      "endsAt": "2027-01-03T12:30:00-06:00",
       "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
-      "allDay": true,
+      "allDay": false,
       "tags": [],
       "groups": [
         {
@@ -900,13 +900,118 @@
       "registrationUrl": null
     },
     {
-      "id": "245663758",
-      "name": "Vision Casting & Special Business Meeting",
-      "slug": "vision-casting-special-business-meeting",
+      "id": "246225316",
+      "name": "Prepare a Place Revival",
+      "slug": "prepare-a-place-revival",
       "description": "",
       "summary": null,
-      "startsAt": "2027-01-03T10:00:00-06:00",
-      "endsAt": "2027-01-03T12:30:00-06:00",
+      "startsAt": "2027-01-04T09:00:00-06:00",
+      "endsAt": "2027-01-04T21:00:00-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "246225319",
+      "name": "Prepare a Place Revival",
+      "slug": "prepare-a-place-revival",
+      "description": "",
+      "summary": null,
+      "startsAt": "2027-01-05T09:00:00-06:00",
+      "endsAt": "2027-01-05T21:00:00-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "246225320",
+      "name": "Prepare a Place Revival",
+      "slug": "prepare-a-place-revival",
+      "description": "",
+      "summary": null,
+      "startsAt": "2027-01-06T09:00:00-06:00",
+      "endsAt": "2027-01-06T21:00:00-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "246225321",
+      "name": "Prepare a Place Revival",
+      "slug": "prepare-a-place-revival",
+      "description": "",
+      "summary": null,
+      "startsAt": "2027-01-07T09:00:00-06:00",
+      "endsAt": "2027-01-07T21:00:00-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "246225322",
+      "name": "Prepare a Place Revival",
+      "slug": "prepare-a-place-revival",
+      "description": "",
+      "summary": null,
+      "startsAt": "2027-01-08T09:00:00-06:00",
+      "endsAt": "2027-01-08T21:00:00-06:00",
+      "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
+      "allDay": false,
+      "tags": [],
+      "groups": [
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "246225323",
+      "name": "Prepare a Place Revival",
+      "slug": "prepare-a-place-revival",
+      "description": "",
+      "summary": null,
+      "startsAt": "2027-01-09T09:00:00-06:00",
+      "endsAt": "2027-01-09T21:00:00-06:00",
       "location": "River of Life - Henry - 425 University Ave, Henry, IL 61537",
       "allDay": false,
       "tags": [],
