@@ -127,6 +127,7 @@
     'subscribe-header.jpg': 2414665, 'subscribe-apple.jpg': 2414666, 'subscribe-google.jpg': 2414667,
     'subscribe-outlook.jpg': 2414668, 'subscribe-other.jpg': 2417982, 'see-all-events.jpg': 2414670,
     'connect-card.jpg': 2419204,
+    'regular-services.jpg': 2433998, // 2026-12-19: Events page, right below the calendar (no link)
     'print-calendar.jpg': 2432853, // 2026-12-18: Events page, last card (Print Calendar)
     // 2026-12-18: Prepare a Place Revival page + its Home card (drafts)
     'home-revival.jpg': 2432941, 'pap-header.jpg': 2432942, 'pap-work-shift.jpg': 2433049, 'pap-meal.jpg': 2433050,
