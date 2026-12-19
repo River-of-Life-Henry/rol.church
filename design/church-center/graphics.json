@@ -369,6 +369,19 @@
       "use": "Subscribe → Image block 6 (last). Link: Events page (/pages/events). Events → Image block after the Calendar. Link: /calendar. Source of truth for blocks/links: pco/pages.js"
     },
     {
+      "file": "regular-services.jpg",
+      "kind": "services",
+      "size": [1920, 1080],
+      "photo": "photos/worship_20240521_singer-hand-raised.jpg",
+      "zoom": 1.3,
+      "focus": [1635, 420],
+      "script": "Join us every week",
+      "title": "Service Times",
+      "services": [["Sundays", [["10 AM", "Christian Education"], ["11 AM", "Main Worship"]]], ["Wednesdays", [["7 PM", "Bible Study"]]]],
+      "alt": "Join us every week. Service times: Sundays, 10 AM Christian Education and 11 AM Main Worship; Wednesdays, 7 PM Bible Study.",
+      "use": "Events → Image block right below the Calendar (David, 2026-12-19). No link. Source of truth for blocks/links: pco/pages.js"
+    },
+    {
       "file": "print-calendar.jpg",
       "kind": "choice",
       "size": [

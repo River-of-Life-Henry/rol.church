@@ -386,6 +386,10 @@ group-sages 2412594, groups-see-all 2412370.
 Clean Events cards (2026-12-08): `events-subscribe.jpg` 2411913, `events-groups.jpg` 2411914.
 `print-calendar.jpg` (2026-12-18, Print Calendar, `choice` card with the `print` icon): shaped 2432853
 (`IMAGES_SHAPED`), uploaded from `https://dev.rol.church/preview/cc-upload/shaped/print-calendar.webp`.
+Service times (2026-12-19, David: below the calendar on the Events page, **no link**, publish when done): `regular-services.jpg`
+(`kind: "services"`), from `https://dev.rol.church/preview/cc-upload/shaped/regular-services.webp`. Goes right below CalendarEvents,
+above `see-all-events.jpg`. **Not uploaded yet:** after `uploadImage`, put the id in `IMAGES_SHAPED` in `pages.js` and here
+(`saveDraft('events')` fails until then).
 Prepare a Place Revival (2026-12-18, `IMAGES_SHAPED`, from `https://dev.rol.church/preview/cc-upload/shaped/<name>.webp`):
 home-revival 2432941, pap-header 2432942, pap-work-shift 2432943, pap-meal 2432944, pap-prep 2432946,
 pap-vision-sunday 2432947, pap-work-days 2432948, pap-prayer-night 2432949, pap-celebration 2432950,

@@ -478,6 +478,8 @@
       B.registrations(),
       B.image('events-groups.jpg', "Events by group: see each group's events", page('groups')),
       B.calendar(),
+      // Right below the calendar (David, 2026-12-19): the weekly services. No link.
+      B.image('regular-services.jpg', 'Join us every week. Service times: Sundays, 10 AM Christian Education and 11 AM Main Worship; Wednesdays, 7 PM Bible Study.'),
       B.image('see-all-events.jpg', 'See all River of Life events', `${CC}/calendar`),
       // Last (David, 2026-12-18: "put it at the bottom"): the website's printable month (LINKS.printCalendar)
       B.image('print-calendar.jpg', "Print the River of Life calendar: this month, ready to print", LINKS.printCalendar),

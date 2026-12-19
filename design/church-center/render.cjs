@@ -247,6 +247,29 @@ ${edgeSlash({ y0: 0, y1: 1080, topX: 1240, botX: 1066, w: 30, color: 'var(--colo
 `, g.size);
 }
 
+/**
+ * services: 1920×1080, the header look without the logo: script line, title, then each day in gold with
+ * its services under it (g.services: [day, [[time, name], …]]). Made for the Events page
+ * (David, 2026-12-19). No button: it isn't a link. Option 1 look only.
+ */
+function services(g) {
+  // A narrower navy panel than header(): the photo starts right behind the slash, so a raised hand stays in
+  const topX = 1120, botX = 946, x = botX + 15;
+  return page(`
+${framedPhoto(g.photo, { x, y: 0, w: 1920 - x, h: 1080 }, ...aim(g, 1490, 470), g.fill ?? 0.7, g.zoom)}
+${slantPanel({ y0: 0, y1: 1080, topX, botX, W: 1920, H: 1080 })}
+${edgeSlash({ y0: 0, y1: 1080, topX, botX, w: 30, color: 'var(--color-gold)', W: 1920, H: 1080 })}
+<div style="position:absolute; left:110px; top:${Math.ceil(safeTop(1920, 110))}px; bottom:${Math.ceil(1080 - safeBottom(1920, 1080, 900))}px; display:flex; flex-direction:column; justify-content:center; width:1000px"><div class="fit">
+  <div class="script" style="font-size:108px; margin-bottom:14px; white-space:nowrap">${esc(g.script)}</div>
+  <div class="title" style="font-size:${g.title.length > 13 ? 108 : 124}px; margin-bottom:38px; white-space:nowrap">${esc(g.title)}</div>
+  ${g.services.map(([day, lines]) => `<div style="margin-bottom:30px; white-space:nowrap">
+    <div class="line" style="font-size:68px; font-weight:800; line-height:1.2; color:var(--color-gold)">${esc(day)}</div>
+    ${lines.map(([time, name]) => `<div class="line" style="font-size:56px; font-weight:600; line-height:1.34"><b style="display:inline-block; width:200px; font-weight:800">${esc(time)}</b>${esc(name)}</div>`).join('')}
+  </div>`).join('')}
+</div></div>
+`, g.size);
+}
+
 // One button size on every banner (David, 2026-12-11: "font size the same in all yellow btns"). The
 // button sits outside .fit, so it never shrinks with the words above it.
 const BTN = { font: 56, icon: 58, gap: 20, padY: 18, padX: 48 };
@@ -520,7 +543,7 @@ function auditGroup({ r, margin }) {
   return bad;
 }
 
-const KINDS = { header, banner, tile, cover, choice, group };
+const KINDS = { header, banner, tile, cover, choice, group, services };
 
 let frameOnFaces;
 
@@ -535,7 +558,7 @@ let frameOnFaces;
     if (only && !only.includes(g.file)) continue;
     const [w, h] = g.size;
     const p = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
-    if (STYLE && (g.kind === 'cover' || g.kind === 'group')) continue; // these have one look
+    if (STYLE && (g.kind === 'cover' || g.kind === 'group' || g.kind === 'services')) continue; // these have one look
     const file = path.join(dir, g.file.replace(/\.jpg$/, '.html'));
     fs.writeFileSync(file, KINDS[g.kind](g));
     await p.goto('file://' + file, { waitUntil: 'networkidle' });
