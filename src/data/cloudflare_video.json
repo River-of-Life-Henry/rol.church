@@ -1,12 +1,12 @@
 {
-  "video_id": "954c575757d625815c124e3a0f820896",
-  "title": "Sunday Service",
-  "created": "2026-12-13T15:53:04.252248Z",
-  "duration": 7907.93,
-  "thumbnail": "https://customer-ysn6m98an1n31qj6.cloudflarestream.com/954c575757d625815c124e3a0f820896/thumbnails/thumbnail.jpg",
+  "video_id": "17dce9a5947d78d0ab7dcf8f1bae82d9",
+  "title": "12/20/2026: Leadership Retreat - Special Services",
+  "created": "2026-12-20T15:53:02.407765Z",
+  "duration": 6205.03,
+  "thumbnail": "https://customer-ysn6m98an1n31qj6.cloudflarestream.com/17dce9a5947d78d0ab7dcf8f1bae82d9/thumbnails/thumbnail.jpg",
   "poster_url": null,
   "series_title": null,
-  "plan_title": null,
-  "service_type": null,
-  "updated_at": "2026-12-14T07:22:16Z"
+  "plan_title": "Leadership Retreat",
+  "service_type": "Special Services",
+  "updated_at": "2026-12-20T17:38:37Z"
 }
