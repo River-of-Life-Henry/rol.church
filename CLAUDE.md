@@ -281,6 +281,14 @@ Bugsnag is integrated across all components of the system.
   `https://dev.rol.church/print/calendar/<yyyy-mm>/check/` (missing items in red) and the print copy
   `/print/calendar/<yyyy-mm>/`. It is Pastor's only calendar text. Docs: `docs/printable-calendar.md`
 
+### calendar-mirror.yml / calendar-maintenance.yml - Google calendar copy
+- **calendar-mirror.yml:** makes the Google calendar in `GOOGLE_CALENDAR_ID` (still the robot's
+  **ROL Mirror Test** calendar; the Master calendar is not shared with the robot) an exact copy of the
+  Planning Center iCal feed. Runs as a job of the Daily Website Sync. Stops if it would remove >40 events.
+- **calendar-maintenance.yml (hand runs):** every run first backs up every event (90-day artifact
+  `calendar-backup`); then `restore` (all, or by ids / dates / title, verified) or `wipe-and-mirror`
+  (delete all, rebuild, verify a second pass is clean). Tested live 2026-12-20. Docs: `docs/google-calendar.md`.
+
 ### sync-cloudflare-video.yml - Sunday Video Sync
 - **Triggers:** Sunday afternoons after service
 - **What it does:** Syncs latest video from Cloudflare Stream
