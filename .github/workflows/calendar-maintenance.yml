@@ -1,0 +1,155 @@
+name: Google Calendar Maintenance
+
+# ==============================================================================
+# Backup / restore / wipe-and-rebuild for the mirrored Google calendar
+# (docs/google-calendar.md, "Backup, restore and wipe"). Hand runs only.
+#
+# EVERY run first backs up every event of the calendar (GOOGLE_CALENDAR_ID) and
+# keeps it as the artifact "calendar-backup" for 90 days. Then:
+#   backup           nothing else
+#   restore          writes events from the backup of run `restore_run_id`
+#                    back: all of them, or only those matching the filters
+#   wipe-and-mirror  deletes every event (all are in this run's backup), then
+#                    runs the mirror live to rebuild it from Planning Center,
+#                    then checks a second mirror pass has nothing left to do
+# mode dry-run prints what would happen; live writes.
+# ==============================================================================
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [backup, restore, wipe-and-mirror]
+        default: backup
+      mode:
+        description: 'dry-run prints the plan; live writes to the calendar'
+        type: choice
+        options: [dry-run, live]
+        default: dry-run
+      restore_run_id:
+        description: 'restore: id of the run whose backup to use (Actions → that run → URL)'
+        type: string
+        default: ''
+      restore_ids:
+        description: 'restore: only these Google event ids (comma-separated)'
+        type: string
+        default: ''
+      restore_from:
+        description: 'restore: only events starting on/after YYYY-MM-DD'
+        type: string
+        default: ''
+      restore_to:
+        description: 'restore: only events starting on/before YYYY-MM-DD'
+        type: string
+        default: ''
+      restore_match:
+        description: 'restore: only events whose title contains this'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  actions: read     # download an earlier run's backup
+  id-token: write   # keyless Google sign-in
+
+jobs:
+  maintain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Same group as the mirror: never runs while the mirror writes
+    concurrency:
+      group: calendar-mirror
+      cancel-in-progress: false
+    env:
+      GOOGLE_CALENDAR_ID: ${{ vars.GOOGLE_CALENDAR_ID }}
+      GOOGLE_CALENDAR_SYNC: ${{ inputs.mode == 'live' && 'live' || 'dry-run' }}
+      TZ: America/Chicago
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+
+      - name: Unit tests
+        run: |
+          ruby scripts/test/google_calendar_backup_test.rb
+          ruby scripts/test/sync_google_calendar_test.rb
+
+      - name: Google sign-in (keyless)
+        id: gauth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_CALENDAR_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/calendar
+
+      - name: Back up every event
+        env:
+          GOOGLE_ACCESS_TOKEN: ${{ steps.gauth.outputs.access_token }}
+        run: |
+          mkdir -p backup
+          ACTION=backup BACKUP_OUT="backup/calendar-backup-$(date -u +%Y%m%dT%H%M%SZ).json" \
+            ruby scripts/google_calendar_maintenance.rb | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the backup (90 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: calendar-backup
+          path: backup/
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Restore from run ${{ inputs.restore_run_id }}
+        if: inputs.action == 'restore'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GOOGLE_ACCESS_TOKEN: ${{ steps.gauth.outputs.access_token }}
+          RUN_ID: ${{ inputs.restore_run_id }}
+          RESTORE_IDS: ${{ inputs.restore_ids }}
+          RESTORE_FROM: ${{ inputs.restore_from }}
+          RESTORE_TO: ${{ inputs.restore_to }}
+          RESTORE_MATCH: ${{ inputs.restore_match }}
+        run: |
+          if [ -z "$RUN_ID" ]; then echo "::error::restore needs restore_run_id"; exit 1; fi
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n calendar-backup -D restore-from
+          FILE=$(ls restore-from/*.json | head -1)
+          echo "Restoring from $FILE"
+          ACTION=restore BACKUP_FILE="$FILE" ruby scripts/google_calendar_maintenance.rb | tee restore.log
+          { echo '### Restore'; echo '```'; tail -n 60 restore.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Wipe every event (all are in this run's backup)
+        if: inputs.action == 'wipe-and-mirror'
+        env:
+          GOOGLE_ACCESS_TOKEN: ${{ steps.gauth.outputs.access_token }}
+        run: |
+          ACTION=wipe BACKUP_FILE="$(ls backup/*.json | head -1)" ruby scripts/google_calendar_maintenance.rb | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Rebuild from Planning Center
+        if: inputs.action == 'wipe-and-mirror'
+        env:
+          PCO_ICAL_FEED_URL: ${{ secrets.PCO_ICAL_FEED_URL }}
+          GOOGLE_ACCESS_TOKEN: ${{ steps.gauth.outputs.access_token }}
+          GOOGLE_CALENDAR_ALLOW_BULK: 'true'
+        run: |
+          ruby scripts/sync_google_calendar.rb > mirror.log
+          grep -v ' | BACKUP ' mirror.log | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the calendar now matches Planning Center exactly
+        if: inputs.action == 'wipe-and-mirror' && inputs.mode == 'live'
+        env:
+          PCO_ICAL_FEED_URL: ${{ secrets.PCO_ICAL_FEED_URL }}
+          GOOGLE_ACCESS_TOKEN: ${{ steps.gauth.outputs.access_token }}
+          GOOGLE_CALENDAR_SYNC: dry-run
+        run: |
+          ruby scripts/sync_google_calendar.rb > check.log
+          grep -v ' | BACKUP ' check.log | tee -a "$GITHUB_STEP_SUMMARY"
+          for k in insert restore update delete end_series; do
+            n=$(grep -E "^  $k: " check.log | awk '{print $2}')
+            if [ "$n" != "0" ]; then echo "::error::second pass still has $k: $n"; exit 1; fi
+          done
+          echo "✓ Google matches Planning Center exactly" | tee -a "$GITHUB_STEP_SUMMARY"
