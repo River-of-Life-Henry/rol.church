@@ -55,7 +55,7 @@ permissions:
 
 jobs:
   maintain:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     # Same group as the mirror: never runs while the mirror writes
     concurrency:
