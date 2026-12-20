@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T09:45:40-06:00",
+  "updated_at": "2026-12-20T05:52:09-06:00",
   "events": [
     {
       "id": "168340968",
@@ -1564,6 +1564,27 @@
           "id": "2421710",
           "name": "Kids"
         },
+        {
+          "id": "2895651",
+          "name": "All Church Events"
+        }
+      ],
+      "featured": false,
+      "imageUrl": null,
+      "registrationUrl": null
+    },
+    {
+      "id": "242950281",
+      "name": "Princeton Life Group",
+      "slug": "princeton-life-group",
+      "description": "",
+      "summary": null,
+      "startsAt": "2027-03-14T00:00:00-06:00",
+      "endsAt": "2027-03-14T23:59:59-05:00",
+      "location": "",
+      "allDay": true,
+      "tags": [],
+      "groups": [
         {
           "id": "2895651",
           "name": "All Church Events"
