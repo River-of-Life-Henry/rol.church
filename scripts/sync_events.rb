@@ -30,8 +30,8 @@
 #   - Typical runtime: a few seconds (was ~22s when every future instance was paged)
 #
 # Filtering:
-#   - Only events from the default "River of Life" calendar
-#   - Excludes "Reminders" and "Regular Services" calendars
+#   - Only events from the "River of Life" calendar (CHURCH_CALENDAR_ID 137221);
+#     every other calendar (Regular Services, Reminders, Admin, new ones) is dropped
 #   - Only Church Center-visible events
 #   - Excludes events with "Hidden" tag
 #   - Limited to next 12 weeks
@@ -77,36 +77,29 @@ def to_chicago_time(iso_string)
   chicago_time.strftime("%Y-%m-%dT%H:%M:%S%:z")
 end
 
-# Decide which Planning Center calendars feed the website.
-# Override with PCO_EVENT_CALENDAR_IDS="714,954" if the name-based pick is wrong.
-def select_church_calendars(api, calendar_ids)
-  if ENV["PCO_EVENT_CALENDAR_IDS"].to_s.strip != ""
-    ids = ENV["PCO_EVENT_CALENDAR_IDS"].split(",").map(&:strip)
-    puts "INFO: Using calendars from PCO_EVENT_CALENDAR_IDS: #{ids.join(', ')}"
-    return ids
-  end
-  return ["default"] if calendar_ids.include?("default")
+# The ONLY Planning Center calendar the website shows: the main "River of Life"
+# calendar (David, 2026-12-20). Regular Services (954), Reminders (714), Admin
+# (217921) and any new calendar never reach the events page, the print calendar
+# or the home page. The daily PCO calendar checker (phonelive/pco-calendar-all-day-check,
+# config.rb calendar_ids) checks the same calendar: change both together.
+CHURCH_CALENDAR_ID = "137221"
 
-  names = {}
-  calendar_ids.compact.each do |id|
-    begin
-      cal = api.calendar.v2.calendars[id].get
-      names[id] = cal.dig("data", "attributes", "name")
-    rescue => e
-      names[id] = nil
-      puts "WARNING: Could not look up calendar #{id}: #{e.message}"
-    end
+# Decide which Planning Center calendars feed the website: River of Life only.
+# Override with PCO_EVENT_CALENDAR_IDS="137221" only if Planning Center gives the
+# calendar a new id. There is no name guessing and no fallback to other calendars:
+# if River of Life has no events in the window but other calendars do, the sync
+# fails (the last good events.json stays) instead of publishing the wrong calendar.
+def select_church_calendars(calendar_counts)
+  ids = ENV["PCO_EVENT_CALENDAR_IDS"].to_s.split(",").map(&:strip).reject(&:empty?)
+  ids = [CHURCH_CALENDAR_ID] if ids.empty?
+  puts "INFO: Calendars with events in the window: #{calendar_counts.map { |id, n| "#{id}=#{n}" }.join(', ')}"
+  puts "INFO: Using calendar(s) #{ids.join(', ')} (River of Life only)"
+  if calendar_counts.any? && (calendar_counts.keys & ids).empty?
+    raise "None of calendar(s) #{ids.join(', ')} (River of Life) has events in the window, but " \
+          "#{calendar_counts.keys.compact.join(', ')} do. Has the calendar's id changed? " \
+          "Set PCO_EVENT_CALENDAR_IDS and update CHURCH_CALENDAR_ID."
   end
-  puts "INFO: Calendars with upcoming events: #{names.map { |id, n| "#{id}=#{n.inspect}" }.join(', ')}"
-
-  main = names.select { |_, n| n.to_s =~ /river of life|\Arol\b|main|church/i }.keys
-  if main.any?
-    puts "INFO: Using church calendar(s): #{main.join(', ')}"
-    main
-  else
-    puts "WARNING: No calendar named like the church; using all Church Center-visible calendars"
-    calendar_ids
-  end
+  ids
 end
 
 # How far back past events go (the site shows them under the upcoming ones)
@@ -173,7 +166,7 @@ def sync_events
           next if event_time.nil?
           break if event_time > twelve_weeks_later # ordered by starts_at
 
-          # Filter by calendar - only include events from the default "River of Life" calendar
+          # Filter by calendar - only the "River of Life" calendar is kept (select_church_calendars)
           event_id = instance.dig("relationships", "event", "data", "id")
           event_data = included_events[event_id]
           calendar_id = event_data&.dig("relationships", "calendar", "data", "id")
@@ -191,10 +184,8 @@ def sync_events
       end
     end
 
-    # Planning Center used to put the main church calendar under the id "default";
-    # since mid-2026 calendars have numeric ids. Keep the main "River of Life"
-    # calendar, resolved by name, falling back to every Church Center-visible calendar.
-    keep_calendars = select_church_calendars(api, calendar_counts.keys)
+    # Keep only the River of Life calendar (CHURCH_CALENDAR_ID).
+    keep_calendars = select_church_calendars(calendar_counts)
     candidates.each do |calendar_id, instance|
       all_instances << instance if keep_calendars.include?(calendar_id)
     end

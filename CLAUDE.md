@@ -360,6 +360,14 @@ Bugsnag is integrated across all components of the system.
 - Use `include:` parameter to reduce API calls
 - Pagination: fetch all pages with offset/per_page
 
+### Event calendar (Dec 2026)
+- **Only the River of Life calendar (PCO id 137221) feeds the site** (David, 2026-12-20):
+  `CHURCH_CALENDAR_ID` in `scripts/sync_events.rb`. Regular Services (954), Reminders (714),
+  Admin (217921) and any new calendar never appear. No name guessing and no fallback: if 137221
+  has no events but others do, the sync fails and the last `events.json` stays.
+- The daily PCO calendar checker (`phonelive/pco-calendar-all-day-check`, `calendar_ids` in
+  `config.rb`) checks that same calendar only. Change both together.
+
 ### Event Groups
 - An event's groups come from Planning Center Calendar → Event → Connections → **Connected groups**
   (synced as `groups` in `events.json`). Each group gets its own group icon + name (no commas).

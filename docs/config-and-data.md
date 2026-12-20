@@ -219,7 +219,7 @@ Written by `scripts/*.rb` in `daily-sync.yml`; edits by hand are overwritten.
 
 | File | Shape (top level) | From |
 |---|---|---|
-| `events.json` | `{ updated_at, events: [{ id, name, slug, description, summary, startsAt, endsAt, location, allDay, tags, groups:[{id,name}], featured, imageUrl, registrationUrl }] }` | PCO Calendar: River of Life calendar, approved, visible in Church Center, no "hidden" tag, next 12 weeks |
+| `events.json` | `{ updated_at, events: [{ id, name, slug, description, summary, startsAt, endsAt, location, allDay, tags, groups:[{id,name}], featured, imageUrl, registrationUrl }] }` | PCO Calendar: River of Life calendar only (`CHURCH_CALENDAR_ID` 137221 in `sync_events.rb`), approved, visible in Church Center, no "hidden" tag, next 12 weeks |
 | `featured_event.json` | `{ updated_at, event }` | First upcoming featured event (hello bar) |
 | `groups.json` | `{ updated_at, groups: [{ id, name, slug, description, schedule, contactEmail, headerImage, hasHeaderImage, leaders }] }` | PCO Groups |
 | `team.json` | `{ team: [{ slug, displayName, image, bio, … }] }` | PCO People |
