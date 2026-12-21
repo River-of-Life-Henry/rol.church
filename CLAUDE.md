@@ -37,6 +37,7 @@ Full, verbose docs live in **[`docs/`](docs/README.md)**: keep them current with
 | [`docs/recipes.md`](docs/recipes.md) | Step-by-step: add a page/section/button/form/icon/photo/menu item/component/style/tracking |
 | [`docs/visual-testing.md`](docs/visual-testing.md) | `tools/visual-diff`: screenshot every page and pixel-diff before/after |
 | [`docs/analytics.md`](docs/analytics.md) | GA4 (property 514380110), Clarity (uby5dkdz7o), Meta Pixel IDs and access; what's tracked; how to answer "who used the site, when" with the MCP tools |
+| [`docs/phone-plivo.md`](docs/phone-plivo.md) | The church phone number (309) 364-3165: held in Plivo, how to log in |
 | [`eddm/CLAUDE.md`](eddm/CLAUDE.md) | EDDM postcard mailings: every campaign since 2022, printer (Excel Printing & Mailing) process, routes, costs, USPS nonprofit authorization, lessons. `*/private/` (invoices, tax docs) is git-ignored |
 | [`design/church-center/API.md`](design/church-center/API.md) | Church Center pages (Home, Next Steps, Subscribe; **graphics only**, no text blocks): **rebuild from scratch** recipe, Publishing API reference, block fields/limits, `pco/pages.js` (pages as code), `graphics.json` → `render.cjs` graphics, `make-map.py`, `label-sizes.py`. **Scripts save drafts only; a person publishes** |
 
