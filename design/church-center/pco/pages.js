@@ -278,7 +278,7 @@
 
   const CONNECT_ALT = "Here today? Say hi! Fill out the Connect Card: let us know you're here and how we can pray for you.";
 
-  const REVIVAL_ALT = 'Prepare a Place Revival, January 3 to 10: a week of prayer and work to get our church ready. See the plan and sign up.';
+  const REVIVAL_ALT = 'Prepare a Place Revival, Sunday, January 3 to Sunday, January 10: a week of prayer and work to get our church ready. See the plan and sign up.';
 
   const TIMES = '<strong>Sunday</strong><br>Christian Education · 10:00 AM<br>Worship Service · 11:00 AM<br><br><strong>Wednesday</strong><br>Bible Study · 7:00 PM';
 
@@ -491,11 +491,11 @@
     // (TODO: real Registrations URLs). Celebration Sunday is Sun Jan 10 (the plan said "January 9th", a Saturday).
     // Kids: supervised encouragement notes, never in the work areas (the plan's safety section).
     'prepare-a-place': async () => ['Prepare a Place Revival', [
-      B.image('pap-header.jpg', 'Prepare a Place Revival 2027, January 3 to 10 at River of Life - Henry. Every person has a place in the work.'),
+      B.image('pap-header.jpg', 'Prepare a Place Revival 2027, Sunday, January 3 to Sunday, January 10 at River of Life - Henry. Every person has a place in the work.'),
       B.image('pap-ways.jpg', 'Three ways to help with the Prepare a Place Revival: 1, work a shift; 2, bring a meal; 3, join the Saturday prep crew. Sign up below.'),
-      B.image('pap-work-shift.jpg', 'Sign up for a work shift: Sunday January 3 to Saturday January 9, shifts start at 9 AM, 1 PM and 5 PM.', LINKS.revivalWork),
+      B.image('pap-work-shift.jpg', 'Sign up for a work shift: Sunday, January 3 to Saturday, January 9, shifts start at 9 AM, 1 PM and 5 PM.', LINKS.revivalWork),
       B.image('pap-meal.jpg', 'Bring a meal: sign up to make or bring food for the volunteers.', LINKS.revivalMeals),
-      B.image('pap-prep.jpg', 'Saturday prep crew, January 2: help rip up carpet and tile and pick up materials.', LINKS.revivalPrep),
+      B.image('pap-prep.jpg', 'Prep crew on Saturday, January 2: help rip up carpet and tile and pick up materials.', LINKS.revivalPrep),
       B.image('pap-prayer-night.jpg', 'Wednesday, January 6: Dual Prayer Night. We pray together in the Henry fellowship hall and at the prospective Chillicothe campus.'),
       B.image('pap-projects.jpg', 'The projects: paint the fellowship hall, nursery designs and sound panels, restrooms, doors and ceiling tiles, soft-white lighting, and a new foyer floor.'),
       B.image('pap-kids.jpg', 'Kids can help too.'),

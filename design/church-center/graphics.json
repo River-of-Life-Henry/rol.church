@@ -947,11 +947,12 @@
       "size": [1920, 720],
       "photo": "/hero/fb_20251012_147553505345372_1090757146552547.jpg",
       "accent": "gold",
-      "script": "Revival · Jan 3–10",
+      "script": "Sun, Jan 3 – Sun, Jan 10",
+      "scriptSize": 84,
       "title": "Prepare a Place",
       "button": "See the plan",
       "icon": "fire",
-      "alt": "Prepare a Place Revival, January 3 to 10: a week of prayer and work to get our church ready. See the plan and sign up.",
+      "alt": "Prepare a Place Revival, Sunday, January 3 to Sunday, January 10: a week of prayer and work to get our church ready. See the plan and sign up.",
       "use": "Home → Image block 3, right under the Connect Card (draft 2026-12-18). Link: Prepare a Place page (/pages/prepare-a-place). Source of truth for blocks/links: pco/pages.js"
     },
     {
@@ -961,8 +962,8 @@
       "photo": "/hero/fb_20251012_147553505345372_1090757146552547.jpg",
       "script": "Revival 2027",
       "title": "Prepare a Place",
-      "lines": ["January 3–10", "River of Life - Henry", "", "Every person has a place"],
-      "alt": "Prepare a Place Revival 2027, January 3 to 10 at River of Life - Henry. Every person has a place in the work.",
+      "lines": ["Sun, Jan 3 – Sun, Jan 10", "River of Life - Henry", "", "Every person has a place"],
+      "alt": "Prepare a Place Revival 2027, Sunday, January 3 to Sunday, January 10 at River of Life - Henry. Every person has a place in the work.",
       "use": "Prepare a Place page → Image block 1 (top). No link. Source of truth for blocks/links: pco/pages.js"
     },
     {
@@ -984,7 +985,7 @@
       "chain": "first",
       "title": "Work a Shift",
       "script": "Shifts at 9 AM, 1 PM & 5 PM",
-      "alt": "Sign up for a work shift: Sunday January 3 to Saturday January 9, shifts start at 9 AM, 1 PM and 5 PM.",
+      "alt": "Sign up for a work shift: Sunday, January 3 to Saturday, January 9, shifts start at 9 AM, 1 PM and 5 PM.",
       "use": "Prepare a Place page → after the header. Link: the work-shift signup (LINKS.revivalWork in pco/pages.js). Source of truth for blocks/links: pco/pages.js"
     },
     {
@@ -1005,8 +1006,8 @@
       "icon": "wrench",
       "chain": "last",
       "title": "Saturday Prep Crew",
-      "script": "Jan 2: carpet, tile & supplies",
-      "alt": "Saturday prep crew, January 2: help rip up carpet and tile and pick up materials.",
+      "script": "Sat, Jan 2: carpet, tile & supplies",
+      "alt": "Prep crew on Saturday, January 2: help rip up carpet and tile and pick up materials.",
       "use": "Prepare a Place page. Link: the Saturday prep signup (LINKS.revivalPrep in pco/pages.js). Source of truth for blocks/links: pco/pages.js"
     },
     {
@@ -1026,10 +1027,10 @@
       "size": [1920, 720],
       "photo": "/hero/fb_20260706_147553505345372_1299624472332479_p1299624202332506.jpg",
       "accent": "gold",
-      "script": "Jan 3–9",
+      "script": "Sun, Jan 3 – Sat, Jan 9",
       "title": "The Work",
       "lines": ["Shifts 9 AM · 1 PM · 5 PM", "Meals for every volunteer"],
-      "alt": "January 3 to 9: the work. Shifts start at 9 AM, 1 PM and 5 PM every day, with meals for every volunteer. Sign up for a shift.",
+      "alt": "Sunday, January 3 to Saturday, January 9: the work. Shifts start at 9 AM, 1 PM and 5 PM every day, with meals for every volunteer. Sign up for a shift.",
       "use": "Prepare a Place page → schedule. Link: the work-shift signup (LINKS.revivalWork). Source of truth for blocks/links: pco/pages.js"
     },
     {

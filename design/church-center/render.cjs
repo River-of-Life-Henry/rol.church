@@ -240,7 +240,7 @@ ${slantPanel({ y0: 0, y1: 1080, topX: 1240, botX: 1066, W: 1920, H: 1080 })}
 ${edgeSlash({ y0: 0, y1: 1080, topX: 1240, botX: 1066, w: 30, color: 'var(--color-gold)', W: 1920, H: 1080 })}
 <img src="file://${PUBLIC}/favicon.png" style="position:absolute; left:110px; top:${Math.ceil(safeTop(1920, 110)) + 6}px; width:150px; height:150px; border-radius:50%">
 <div style="position:absolute; left:110px; top:${Math.ceil(safeTop(1920, 110)) + 186}px; width:1000px"><div class="fit">
-  <div class="script" style="font-size:120px; margin-bottom:18px; white-space:nowrap">${esc(g.script)}</div>
+  <div class="script" style="font-size:${g.scriptSize || 120}px; margin-bottom:18px; white-space:nowrap">${esc(g.script)}</div>
   <div class="title" style="font-size:${g.title.length > 12 ? 118 : 136}px; margin-bottom:40px; white-space:nowrap">${esc(g.title)}</div>
   ${(g.lines || []).map(l => l === '' ? GAP : `<div class="line" style="font-size:52px; font-weight:600; line-height:1.34; white-space:nowrap">${esc(l)}</div>`).join('')}
 </div></div>
@@ -260,7 +260,7 @@ ${framedPhoto(g.photo, { x, y: 0, w: 1920 - x, h: 1080 }, ...aim(g, 1490, 470), 
 ${slantPanel({ y0: 0, y1: 1080, topX, botX, W: 1920, H: 1080 })}
 ${edgeSlash({ y0: 0, y1: 1080, topX, botX, w: 30, color: 'var(--color-gold)', W: 1920, H: 1080 })}
 <div style="position:absolute; left:110px; top:${Math.ceil(safeTop(1920, 110))}px; bottom:${Math.ceil(1080 - safeBottom(1920, 1080, 900))}px; display:flex; flex-direction:column; justify-content:center; width:1000px"><div class="fit">
-  <div class="script" style="font-size:108px; margin-bottom:14px; white-space:nowrap">${esc(g.script)}</div>
+  <div class="script" style="font-size:${g.scriptSize || 108}px; margin-bottom:14px; white-space:nowrap">${esc(g.script)}</div>
   <div class="title" style="font-size:${g.title.length > 13 ? 108 : 124}px; margin-bottom:38px; white-space:nowrap">${esc(g.title)}</div>
   ${g.services.map(([day, lines]) => `<div style="margin-bottom:30px; white-space:nowrap">
     <div class="line" style="font-size:68px; font-weight:800; line-height:1.2; color:var(--color-gold)">${esc(day)}</div>
@@ -280,7 +280,7 @@ function banner(g) {
   if (PHOTO) return page(`
 <div class="feather" style="--f:${FEATHER.wide}px">${framedPhoto(g.photo, { x: 0, y: 0, w: 1920, h: 720 }, ...aim(g, 1450, 330), (g.fill ?? 0.75) / 2, g.zoom)}</div>
 <div class="card" style="left:96px; top:50%; transform:translateY(-50%); padding:50px 64px">
-  <div class="script" style="font-size:96px; margin-bottom:12px; white-space:nowrap">${esc(g.script)}</div>
+  <div class="script" style="font-size:${g.scriptSize || 96}px; margin-bottom:12px; white-space:nowrap">${esc(g.script)}</div>
   <div class="title" style="font-size:${g.title.length > 18 ? 92 : 112}px; margin-bottom:${g.lines ? 14 : 36}px; white-space:nowrap">${esc(g.title)}</div>
   ${(g.lines || []).map((l, i, all) => l === '' ? GAP : `<div class="line" style="font-size:50px; font-weight:600; line-height:1.3; white-space:nowrap; margin-bottom:${i === all.length - 1 ? 34 : 0}px">${esc(l)}</div>`).join('')}
   ${g.button ? `<div style="display:inline-flex; align-items:center; gap:20px; padding:22px 46px; border-radius:999px; background:${accent}; color:${btnText}; font-size:56px; font-weight:700">
@@ -293,7 +293,7 @@ ${framedPhoto(g.photo, { x: 1000, y: 0, w: 920, h: 720 }, ...aim(g, 1500, 330), 
 ${slantPanel({ y0: 0, y1: 720, topX: 1200, botX: 1056, W: 1920, H: 720 })}
 ${edgeSlash({ y0: 0, y1: 720, topX: 1200, botX: 1056, w: 26, color: accent, W: 1920, H: 720 })}
 <div style="position:absolute; left:110px; top:${Math.ceil(safeTop(1920, 110))}px; bottom:${Math.ceil(720 - safeBottom(1920, 720, 1000))}px; display:flex; flex-direction:column; justify-content:center; width:1000px"><div class="fit" style="display:flex; flex-direction:column">
-  <div class="script" style="font-size:110px; margin-bottom:18px; white-space:nowrap">${esc(g.script)}</div>
+  <div class="script" style="font-size:${g.scriptSize || 110}px; margin-bottom:18px; white-space:nowrap">${esc(g.script)}</div>
   <div class="title" style="font-size:${g.title.length > 18 ? 104 : 128}px; margin-bottom:${g.lines ? 20 : 48}px">${esc(g.title)}</div>
   ${(g.lines || []).map((l, i, all) => l === '' ? GAP : `<div class="line" style="font-size:56px; font-weight:600; line-height:1.3; white-space:nowrap; margin-bottom:${i === all.length - 1 ? 44 : 0}px">${esc(l)}</div>`).join('')}
 </div>
