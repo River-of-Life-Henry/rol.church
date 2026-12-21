@@ -9,14 +9,15 @@
 import Base from '../../layouts/Base.astro';
 import { bgImage } from '../../utils/images';
 import { PAGE_HERO } from '../../utils/pagePhotos';
-import { resolveEventLocation, HENRY, postalAddress } from '../../utils/locations';
+import { resolveEventLocation } from '../../utils/locations';
 import AddToCalendar from '../../components/shared/AddToCalendar.astro';
 import Icon from '../../components/ui/Icon.astro';
 import { CHURCH } from '../../config/church';
 import { featuredEventPages } from '../../utils/eventFeed';
-import { chicago, chicagoDay, eventDate as formatEventDate, eventTime } from '../../utils/dates';
+import { chicago, eventDate as formatEventDate, eventTime } from '../../utils/dates';
 import { faceAttrs } from '../../utils/faceData';
-import { absoluteUrl, ids, metaDescription } from '../../utils/seo';
+import { metaDescription } from '../../utils/seo';
+import { eventSchema, eventPrice } from '../../utils/eventSchema';
 import MissingContent from '../../components/ui/MissingContent.astro';
 import { eventIssues } from '../../utils/contentCheck';
 
@@ -33,54 +34,23 @@ const loc = resolveEventLocation(event.location);
 const heroImage = event.imageUrl || PAGE_HERO.eventFallback;
 const eventText = (event.summary || event.description?.replace(/<[^>]*>/g, '') || '').trim();
 const eventDate = formatEventDate(event.startsAt, { year: true });
+// The real place (never our address for an event hosted elsewhere)
+const eventPlace = loc?.campus ? ' at River of Life, 425 University Ave, Henry, IL' : loc ? ` at ${loc.name}` : '';
 const description = metaDescription(eventText.length >= 80
   ? eventText
-  : `${eventText ? eventText + ' ' : ''}${event.name} at River of Life, 425 University Ave, Henry, IL, on ${eventDate}. Free and open to everyone.`);
+  : `${eventText ? eventText + ' ' : ''}${event.name}${eventPlace}, on ${eventDate}. ${eventPrice(event) === 0 ? 'Free and open to everyone.' : 'Everyone is welcome.'}`);
 const shortDate = chicago(event.startsAt, { month: 'short', day: 'numeric' });
 // Missing/odd Planning Center content: the same checks as the event's card
 const contentIssues = eventIssues(event);
 
 
-// Build ReligiousEvent schema for SEO/AI
-const eventSchema = {
-  "@context": "https://schema.org",
-  "@type": "Event",
-  "eventStatus": "https://schema.org/EventScheduled",
-  "name": event.name,
-  "description": description,
-  // All-day events: date-only start/end (Chicago), not midnight-to-23:59 times
-  "startDate": event.allDay ? chicagoDay(event.startsAt) : event.startsAt,
-  "endDate": event.allDay ? chicagoDay(event.endsAt || event.startsAt) : event.endsAt,
-  // Only the event's own image (never the generic fallback photo)
-  "image": event.imageUrl || undefined,
-  "url": absoluteUrl(`/events/${event.slug}/`),
-  "location": (() => {
-    // Structured address: church campus from our locations; otherwise the PCO location as text
-    const campus = loc?.campus;
-    if (campus) {
-      return { "@type": "Place", "@id": ids.church, "name": campus.label, "address": postalAddress(campus) };
-    }
-    return {
-      "@type": "Place",
-      "name": loc?.name || HENRY.label,
-      "address": loc?.address || HENRY.full
-    };
-  })(),
-  "organizer": { "@type": "Organization", "@id": ids.organization, "name": CHURCH.name, "url": absoluteUrl('/') },
-  "offers": event.registrationUrl ? {
-    "@type": "Offer",
-    "url": event.registrationUrl,
-    "price": "0",
-    "priceCurrency": "USD",
-    "availability": "https://schema.org/InStock"
-  } : undefined,
-  "isAccessibleForFree": true
-};
+// Event JSON-LD (rules: utils/eventSchema.ts)
+const schema = eventSchema(event, description);
 // Faces in frame below the header, above the slant (FaceFrame.astro)
 const { style: heroFacePosition, ...heroFace } = faceAttrs(heroImage, { background: true });
 ---
 
-<Base title={`${event.name}, ${shortDate}`} description={description} schema={eventSchema}>
+<Base title={`${event.name}, ${shortDate}`} description={description} schema={schema}>
   <section class="event-hero slant-bottom" style={`${bgImage(heroImage)}${heroFacePosition ? ` ${heroFacePosition};` : ''}`} {...heroFace}>
     <div class="hero-overlay"></div>
     <div class="hero-content">

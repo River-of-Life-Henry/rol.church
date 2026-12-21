@@ -67,6 +67,17 @@ FEATURED_OUTPUT_PATH = File.join(__dir__, "..", "src", "data", "featured_event.j
 # Parallel threads for API calls
 PARALLEL_THREADS = 8
 
+# Lowest public price in dollars from a signup's selection types (nil = unknown)
+def lowest_price(selection_types)
+  cents = selection_types.filter_map do |t|
+    a = t["attributes"] || {}
+    a["price_cents"] if a["publicly_available"] != false
+  end
+  return nil if cents.empty?
+  dollars = cents.min / 100.0
+  dollars == dollars.to_i ? dollars.to_i : dollars
+end
+
 # Convert ISO8601 time to Chicago timezone with offset
 def to_chicago_time(iso_string)
   return nil if iso_string.nil?
@@ -208,6 +219,19 @@ def sync_events
       mutex.synchronize { errors << "Fetching connections for event #{event_id}: #{e.message}" }
     end
 
+    # Lowest price of each event's Registrations signup, in dollars (search
+    # markup: utils/eventSchema.ts). Not fatal: nil = unknown, and the site
+    # then says nothing about the cost.
+    registration_urls = event_ids.filter_map { |id| included_events[id]&.dig("attributes", "registration_url") }.uniq
+    registration_prices = {}
+    Parallel.each(registration_urls, in_threads: PARALLEL_THREADS) do |url|
+      signup_id = url.to_s[%r{/registrations/events/(\d+)}, 1] or next
+      types = api.registrations.v2.signups[signup_id].selection_types.get(per_page: 100)["data"] || []
+      price = lowest_price(types)
+      mutex.synchronize { registration_prices[url] = price }
+    rescue => e
+      mutex.synchronize { errors << "Fetching prices for #{url}: #{e.message}" }
+    end
 
     # Step 4: Build events array using cached details
     all_instances.each do |instance|
@@ -222,6 +246,7 @@ def sync_events
       is_featured = false
       event_image_url = nil
       registration_url = nil
+      created_at = nil
       summary = nil
       description = ""
 
@@ -238,6 +263,7 @@ def sync_events
 
         # Get registration URL for ALL events (not just featured)
         registration_url = event_attrs["registration_url"]
+        created_at = to_chicago_time(event_attrs["created_at"])
 
         # Header image for every event: cards show it, and fall back to the group photo without one
         event_image_url = event_attrs["image_url"].to_s.strip
@@ -276,7 +302,9 @@ def sync_events
         groups: connected_groups,
         featured: is_featured,
         imageUrl: event_image_url,
-        registrationUrl: registration_url
+        registrationUrl: registration_url,
+        registrationPrice: registration_prices[registration_url],
+        createdAt: created_at
       }
     end
 

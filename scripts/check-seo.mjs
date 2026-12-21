@@ -10,6 +10,9 @@
  *   - "Chillicothe" appears only on /chillicothe/ (pages, llms.txt, sitemap),
  *     except in events (event cards and /events/<slug>/ pages), which are listed
  *   - the church is never called "Apostolic"
+ *   - Event markup (utils/eventSchema.ts) has what Google needs: name, dates with
+ *     a timezone, a named place with an address; events at the church also have
+ *     offers, performer, organizer and description; no free price on paid events
  */
 import { readdir, readFile, stat } from 'fs/promises';
 import { join, dirname, relative, sep } from 'path';
@@ -34,6 +37,26 @@ const meta = (html, attr, name) => {
   const m = html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`));
   return m ? decode(m[1]) : null;
 };
+
+/** EVENT RULES: Google's required and recommended Event fields (Search Console "Events" report). */
+function eventProblems(ev) {
+  const out = [];
+  const when = /^\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d(\.\d+)?)?([+-]\d\d:\d\d|Z))?$/;
+  if (!ev.name) out.push('no name');
+  if (!when.test(ev.startDate || '')) out.push(`bad startDate ${ev.startDate}`);
+  if (!when.test(ev.endDate || '')) out.push(`bad endDate ${ev.endDate}`);
+  if (!ev.location?.name || !ev.location?.address) out.push('location needs a name and an address');
+  if (!ev.description) out.push('no description');
+  if (!ev.eventStatus) out.push('no eventStatus');
+  // Hosted at the church: we know who hosts it and what it costs (unless the signup price is unknown)
+  if (ev.location?.['@id']) {
+    if (!ev.performer?.name) out.push('no performer');
+    if (!ev.organizer?.name || !ev.organizer?.url) out.push('no organizer name/url');
+  }
+  if (ev.offers) for (const k of ['url', 'price', 'priceCurrency', 'availability']) if (ev.offers[k] === undefined) out.push(`offers.${k} missing`);
+  if (ev.isAccessibleForFree && ev.offers?.price !== 0) out.push('marked free without a 0 price');
+  return out;
+}
 
 const problems = [];
 const seenTitle = new Map();
@@ -86,7 +109,9 @@ for (const file of await files(dist, ['.html'])) {
   }
 
   for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
-    try { JSON.parse(m[1]); } catch (e) { err(`invalid JSON-LD: ${e.message}`); }
+    let ld;
+    try { ld = JSON.parse(m[1]); } catch (e) { err(`invalid JSON-LD: ${e.message}`); continue; }
+    if (ld['@type'] === 'Event') for (const p of eventProblems(ld)) err(`Event markup: ${p}`);
   }
 
   const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
