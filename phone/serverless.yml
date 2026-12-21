@@ -1,0 +1,83 @@
+# Church phone → Planning Center (docs: README.md). Its own stack, so it can never break the website webhooks.
+service: rol-phone
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: ruby3.4
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  memorySize: 512
+  timeout: 29
+  logRetentionInDays: 30
+  environment:
+    SECRETS_PATH: /rol/phone/${self:provider.stage}
+    PHONE_TABLE: !Ref PhoneTable
+    QUEUE_URL: !Ref PhoneQueue
+    WORKFLOW_ID: ${self:custom.settings.${self:provider.stage}.workflow}
+    NOTE_CATEGORY_ID: ${self:custom.settings.${self:provider.stage}.category}
+    ASSIGNEE_ID: ${self:custom.settings.${self:provider.stage}.assignee}
+    # "all" = answer everyone; or only these numbers; or "none"
+    SMS_ALLOW: ${self:custom.settings.${self:provider.stage}.sms}
+    CARD_PREFIX: ${self:custom.settings.${self:provider.stage}.prefix}
+    CALL_SETTLE_SECONDS: ${self:custom.settings.${self:provider.stage}.settle}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:DeleteItem]
+          Resource: !GetAtt PhoneTable.Arn
+        - Effect: Allow
+          Action: sqs:SendMessage
+          Resource: !GetAtt PhoneQueue.Arn
+        - Effect: Allow
+          Action: ssm:GetParametersByPath
+          Resource: !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/rol/phone/${self:provider.stage}'
+
+custom:
+  settings:
+    # Test copy: cards go to David, texts are never sent, and everything is marked TEST
+    dev: { workflow: '815995', category: '326453', assignee: '13451237', sms: 'none', prefix: 'TEST - please ignore. ', settle: '5' }
+    # Live: cards go to Pastor Andrew Coffield. Not deployed until Pastor approves the wording.
+    prod: { workflow: '815995', category: '326453', assignee: '140403632', sms: 'all', prefix: '', settle: '90' }
+
+functions:
+  receive:
+    handler: handler.receive
+    events:
+      - http: { path: 'phone/{key}/{step}', method: POST }
+  work:
+    handler: handler.work
+    # One at a time, so two quick texts from a new number can't add the same person twice
+    reservedConcurrency: 1
+    events:
+      - sqs: { arn: !GetAtt PhoneQueue.Arn, batchSize: 1, functionResponseType: ReportBatchItemFailures }
+
+package:
+  patterns: ['!test/**', '!README.md', '!node_modules/**']
+
+resources:
+  Resources:
+    PhoneTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: rol-phone-${self:provider.stage}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions: [{ AttributeName: pk, AttributeType: S }]
+        KeySchema: [{ AttributeName: pk, KeyType: HASH }]
+        TimeToLiveSpecification: { AttributeName: expires_at, Enabled: true }
+        SSESpecification: { SSEEnabled: true }
+    PhoneQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        QueueName: rol-phone-${self:provider.stage}
+        VisibilityTimeout: 180
+        SqsManagedSseEnabled: true
+        RedrivePolicy: { deadLetterTargetArn: !GetAtt PhoneFailed.Arn, maxReceiveCount: 5 }
+    # Anything that failed 5 times waits here 14 days (nothing is lost)
+    PhoneFailed:
+      Type: AWS::SQS::Queue
+      Properties:
+        QueueName: rol-phone-failed-${self:provider.stage}
+        MessageRetentionPeriod: 1209600
+        SqsManagedSseEnabled: true
