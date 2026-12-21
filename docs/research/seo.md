@@ -165,7 +165,15 @@ Opinion/vendor: [Search Engine Roundtable on llms.txt](https://www.seroundtable.
 | YouTube @rol-henry | rol.church (the only link) | done |
 | Facebook rolhenry | rol.church (was riveroflifeupc.church) | done |
 | Google Business Profile "River of Life - Henry" | rol.church (was empty) | saved, Google reviews edits |
-| Bing Places (david.plappert@rol.church work account) | rol.church (saved 2026-12-21, not published) | verified 2026-12-21, but saving the new website, email and Pentecostal category set it back to **Needs verification**, and everything else is locked. Only a mailed PIN (425 University Ave; Bing refuses PO Boxes) is offered. Bing's help says importing the verified Google Business Profile verifies it automatically, but after that edits are made in Google and synced |
+| Bing Places (david.plappert@rol.church work account) | rol.church | Google import done 2026-12-21: new listing "Pending publish" (7–12 days). Don't edit or click Verify again until it publishes; then remove the old "Needs verification" duplicate and the PhoneLive entry that came along (ask David first). Edit in Google, it syncs weekly |
+| The Church Map, Christianity.com, Churches List | rol.church requested | corrections sent 2026-12-21 from info@rol.church, waiting on them |
+| MapQuest (2 old listings) | rol.church requested | request sent 2026-12-21; not filed until someone clicks the link emailed to info@rol.church. Its data comes from Foursquare and Data Axle |
+| Data Axle | none | still "Henry Apostolic Tabernacle"; feeds other sites. Claiming calls the church phone, so ask by email: contentfeedback@data-axle.com |
+| City of Henry, DisciplePair | rol.church requested | forms filled in 2026-12-21; David passes the human check and submits |
+| UPCI locator, Join My Church | none | email drafts in David's rol.church Outlook. Leave the 248 number where it already is (David); anything we add uses (309) 364-3165 |
+| Yelp `henry-apostolic-tabernacle-henry`, Yellow Pages, Apple Business, ChatGPT Business Hub | old name / unclaimed | need David's login |
 
-Still showing the old address or name: The Church Map, Braanches, Henry News Republican (also old service times), DisciplePair.
+Also old: FaithStreet, Yahoo Local, Braanches, Henry News Republican (old service times). `river-of-life.org` is not ours.
+
+**dev.rol.church in search (2026-12-21):** robots.txt blocked crawlers from seeing its noindex. Fixed (`infra/site/README.md`), and a six-month Google removal was requested in Search Console for `https://dev.rol.church/` only.
 
