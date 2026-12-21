@@ -93,8 +93,8 @@ export const VISIT_FACTS: VisitFact[] = [
   },
   {
     q: 'Is the building accessible?',
-    answer: null,
-    sample: 'Yes. There is a step-free entrance and accessible parking close to the doors, and the sanctuary and restrooms are on one level. Need a hand? Any greeter is glad to help.',
+    // David, 2026-12-21
+    answer: 'Yes. The whole building is on one level and wheelchair accessible.',
     icon: 'person',
   },
   {

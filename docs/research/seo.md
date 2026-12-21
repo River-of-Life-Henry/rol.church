@@ -171,7 +171,9 @@ Opinion/vendor: [Search Engine Roundtable on llms.txt](https://www.seroundtable.
 | Data Axle | none | still "Henry Apostolic Tabernacle"; feeds other sites. Claiming calls the church phone, so ask by email: contentfeedback@data-axle.com |
 | City of Henry, DisciplePair | rol.church requested | forms filled in 2026-12-21; David passes the human check and submits |
 | UPCI locator, Join My Church | none | email drafts in David's rol.church Outlook. Leave the 248 number where it already is (David); anything we add uses (309) 364-3165 |
-| Yelp `henry-apostolic-tabernacle-henry`, Yellow Pages, Apple Business, ChatGPT Business Hub | old name / unclaimed | need David's login |
+| Yelp `henry-apostolic-tabernacle-henry`, Yellow Pages | old name / unclaimed | need David's login |
+| Apple Maps (Apple Business, David's **Smart Talk, LLC** organization, which already owns the rol.church domain there) | rol.church | submitted 2026-12-21, in review (up to 5 days): name, phone, hours, About, Church + Pentecostal Church, Good to Know, logo, cover. Images: `design/listings/`. Apple bans added text, graphics and borders on covers and wants rights from every person and brand shown. Actions (Plan a Visit, Request Prayer, Watch Live) and phone unlock after approval |
+| ChatGPT Business Hub | none shown | name, address, phone right; claim stuck: it refuses the church's phone number and offers no other method |
 
 Also old: FaithStreet, Yahoo Local, Braanches, Henry News Republican (old service times). `river-of-life.org` is not ours.
 
