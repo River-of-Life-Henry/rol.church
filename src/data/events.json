@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T08:40:40-06:00",
+  "updated_at": "2026-12-21T10:02:14-06:00",
   "events": [
     {
       "id": "168340968",
@@ -20,7 +20,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2024-08-17T17:55:46-05:00"
     },
     {
       "id": "206257488",
@@ -43,7 +45,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:26-06:00"
     },
     {
       "id": "218659441",
@@ -64,7 +68,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-12-02T09:31:11-06:00"
     },
     {
       "id": "238058132",
@@ -87,7 +93,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:26-06:00"
     },
     {
       "id": "206257495",
@@ -110,7 +118,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:26-06:00"
     },
     {
       "id": "169015532",
@@ -131,7 +141,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2024-08-17T17:54:52-05:00"
     },
     {
       "id": "169015533",
@@ -152,7 +164,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2024-08-17T17:53:46-05:00"
     },
     {
       "id": "207227129",
@@ -173,7 +187,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-12-04T12:05:23-06:00"
     },
     {
       "id": "239240258",
@@ -196,7 +212,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": "https://rolhenry.churchcenter.com/registrations/events/3913502"
+      "registrationUrl": "https://rolhenry.churchcenter.com/registrations/events/3913502",
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:29-06:00"
     },
     {
       "id": "239240288",
@@ -219,7 +237,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:29-06:00"
     },
     {
       "id": "239240296",
@@ -242,7 +262,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:29-06:00"
     },
     {
       "id": "207227130",
@@ -263,7 +285,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-12-04T12:05:23-06:00"
     },
     {
       "id": "206372629",
@@ -284,7 +308,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-22T13:01:36-06:00"
     },
     {
       "id": "239240366",
@@ -307,7 +333,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:29-06:00"
     },
     {
       "id": "207227131",
@@ -328,7 +356,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-12-04T12:05:23-06:00"
     },
     {
       "id": "206372627",
@@ -349,7 +379,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-22T13:01:08-06:00"
     },
     {
       "id": "240563195",
@@ -370,7 +402,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-12-04T12:10:46-06:00"
     },
     {
       "id": "206976716",
@@ -391,7 +425,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-12-02T09:31:11-06:00"
     },
     {
       "id": "206257508",
@@ -414,7 +450,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:29-06:00"
     },
     {
       "id": "171135772",
@@ -435,7 +473,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2024-08-17T17:54:52-05:00"
     },
     {
       "id": "171135771",
@@ -456,7 +496,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2024-08-17T17:53:46-05:00"
     },
     {
       "id": "206372650",
@@ -479,7 +521,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:29-06:00"
     },
     {
       "id": "206372643",
@@ -500,7 +544,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-22T13:04:37-06:00"
     },
     {
       "id": "234024206",
@@ -523,7 +569,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:29-06:00"
     },
     {
       "id": "206372653",
@@ -546,7 +594,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:29-06:00"
     },
     {
       "id": "206257521",
@@ -569,7 +619,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:29-06:00"
     },
     {
       "id": "207236169",
@@ -592,7 +644,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:29-06:00"
     },
     {
       "id": "207236212",
@@ -613,7 +667,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-12-02T09:31:11-06:00"
     },
     {
       "id": "173208678",
@@ -634,7 +690,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2024-08-17T17:54:52-05:00"
     },
     {
       "id": "173208679",
@@ -655,7 +713,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2024-08-17T17:53:46-05:00"
     },
     {
       "id": "244078349",
@@ -676,7 +736,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:29-06:00"
     },
     {
       "id": "244514772",
@@ -699,7 +761,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:29-06:00"
     },
     {
       "id": "244514913",
@@ -720,7 +784,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-22T13:10:57-06:00"
     },
     {
       "id": "242679595",
@@ -743,7 +809,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:29-06:00"
     },
     {
       "id": "244115476",
@@ -766,7 +834,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:29-06:00"
     },
     {
       "id": "246175262",
@@ -782,7 +852,9 @@
       "groups": [],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-12-18T11:29:41-06:00"
     },
     {
       "id": "246175379",
@@ -803,7 +875,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-12-18T11:30:02-06:00"
     },
     {
       "id": "246226471",
@@ -824,7 +898,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:31-06:00"
     },
     {
       "id": "244515031",
@@ -851,7 +927,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:29-06:00"
     },
     {
       "id": "246169799",
@@ -874,7 +952,9 @@
       ],
       "featured": true,
       "imageUrl": "https://images.planningcenterusercontent.com/v1/transform?bucket=resources-production&disposition=inline&expires_at=1798786799&key=uploads%2F186045%2Fgeiwf18tgwo3yk8q17x9954cvbrq&thumb=960x540%23&signature=28277c54c4a39f5eb2a40205b6d29dda59c2170144910b00768426fe45453959",
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-11-20T20:10:31-06:00"
     },
     {
       "id": "246169791",
@@ -895,7 +975,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-12-02T09:31:11-06:00"
     },
     {
       "id": "246169808",
@@ -916,7 +998,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-12-06T07:24:22-06:00"
     },
     {
       "id": "245421351",
@@ -937,7 +1021,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T11:57:26-06:00"
     },
     {
       "id": "245663758",
@@ -958,7 +1044,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-12-09T18:15:27-06:00"
     },
     {
       "id": "246225316",
@@ -979,7 +1067,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T11:55:53-06:00"
     },
     {
       "id": "246225319",
@@ -1000,7 +1090,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T11:55:53-06:00"
     },
     {
       "id": "246225340",
@@ -1021,7 +1113,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T11:55:53-06:00"
     },
     {
       "id": "207227142",
@@ -1042,7 +1136,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-12-04T12:05:23-06:00"
     },
     {
       "id": "246225321",
@@ -1063,7 +1159,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T11:55:53-06:00"
     },
     {
       "id": "246225322",
@@ -1084,7 +1182,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T11:55:53-06:00"
     },
     {
       "id": "246225323",
@@ -1105,7 +1205,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T11:55:53-06:00"
     },
     {
       "id": "245421457",
@@ -1126,7 +1228,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-19T14:07:52-06:00"
     },
     {
       "id": "245421287",
@@ -1147,7 +1251,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-12-02T09:31:11-06:00"
     },
     {
       "id": "245421473",
@@ -1168,7 +1274,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T12:01:39-06:00"
     },
     {
       "id": "246344284",
@@ -1189,7 +1297,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-11T14:09:19-06:00"
     },
     {
       "id": "245421788",
@@ -1210,7 +1320,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T12:02:28-06:00"
     },
     {
       "id": "245421851",
@@ -1231,7 +1343,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T12:04:00-06:00"
     },
     {
       "id": "179147051",
@@ -1252,7 +1366,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2024-08-17T17:54:52-05:00"
     },
     {
       "id": "179147050",
@@ -1273,7 +1389,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2024-08-17T17:53:46-05:00"
     },
     {
       "id": "246344540",
@@ -1294,7 +1412,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-11T13:58:00-06:00"
     },
     {
       "id": "245422761",
@@ -1315,7 +1435,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-19T14:10:43-06:00"
     },
     {
       "id": "242950000",
@@ -1336,7 +1458,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T12:06:35-06:00"
     },
     {
       "id": "242949997",
@@ -1357,7 +1481,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T12:05:54-06:00"
     },
     {
       "id": "242950015",
@@ -1378,7 +1504,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T12:08:35-06:00"
     },
     {
       "id": "242949994",
@@ -1399,7 +1527,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T12:05:40-06:00"
     },
     {
       "id": "206976720",
@@ -1420,7 +1550,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2025-12-02T09:31:11-06:00"
     },
     {
       "id": "243450803",
@@ -1441,7 +1573,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-19T14:15:27-06:00"
     },
     {
       "id": "242655200",
@@ -1462,7 +1596,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-11T14:09:38-06:00"
     },
     {
       "id": "242950008",
@@ -1483,7 +1619,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T12:07:40-06:00"
     },
     {
       "id": "181811987",
@@ -1504,7 +1642,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2024-08-17T17:54:52-05:00"
     },
     {
       "id": "181811986",
@@ -1525,7 +1665,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2024-08-17T17:53:46-05:00"
     },
     {
       "id": "242950280",
@@ -1546,7 +1688,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T12:33:26-06:00"
     },
     {
       "id": "242950283",
@@ -1571,7 +1715,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T12:34:16-06:00"
     },
     {
       "id": "242950281",
@@ -1592,7 +1738,9 @@
       ],
       "featured": false,
       "imageUrl": null,
-      "registrationUrl": null
+      "registrationUrl": null,
+      "registrationPrice": null,
+      "createdAt": "2026-11-14T12:33:46-06:00"
     }
   ]
 }
