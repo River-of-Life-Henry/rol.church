@@ -12,7 +12,7 @@
  *       /preview/ folder, canonical / og:url / og:image / JSON-LD @id all on
  *       https://rol.church, robots.txt open to crawlers with the rol.church sitemap,
  *       sitemap and llms.txt on rol.church.
- * dev:  every page noindex, robots.txt "Disallow: /" for every crawler, no sitemap
+ * dev:  every page noindex, robots.txt blocks nothing (or crawlers never see the noindex), no sitemap
  *       line, no rol.church-competing sitemap.
  * Exit 1 with the list of problems, 0 when clean. Read-only.
  */
@@ -81,7 +81,7 @@ if (mode === 'prod') {
   const llms = existsSync(join(dist, 'llms.txt')) ? await readFile(join(dist, 'llms.txt'), 'utf8') : '';
   for (const m of llms.matchAll(/https?:\/\/[a-z.]*rol\.church/g)) if (m[0] !== host) problems.push(`llms.txt: ${m[0]}`);
 } else {
-  if (!blocksAll) problems.push('robots.txt does not "Disallow: /" (dev is open to search and AI crawlers)');
+  if (/^Disallow:\s*\//m.test(robots)) problems.push('robots.txt blocks pages on dev, so crawlers cannot see their noindex');
   if (/^Sitemap:/m.test(robots)) problems.push('robots.txt advertises a sitemap on dev');
 }
 

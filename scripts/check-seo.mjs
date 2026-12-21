@@ -144,7 +144,7 @@ for (const file of await files(dist, ['.txt', '.xml'])) {
   const internal = JSON.parse((churchTs.match(/INTERNAL_PATHS = (\[[^\]]*\])/) || [])[1].replace(/'/g, '"'));
   const robots = await readFile(join(dist, 'robots.txt'), 'utf8');
   for (const p of internal) {
-    if (!robots.includes(`Disallow: ${p}`)) problems.push(`robots.txt: missing "Disallow: ${p}" (INTERNAL_PATHS)`);
+    if (!/dev\.rol\.church/.test(robots) && !robots.includes(`Disallow: ${p}`)) problems.push(`robots.txt: missing "Disallow: ${p}" (INTERNAL_PATHS)`);
   }
   for (const file of await files(dist, ['.txt', '.xml'])) {
     if (file.endsWith('robots.txt')) continue;

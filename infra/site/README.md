@@ -8,7 +8,7 @@ Live since **2026-12-18**. GitHub Pages is **off** for this repo. Both sites are
 | Deployed by | **pushing a git tag** (any name, e.g. `v1.0.1`) | every **push to `main`** |
 | Code | the tag | `main` |
 | Synced data (`src/data`, `public/hero`, `public/team`, `public/groups`, `src/pages/live.astro`) | always the latest from `main` | `main` |
-| `SITE_URL` | `https://rol.church` | `https://dev.rol.church` (red helpers, `/content-check/`, `/print/calendar/<m>/check/`, `noindex`, `Disallow: /`) |
+| `SITE_URL` | `https://rol.church` | `https://dev.rol.church` (red helpers, `/content-check/`, `/print/calendar/<m>/check/`, `noindex`, robots.txt open so crawlers can see it) |
 | Build check | `check-golive.mjs prod` | `check-golive.mjs dev` |
 | S3 website bucket (us-east-2) | `rol.church` | `dev.rol.church` |
 | CloudFront | `E3T0LOM52WUO80` (d11x1260z41ms5.cloudfront.net) | `E2IL3PK4E8RZKA` (d3qzhqzxdlyikz.cloudfront.net) |
@@ -42,6 +42,9 @@ Re-run), or `git tag -a v1.0.2 <old-sha> -m rollback && git push origin v1.0.2`.
   no preload), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
   and CORS `Access-Control-Allow-Origin: *` (as GitHub Pages sent; Church Center uploads fetch
   `/preview/cc-upload/...` from the page, and fail without it).
+  dev uses its own copy, **`rol-church-dev-headers`**: the same plus `X-Robots-Tag: noindex, nofollow`.
+  dev's robots.txt must not block anything: a blocked crawler never sees the noindex, and dev showed
+  up in search results that way (fixed 2026-12-21). Never attach the dev policy to rol.church.
 - Cache policy CachingOptimized; `deploy-s3.sh` sets `max-age=300` on pages and `immutable` on
   `_astro/*`, then invalidates `/*`.
 - **US visitors only** (David, 2026-12-18): geo restriction allow-list `US`; everyone else gets a

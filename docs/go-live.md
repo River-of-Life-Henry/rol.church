@@ -72,6 +72,10 @@ GitHub, so it never reaches the page. "Happening now" event badges are red with 
 
 ### 2.2 DONE 2026-12-18: dev is hidden (robots meta + robots.txt shipped; analytics item 3 left for go day)
 
+> **Changed 2026-12-21:** dev's robots.txt no longer says `Disallow: /`. Blocking crawlers hid the
+> noindex from them. Dev is now hidden by the noindex tag plus an `X-Robots-Tag` header
+> (`infra/site/README.md`). The `Disallow: /` steps and checks on this page are history.
+
 Today dev serves `index, follow`, a canonical on dev, and a robots.txt that welcomes every crawler.
 
 1. `src/layouts/Base.astro`: add `IS_DEV_SITE` to the existing `import { CHURCH } from '../config/church';`

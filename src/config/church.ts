@@ -42,8 +42,8 @@ export const CHURCH = {
   fellowship: { name: 'United Pentecostal Church International', short: 'UPCI', url: 'https://www.upci.org/' },
   /** Google Maps listing (Google Business Profile place) */
   mapsPlaceUrl: 'https://www.google.com/maps/place/?q=place_id:ChIJE3ycD3_NC4gR0ko5wg9J2nw',
-  /** Building coordinates */
-  geo: { latitude: 41.1114, longitude: -89.3564 },
+  /** Building coordinates: the Google listing's pin, confirmed on the building by David 2026-12-21 */
+  geo: { latitude: 41.10598, longitude: -89.37409 },
   /** Default share image (1200×630), relative to the site root */
   shareImage: '/og-default.jpg',
   /** As shown to people */
