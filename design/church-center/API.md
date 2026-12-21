@@ -583,3 +583,13 @@ The website does not use these (the name would show twice): it uses each group's
 **2026-12-18 Men's breakfast "every few months":** `group-men.jpg` re-rendered and uploaded (blob **2433288**); Groups page published (draft 8041318 = live blocks, `IMAGES_SHAPED_BTN_MIXED` — the live Groups page's image set — with only the Men card changed). Note: the live Groups page uses `IMAGES_SHAPED_BTN_MIXED`, not `IMAGES_SHAPED`; save Groups drafts with that set or every card image changes.
 
 **2026-12-18:** Events draft 8041226 **published** (Print Calendar card → https://rol.church/print/calendar/this_month/). The hand-made Publishing "Give" draft (7967497, never published, unlinked) was **archived** at David's request (Planning Center has no page delete). Giving stays on the built-in /giving page.
+
+**2026-12-21 (Prepare a Place: weekday on every date):**
+- New images: home-revival 2436669, pap-header 2436670, pap-work-days 2436671 (not on a page), pap-prep 2436672. Home (8049798)
+  and Prepare a Place (8049799) published. Signup banners `event-pap-work-shifts.jpg` / `event-pap-meals.jpg` replaced.
+- **Work Shifts signup (4109095) rebuilt like Meals:** Planning Center prints date/time checkboxes itself ("Jan 4, 2027 1:00pm",
+  no weekday, no label option). So: ONE all-day range (Jan 3-9) + 19 selections named "Mon, Jan 4 · 9 AM–1 PM", capacity 10 each.
+- Registrations gotchas: the public API is **read-only** for signups, times and selections. A time with a registration (even a
+  canceled one) can't be removed, and "Enable split registrations" locks. In Edit capacities the last field is the
+  **whole-signup** total: leave it empty. Check the saved dates through the API after editing (typed dates can garble).
+- Deploy not needed to upload: `uploadImage` also works from `https://raw.githubusercontent.com/River-of-Life-Henry/rol.church/<sha>/public/preview/cc-upload/shaped/<file>.webp`.
