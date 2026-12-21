@@ -147,3 +147,14 @@ Opinion/vendor: [Search Engine Roundtable on llms.txt](https://www.seroundtable.
 [Ahrefs llms.txt study](https://ahrefs.com/blog/llmstxt-study/) ·
 [Ahrefs AI citations vs rankings](https://ahrefs.com/blog/search-rankings-ai-citations) ·
 [Whitespark local ranking factors](https://whitespark.ca/local-search-ranking-factors/).
+
+## Search Console emails, December 2026
+
+- **Events: missing "offers" and "performer"** (Dec 20, from /events/christmas-program/). Fixed in v1.0.3: `utils/eventSchema.ts` is the
+  only place Event markup is built; rules at the top of the file, enforced by `check-seo.mjs` (EVENT RULES). Rich Results Test: valid, no
+  warnings. Events hosted elsewhere may still show "missing performer/organizer/offers": those are left out because we don't know them.
+  An event's price comes from its Registrations signup (`registrationPrice`); the CI key can't read Registrations, so it is usually unknown.
+- **"Page with redirect" / "Excluded by noindex"** (Dec 20): expected (www/http addresses; short links, print calendars, unlisted groups).
+- **Wrong icon in Google results** (the Planning Center house): cached from when both domains went to Church Center. Our icons are correct;
+  Google fetched them again on Dec 21 and a home page re-crawl was requested. It can take days to weeks.
+

@@ -74,3 +74,17 @@ aws cloudtrail lookup-events --region us-east-1 --max-results 20
   before its cert was requested.
 - `paths-ignore` (webhooks/, eddm/) applies to branch pushes only; tags always deploy.
 - Don't push to main while `daily-sync.yml` is running (it rebases its data commit).
+
+## Old domain: riveroflifeupc.church → rol.church (2026-12-21)
+
+rol.church is the primary address (David); the old domain only forwards.
+
+- CloudFront `E36X9P1Z31Y566` (riveroflifeupc.church + www), function `rol-church-old-domain` (`old-domain-fn.js`): one-hop 301 to
+  `https://rol.church` + same path and query, from http and https. It replaced an S3 page that sent people to Church Center with JavaScript.
+  Logs: `rol-church-logs/cloudfront/old-domain/`.
+- DNS zone `Z094400329JJVX7DS7UC9`: www A/AAAA alias, the google-site-verification TXT (next to SPF and Apple) and the
+  verify.bing.com CNAME were added. **Keep them, and keep the redirect running** (Google: at least a year; best forever).
+  MX/SPF (Microsoft 365) untouched.
+- Google Search Console: domain property verified; **Change of Address** to rol.church started 2026-12-21 (lasts 180 days).
+  Bing Webmaster Tools: verified, home page submitted (Bing has no move tool; it follows the 301).
+
