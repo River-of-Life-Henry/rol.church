@@ -37,7 +37,7 @@ import { CHURCH, SOCIAL, SOCIAL_LINKS, GIVING_URL, FORMS, formUrl,
 | `UNLISTED_GROUPS` | Every group **Closed** for enrollment in Planning Center (automatic, `enrollment` in groups.json) plus the hand list (`all-church-events`, `board`, `leadership`, `maintenance`): not in the menu or on /groups, `noindex`, not in the sitemap | Header, groups pages |
 | (rule) | Groups with **no leaders** in Planning Center aren't synced at all (scripts/sync_groups.rb skips them; e.g. Sages, 2026-12-18 David: keep it that way). Add a leader in Planning Center to put a group on the site | sync_groups.rb |
 | `UNLISTED_PAGES` | Pages left out of the sitemap (`/chillicothe/` + unlisted groups) | `astro.config.mjs` |
-| `SERVICE_TIMES` | `[{ day: 'Sunday', services: [{ time: '10 AM', name: 'Christian Education' }, …], ends: '12:30 PM' }, { day: 'Wednesday', …, ends: '8 PM' }]` | footer, contact, visit, about, service bar, schema opening hours, llms.txt |
+| `SERVICE_TIMES` | `[{ day: 'Sunday', services: [{ time: '10 AM', ends: '10:45 AM', name: 'Christian Education' }, { time: '11 AM', ends: '12:30 PM', … }] }, { day: 'Wednesday', … }]`. Change the Google and Apple listings' hours with it | footer, contact, visit, about, service bar, schema opening hours, llms.txt |
 | `dayTimes(day)` | "10 AM & 11 AM" | service bar |
 | `longTime(time)` | "10 AM" → "10:00 AM" | about page |
 

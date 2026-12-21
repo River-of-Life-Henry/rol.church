@@ -33,7 +33,7 @@ import { HENRY } from '../../utils/locations';
           </li>
         ))}
       </ol>
-      <p class="ends"><Icon name="clock" size={16} /> Usually wraps up around {day.ends}</p>
+      <p class="ends"><Icon name="clock" size={16} /> Usually wraps up around {day.services[day.services.length - 1].ends}</p>
     </section>
   ))}
 

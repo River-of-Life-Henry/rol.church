@@ -227,6 +227,8 @@ export function formUrl(key: FormKey): string {
 export interface Service {
   /** Short time as listed, e.g. "10 AM" */
   time: string;
+  /** When it usually ends, e.g. "10:45 AM" (schema.org opening hours; the last one = "Usually wraps up around") */
+  ends: string;
   name: string;
   /** One line on what it is (Plan Your Visit schedule) */
   about?: string;
@@ -254,8 +256,6 @@ export const YOUTH_TIME = 'Wednesdays 7:15–8:15 PM';
 export interface ServiceDay {
   day: 'Sunday' | 'Wednesday';
   services: Service[];
-  /** When the day's last gathering usually ends (schema.org opening hours) */
-  ends: string;
 }
 
 /** Weekly gatherings, in order. */
@@ -263,15 +263,13 @@ export const SERVICE_TIMES: ServiceDay[] = [
   {
     day: 'Sunday',
     services: [
-      { time: '10 AM', name: 'Christian Education', about: `Sunday School classes, including kids through age ${AGES.kidsThrough}.`, link: { href: '/groups/kids/', label: 'Kids' } },
-      { time: '11 AM', name: 'Worship Service', about: "Lively worship and a practical message from God's Word, about 90 minutes." },
+      { time: '10 AM', ends: '10:45 AM', name: 'Christian Education', about: `Sunday School classes, including kids through age ${AGES.kidsThrough}.`, link: { href: '/groups/kids/', label: 'Kids' } },
+      { time: '11 AM', ends: '12:30 PM', name: 'Worship Service', about: "Lively worship and a practical message from God's Word, about 90 minutes." },
     ],
-    ends: '12:30 PM',
   },
   {
     day: 'Wednesday',
-    services: [{ time: '7 PM', name: 'Bible Study', about: `Midweek Bible study. Youth (12–18) meet ${YOUTH_TIME.replace('Wednesdays ', '')}.`, link: { href: '/groups/youth/', label: 'Youth' } }],
-    ends: '8 PM',
+    services: [{ time: '7 PM', ends: '8 PM', name: 'Bible Study', about: `Midweek Bible study. Youth (12–18) meet ${YOUTH_TIME.replace('Wednesdays ', '')}.`, link: { href: '/groups/youth/', label: 'Youth' } }],
   },
 ];
 

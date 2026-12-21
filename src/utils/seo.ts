@@ -51,14 +51,14 @@ function to24h(time: string): string {
   return `${String(h).padStart(2, '0')}:${m[2] || '00'}`;
 }
 
-/** When the building is open for gatherings (SERVICE_TIMES: first service → `ends`). */
+/** Hours, one entry per gathering (David, 2026-12-21: Sunday 10–10:45 and 11–12:30). Google, Apple and Bing listings say the same. */
 function openingHours() {
-  return SERVICE_TIMES.map(day => ({
+  return SERVICE_TIMES.flatMap(day => day.services.map(service => ({
     '@type': 'OpeningHoursSpecification',
     dayOfWeek: `https://schema.org/${day.day}`,
-    opens: to24h(day.services[0].time),
-    closes: to24h(day.ends),
-  }));
+    opens: to24h(service.time),
+    closes: to24h(service.ends),
+  })));
 }
 
 /** The site-wide JSON-LD @graph (WebSite + Organization + Church). */
