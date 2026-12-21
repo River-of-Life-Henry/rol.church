@@ -158,3 +158,14 @@ Opinion/vendor: [Search Engine Roundtable on llms.txt](https://www.seroundtable.
 - **Wrong icon in Google results** (the Planning Center house): cached from when both domains went to Church Center. Our icons are correct;
   Google fetched them again on Dec 21 and a home page re-crawl was requested. It can take days to weeks.
 
+## Listings that point to us (2026-12-21)
+
+| Listing | Website | State |
+|---|---|---|
+| YouTube @rol-henry | rol.church (the only link) | done |
+| Facebook rolhenry | rol.church (was riveroflifeupc.church) | done |
+| Google Business Profile "River of Life - Henry" | rol.church (was empty) | saved, Google reviews edits |
+| Bing Places (david.plappert@rol.church work account) | was a broken bing.com search URL | claimed; locked until David verifies by PIN (call, text or mail), then set rol.church |
+
+Still showing the old address or name: The Church Map, Braanches, Henry News Republican (also old service times), DisciplePair.
+
