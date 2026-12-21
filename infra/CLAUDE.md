@@ -68,7 +68,7 @@ Browser ──https──> rol.church / www.rol.church
    resolver may cache an earlier NXDOMAIN (SOA negative TTL is 86400s here) — test with
    DNS over HTTPS (`curl "https://dns.google/resolve?name=www.rol.church&type=A"`) or `curl --resolve`.
    **2026-12-21: the ALIAS was probably never the problem.** David's network answers all port-53 queries from its own
-   cache, even `dig @<Route 53 nameserver>` (no `aa` flag, SOA TTL counting down), so a new name looks NXDOMAIN there
+   cache, even `dig @<Route 53 nameserver>` (the reply has the `ra` flag, which Route 53 never sets, and its SOA TTL counts down), so a new name looks NXDOMAIN there
    for up to ~15 minutes while the rest of the world resolves it. Don't trust `dig` from here for new records.
 6. CloudFront Functions must be **published** (LIVE stage) before associating; test first
    with `aws cloudfront test-function --stage DEVELOPMENT`.
