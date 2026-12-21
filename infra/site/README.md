@@ -82,7 +82,7 @@ rol.church is the primary address (David); the old domain only forwards.
 - CloudFront `E36X9P1Z31Y566` (riveroflifeupc.church + www), function `rol-church-old-domain` (`old-domain-fn.js`): one-hop 301 to
   `https://rol.church` + same path and query, from http and https. It replaced an S3 page that sent people to Church Center with JavaScript.
   Logs: `rol-church-logs/cloudfront/old-domain/`.
-- DNS zone `Z094400329JJVX7DS7UC9`: www A/AAAA alias, the google-site-verification TXT (next to SPF and Apple) and the
+- DNS zone `Z094400329JJVX7DS7UC9`: www CNAME, the google-site-verification TXT (next to SPF and Apple) and the
   verify.bing.com CNAME were added. **Keep them, and keep the redirect running** (Google: at least a year; best forever).
   MX/SPF (Microsoft 365) untouched.
 - Google Search Console: domain property verified; **Change of Address** to rol.church started 2026-12-21 (lasts 180 days).

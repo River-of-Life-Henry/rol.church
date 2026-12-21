@@ -66,7 +66,10 @@ Browser ──https──> rol.church / www.rol.church
    (even though the identical apex ALIAS works and the change was INSYNC). Replacing it with
    `CNAME www.rol.church → d11x1260z41ms5.cloudfront.net` worked immediately. Also, a local
    resolver may cache an earlier NXDOMAIN (SOA negative TTL is 86400s here) — test with
-   `dig @ns-391.awsdns-48.com` or `curl --resolve`.
+   DNS over HTTPS (`curl "https://dns.google/resolve?name=www.rol.church&type=A"`) or `curl --resolve`.
+   **2026-12-21: the ALIAS was probably never the problem.** David's network answers all port-53 queries from its own
+   cache, even `dig @<Route 53 nameserver>` (no `aa` flag, SOA TTL counting down), so a new name looks NXDOMAIN there
+   for up to ~15 minutes while the rest of the world resolves it. Don't trust `dig` from here for new records.
 6. CloudFront Functions must be **published** (LIVE stage) before associating; test first
    with `aws cloudfront test-function --stage DEVELOPMENT`.
 
