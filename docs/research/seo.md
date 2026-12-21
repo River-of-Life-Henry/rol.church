@@ -165,7 +165,7 @@ Opinion/vendor: [Search Engine Roundtable on llms.txt](https://www.seroundtable.
 | YouTube @rol-henry | rol.church (the only link) | done |
 | Facebook rolhenry | rol.church (was riveroflifeupc.church) | done |
 | Google Business Profile "River of Life - Henry" | rol.church (was empty) | saved, Google reviews edits |
-| Bing Places (david.plappert@rol.church work account) | was a broken bing.com search URL | claimed; locked until David verifies by PIN (call, text or mail), then set rol.church |
+| Bing Places (david.plappert@rol.church work account) | rol.church (saved 2026-12-21, not published) | verified 2026-12-21, but saving the new website, email and Pentecostal category set it back to **Needs verification**, and everything else is locked. Only a mailed PIN (425 University Ave; Bing refuses PO Boxes) is offered. Bing's help says importing the verified Google Business Profile verifies it automatically, but after that edits are made in Google and synced |
 
 Still showing the old address or name: The Church Map, Braanches, Henry News Republican (also old service times), DisciplePair.
 
