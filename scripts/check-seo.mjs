@@ -96,7 +96,9 @@ for (const file of await files(dist, ['.html'])) {
   // Internal pages (content check: lists every event, blocked for crawlers) may too
   const isInternal = page.startsWith('/content-check/');
   if (page !== '/chillicothe/' && !isEventPage && !isInternal && /chillicothe/i.test(textOutsideEvents)) err('mentions Chillicothe (only /chillicothe/ may)');
-  if (/\bapostolic\b/i.test(text)) err('says "Apostolic" (say "Pentecostal")');
+  // Other churches keep their real names (event venues synced from Planning Center); we are never "Apostolic".
+  const VENUE_NAMES = /\bApostolic(?: |%20)Pentecostal(?: |%20)Church\b/g; // Bloomington, IL (Section 9 youth events); %20 = map links
+  if (/\bapostolic\b/i.test(text.replace(VENUE_NAMES, ''))) err('says "Apostolic" (say "Pentecostal")');
 
   if (!noindex) {
     if (title) { if (seenTitle.has(title)) err(`same <title> as ${seenTitle.get(title)}`); else seenTitle.set(title, page); }
