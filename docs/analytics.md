@@ -31,6 +31,10 @@ forms, conversions) reaches **every enabled tool** through one function,
 
 ### Checking it works
 
+**Checked live 2026-12-21 (v1.0.2):** a real rol.church visit reached GA4 (realtime), Clarity, Meta and Bugsnag. Search Console:
+sitemap Success, 20 pages, first impressions. Bing: sitemap Success, 21 URLs. Meta's "Some website data blocked" warning is only for
+visitors in Europe (religion category); the site is US-only, so ignore it.
+
 `node tools/visual-diff/tracking-audit.js` (or with `http://localhost:4329`
 for a local build; Meta only on the deployed site) does every kind of
 interaction in Chrome and prints what each tool would have received; nothing
@@ -42,15 +46,15 @@ is sent. 2026-12-07: every event type reached GA4, Clarity and Meta.
 |---|---|---|---|
 | Google Analytics 4 | Measurement ID `G-1MTDYTX4L7` | analytics.google.com → account **River of Life** (376070039) → property **rol.church** (514380110) | David: Administrator. The Analytics MCP's service account (`ga-mcp@phonelive-analytics-mcp.iam.gserviceaccount.com`): **Viewer**, added 2026-12-07 so Claude can run reports |
 | Microsoft Clarity | Project `uby5dkdz7o` ("ROL.Church") | clarity.microsoft.com → ROL.Church: dashboard, heatmaps, session recordings | David: admin |
-| Meta Pixel | Dataset `1073250371492877` ("ROL.Church") | Meta Events Manager → Datasets → ROL.Church (River of Life-Henry business). Websites: dev.rol.church | Meta business admins |
+| Meta Pixel | Dataset `1073250371492877` ("ROL.Church") | Meta Events Manager → Datasets → ROL.Church (River of Life-Henry business). Websites: rol.church, dev.rol.church | Meta business admins |
 | Bugsnag | `ERROR_MONITORING` in `src/config/analytics.ts` | app.bugsnag.com | see CLAUDE.md |
 
 The Meta business also has datasets "ROL.Church Website" and "ROL Streaming Sync". The
 site doesn't use them.
 
 One GA property, one Clarity project and one Pixel cover every hostname. Filter by host:
-GA `hostName`, Clarity URL. `dev.rol.church` is the site until launch, and `rol.church`
-redirects to Church Center for now. `localhost` stopped sending data on 2026-12-07
+GA `hostName`, Clarity URL. `rol.church` is the live site (since 2026-12-18); `dev.rol.church` is the test copy, so
+filter reports to `rol.church`. `localhost` stopped sending data on 2026-12-07
 (before that, `npm run dev` and the visual tools sent some, e.g. ~100 GA views on Dec 6:
 leave `localhost` out of reports for earlier dates). The Meta Pixel never sends from
 `localhost` (its allowed domains).
