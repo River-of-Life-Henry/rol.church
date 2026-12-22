@@ -40,7 +40,7 @@ export const FIRST_SUNDAY: VisitStep[] = [
   {
     when: 'Doors',
     title: 'Come in the main doors',
-    text: "Our welcome team will say hello, help you find your way and get the kids checked in. Tell us you're coming and we'll be watching for you.",
+    text: "Our main entrance is the double doors facing the highway. Our welcome team will say hello, help you find your way and get the kids checked in. Tell us you're coming and we'll be watching for you.",
     icon: 'people',
   },
   {
@@ -87,8 +87,8 @@ export interface VisitFact {
 export const VISIT_FACTS: VisitFact[] = [
   {
     q: 'Where do I go when I get there?',
-    answer: null,
-    sample: "Park in the lot behind the building and come in the main doors. A greeter will say hello, help you check the kids in and show you to a seat. First time? Stop by the welcome table so we can meet you.",
+    // David, 2026-12-21
+    answer: "Come in the main double doors facing the highway. That's our main entrance.",
     icon: 'pin',
   },
   {
@@ -99,20 +99,20 @@ export const VISIT_FACTS: VisitFact[] = [
   },
   {
     q: 'Is there a nursery for babies and toddlers?',
-    answer: null,
-    sample: 'Little ones are always welcome in the service with you. A nursery is available for babies and toddlers during the 11 AM worship service, and you can step out to it any time.',
+    // David, 2026-12-21
+    answer: 'Yes. The nursery is open for every service and staffed all day Sunday.',
     icon: 'stroller',
   },
   {
     q: 'How do you keep kids safe?',
-    answer: null,
-    sample: 'Kids are checked in when you arrive and handed back only to the parent or guardian who checked them in. Our kids\' teachers are trusted, background-checked volunteers.',
+    // David, 2026-12-21
+    answer: 'Every worker is background-checked.',
     icon: 'checkCircle',
   },
   {
     q: 'Am I expected to give?',
-    answer: null,
-    sample: "Not at all. You're our guest. If you'd like to give, there's an envelope box at the back of the sanctuary and online giving, but there's no pressure.",
+    // David, 2026-12-21
+    answer: "No. You are never expected to give. You're our guest.",
     icon: 'heart',
   },
   {

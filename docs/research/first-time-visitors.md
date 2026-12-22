@@ -60,7 +60,7 @@ listed at the bottom). Not deployed (docs/ never is).
 | What happens, how long | FirstSunday (home + Plan Your Visit); What to Expect cards; FAQ |
 | What to wear | What to Expect; FAQ |
 | Kids | Plan Your Visit kids section; FirstSunday; Kids group page |
-| Kids' safety, nursery, accessibility, where to go | Plan Your Visit "Good to Know" (config/visit.ts VISIT_FACTS): **waiting on the church's answers** |
+| Kids' safety, nursery, accessibility, where to go, giving | Plan Your Visit "Good to Know" (config/visit.ts VISIT_FACTS): **answered by David 2026-12-21** |
 | Who's preaching | PastorWelcome (home, Plan Your Visit, About); /about/pastor |
 | Real people | Photos in every page body (PhotoPair), hero sliders |
 | What others say | Home reviews (five stars) |
