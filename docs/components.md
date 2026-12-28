@@ -233,10 +233,14 @@ opens a section (global `.intro`). The slot is the paragraph (optional).
 | `icon` | `IconName` | Button icon |
 
 ```astro
-<SignupSection title="Ready to Be Baptized?" form="baptism" icon="water" button="Sign Up">
-  We'd love to celebrate this step with you! Sign up and we'll reach out with next steps.
+<SignupSection title="Interested in Being Baptized?" form="baptism" icon="water" button="Register Interest">
+  Let us know you're interested, and we'll reach out to…
 </SignupSection>
 ```
+
+**Wording:** these pages ask people to **register interest**, not sign up. Never imply a start date:
+Foundations runs about once a quarter (`FOUNDATIONS_CLASS` in `config/church.ts`), and baptism and
+volunteering start with a conversation.
 
 Used by Baptism, Foundations and Volunteer.
 

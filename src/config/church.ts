@@ -201,6 +201,18 @@ export const FORMS = {
 } as const;
 
 /**
+ * Foundations class facts, used by the class page, Next Steps and llms.txt.
+ * It is not always running: a new class starts about once a quarter (David,
+ * 2026-12-27), so pages ask people to register interest, never to "sign up"
+ * as if they could start this Sunday.
+ */
+export const FOUNDATIONS_CLASS = {
+  frequency: 'about once a quarter',
+  time: 'Sundays at 10:00 AM',
+  length: '4 weeks',
+} as const;
+
+/**
  * Groups people ask to join through the "Join a Group" form (FORMS.joinGroup),
  * by group slug → that form's "Which groups would you like to join?" checkbox
  * (keep in step with the form's options in Planning Center People → Forms).

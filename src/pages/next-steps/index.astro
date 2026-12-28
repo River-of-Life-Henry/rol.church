@@ -13,7 +13,7 @@ import Section from '../../components/ui/Section.astro';
 import SectionIntro from '../../components/ui/SectionIntro.astro';
 import ActionCard from '../../components/ui/ActionCard.astro';
 import type { IconName } from '../../utils/icons';
-import { SITE_URL } from '../../config/church';
+import { FOUNDATIONS_CLASS, SITE_URL } from '../../config/church';
 
 const steps: { title: string; href: string; cta: string; text: string; icon: IconName }[] = [
   {
@@ -34,7 +34,7 @@ const steps: { title: string; href: string; cta: string; text: string; icon: Ico
     title: "Foundations Class",
     href: "/next-steps/foundations/",
     cta: "Learn More",
-    text: "A short class on Sunday mornings to get to know River of Life, our church family, and the basics of a life of faith.",
+    text: `A short Sunday morning class to get to know River of Life, our church family, and the basics of a life of faith. A new class starts ${FOUNDATIONS_CLASS.frequency}.`,
     icon: 'book',
   },
   {

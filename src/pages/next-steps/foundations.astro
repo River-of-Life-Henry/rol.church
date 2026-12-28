@@ -3,8 +3,9 @@
  * Foundations Class (/next-steps/foundations)
  *
  * Section + SectionIntro, PhotoPair, the instructor (team.json:
- * christopher_huff), class details, what you'll learn and the SignupSection
- * (FORMS.foundations).
+ * christopher_huff), class details (FOUNDATIONS_CLASS), what you'll learn and
+ * the SignupSection (FORMS.foundations). Classes start about once a quarter, so
+ * the page asks people to register interest, not to sign up for a date.
  */
 import Base from '../../layouts/Base.astro';
 import { PHOTOS, PAGE_HERO } from '../../utils/pagePhotos';
@@ -16,6 +17,7 @@ import SignupSection from '../../components/ui/SignupSection.astro';
 import MissingContent from '../../components/ui/MissingContent.astro';
 import { checkText } from '../../utils/contentCheck';
 import { faceAttrs } from '../../utils/faceData';
+import { FOUNDATIONS_CLASS } from '../../config/church';
 
 // Load team data from Planning Center sync
 let instructor = null;
@@ -32,11 +34,11 @@ const instructorName = instructor?.displayName || 'Christopher & Heather Huff';
 const instructorBio = instructor?.bio || '';
 ---
 
-<Base title="Foundations Class" description="New at River of Life in Henry, IL? The Foundations class covers what we believe as a Pentecostal church and how to get connected. Sign up.">
+<Base title="Foundations Class" description="New at River of Life in Henry, IL? Foundations is a class on what we believe and how to get connected, offered about once a quarter. Register interest.">
   <PageHero title="Foundations Class" image={PAGE_HERO.foundations} />
 
   <Section width={800}>
-    <SectionIntro title="Build a Strong Foundation">Foundations is designed to help you learn about what we believe, how River of Life operates, and how you can get connected and grow in your faith journey.</SectionIntro>
+    <SectionIntro title="Build a Strong Foundation">Foundations is designed to help you learn about what we believe, how River of Life operates, and how you can get connected and grow in your faith journey. A new class starts {FOUNDATIONS_CLASS.frequency}.</SectionIntro>
 
     <PhotoPair photos={[
       { src: PHOTOS.celebrationFour, alt: 'Four smiling River of Life members dressed up at a church celebration', caption: 'Growing together in God\'s Word' },
@@ -57,12 +59,16 @@ const instructorBio = instructor?.bio || '';
 
     <div class="class-details slant-box">
       <div class="detail">
-        <span class="label">When</span>
-        <span class="value">Sundays at 10:00 AM</span>
+        <span class="label">New classes start</span>
+        <span class="value">{FOUNDATIONS_CLASS.frequency}</span>
       </div>
       <div class="detail">
-        <span class="label">Duration</span>
-        <span class="value">4 weeks</span>
+        <span class="label">Class time</span>
+        <span class="value">{FOUNDATIONS_CLASS.time}</span>
+      </div>
+      <div class="detail">
+        <span class="label">Length</span>
+        <span class="value">{FOUNDATIONS_CLASS.length}</span>
       </div>
     </div>
 
@@ -77,8 +83,8 @@ const instructorBio = instructor?.bio || '';
       </ul>
     </div>
 
-    <SignupSection title="Sign Up for Foundations" form="foundations" icon="school" button="Sign Up">
-      Ready to take this step? Register and we'll be in touch with details.
+    <SignupSection title="Interested in Foundations?" form="foundations" icon="school" button="Register Interest">
+      A new class starts {FOUNDATIONS_CLASS.frequency}, so it may be a little while before the next one. Let us know you're interested, and we'll contact you with the start date once it's set.
     </SignupSection>
   </Section>
 </Base>
@@ -146,8 +152,9 @@ const instructorBio = instructor?.bio || '';
 
   .class-details {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 3rem;
+    gap: 1.5rem 3rem;
     margin-bottom: 3rem;
     padding: 2rem;
     background: var(--color-navy);
@@ -172,6 +179,10 @@ const instructorBio = instructor?.bio || '';
     font-size: 1.25rem;
     font-weight: 600;
     color: var(--color-gold);
+  }
+
+  .class-details .value::first-letter {
+    text-transform: uppercase;
   }
 
   .what-youll-learn {

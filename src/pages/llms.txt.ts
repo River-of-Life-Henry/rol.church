@@ -7,7 +7,7 @@
  * Never mention Chillicothe here (it is only on /chillicothe).
  */
 import type { APIRoute } from 'astro';
-import { AGES, CHURCH, SERVICE_TIMES, SOCIAL, YOUTH_TIME, FEATURES } from '../config/church';
+import { AGES, CHURCH, FOUNDATIONS_CLASS, SERVICE_TIMES, SOCIAL, YOUTH_TIME, FEATURES } from '../config/church';
 import { VISIT_FAQ } from '../config/faq';
 import { absoluteUrl } from '../utils/seo';
 import { LISTED_GROUPS } from '../utils/groups';
@@ -23,7 +23,7 @@ const pages: [string, string, string][] = [
   ['Groups', '/groups/', groups.map(g => g.name).join(', ')],
   ['Watch Live', '/live/', 'live stream of Sunday worship and Wednesday Bible Study'],
   ['Baptism', '/next-steps/baptism/', 'baptism by immersion in the name of Jesus Christ (Acts 2:38)'],
-  ['Foundations Class', '/next-steps/foundations/', 'what we believe and how to get connected'],
+  ['Foundations Class', '/next-steps/foundations/', `what we believe and how to get connected; a new class starts ${FOUNDATIONS_CLASS.frequency}`],
   ['Our Pastor', '/about/pastor/', `Pastors ${CHURCH.pastors}`],
   ['About', '/about/', 'who we are'],
   ['Contact', '/about/contact/', 'phone, email, message form'],
