@@ -54,8 +54,8 @@ marked; vendor posts marked as opinion).
 1. **Affiliation: done.** River of Life is a UPCI church: footer, schema
    `memberOf`, FAQ and llms.txt say so (`CHURCH.fellowship`).
 2. **What We Believe page: decided against** (Dec 2026). The church prefers
-   people contact them with questions. Evidence for revisiting it is in
-   [conversion.md](conversion.md).
+   people contact them with questions. Confirmed again 2026-12-27
+   ([conversion.md](conversion.md)).
 3. **Directions page content:** only ~30 words. Add honest "coming from
    Lacon / Peoria / Princeton / Wyoming" directions with drive times the church
    confirms, parking/entrance/accessibility notes. One page, no per-town

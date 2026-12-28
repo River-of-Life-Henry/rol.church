@@ -212,6 +212,9 @@ export const FOUNDATIONS_CLASS = {
   length: '4 weeks',
 } as const;
 
+/** How soon the church tries to answer every form (David, Dec 2026). A goal, so word it "we try to". */
+export const REPLY_TIME = '48 hours';
+
 /**
  * Groups people ask to join through the "Join a Group" form (FORMS.joinGroup),
  * by group slug → that form's "Which groups would you like to join?" checkbox

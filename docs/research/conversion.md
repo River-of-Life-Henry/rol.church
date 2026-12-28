@@ -47,6 +47,7 @@ will contact you), not the doctrine. Several large churches teach baptism as onl
 |---|---|
 | Foundations, Baptism, Volunteer say **Register Interest**, twice: under the intro and at the end | Early main step; plain label |
 | Three "what happens next" steps (`config/interest.ts`) | Say what happens next; nobody expects to start this Sunday |
+| "We try to reply within 48 hours" in the middle step (`REPLY_TIME`; the church's goal, from David) | Say when, not only what |
 | Form pop-up: "Form not loading? Open it here", and Back closes the pop-up | Facebook visitors on phones |
 | Reviews open in place instead of linking to the reviewer's Google profile | Our own Clarity data: a visitor tapped one and left the site for 48 seconds |
 
@@ -59,8 +60,7 @@ desktop Chrome with a stand-in form page.
 
 ## Not done, and why
 
-- **Reply time** ("we'll contact you within…"): needs a time the church will always meet.
-- **Beliefs page:** David decided against one; the survey above is a reason to revisit.
+- **Beliefs page:** David decided against one, and confirmed it on 2026-12-27 after seeing the survey above.
 - **A/B tests:** traffic is far too small (about 50 visits in the last month). Count form
   submissions and first-time guests instead, and watch a few people use the site on their phones.
 - **Shorter forms:** the Volunteer form is long for "I'm interested". Forms are edited in Planning

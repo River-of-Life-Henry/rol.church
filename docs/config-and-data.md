@@ -34,6 +34,7 @@ import { CHURCH, SOCIAL, SOCIAL_LINKS, GIVING_URL, FORMS, formUrl,
 | `SHORT_LINKS` | Short links → pages (`/visit/`, `/new/`, `/im-new/` → Plan Your Visit), built by `pages/[short].astro`: forward at once, with the target's title, canonical and share card; noindex, not in the sitemap | |
 | `FORMS` | Planning Center People form ids by key: `visit`, `foundations`, `baptism`, `volunteer`, `contact`, `prayer` | `<Button form="visit">`, `formUrl('prayer')` |
 | `FOUNDATIONS_CLASS` | Foundations class facts: `frequency` ("about once a quarter"), `time`, `length` | Foundations page, Next Steps, llms.txt |
+| `REPLY_TIME` | How soon the church tries to answer forms ("48 hours"); word it "we try to" | `config/interest.ts` (Next Steps pages) |
 | `formUrl(key)` | Full form URL | |
 | `UNLISTED_GROUPS` | Every group **Closed** for enrollment in Planning Center (automatic, `enrollment` in groups.json) plus the hand list (`all-church-events`, `board`, `leadership`, `maintenance`): not in the menu or on /groups, `noindex`, not in the sitemap | Header, groups pages |
 | (rule) | Groups with **no leaders** in Planning Center aren't synced at all (scripts/sync_groups.rb skips them; e.g. Sages, 2026-12-18 David: keep it that way). Add a leader in Planning Center to put a group on the site | sync_groups.rb |
