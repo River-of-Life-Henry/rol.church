@@ -39,6 +39,9 @@ listed at the bottom). Not deployed (docs/ never is).
 8. **What others say**: reviews (Google Business Profile, Facebook).
 9. **A preview**: watching a service online first lowers the risk of the visit.
 10. **Accessibility**: step-free entrance, accessible restroom and parking.
+11. **What the church believes**: the most helpful content (67%) for church
+    switchers who first met their church through its website (Lifeway, 2023; see
+    [conversion.md](conversion.md)). We have no beliefs page, by David's choice.
 
 **What gets them to actually show up**
 - Removing uncertainty: "the obstacle of uncertainty" is the main barrier

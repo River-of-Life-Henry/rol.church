@@ -1,0 +1,50 @@
+# Church websites: turning visitors into next steps
+
+Research for the Dec 2026 "register interest" pass (2026-12-27), and what it
+changed. Companion to [first-time-visitors.md](first-time-visitors.md).
+
+## The honest answer first
+
+**Nobody has shown which church website converts best.** No independent
+conversion rate for a church "Plan a Visit" page turned up; the few numbers are
+self-reported on vendors' sites (e.g.
+[North Raleigh UMC](https://textinchurch.com/blog-posts/north-raleigh-umc-plan-a-visit-success)).
+Big churches' pages show what is common, not what works best. Don't quote "85%
+return if contacted within 24 hours": no study was found behind it.
+
+## What has support
+
+| Finding | How strong | Source |
+|---|---|---|
+| Beliefs (67%), location (66%) and worship times (64%) were the most helpful content, among the 15% of church switchers first introduced to their church by its website | Survey, 2023 | [Lifeway](https://news.lifeway.com/2023/11/09/church-switchers-identify-factors-behind-their-decision-expect-a-lot-from-new-congregation/) |
+| A vague button gets taps but misleads; name the action | Small usability studies | [NN/g](https://nngroup.com/articles/get-started/) |
+| Say what happens next, and when | Government design standard | [GOV.UK](https://design-system.service.gov.uk/patterns/confirmation-pages/) |
+| People look most at the top of a page; put the main step there and repeat it | Eye tracking, desktop, 2018 | [NN/g](https://www.nngroup.com/articles/scrolling-and-attention/) |
+| Reminders raise attendance | Healthcare trials, not churches | [BMJ Open](https://pmc.ncbi.nlm.nih.gov/articles/PMC5093388/) |
+| In-app browsers (Facebook, Instagram) can break pop-ups and new tabs | Developer reports | [Esch-Laurent](https://blog.master.dev/the-pitfalls-of-in-app-browsers/) |
+
+No measured effect was found for a pastor's welcome, testimonials beside a
+button, or sticky buttons (vendor case studies only).
+
+**Classes that aren't always running:** churches ask for interest and say the
+rhythm: [New Life Presbyterian](https://www.newlifepca.org/membership) (fall and
+spring, "Interest Form"), [NewSpring](https://newspring.cc/classes) (interest form).
+Churches that say "start any Sunday" run the class continuously; we don't.
+
+## What changed on the site
+
+| Change | Why |
+|---|---|
+| Foundations, Baptism, Volunteer say **Register Interest**, twice: under the intro and at the end | Early main step; plain label |
+| Three "what happens next" steps (`config/interest.ts`) | Say what happens next; nobody expects to start this Sunday |
+| Form pop-up: "Form not loading? Open it here", and Back closes the pop-up | Facebook visitors on phones |
+| Reviews open in place instead of linking to the reviewer's Google profile | Our own Clarity data: a visitor tapped one and left the site for 48 seconds |
+
+## Not done, and why
+
+- **Reply time** ("we'll contact you within…"): needs a time the church will always meet.
+- **Beliefs page:** David decided against one; the survey above is a reason to revisit.
+- **A/B tests:** traffic is far too small (about 50 visits in the last month). Count form
+  submissions and first-time guests instead, and watch a few people use the site on their phones.
+- **Shorter forms:** the Volunteer form is long for "I'm interested". Forms are edited in Planning
+  Center and are shared with the live site.

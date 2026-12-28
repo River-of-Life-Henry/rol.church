@@ -18,6 +18,8 @@ import MissingContent from '../../components/ui/MissingContent.astro';
 import { checkText } from '../../utils/contentCheck';
 import { faceAttrs } from '../../utils/faceData';
 import { FOUNDATIONS_CLASS } from '../../config/church';
+import { AFTER_INTEREST } from '../../config/interest';
+import Button from '../../components/ui/Button.astro';
 
 // Load team data from Planning Center sync
 let instructor = null;
@@ -38,7 +40,7 @@ const instructorBio = instructor?.bio || '';
   <PageHero title="Foundations Class" image={PAGE_HERO.foundations} />
 
   <Section width={800}>
-    <SectionIntro title="Build a Strong Foundation">Foundations is designed to help you learn about what we believe, how River of Life operates, and how you can get connected and grow in your faith journey. A new class starts {FOUNDATIONS_CLASS.frequency}.</SectionIntro>
+    <SectionIntro title="Build a Strong Foundation">Foundations is designed to help you learn about what we believe, how River of Life operates, and how you can get connected and grow in your faith journey. A new class starts {FOUNDATIONS_CLASS.frequency}.<Button slot="action" form="foundations" icon="school">Register Interest</Button></SectionIntro>
 
     <PhotoPair photos={[
       { src: PHOTOS.celebrationFour, alt: 'Four smiling River of Life members dressed up at a church celebration', caption: 'Growing together in God\'s Word' },
@@ -83,8 +85,8 @@ const instructorBio = instructor?.bio || '';
       </ul>
     </div>
 
-    <SignupSection title="Interested in Foundations?" form="foundations" icon="school" button="Register Interest">
-      A new class starts {FOUNDATIONS_CLASS.frequency}, so it may be a little while before the next one. Let us know you're interested, and we'll contact you with the start date once it's set.
+    <SignupSection title="Interested in Foundations?" form="foundations" icon="school" button="Register Interest" steps={AFTER_INTEREST.foundations}>
+      A new class starts {FOUNDATIONS_CLASS.frequency}, so it may be a little while before the next one. Here's what happens when you register your interest.
     </SignupSection>
   </Section>
 </Base>

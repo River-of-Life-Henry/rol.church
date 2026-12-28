@@ -67,7 +67,7 @@ that reads naturally) shows under a red "sample text, confirm or replace"
 helper (spot `visitFact`), also on /content-check/. **A sample is never shown
 as fact.** `SERVICE_TIMES` services also carry `about` and `link` (the
 ServiceSchedule lines).
-Research: `docs/research/first-time-visitors.md`.
+Research: `docs/research/first-time-visitors.md`, `docs/research/conversion.md`.
 
 ## `src/utils/groupImages.ts`: real photo or stock pattern
 

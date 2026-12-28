@@ -7,8 +7,13 @@
  *   <SignupSection title="Interested in Being Baptized?" form="baptism" icon="water" button="Register Interest">
  *     Let us know you're interested, and we'll reach out to…
  *   </SignupSection>
+ *
+ * steps - optional "what happens next" cards between the line and the button
+ *         (config/interest.ts AFTER_INTEREST)
  */
 import Button from './Button.astro';
+import StepCards from './StepCards.astro';
+import type { InterestStep } from '../../config/interest';
 import type { FormKey } from '../../config/church';
 import type { IconName } from '../../utils/icons';
 
@@ -17,16 +22,24 @@ interface Props {
   form: FormKey;
   button: string;
   icon: IconName;
+  steps?: InterestStep[];
   class?: string;
   /** Other attributes, including the caller's style scope */
   [attr: string]: unknown;
 }
 
-const { title, form, button, icon, class: className, ...attrs } = Astro.props;
+const { title, form, button, icon, steps, class: className, ...attrs } = Astro.props;
 ---
 
 <div class:list={['signup-section', className]} {...attrs}>
   <h2>{title}</h2>
   <p><slot /></p>
+  {steps && <div class="signup-steps"><StepCards steps={steps} /></div>}
   <Button form={form} size="cta" icon={icon}>{button}</Button>
 </div>
+
+<style>
+  .signup-steps {
+    margin-bottom: 2rem;
+  }
+</style>

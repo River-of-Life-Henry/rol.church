@@ -4,7 +4,10 @@
  *
  * Rotating testimonials from Google and Facebook reviews.
  * Features staggered flip animations for 3 columns.
- * Loads review data from reviews.json including photos, ratings, and profile links.
+ * Loads review data from reviews.json including photos and ratings.
+ * A review opens in place ("Read more", which also stops that column turning):
+ * the cards used to link to the reviewer's Google profile, which took guests
+ * off the site. Google/Facebook links stay under the cards.
  *
  * Usage:
  *   <TestimonialsCarousel />
@@ -24,7 +27,6 @@ const allReviews = reviewsData.reviews.filter(r =>
 
 // Default Facebook profile icon (SVG data URI)
 const defaultFbIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect fill='%231877F2' width='48' height='48' rx='4'/%3E%3Cpath fill='white' d='M29.62 27.25l.79-5.15h-4.94v-3.34c0-1.41.69-2.79 2.91-2.79h2.25v-4.39s-2.04-.35-4-.35c-4.08 0-6.75 2.47-6.75 6.95v3.92h-4.54v5.15h4.54v12.45h5.59V27.25h4.15z'/%3E%3C/svg%3E";
-const fbReviewsUrl = reviewsData.summary?.facebook?.reviews_url || SOCIAL.facebook;
 
 // Split reviews into 3 columns for the carousel
 const columns = [
@@ -55,12 +57,7 @@ const facebookSummary = reviewsData.summary?.facebook;
       {columns.map((column, colIndex) => (
         <div class="testimonial-stack" id={`testimonial-stack-${colIndex + 1}`}>
           {column.map((review, index) => (
-            <a
-              href={review.source === 'facebook' ? fbReviewsUrl : (review.author?.profile_url || '#')}
-              target="_blank"
-              rel="noopener noreferrer"
-              class={`testimonial slant-box ${index === 0 ? 'active' : ''} clickable`}
-            >
+            <div class={`testimonial slant-box ${index === 0 ? 'active' : ''}`}>
               <div class="testimonial-content">
                 <img
                   src={review.author?.photo_url || (review.source === 'facebook' ? defaultFbIcon : '')}
@@ -73,11 +70,12 @@ const facebookSummary = reviewsData.summary?.facebook;
                   {review.rating && (
                     <StarRating rating={review.rating} size={14} class="review-stars" />
                   )}
-                  <p class="quote">"{review.text}"</p>
+                  <p class="quote">"{review.full_text || review.text}"</p>
+                  <button type="button" class="read-more tap-target" aria-expanded="false" hidden>Read more</button>
                   <p class="author">— {review.author?.name || 'Anonymous'}</p>
                 </div>
               </div>
-            </a>
+            </div>
           ))}
         </div>
       ))}
@@ -98,6 +96,23 @@ const facebookSummary = reviewsData.summary?.facebook;
   document.addEventListener('DOMContentLoaded', () => {
     const stacks = document.querySelectorAll('.testimonial-stack');
 
+    // "Read more" only on reviews that are cut short at this width
+    const cards = document.querySelectorAll<HTMLElement>('.testimonial');
+    const markCut = () => cards.forEach(card => {
+      if (card.classList.contains('expanded')) return;
+      const quote = card.querySelector<HTMLElement>('.quote')!;
+      card.querySelector<HTMLButtonElement>('.read-more')!.hidden = quote.scrollHeight <= quote.clientHeight + 1;
+    });
+    markCut();
+    document.fonts?.ready.then(markCut);
+    addEventListener('resize', markCut, { passive: true });
+    cards.forEach(card => card.querySelector('.read-more')!.addEventListener('click', (e) => {
+      const button = e.currentTarget as HTMLButtonElement;
+      const open = card.classList.toggle('expanded');
+      button.setAttribute('aria-expanded', String(open));
+      button.textContent = open ? 'Show less' : 'Read more';
+    }));
+
     stacks.forEach((stack, stackIndex) => {
       const testimonials = stack.querySelectorAll('.testimonial');
       if (testimonials.length <= 1) return; // No rotation needed for single items
@@ -108,6 +123,7 @@ const facebookSummary = reviewsData.summary?.facebook;
       const staggerDelay = stackIndex * 1500;
 
       function rotateTestimonial() {
+        if (stack.querySelector('.testimonial.expanded')) return; // being read
         const current = testimonials[currentIndex];
         const nextIndex = (currentIndex + 1) % testimonials.length;
         const next = testimonials[nextIndex];
@@ -239,15 +255,33 @@ const facebookSummary = reviewsData.summary?.facebook;
   /* Only the showing card takes taps (the hidden ones are stacked on top of it) */
   .testimonial:not(.active) {
     pointer-events: none;
+    visibility: hidden;
   }
 
-  .testimonial.clickable {
+  .testimonial.expanded .quote {
+    display: block;
+    overflow: visible;
+  }
+
+  .read-more {
+    align-self: flex-start;
+    border: 0;
+    background: none;
+    padding: 0;
+    margin-bottom: 0.5rem;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-teal-dark);
     cursor: pointer;
   }
 
-  .testimonial.clickable:hover {
-    box-shadow: 0 6px 25px rgba(0,0,0,0.12);
-    transform: rotateX(0deg) translateY(-2px);
+  .read-more[hidden] {
+    display: none;
+  }
+
+  .read-more:hover {
+    text-decoration: underline;
   }
 
   .testimonial.active {

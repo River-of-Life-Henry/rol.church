@@ -8,12 +8,14 @@
  *
  *   npm run build && npx astro preview &      (port 4321)
  *   node tools/visual-diff/popup-audit.js [http://localhost:4321]
+ *   SIZES=iphone15,ipad1024 node tools/visual-diff/popup-audit.js   (some sizes only; run groups side by side)
  */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright-core');
 const { baseUrl, chromePath, BREAKPOINTS } = require('./common');
-const BP = BREAKPOINTS.test;
+const ONLY = process.env.SIZES?.split(',');
+const BP = BREAKPOINTS.test.filter(s => !ONLY || ONLY.includes(s.name));
 const BASE = baseUrl();
 const OUT = path.join(__dirname, 'out', 'popups') + '/';
 fs.mkdirSync(OUT, { recursive: true });
@@ -60,6 +62,8 @@ const FORMS = [
       
       if (['foundations', 'giving'].includes(name)) await p.screenshot({ path: `${OUT}${s.name}-${name}.png` });
       await p.keyboard.press('Escape');
+      // closing takes back the pop-up's history entry; let that finish before the next page
+      await p.waitForTimeout(150);
     }
     // Prayer + live popups, forced open for the look
     // The prayer popup only ever shows on desktop (mouse exit intent)

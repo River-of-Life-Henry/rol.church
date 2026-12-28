@@ -220,6 +220,8 @@ opens a section (global `.intro`). The slot is the paragraph (optional).
 <SectionIntro title="Serve With Us">At River of Life, we believe…</SectionIntro>
 ```
 
+Optional `action` slot: a `Button` under the paragraph, so the page's main step is near the top.
+
 ### SignupSection
 
 `components/ui/SignupSection.astro`, the closing "ready? sign up" block:
@@ -230,6 +232,7 @@ opens a section (global `.intro`). The slot is the paragraph (optional).
 | `title` | `string` | Heading |
 | `form` | `FormKey` | Which form the button opens |
 | `button` | `string` | Button text |
+| `steps` | `InterestStep[]` | Optional "what happens next" cards over the button (`AFTER_INTEREST` in `config/interest.ts`) |
 | `icon` | `IconName` | Button icon |
 
 ```astro
@@ -243,6 +246,11 @@ Foundations runs about once a quarter (`FOUNDATIONS_CLASS` in `config/church.ts`
 volunteering start with a conversation.
 
 Used by Baptism, Foundations and Volunteer.
+
+### StepCards
+
+`components/ui/StepCards.astro`, numbered steps as slanted cards: badge (`when`, or the step's number),
+icon, title, one line. Prop: `steps`. Used by FirstSunday and SignupSection.
 
 ### CardGrid
 
@@ -506,7 +514,7 @@ Mounted by `layouts/Base.astro` (or the Footer); you don't add these to pages.
 | `VisitInvite` | "New here? We'd love to meet you." + times/address line + Plan Your Visit / Get Directions, at the top of every footer except on `NO_VISIT_INVITE` pages (Plan Your Visit itself, content check, previews; `layouts/Base.astro`). |
 | `PrayerRequestButton` | Floating "How can I pray for you?" button with the pastor's photo; opens the `prayer` form. |
 | `PastEvents` | "Past 90 Days" under the upcoming events on /events and each group page (`group` prop): events that ended in the last `PAST_EVENTS_DAYS`, newest first: `pastEvents()` → `EventMonths past`, the same months, cards and red helpers as `EventsFeed` (no Register / Details / Add to Calendar; featured past events are ordinary past cards). |
-| `FormModal` | Our pop-up for Planning Center forms and giving (replaces Church Center's modal script): slanted rounded box, photo across the top (the link's/card's photo, else the page header photo, else `utils/formPhotos.ts`), the form in a frame (scaled to fit on phones). Any `data-open-in-church-center-modal="true"` link; `data-open-form-on-load` opens one on load (Give page). Warm-up: a form starts loading when its link is hovered (100ms), touched or focused, and pages with a form link preconnect to Church Center, so it opens almost instantly; never all forms up front (page weight, and each load counts a view in Planning Center form analytics). |
+| `FormModal` | Our pop-up for Planning Center forms and giving (replaces Church Center's modal script): slanted rounded box, photo across the top (the link's/card's photo, else the page header photo, else `utils/formPhotos.ts`), the form in a frame (scaled to fit on phones). Any `data-open-in-church-center-modal="true"` link; `data-open-form-on-load` opens one on load (Give page). Back closes it, and "Form not loading? Open it here" goes to the form in the same tab. Warm-up: a form starts loading when its link is hovered (100ms), touched or focused, and pages with a form link preconnect to Church Center, so it opens almost instantly; never all forms up front (page weight, and each load counts a view in Planning Center form analytics). |
 | `PrayerPopup` | "May we pray for you?" exit popup: desktop only, after engagement, once per visit / 30 days, never after the prayer form was opened, 50/50 holdout for measuring. Settings: `PRAYER_POPUP` in `config/church.ts`. |
 | `Analytics` | Starts the analytics tools listed in `config/analytics.ts` (loaded after the page) and Bugsnag (head). |
 | `EventTracking` | Starts the interaction tracker (`utils/interactions.ts`): every click, hover, scroll, section, timer, toggle, copy, form and conversion, to every tool. See docs/analytics.md. |
@@ -522,7 +530,7 @@ Mounted by `layouts/Base.astro` (or the Footer); you don't add these to pages.
 | `ServiceInfoBar` | Navy bar: each day's service times (`dayTimes()`) and the address; slanted bottom. |
 | `AboutSection` | "Where life begins" intro with a link to `/about`. |
 | `FirstSunday`, `PastorWelcome` | (shared widgets above) after the About section, in `Section`s |
-| `TestimonialsCarousel` | Three flipping columns of reviews (`reviews.json`). A `slant-section`. Every card is the same size (the cards of a column share one grid cell; rows are `1fr`, so all as tall as the longest review) with its content centered top to bottom; cards pad `calc(var(--box-slant) + …)` so the slant never touches the avatar or stars. |
+| `TestimonialsCarousel` | Three flipping columns of reviews (`reviews.json`). Long reviews open in place ("Read more", which stops that column turning); cards never link off the site. A `slant-section`. Every card is the same size (the cards of a column share one grid cell; rows are `1fr`, so all as tall as the longest review) with its content centered top to bottom; cards pad `calc(var(--box-slant) + …)` so the slant never touches the avatar or stars. |
 
 ---
 

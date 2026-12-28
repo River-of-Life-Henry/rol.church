@@ -4,6 +4,10 @@
  * (global .intro in styles/layout.css).
  *
  *   <SectionIntro title="Serve With Us">At River of Life, we believe…</SectionIntro>
+ *
+ * Optional `action` slot: a button right under the paragraph, so the page's
+ * main step is near the top as well as at the end:
+ *   <Button slot="action" form="volunteer" icon="heart">Register Interest</Button>
  */
 interface Props {
   title: string;
@@ -18,4 +22,11 @@ const { title, class: className, ...attrs } = Astro.props;
 <div class:list={['intro', className]} {...attrs}>
   <h2>{title}</h2>
   {Astro.slots.has('default') && <p><slot /></p>}
+  {Astro.slots.has('action') && <div class="intro-action"><slot name="action" /></div>}
 </div>
+
+<style>
+  .intro-action {
+    margin-top: 1.5rem;
+  }
+</style>

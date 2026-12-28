@@ -28,11 +28,18 @@
  * keeps every face in view at any size.
  *
  * Phones (≤480px): a full-screen sheet. Escape, the close button or a click
- * outside closes it (and unloads the form).
+ * outside closes it (and unloads the form). So does the phone's Back button:
+ * opening adds a history entry, and the frame is loaded with location.replace
+ * so it adds none of its own.
+ *
+ * "Form not loading? Open it here" under the photo goes to the same form on
+ * Church Center in this tab (for in-app browsers, e.g. Facebook's, that block
+ * or break framed pages).
  */
 import { FORM_PHOTO } from '../../utils/formPhotos';
 import LAYOUT from '../../config/churchCenterForms.json';
 import Icon from '../ui/Icon.astro';
+import { CHURCH_CENTER_URL } from '../../config/church';
 ---
 
 <dialog id="form-modal" class="form-modal" aria-label="Form"
@@ -40,6 +47,7 @@ import Icon from '../ui/Icon.astro';
   <button type="button" class="form-modal-close" aria-label="Close"><Icon name="close" size={22} /></button>
   <div class="form-modal-box slant-box">
     <div class="form-modal-photo"><img alt="" decoding="async" /></div>
+    <p class="form-modal-help">Form not loading? <a class="tap-target" href={CHURCH_CENTER_URL}>Open it here</a></p>
     <div class="form-modal-frame">
       <div class="form-modal-loading" aria-hidden="true"><span></span></div>
       <iframe title="Form" allow="payment"></iframe>
@@ -59,15 +67,21 @@ import Icon from '../ui/Icon.astro';
   const img = modal?.querySelector('.form-modal-photo img') as HTMLImageElement | null;
   const photos: Record<string, { src: string; face: string }> = JSON.parse(modal?.dataset.photos || '{}');
   const L: Layout = JSON.parse(modal?.dataset.layout || '{}');
+  const help = modal?.querySelector('.form-modal-help a') as HTMLAnchorElement | null;
   let current: { card?: number; fill?: boolean } = {};
   /** The form the frame holds (or is loading), and the one it has finished loading */
   let frameUrl = 'about:blank';
   let loadedUrl = '';
+  /** history.length when the pop-up opened: grows if the form page navigates */
+  let openLength = 0;
 
   function load(url: string) {
     frameUrl = url;
     loadedUrl = '';
-    frame!.src = url;
+    // replace, not src: a new src adds a history entry, and Back would step
+    // through the frame before the page
+    if (frame!.contentWindow) frame!.contentWindow.location.replace(url);
+    else frame!.src = url;
   }
 
   const formKey = (url: string) => (url.includes('/giving') ? 'giving' : url.match(/forms\/(\d+)/)?.[1] || '');
@@ -178,10 +192,15 @@ import Icon from '../ui/Icon.astro';
     const name = (link as HTMLElement | null)?.innerText?.trim() || (url.includes('/giving') ? 'Give' : 'Form');
     modal.setAttribute('aria-label', name);
     frame.title = name;
+    if (help) help.href = url;
     // Already loading or loaded (warmed by a hover or touch): keep it
     if (frameUrl !== url) load(url);
     modal.classList.toggle('loading', loadedUrl !== url);
     modal.showModal();
+    if (link && !history.state?.formModal) {
+      history.pushState({ ...history.state, formModal: true }, '');
+      openLength = history.length;
+    }
     box!.scrollTop = 0;
     if (photo?.face) sizePhoto(photo.face);
     fit();
@@ -194,7 +213,17 @@ import Icon from '../ui/Icon.astro';
       if (modal.open) modal.classList.remove('loading');
     });
     // Closing unloads the form (a fresh, empty form next time)
-    modal.addEventListener('close', () => load('about:blank'));
+    modal.addEventListener('close', () => {
+      load('about:blank');
+      // Closed by the button, Escape or a click outside: take back our history
+      // entry. If the form added entries of its own (a submitted form), Back
+      // would move the frame, so only clear the mark.
+      if (history.state?.formModal) {
+        if (history.length === openLength) history.back();
+        else history.replaceState({ ...history.state, formModal: undefined }, '');
+      }
+    });
+    addEventListener('popstate', () => { if (modal.open && !history.state?.formModal) modal.close(); });
 
     // Warm-up: start loading a form as soon as someone is about to open it
     // (mouse over, touch, or keyboard focus on its link), so it's ready, or
@@ -328,6 +357,19 @@ import Icon from '../ui/Icon.astro';
 
   .form-modal.no-photo .form-modal-photo img {
     display: none;
+  }
+
+  .form-modal-help {
+    margin: 0;
+    padding: 0 1rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--color-text-light);
+  }
+
+  .form-modal-help a {
+    color: var(--color-teal-dark);
+    font-weight: 600;
   }
 
   /* Outside the scrolling box, so it never scrolls away */
