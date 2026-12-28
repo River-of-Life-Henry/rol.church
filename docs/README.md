@@ -24,6 +24,9 @@ Research and plans:
 | Doc | |
 |---|---|
 | [research/seo.md](research/seo.md) | SEO and AI search: what matters, what's implemented (schema graph, share images, llms.txt, build checks), decisions needed, launch checklist |
+| [research/first-time-visitors.md](research/first-time-visitors.md) | What first-time guests look for before a visit, and how the site answers each one |
+| [research/conversion.md](research/conversion.md) | Turning visitors into next steps: what has evidence and what doesn't, "register interest" wording, what changed, what needs a decision |
+| [research/exit-intent-popup.md](research/exit-intent-popup.md) | The desktop prayer pop-up: evidence, rules, how it's measured; the Back button rule |
 | [research/live-page.md](research/live-page.md) | How to make /live convert: prayer prompt (yes, non-modal, at the altar time), viewer counts (no; host presence instead), check-in, reminders, measurement |
 | [../design/worship-photos/README.md](../design/worship-photos/README.md) | Worship photo library: 29 hand-reviewed Facebook photos (park tent revival, sanctuary, preaching, prayer, Pastoral Installation), each with description, event, preacher notes, FB link and "usable until" date; how they were found (FB export workflow → Rekognition labels → score → eye review) |
 | [../design/church-center/API.md](../design/church-center/API.md) | Church Center (rolhenry.churchcenter.com): what's live vs draft, **rebuild from scratch** (graphics → upload → pages → Customize), the Publishing API (pages, uploads), every block type's fields and limits. Pages as code: `design/church-center/pco/pages.js`; graphics: `design/church-center/README.md` (`graphics.json` fields, `render.cjs`, `make-map.py`, `label-sizes.py`) |

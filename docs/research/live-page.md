@@ -103,7 +103,7 @@ embed, and whether it can be hidden (docs say live counts are supported by defau
 | 3 | Salvation / next-step response | B, C | S | "I said yes to Jesus today" → short PCO form ("We're so glad! Can we send you something to help you start?"); pastor follows up within 24 h. Own analytics event. |
 | 4 | Same-day follow-up process | C | M | First-time check-in → same-day personal text/email; day 2 "What to expect if you visit" + Plan a Visit link; weekly for 3–4 weeks (PCO Workflows). |
 | 5 | "Remind me" before service | C | S | In the countdown bar and schedule card: `AddToCalendar` (subscribe) labeled "🔔 Remind me"; optional SMS later. |
-| 6 | Stronger "Watching from home?" card for prospects | A | S | "Sundays 11 AM at 425 University Ave — someone will save you a seat." + "What we believe →" link + address/map link (from config). |
+| 6 | Stronger "Watching from home?" card for prospects | A | S | "Sundays 11 AM at 425 University Ave — someone will save you a seat." + Address/map link (from config). (Originally also "What we believe →"; dropped, the church decided against that page, see [seo.md](seo.md).) |
 | 7 | Captions on replays | A (WCAG 1.2.4) / B | S–M | Generate Cloudflare AI captions after each service (API call in `sync_cloudflare_video.rb`); CC button visible. Live: note "Captions available on the replay." |
 | 8 | One quiet "Give" link | C | S | Outlined `Button href={GIVING_URL} churchCenter` in an action row under the player: Plan a Visit · Prayer · Give · Past services. No pop-up. |
 | 9 | Message outline | C | S | Collapsible "Today's message: title · scripture · 3 points" (from PCO Services if available). |

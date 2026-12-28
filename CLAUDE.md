@@ -194,6 +194,11 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
    `VISIT_FACTS` / `CHURCH.mailingAddress` as `null` until the church answers, hidden live and
    flagged on dev + /content-check/. Every Give link uses `GIVING_URL` (Offering (General), Monthly).
 
+9c. **Next steps are interest, not enrollment** (docs/research/conversion.md): Foundations, Baptism and
+   Volunteer say "Register Interest" and show what happens next (`config/interest.ts`). Foundations
+   starts about once a quarter (`FOUNDATIONS_CLASS`): never word it as if it starts this Sunday, and
+   never promise a reply time the church hasn't confirmed.
+
 10. **Button Icons:** All buttons should have an icon: `<Button icon="…">` (names in `utils/icons.ts`)
 
 ## Church Identity

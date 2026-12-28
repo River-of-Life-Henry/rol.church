@@ -10,8 +10,9 @@ listed at the bottom). Not deployed (docs/ never is).
   times a month in the US (Google Keyword Planner, via Influence Magazine).
   Google ranks local results by relevance, distance and prominence, and
   reviews are a big part of prominence (Reachright; Baptist Press).
-- Young adults research online far more: 59% of 18–30-year-olds looked online
-  for a new congregation vs 12% of those over 65 (Pew Research, 2016).
+- Young adults research online far more: 59% of adults under 30 used online
+  searches when looking for a new congregation vs 12% of those 65 and older (Pew
+  Research, 2016; most likely of people who had looked for one, not of all adults).
 - Consultants who "secret shop" churches see the same order again and again:
   social media first, then the mobile site, then the full website
   (Greg Atkinson, via Carey Nieuwhof). **The phone view matters most.**

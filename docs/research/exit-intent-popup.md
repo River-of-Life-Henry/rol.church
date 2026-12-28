@@ -22,6 +22,12 @@ settings PRAYER_POPUP in src/config/church.ts) and measure it with a holdout.
 - Accessibility: native <dialog> + showModal() (focus moves in and is
   trapped, Escape closes, focus returns), visible close.
 
+- The form pop-up (FormModal) also touches Back, but is not this: it adds a
+  history entry only after a visitor taps to open a form, and Back then closes
+  it (checked 2026-12-27). Google's post doesn't mention pop-ups either way, so
+  keep to its test: never add an entry on page load, and never send Back
+  somewhere the visitor didn't go.
+
 ## Rules implemented
 
 Desktop mouse only; mouse leaves through the top; after 25 s on the site or

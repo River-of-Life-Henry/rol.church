@@ -31,6 +31,16 @@ rhythm: [New Life Presbyterian](https://www.newlifepca.org/membership) (fall and
 spring, "Interest Form"), [NewSpring](https://newspring.cc/classes) (interest form).
 Churches that say "start any Sunday" run the class continuously; we don't.
 
+**After the form** (the church's part, not the site's): fast, personal replies very
+likely help, but the numbers come from sales calls, not churches. In one study only 24%
+of 504 first-time guests who left contact details heard back within 30 days
+([Lewis Center](https://www.churchleadership.com/leading-ideas/3-key-components-of-effective-visitor-follow-up/)),
+so replying to everyone already stands out. Half of church switchers took two or three
+visits to decide (Lifeway, 2023): invite people back, not only once.
+
+**Baptism pages elsewhere:** borrow the practical reassurance (steps, what to wear, someone
+will contact you), not the doctrine. Several large churches teach baptism as only a symbol.
+
 ## What changed on the site
 
 | Change | Why |
@@ -39,6 +49,13 @@ Churches that say "start any Sunday" run the class continuously; we don't.
 | Three "what happens next" steps (`config/interest.ts`) | Say what happens next; nobody expects to start this Sunday |
 | Form pop-up: "Form not loading? Open it here", and Back closes the pop-up | Facebook visitors on phones |
 | Reviews open in place instead of linking to the reviewer's Google profile | Our own Clarity data: a visitor tapped one and left the site for 48 seconds |
+
+Known limit: after someone moves through pages inside the form and closes the pop-up, Back
+steps through those form pages first (3 taps to leave the page in testing).
+
+**Test on real phones before going live:** open the dev link from a Facebook message on an
+iPhone and an Android phone, then open, fill, submit and close each form. Our checks ran in
+desktop Chrome with a stand-in form page.
 
 ## Not done, and why
 
