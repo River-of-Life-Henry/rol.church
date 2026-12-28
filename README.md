@@ -29,7 +29,7 @@ npm run build
 - **Live streaming** - Cloudflare Stream integration with countdown timer
 - **Dynamic events** - Synced from Planning Center Calendar
 - **Ministry groups** - Group pages with leaders and upcoming events
-- **Pastor page** - Full-width photo layout with bio from Planning Center
+- **Pastor page** - The pastors' card (the same widget as group leaders) and an invitation to visit
 - **Rotating testimonials** - Google and Facebook reviews with flip animation
 - **Analytics** - Google Analytics, Microsoft Clarity, Meta Pixel
 
@@ -97,7 +97,7 @@ Images are automatically resized (max 1920×1080), compressed, and converted to 
 1. Go to [Planning Center People](https://people.planningcenteronline.com)
 2. Find the person's profile
 3. Go to the **"Website - ROL.Church"** tab
-4. Update Position Title and Bio
+4. Update Position Title (bios aren't shown)
 5. Update profile photo if needed
 
 **Currently synced:** Andrew Coffield (Pastor), Christopher Huff (Foundations)
@@ -324,7 +324,6 @@ All event times are displayed in **Chicago time (Central Time)**.
 | Group Info | Groups → Edit Group | Group page content | [Groups](https://groups.planningcenteronline.com/groups) |
 | Group Leaders | Groups → Members → Set role "Leader" | Leader photos/names on group pages | [Groups](https://groups.planningcenteronline.com/groups) |
 | Group Events | Calendar → Event → Connections → Connected groups | Events shown on group pages (same widget and 6-week window as /events) | [Calendar Events](https://calendar.planningcenteronline.com/events) |
-| Pastor Bio | People → Andrew Coffield → "Website - ROL.Church" tab | Pastor page text | [People](https://people.planningcenteronline.com) |
 | Pastor Photo | People → Andrew Coffield → Profile Photo | Pastor page image | [People](https://people.planningcenteronline.com) |
 | Hero Slider Images | Services → Media → "Website Hero Images" | Home page slider background | [Media](https://services.planningcenteronline.com/medias/3554537) |
 

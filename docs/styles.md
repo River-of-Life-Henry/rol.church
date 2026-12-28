@@ -94,7 +94,7 @@ must leave room itself, always with these variables (defined on `:root` in
 |---|---|---|
 | `--top-bar` | hello bar + its slant (`54px`, `50px` on phones), `0px` when there is no hello bar | Rarely directly: e.g. the event page header is `calc(400px + var(--top-bar))` tall because the bar covers its top |
 | `--header-offset` | `--top-bar` + `--header-bar` | Top padding of the first block on a page: `padding-top: calc(var(--header-offset) + 5rem)` (`PageHero`, `HeroSlider`, Chillicothe) |
-| `--header-offset-compact` | `--top-bar` + `--header-bar-compact` | Pages that start with the compact header (`/live`, `/about/pastor/`), `position: sticky` tops, fixed panels |
+| `--header-offset-compact` | `--top-bar` + `--header-bar-compact` | Pages that start with the compact header (`/live`), `position: sticky` tops, fixed panels |
 
 - They update on their own when the hello bar goes away (event over).
 - `html { scroll-padding-top }` uses them, so `#anchor` links and

@@ -13,15 +13,15 @@ import Section from '../../components/ui/Section.astro';
 import SectionIntro from '../../components/ui/SectionIntro.astro';
 import SignupSection from '../../components/ui/SignupSection.astro';
 import CardGrid from '../../components/ui/CardGrid.astro';
-import { AFTER_INTEREST } from '../../config/interest';
+import { AFTER_INTEREST, INTEREST_BUTTON } from '../../config/interest';
 import Button from '../../components/ui/Button.astro';
 ---
 
-<Base title="Volunteer Teams" description="Serve at River of Life in Henry, IL on the Welcome, Hosting, Kids Ministry or AVL (sound, lights, media) team. Find your fit and register your interest.">
+<Base title="Volunteer Teams" description="Serve at River of Life in Henry, IL on the Welcome, Hosting, Kids Ministry or AVL (sound, lights, media) team. Tell us you're interested and find your fit.">
   <PageHero title="Volunteer" image={PAGE_HERO.volunteer} />
 
   <Section>
-    <SectionIntro title="Serve With Us">At River of Life, we believe everyone has gifts and talents that can be used to serve others and build God's kingdom. When you volunteer, you're not just filling a role - you're making a real impact in people's lives.<Button slot="action" form="volunteer" icon="heart">Register Interest</Button></SectionIntro>
+    <SectionIntro title="Serve With Us">At River of Life, we believe everyone has gifts and talents that can be used to serve others and build God's kingdom. When you volunteer, you're not just filling a role - you're making a real impact in people's lives.<Button slot="action" form="volunteer" icon="heart">{INTEREST_BUTTON.volunteer}</Button></SectionIntro>
 
     <PhotoPair photos={[
       { src: PHOTOS.servingKids, alt: 'River of Life volunteers serving kids at a church event', caption: 'Serving our community together' },
@@ -35,8 +35,8 @@ import Button from '../../components/ui/Button.astro';
       { title: "AVL Team", text: "Run sound, lights, and media to create an engaging worship experience." },
     ]} />
 
-    <SignupSection title="Interested in Serving?" form="volunteer" icon="heart" button="Register Interest" steps={AFTER_INTEREST.volunteer}>
-      Registering your interest isn't a commitment. It just starts the conversation.
+    <SignupSection title="Interested in Serving?" form="volunteer" icon="heart" button={INTEREST_BUTTON.volunteer} steps={AFTER_INTEREST.volunteer}>
+      This isn't a commitment. It just starts the conversation.
     </SignupSection>
   </Section>
 </Base>

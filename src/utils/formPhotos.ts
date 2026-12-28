@@ -8,7 +8,7 @@
  */
 import { FORMS } from '../config/church';
 import { PAGE_HERO } from './pagePhotos';
-import { PASTOR } from './pastor';
+import { PASTOR } from './people';
 import { faceAttrs } from './faceData';
 import { webp } from './images';
 
@@ -20,7 +20,7 @@ export const FORM_PHOTO: Record<string, { src: string; face: string }> = {
   [FORMS.baptism]: photo(PAGE_HERO.baptism),
   [FORMS.volunteer]: photo(PAGE_HERO.volunteer),
   [FORMS.contact]: photo(PAGE_HERO.contact),
-  [FORMS.prayer]: photo(PASTOR.photo),
+  [FORMS.prayer]: photo(PASTOR.image),
   [FORMS.joinGroup]: photo(PAGE_HERO.groups),
   giving: photo(PAGE_HERO.give),
 };

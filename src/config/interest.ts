@@ -1,5 +1,5 @@
 /**
- * What happens after someone registers interest (Foundations, baptism,
+ * What happens after someone says they're interested (Foundations, baptism,
  * volunteering): the three steps SignupSection shows over its button.
  *
  * Research (docs/research/conversion.md): say what happens next, and don't let
@@ -14,6 +14,17 @@ export interface InterestStep {
   text: string;
   icon: IconName;
 }
+
+/**
+ * The button on each page (under the intro and at the end). Each says what the
+ * tap gets you, in the visitor's words; never "Register", "Sign Up" or "Join",
+ * which sound like enrolling. Why: docs/research/conversion.md → Button wording.
+ */
+export const INTEREST_BUTTON = {
+  foundations: 'Ask About the Next Class',
+  baptism: "Let's Talk About Baptism",
+  volunteer: "I'm Interested in Serving",
+} as const;
 
 export const AFTER_INTEREST = {
   foundations: [

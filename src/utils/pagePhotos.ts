@@ -149,6 +149,7 @@ export const PAGE_HERO: Record<string, string> = {
   nextSteps: PHOTOS.youngAdultsSign,
   connect: PHOTOS.youngAdults,
   eventFallback: PHOTOS.paintNight,
+  pastor: PHOTOS.christmasFamily,
   baptism: PHOTOS.baptismJoy, // body shows the river group + praying-in-the-water photos // the smiling river + celebration photos are in the page body
 };
 

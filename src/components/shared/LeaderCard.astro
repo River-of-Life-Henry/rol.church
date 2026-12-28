@@ -1,49 +1,35 @@
 ---
-import MissingContent from '../ui/MissingContent.astro';
-import { faceAttrs } from '../../utils/faceData';
 /**
- * LeaderCard Component
+ * LeaderCard — one person: round photo (or initials) and name. Never a bio
+ * (David, 2026-12-28). Pages use LeaderCards.astro, which lays these out.
  *
- * Card displaying a group or ministry leader: photo (or initials) and name.
- * Leader bios are never shown (David, 2026-12-18), even though the synced
- * groups.json still carries them.
+ *   <LeaderCard leader={leader} />
  *
  * Props:
- *   leader - Leader object with name, image, hasPhoto, firstName, lastName
- *   cacheVersion - Optional cache buster string
- *
- * Usage:
- *   <LeaderCard leader={leader} />
+ *   leader       - Person (utils/people.ts), or a leader from groups.json
+ *   cacheVersion - optional ?v=… for photos re-synced under the same name
  */
+import MissingContent from '../ui/MissingContent.astro';
+import PersonPhoto from './PersonPhoto.astro';
+import type { Person } from '../../utils/people';
 
 interface Props {
-  leader: {
-    name: string;
-    image?: string;
-    hasPhoto: boolean;
-    firstName?: string;
-    lastName?: string;
-  };
+  leader: Person;
   cacheVersion?: string;
 }
 
-const { leader, cacheVersion = '' } = Astro.props;
+const { leader, cacheVersion } = Astro.props;
 ---
 
 <div class="leader-card slant-box">
-  {leader.hasPhoto ? (
-    <img src={`${leader.image}${cacheVersion}`} alt={leader.name} class="leader-photo" {...faceAttrs(leader.image)} />
-  ) : (
-    <div class="leader-photo placeholder">
-      {leader.firstName?.charAt(0)}{leader.lastName?.charAt(0)}
-    </div>
-  )}
+  <PersonPhoto person={leader} alt="" cacheVersion={cacheVersion} />
   <span class="leader-name">{leader.name}</span>
   <MissingContent spot="leaderPhoto" problem={leader.hasPhoto ? null : 'missing'} />
 </div>
 
 <style>
   .leader-card {
+    --person-size: 100px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -51,30 +37,6 @@ const { leader, cacheVersion = '' } = Astro.props;
     padding: 1.5rem 1rem;
     background: var(--color-bg-alt);
     border-radius: 0.75rem;
-  }
-
-  .leader-photo {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    object-fit: cover;
-    /* Face centered in the circle, clear of its rounded edge (FaceFrame.astro) */
-    --face-safe-top: 8%;
-    --face-safe-right: 8%;
-    --face-safe-bottom: 8%;
-    --face-safe-left: 8%;
-    border: 3px solid white;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-  }
-
-  .leader-photo.placeholder {
-    background: var(--color-navy);
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.75rem;
-    font-weight: 600;
   }
 
   .leader-name {
@@ -86,12 +48,8 @@ const { leader, cacheVersion = '' } = Astro.props;
 
   @media (max-width: 768px) {
     .leader-card {
+      --person-size: 80px;
       padding: 1rem 0.75rem;
-    }
-
-    .leader-photo {
-      width: 80px;
-      height: 80px;
     }
 
     .leader-name {

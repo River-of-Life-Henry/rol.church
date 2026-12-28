@@ -12,21 +12,12 @@
  *   <GroupCard group={group} />
  */
 
-interface Leader {
-  id: string;
-  name: string;
-  hasPhoto: boolean;
-  image?: string;
-  firstName?: string;
-  lastName?: string;
-}
-
 interface Props {
   group: {
     name: string;
     slug: string;
     description?: string;
-    leaders: Leader[];
+    leaders: Person[];
   };
   cacheVersion?: string;
 }
@@ -34,6 +25,8 @@ interface Props {
 import { faceAttrs } from '../../utils/faceData';
 import { bgImage } from '../../utils/images';
 import { groupHeaderPhoto } from '../../utils/groups';
+import PersonPhoto from './PersonPhoto.astro';
+import type { Person } from '../../utils/people';
 
 const { group, cacheVersion = '' } = Astro.props;
 // Header photo and leader avatars keep their faces in frame (FaceFrame.astro)
@@ -61,16 +54,10 @@ function stripHtml(html: string): string {
     {group.leaders.length > 0 && (
       <div class="group-leaders-preview">
         {group.leaders.slice(0, 3).map((leader) => (
-          leader.hasPhoto ? (
-            <img src={`${leader.image}${cacheVersion}`} alt={leader.name} class="leader-avatar" {...faceAttrs(leader.image)} />
-          ) : (
-            <div class="leader-avatar placeholder">
-              {leader.firstName?.charAt(0)}{leader.lastName?.charAt(0)}
-            </div>
-          )
+          <PersonPhoto person={leader} cacheVersion={cacheVersion} />
         ))}
         {group.leaders.length > 3 && (
-          <div class="leader-avatar more">+{group.leaders.length - 3}</div>
+          <div class="more-leaders">+{group.leaders.length - 3}</div>
         )}
       </div>
     )}
@@ -142,35 +129,19 @@ function stripHtml(html: string): string {
   }
 
   .group-leaders-preview {
+    --person-size: 36px;
+    --person-border: 2px solid white;
+    --person-shadow: 0 2px 8px rgba(0,0,0,0.1);
     display: flex;
     gap: 0.5rem;
   }
 
-  .leader-avatar {
+  .more-leaders {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    object-fit: cover;
-    /* Face centered in the circle, clear of its rounded edge (FaceFrame.astro) */
-    --face-safe-top: 8%;
-    --face-safe-right: 8%;
-    --face-safe-bottom: 8%;
-    --face-safe-left: 8%;
     border: 2px solid white;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  }
-
-  .leader-avatar.placeholder {
-    background: var(--color-navy);
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.75rem;
-    font-weight: 600;
-  }
-
-  .leader-avatar.more {
     background: var(--color-teal);
     color: white;
     display: flex;

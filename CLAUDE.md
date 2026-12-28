@@ -52,7 +52,7 @@ src/
 │   ├── ui/              Generic building blocks: Icon, Button, Photo, Section, SectionIntro,
 │   │                    SignupSection, CardGrid, ActionCard
 │   ├── shared/          Site widgets: PageHero, PhotoPair, EventsFeed (THE events widget),
-│   │                    EventList, EventCard, AddToCalendar (THE calendar button), GroupCard, LeaderCard
+│   │                    EventList, EventCard, AddToCalendar (THE calendar button), GroupCard, LeaderCards (THE way to show people), PersonPhoto
 │   ├── layout/          Every page: Header, Footer, HelloBar, LivePopup, PrayerRequestButton,
 │   │                    FormModal, PrayerPopup, Analytics, EventTracking
 │   └── home/            Home only: HeroSlider, HeroCards, ServiceInfoBar, AboutSection, TestimonialsCarousel
@@ -195,9 +195,14 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
    flagged on dev + /content-check/. Every Give link uses `GIVING_URL` (Offering (General), Monthly).
 
 9c. **Next steps are interest, not enrollment** (docs/research/conversion.md): Foundations, Baptism and
-   Volunteer say "Register Interest" and show what happens next (`config/interest.ts`). Foundations
+   Volunteer ask who's interested and offer to talk, never "Register", "Sign Up" or "Join"
+   (`INTEREST_BUTTON`), and show what happens next (`AFTER_INTEREST`, both `config/interest.ts`). Foundations
    starts about once a quarter (`FOUNDATIONS_CLASS`): never word it as if it starts this Sunday, and
    say "we try to reply within 48 hours" (`REPLY_TIME`): it's a goal, not a guarantee.
+
+9d. **People: one widget, no bios.** Show anyone with `LeaderCards` (photo + name; `utils/people.ts`
+   for the pastors and teacher). Never show or read `bio`, and never import `src/data/*.json` from
+   `config/` or a browser `<script>`: all of it is sent to every visitor. The build checks for bios.
 
 10. **Button Icons:** All buttons should have an icon: `<Button icon="…">` (names in `utils/icons.ts`)
 

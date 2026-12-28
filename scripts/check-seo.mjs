@@ -13,6 +13,7 @@
  *   - Event markup (utils/eventSchema.ts) has what Google needs: name, dates with
  *     a timezone, a named place with an address; events at the church also have
  *     offers, performer, organizer and description; no free price on paid events
+ *   - no leader's bio is on a page or inside a script (David, 2026-12-28)
  */
 import { readdir, readFile, stat } from 'fs/promises';
 import { join, dirname, relative, sep } from 'path';
@@ -154,6 +155,20 @@ for (const file of await files(dist, ['.txt', '.xml'])) {
   for (const file of await files(dist, ['.md', '.mdx'])) problems.push(`/${relative(dist, file)}: a docs file is in the build`);
   for (const dir of ['docs', 'design', 'research']) {
     try { await readFile(join(dist, dir, 'README.md')); problems.push(`/${dir}/ is in the build`); } catch {}
+  }
+}
+
+// No bios anywhere: not on a page, and not in a script visitors download (a browser
+// script that imports groups.json or team.json, even through config/, sends all of it)
+{
+  const read = async f => JSON.parse(await readFile(join(dist, '../src/data', f), 'utf8'));
+  const people = [...(await read('team.json')).team, ...(await read('groups.json')).groups.flatMap(g => g.leaders)];
+  // Each line of a bio; very short ones could match by chance
+  const lines = [...new Set(people.flatMap(p => (p.bio || '').split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 12)))];
+  for (const file of await files(dist, ['.html', '.js', '.txt', '.xml'])) {
+    const body = decode(await readFile(file, 'utf8'));
+    const hit = lines.find(l => body.includes(l));
+    if (hit) problems.push(`/${relative(dist, file)}: contains a leader's bio ("${hit.slice(0, 40)}"); never show bios or import src/data/*.json in a browser script`);
   }
 }
 

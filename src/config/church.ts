@@ -5,8 +5,10 @@
  *
  * Addresses live in utils/locations.ts (HENRY); the live-stream windows live in
  * utils/liveSchedule.ts.
+ *
+ * Browser scripts import this file, so everything it imports is sent to every
+ * visitor: never import src/data/*.json here (groups: utils/groups.ts).
  */
-import groupsData from '../data/groups.json';
 import { HENRY } from '../utils/locations';
 import type { IconName } from '../utils/icons';
 
@@ -110,23 +112,6 @@ export function givingUrl({ fund = 'offering-general', frequency = 'monthly', am
 export const GIVING_URL = givingUrl();
 
 /**
- * Planning Center groups that are internal teams or catch-alls: not in the
- * menu or on /groups, kept out of search (noindex) and the sitemap. Their
- * pages still build (events link to them).
- *
- * Two sources (David, 2026-12-18):
- *  - every group set to **Closed** for enrollment in Planning Center Groups (synced as
- *    `enrollment: "closed"` in data/groups.json by scripts/sync_groups.rb), automatically,
- *    however many groups are added, removed or changed;
- *  - plus this hand list, for open groups that still shouldn't be listed.
- */
-const HIDDEN_GROUPS = ['all-church-events', 'board', 'leadership', 'maintenance'];
-const CLOSED_GROUPS = ((groupsData as { groups?: { slug: string; enrollment?: string | null }[] }).groups || [])
-  .filter(g => g.enrollment === 'closed').map(g => g.slug);
-export const UNLISTED_GROUPS = [...new Set([...HIDDEN_GROUPS, ...CLOSED_GROUPS])];
-
-/** Pages that stay live by direct link but are left out of the sitemap. */
-/**
  * Features that can be switched off site-wide without deleting them.
  *   phoneLive: the PhoneLive "listen by phone" section on /live and the phone
  *              line in /live's description and llms.txt. Off (hidden) for now
@@ -187,7 +172,8 @@ export const SHORT_LINKS: Record<string, string> = {
   'im-new': '/next-steps/visit/',
 };
 
-export const UNLISTED_PAGES = ['/chillicothe/', '/content-check/', '/subscribe/apple/', ...UNLISTED_GROUPS.map(slug => `/groups/${slug}/`), ...Object.keys(SHORT_LINKS).map(s => `/${s}/`)];
+/** Left out of the sitemap, with the unlisted groups' pages (UNLISTED_GROUPS in utils/groups.ts). */
+export const UNLISTED_PAGES = ['/chillicothe/', '/content-check/', '/subscribe/apple/', ...Object.keys(SHORT_LINKS).map(s => `/${s}/`)];
 
 /** Planning Center People forms (open in the Church Center modal). */
 export const FORMS = {
@@ -203,7 +189,7 @@ export const FORMS = {
 /**
  * Foundations class facts, used by the class page, Next Steps and llms.txt.
  * It is not always running: a new class starts about once a quarter (David,
- * 2026-12-27), so pages ask people to register interest, never to "sign up"
+ * 2026-12-27), so pages ask who's interested, never to "sign up"
  * as if they could start this Sunday.
  */
 export const FOUNDATIONS_CLASS = {

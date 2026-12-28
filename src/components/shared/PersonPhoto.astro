@@ -1,0 +1,69 @@
+---
+/**
+ * PersonPhoto — the one round photo of a person (or their initials when
+ * Planning Center has no photo), with their face centered in the circle.
+ * Used by LeaderCard, GroupCard, PrayerRequestButton and PrayerPopup.
+ *
+ *   <PersonPhoto person={leader} />
+ *   <PersonPhoto person={PASTOR} alt="" />   (the name is right beside it)
+ *
+ * The parent sets the look with CSS variables:
+ *   --person-size (default 100px), --person-border, --person-shadow
+ *
+ * Props:
+ *   person       - name, image, hasPhoto, firstName, lastName (utils/people.ts Person)
+ *   alt          - default: the person's name
+ *   cacheVersion - optional ?v=… for photos re-synced under the same name
+ */
+import Photo from '../ui/Photo.astro';
+import type { Person } from '../../utils/people';
+
+interface Props {
+  person: Person;
+  alt?: string;
+  cacheVersion?: string;
+}
+
+const { person, alt = person.name, cacheVersion = '' } = Astro.props;
+---
+
+{person.hasPhoto && person.image ? (
+  <Photo src={`${person.image}${cacheVersion}`} alt={alt} class="person-photo" width={100} height={100} />
+) : (
+  <div class="person-photo initials" role={alt ? 'img' : undefined} aria-label={alt || undefined}>
+    {person.firstName?.charAt(0)}{person.lastName?.charAt(0)}
+  </div>
+)}
+
+<style>
+  /* Photo's <picture> wrapper must not change the parent's flex layout */
+  picture {
+    display: contents;
+  }
+
+  .person-photo {
+    display: block;
+    width: var(--person-size, 100px);
+    height: var(--person-size, 100px);
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    border: var(--person-border, 3px solid white);
+    box-shadow: var(--person-shadow, 0 4px 15px rgba(0, 0, 0, 0.1));
+    /* Face centered in the circle, clear of its rounded edge (FaceFrame.astro) */
+    --face-safe-top: 8%;
+    --face-safe-right: 8%;
+    --face-safe-bottom: 8%;
+    --face-safe-left: 8%;
+  }
+
+  .initials {
+    background: var(--color-navy);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(var(--person-size, 100px) * 0.28);
+    font-weight: 600;
+  }
+</style>

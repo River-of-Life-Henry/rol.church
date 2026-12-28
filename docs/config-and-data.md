@@ -36,9 +36,9 @@ import { CHURCH, SOCIAL, SOCIAL_LINKS, GIVING_URL, FORMS, formUrl,
 | `FOUNDATIONS_CLASS` | Foundations class facts: `frequency` ("about once a quarter"), `time`, `length` | Foundations page, Next Steps, llms.txt |
 | `REPLY_TIME` | How soon the church tries to answer forms ("48 hours"); word it "we try to" | `config/interest.ts` (Next Steps pages) |
 | `formUrl(key)` | Full form URL | |
-| `UNLISTED_GROUPS` | Every group **Closed** for enrollment in Planning Center (automatic, `enrollment` in groups.json) plus the hand list (`all-church-events`, `board`, `leadership`, `maintenance`): not in the menu or on /groups, `noindex`, not in the sitemap | Header, groups pages |
+| `UNLISTED_GROUPS` (in `utils/groups.ts`, not config: browser scripts import config, and groups.json must never reach them) | Every group **Closed** for enrollment in Planning Center (automatic, `enrollment` in groups.json) plus the hand list (`all-church-events`, `board`, `leadership`, `maintenance`): not in the menu or on /groups, `noindex`, not in the sitemap | Header, groups pages |
 | (rule) | Groups with **no leaders** in Planning Center aren't synced at all (scripts/sync_groups.rb skips them; e.g. Sages, 2026-12-18 David: keep it that way). Add a leader in Planning Center to put a group on the site | sync_groups.rb |
-| `UNLISTED_PAGES` | Pages left out of the sitemap (`/chillicothe/` + unlisted groups) | `astro.config.mjs` |
+| `UNLISTED_PAGES` | Pages left out of the sitemap (`/chillicothe/`…; unlisted groups are left out too) | `astro.config.mjs` |
 | `SERVICE_TIMES` | `[{ day: 'Sunday', services: [{ time: '10 AM', ends: '10:45 AM', name: 'Christian Education' }, { time: '11 AM', ends: '12:30 PM', … }] }, { day: 'Wednesday', … }]`. Change the Google and Apple listings' hours with it | footer, contact, visit, about, service bar, schema opening hours, llms.txt |
 | `dayTimes(day)` | "10 AM & 11 AM" | service bar |
 | `longTime(time)` | "10 AM" → "10:00 AM" | about page |
@@ -97,7 +97,7 @@ VideoObject, FAQPage, ItemList), set their share image with
 
 - `SPOTS`: every piece of Planning Center content the site shows (event
   description/image/time/location/group, group description/schedule/image,
-  leader photo, team bio, photo age) with its label, **where to fix it in
+  leader photo, photo age) with its label, **where to fix it in
   Planning Center** and length rules.
 - `checkText(value, spot)` → `'missing' | 'too short' | 'too long' | 'looks like placeholder text' | null`
   (missing = under 3 characters; placeholder = keyboard mashing, a letter 4+
@@ -224,7 +224,7 @@ Written by `scripts/*.rb` in `daily-sync.yml`; edits by hand are overwritten.
 | `events.json` | `{ updated_at, events: [{ id, name, slug, description, summary, startsAt, endsAt, location, allDay, tags, groups:[{id,name}], featured, imageUrl, registrationUrl }] }` | PCO Calendar: River of Life calendar only (`CHURCH_CALENDAR_ID` 137221 in `sync_events.rb`), approved, visible in Church Center, no "hidden" tag, next 12 weeks |
 | `featured_event.json` | `{ updated_at, event }` | First upcoming featured event (hello bar) |
 | `groups.json` | `{ updated_at, groups: [{ id, name, slug, description, schedule, contactEmail, headerImage, hasHeaderImage, leaders }] }` | PCO Groups |
-| `team.json` | `{ team: [{ slug, displayName, image, bio, … }] }` | PCO People |
+| `team.json` | `{ team: [{ slug, displayName, image, bio, … }] }` (`bio` is never shown. It is still synced because production, built from the last release tag with this data, shows it; stop syncing it, here and in groups.json, after the next release) | PCO People |
 | `hero_images.json` | `{ headers: { pageKey: path }, images: [paths] }` | PCO Media + Facebook |
 | `reviews.json` | `{ summary: { google, facebook }, reviews }` | Google Places, Facebook |
 | `cloudflare_video.json` | Latest recording | Cloudflare Stream |

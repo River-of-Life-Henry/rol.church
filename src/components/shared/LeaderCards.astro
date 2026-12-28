@@ -1,0 +1,70 @@
+---
+/**
+ * LeaderCards — the one widget that introduces people: a heading over a grid
+ * of LeaderCards (photo and name, never a bio). Group leaders, the
+ * Foundations teacher and the pastors all use it, so they always look the same.
+ *
+ *   <LeaderCards title="Meet the Leaders" people={group.leaders} cacheVersion={v} />
+ *   <LeaderCards title="Meet the Teacher" people={[FOUNDATIONS_TEACHER]} />
+ *
+ * Props:
+ *   people       - who to show (nothing is rendered when empty)
+ *   title        - the h2 above the cards (optional)
+ *   cacheVersion - optional ?v=… for photos re-synced under the same name
+ * Slot: anything that belongs under the cards (e.g. buttons).
+ */
+import LeaderCard from './LeaderCard.astro';
+import type { Person } from '../../utils/people';
+
+interface Props {
+  people: Person[];
+  title?: string;
+  cacheVersion?: string;
+}
+
+const { people, title, cacheVersion } = Astro.props;
+---
+
+{people.length > 0 && (
+  <div class="leaders-section">
+    {title && <h2>{title}</h2>}
+    <div class:list={['leaders-grid', { 'single-leader': people.length === 1 }]}>
+      {people.map((leader) => <LeaderCard leader={leader} cacheVersion={cacheVersion} />)}
+    </div>
+    <slot />
+  </div>
+)}
+
+<style>
+  .leaders-section {
+    margin-bottom: 3rem;
+  }
+
+  .leaders-section h2 {
+    color: var(--color-navy);
+    font-size: 1.75rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .leaders-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 768px) {
+    .leaders-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+  }
+
+  /* One person: one centered card at every size */
+  .leaders-grid.single-leader {
+    grid-template-columns: 1fr;
+    max-width: 400px;
+  }
+</style>

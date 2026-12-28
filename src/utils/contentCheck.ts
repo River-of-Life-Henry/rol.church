@@ -95,12 +95,6 @@ export const SPOTS = {
     label: 'Group photos',
     where: 'src/utils/pagePhotos.ts in the website code → GROUP_PHOTOS: pick two recent photos of this group (or send them to the web team), then set sure: true',
   },
-  teamBio: {
-    label: 'Bio',
-    where: 'Planning Center People → open the person → "Website - ROL.Church" tab → Bio',
-    min: 40,
-    max: 3000,
-  },
   pagePhoto: {
     label: 'Photo',
     where: 'src/utils/pagePhotos.ts in the website code: add a real, recent River of Life photo for this spot (send it to the web team)',
@@ -232,7 +226,7 @@ export function collectContentIssues(): ContentIssue[] {
     const img = groupImageProblem(group);
     if (img) issues.push({ area, item: group.name, spot: 'groupImage', problem: img, url });
     if (!groupPhotos(group.slug).sure) issues.push({ area, item: group.name, spot: 'groupPhotos', problem: 'best guess, confirm or replace', url });
-    // Leader bios aren't shown on group pages (David, 2026-12-18), so they aren't checked
+    // Bios aren't shown anywhere (David, 2026-12-28), so they aren't checked
     for (const leader of group.leaders) {
       if (!leader.hasPhoto) issues.push({ area, item: leader.name, spot: 'leaderPhoto', problem: 'missing', url });
     }
@@ -242,8 +236,7 @@ export function collectContentIssues(): ContentIssue[] {
   for (const member of teamJson.team) {
     const url = teamPages[member.slug];
     if (!url) continue;
-    const b = checkText(member.bio, 'teamBio');
-    if (b) issues.push({ area: 'Team', item: member.displayName, spot: 'teamBio', problem: b, current: clip(plainText(member.bio)) || undefined, url });
+    if (!member.hasPhoto) issues.push({ area: 'Team', item: member.displayName, spot: 'leaderPhoto', problem: 'missing', url });
   }
 
   if (!CHURCH.mailingAddress) issues.push({ area: 'Give', item: 'Give by mail', spot: 'mailingAddress', problem: 'missing', url: '/give/' });

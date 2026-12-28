@@ -15,15 +15,15 @@ import Section from '../../components/ui/Section.astro';
 import SectionIntro from '../../components/ui/SectionIntro.astro';
 import SignupSection from '../../components/ui/SignupSection.astro';
 import CardGrid from '../../components/ui/CardGrid.astro';
-import { AFTER_INTEREST } from '../../config/interest';
+import { AFTER_INTEREST, INTEREST_BUTTON } from '../../config/interest';
 import Button from '../../components/ui/Button.astro';
 ---
 
-<Base title="Baptism in Jesus' Name" description="Baptism by full immersion in the name of Jesus Christ (Acts 2:38) at River of Life in Henry, IL. Learn why it matters and register your interest.">
+<Base title="Baptism in Jesus' Name" description="Baptism by full immersion in the name of Jesus Christ (Acts 2:38) at River of Life in Henry, IL. Learn why it matters and talk with us.">
   <PageHero title="Baptism" image={PAGE_HERO.baptism} />
 
   <Section width={800}>
-    <SectionIntro title="What is Baptism?">Water baptism by full immersion in the name of Jesus Christ is a foundational experience for every believer. As Peter declared in Acts 2:38, "Repent, and be baptized every one of you in the name of Jesus Christ for the remission of sins." Through baptism, we are buried with Christ and raised to walk in newness of life.<Button slot="action" form="baptism" icon="water">Register Interest</Button></SectionIntro>
+    <SectionIntro title="What is Baptism?">Water baptism by full immersion in the name of Jesus Christ is a foundational experience for every believer. As Peter declared in Acts 2:38, "Repent, and be baptized every one of you in the name of Jesus Christ for the remission of sins." Through baptism, we are buried with Christ and raised to walk in newness of life.<Button slot="action" form="baptism" icon="water">{INTEREST_BUTTON.baptism}</Button></SectionIntro>
 
     <div class="scripture-highlight slant-box">
       <blockquote>
@@ -50,7 +50,7 @@ import Button from '../../components/ui/Button.astro';
       },
     ]} />
 
-    <!-- Where to be baptized: the river or the tank, the person's choice (then register interest) -->
+    <!-- Where to be baptized: the river or the tank, the person's choice (then the form) -->
     <ChoiceCards
       title="Your Choice"
       intro="Be baptized the old-fashioned way in the Illinois River, or indoors in our heated, updated spa baptismal tank. It's up to you."
@@ -72,7 +72,7 @@ import Button from '../../components/ui/Button.astro';
       ]}
     />
 
-    <SignupSection title="Interested in Being Baptized?" form="baptism" icon="water" button="Register Interest" steps={AFTER_INTEREST.baptism}>
+    <SignupSection title="Interested in Being Baptized?" form="baptism" icon="water" button={INTEREST_BUTTON.baptism} steps={AFTER_INTEREST.baptism}>
       Whether you're ready now or still have questions, we'd love to talk with you. You don't need to pick a date today.
     </SignupSection>
   </Section>

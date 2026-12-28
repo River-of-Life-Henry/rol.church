@@ -51,6 +51,13 @@
   border-radius: 0.5rem;
 }
 
+/* Phones: less side padding, so a label like "Ask About the Next Class" stays on one line */
+@media (max-width: 480px) {
+  .btn-cta {
+    padding: 1rem 1.25rem;
+  }
+}
+
 .btn-cta:hover {
   transform: translateY(-2px);
 }

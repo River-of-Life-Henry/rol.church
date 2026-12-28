@@ -9,18 +9,18 @@
 import Base from '../../layouts/Base.astro';
 import EventsFeed from '../../components/shared/EventsFeed.astro';
 import PastEvents from '../../components/shared/PastEvents.astro';
-import LeaderCard from '../../components/shared/LeaderCard.astro';
+import LeaderCards from '../../components/shared/LeaderCards.astro';
 import groupsJson from '../../data/groups.json';
 import Icon from '../../components/ui/Icon.astro';
 import PageHero from '../../components/shared/PageHero.astro';
-import { UNLISTED_GROUPS, JOIN_GROUP_OPTIONS } from '../../config/church';
+import { JOIN_GROUP_OPTIONS } from '../../config/church';
 import Button from '../../components/ui/Button.astro';
 import { metaDescription } from '../../utils/seo';
 import { groupImageProblem } from '../../utils/groupImages';
 import MissingContent from '../../components/ui/MissingContent.astro';
 import PhotoPair from '../../components/shared/PhotoPair.astro';
 import { groupPhotos } from '../../utils/pagePhotos';
-import { groupHeaderPhoto } from '../../utils/groups';
+import { groupHeaderPhoto, UNLISTED_GROUPS } from '../../utils/groups';
 import { checkText } from '../../utils/contentCheck';
 
 // Cache buster version (use updated_at timestamp)
@@ -110,16 +110,7 @@ const joinAs = JOIN_GROUP_OPTIONS[group.slug] ?? null;
       </div>
 
       <!-- Leaders Section -->
-      {group.leaders.length > 0 && (
-        <div class="leaders-section">
-          <h2>Meet the Leaders</h2>
-          <div class={`leaders-grid ${group.leaders.length === 1 ? 'single-leader' : ''}`}>
-            {group.leaders.map((leader) => (
-              <LeaderCard leader={leader} cacheVersion={cacheVersion} />
-            ))}
-          </div>
-        </div>
-      )}
+      <LeaderCards title="Meet the Leaders" people={group.leaders} cacheVersion={cacheVersion} />
 
       <!-- Join: the "Join a Group" form (leadership tracks every request),
            or Contact Us for groups that form doesn't list -->
@@ -214,30 +205,6 @@ const joinAs = JOIN_GROUP_OPTIONS[group.slug] ?? null;
     margin-bottom: 3rem;
   }
 
-  .leaders-section {
-    margin-bottom: 3rem;
-  }
-
-  .leaders-section h2 {
-    color: var(--color-navy);
-    font-size: 1.75rem;
-    margin-bottom: 1.5rem;
-    text-align: center;
-  }
-
-  .leaders-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1.5rem;
-    max-width: 900px;
-    margin: 0 auto;
-  }
-
-  .leaders-grid.single-leader {
-    grid-template-columns: 1fr;
-    max-width: 400px;
-  }
-
   .join-section {
     text-align: center;
     background: var(--color-navy);
@@ -280,11 +247,6 @@ const joinAs = JOIN_GROUP_OPTIONS[group.slug] ?? null;
   }
 
   @media (max-width: 768px) {
-    .leaders-grid {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1rem;
-    }
-
     .join-section {
       padding: 2rem 1.5rem;
     }

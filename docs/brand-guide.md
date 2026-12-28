@@ -53,7 +53,7 @@ Contents:
 | Location name | **River of Life - Henry** (with a spaced hyphen) | `docs/conventions.md` §5 |
 | Other names people use | River of Life Church, River of Life - Henry, ROL Henry | `CHURCH.alternateNames` |
 | Slogan | *Where life begins* | `CHURCH.slogan` |
-| Pastors | Andrew and Chelsea Coffield (Senior Pastor: Andrew Coffield) | `CHURCH.pastors`, `utils/pastor.ts` |
+| Pastors | Andrew and Chelsea Coffield (Senior Pastor: Andrew Coffield) | `CHURCH.pastors`, `utils/people.ts` |
 | Denomination words | **Pentecostal**; member of the United Pentecostal Church International (UPCI) | `CHURCH.fellowship` |
 | Address | 425 University Ave, Henry, IL 61537 | `utils/locations.ts` |
 | Phone / email | (309) 364-3165 · info@rol.church | `CHURCH.phone`, `CHURCH.email` |

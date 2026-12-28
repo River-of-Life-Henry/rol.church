@@ -24,14 +24,14 @@
  * Events: prayer_popup_eligible, prayer_popup_shown, prayer_popup_click
  * (then the usual form_open + lead), prayer_popup_dismiss.
  */
-import Photo from '../ui/Photo.astro';
+import PersonPhoto from '../shared/PersonPhoto.astro';
 import { formUrl, PRAYER_POPUP } from '../../config/church';
-import { PASTOR } from '../../utils/pastor';
+import { PASTOR } from '../../utils/people';
 ---
 
 {PRAYER_POPUP.enabled && (
   <dialog id="prayer-popup" class="prayer-popup slant-box" aria-labelledby="prayer-popup-title" data-track-section="prayer_popup">
-    <Photo src={PASTOR.photo} alt="" class="prayer-popup-photo" width={88} height={88} />
+    <div class="prayer-popup-photo"><PersonPhoto person={PASTOR} alt="" /></div>
     <p id="prayer-popup-title" class="prayer-popup-title">Before you go, may we pray for you?</p>
     <p>Whatever you're facing, {`${PASTOR.title} ${PASTOR.name}`} would be honored to pray for you. It only takes a minute.</p>
     <div class="prayer-popup-actions">
@@ -156,7 +156,7 @@ import { PASTOR } from '../../utils/pastor';
   /* Short screens (laptops with a small window): tighter */
   @media (max-height: 500px) {
     .prayer-popup { padding-top: calc(1rem + var(--box-slant)); padding-bottom: calc(0.75rem + var(--box-slant)); }
-    .prayer-popup :global(.prayer-popup-photo) { width: 56px; height: 56px; }
+    .prayer-popup .prayer-popup-photo { --person-size: 56px; }
     .prayer-popup .prayer-popup-title { margin-top: 0.5rem; font-size: 1.25rem; }
     .prayer-popup p { margin-bottom: 0.75rem; }
   }
@@ -177,18 +177,12 @@ import { PASTOR } from '../../utils/pastor';
     background: rgba(10, 25, 35, 0.55);
   }
 
-  .prayer-popup :global(.prayer-popup-photo) {
-    width: 88px;
-    height: 88px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid var(--color-teal);
-    margin: 0 auto;
-    display: block;
-  }
-
-  .prayer-popup :global(picture) {
-    display: contents;
+  .prayer-popup-photo {
+    --person-size: 88px;
+    --person-border: 3px solid var(--color-teal);
+    --person-shadow: none;
+    display: flex;
+    justify-content: center;
   }
 
   /* Styled like a heading, but not one (it shouldn't precede each page's h1) */

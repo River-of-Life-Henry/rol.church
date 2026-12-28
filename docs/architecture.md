@@ -36,7 +36,7 @@ src/
 │   │                        CardGrid, ActionCard
 │   ├── shared/              Site widgets used on several pages:
 │   │                        PageHero, PhotoPair, EventsFeed, EventList, EventCard,
-│   │                        AddToCalendar, GroupCard, LeaderCard
+│   │                        AddToCalendar, GroupCard, LeaderCards, PersonPhoto
 │   ├── layout/              Pieces of every page (mounted by Base/Footer):
 │   │                        Header, Footer, HelloBar, LivePopup, PrayerRequestButton,
 │   │                        FormModal, PrayerPopup, Analytics, EventTracking
@@ -76,14 +76,14 @@ the home page.
 | `/groups/<slug>` | `pages/groups/[slug].astro` | PageHero (group photo or navy), description, schedule, `EventsFeed group=…`, LeaderCards, join CTA |
 | `/next-steps` | `pages/next-steps/index.astro` | "Start Here": Section, SectionIntro, PhotoPair, numbered ActionCards |
 | `/next-steps/visit` | `pages/next-steps/visit.astro` | Plan a Visit: info cards, PhotoPair, what to expect, kids, CTA (Button form="visit"), FAQ |
-| `/next-steps/foundations` | `pages/next-steps/foundations.astro` | Section, SectionIntro, PhotoPair, instructor, details, SignupSection |
+| `/next-steps/foundations` | `pages/next-steps/foundations.astro` | Section, SectionIntro, PhotoPair, LeaderCards (teacher), details, SignupSection |
 | `/next-steps/baptism` | `pages/next-steps/baptism.astro` | Section, SectionIntro, scripture, PhotoPair, CardGrid, SignupSection |
 | `/next-steps/volunteer` | `pages/next-steps/volunteer.astro` | Section, SectionIntro, PhotoPair, CardGrid, SignupSection |
 | `/connect` | `pages/connect.astro` | Digital connect card: Section, SectionIntro, ActionCards |
 | `/live` | `pages/live.astro` | Countdown, Cloudflare Stream player, schedule, PhoneLive |
 | `/give` | `pages/give.astro` | Section, SectionIntro, giving card (opens the giving modal on load) |
 | `/directions` | `pages/directions.astro` | Map + Google Maps Button per location |
-| `/about`, `/about/pastor`, `/about/contact` | `pages/about/*.astro` | About, pastor bio, contact (service times, socials from config) |
+| `/about`, `/about/pastor`, `/about/contact` | `pages/about/*.astro` | About, pastors (LeaderCards), contact (service times, socials from config) |
 | `/chillicothe` | `pages/chillicothe.astro` | Campus sponsorship page: live by direct link only (not in the menu or sitemap, `noindex`); the only page that mentions Chillicothe |
 | `/content-check` | `pages/content-check.astro` (+ `content-check.txt.ts`) | Admin: everything to update in Planning Center (unlisted, `noindex`) |
 | `/print/calendar/`, `/print/calendar/<yyyy-mm>/` (+ `/check/` on dev), `/print/calendar/this_month/` (`last_month`, `next_month`, hyphen forms too) | `pages/print/calendar/**` → `components/print/PrintCalendar.astro` | Printable month calendar, event names only; the check copy marks missing time/location/group in red. Internal (`INTERNAL_PATHS`, `noindex`, not in the sitemap). See [printable-calendar.md](printable-calendar.md) |

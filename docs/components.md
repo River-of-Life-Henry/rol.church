@@ -11,7 +11,7 @@ change a component, update both.
 - [Site widgets (`components/shared/`)](#site-widgets)
   - [PageHero](#pagehero) · [PhotoPair](#photopair) · [EventsFeed](#eventsfeed) · [EventMonths](#eventsfeed) ·
     [EventList](#eventlist) · [EventCard](#eventcard) · [AddToCalendar](#addtocalendar) ·
-    [GroupCard](#groupcard) · [LeaderCard](#leadercard)
+    [GroupCard](#groupcard) · [LeaderCards](#leadercards-leadercard-and-personphoto)
 - [Every-page pieces (`components/layout/`)](#every-page-pieces)
 - [Home page sections (`components/home/`)](#home-page-sections)
 - [How props, classes and scoped styles pass through](#how-props-classes-and-scoped-styles-pass-through)
@@ -182,9 +182,8 @@ toward it). Math: `utils/faceFraming.mjs` `coverFrame`. Insets in use:
 | `PhotoPair` | top `--box-slant`, bottom 2.75rem (caption) |
 | `PageHero`, event page hero, `HeroSlider` | top `--header-offset` (fixed header), bottom `--slant-size` |
 | `EventCard` photo | left 35% (the fade) |
-| round avatars (leaders, prayer button, Foundations teacher) | 8% each side |
+| `PersonPhoto` (every round photo) | 8% each side |
 | `GroupCard` header | bottom 3.5rem (group name) |
-| pastor page photo | left 8% (slant); phones: bottom 8% |
 | Chillicothe family photo | bottom 3rem (caption) |
 
 Checked by `scripts/check-faces.mjs` (build) and
@@ -236,12 +235,13 @@ Optional `action` slot: a `Button` under the paragraph, so the page's main step 
 | `icon` | `IconName` | Button icon |
 
 ```astro
-<SignupSection title="Interested in Being Baptized?" form="baptism" icon="water" button="Register Interest">
+<SignupSection title="Interested in Being Baptized?" form="baptism" icon="water" button={INTEREST_BUTTON.baptism}>
   Let us know you're interested, and we'll reach out to…
 </SignupSection>
 ```
 
-**Wording:** these pages ask people to **register interest**, not sign up. Never imply a start date:
+**Wording:** these pages ask who's **interested** and offer to talk, never "Register", "Sign Up" or
+"Join". Button text lives in `INTEREST_BUTTON` (`config/interest.ts`). Never imply a start date:
 Foundations runs about once a quarter (`FOUNDATIONS_CLASS` in `config/church.ts`), and baptism and
 volunteering start with a conversation.
 
@@ -462,12 +462,24 @@ One menu open at a time; closes on outside click/Escape; tracks `add_to_calendar
 description and leader avatars, linking to `/groups/<slug>`. Props: `group`,
 `cacheVersion`.
 
-### LeaderCard
+### LeaderCards, LeaderCard and PersonPhoto
 
-`components/shared/LeaderCard.astro`, a leader on a group page: photo (or
-initials) and name. Leader bios are never shown (David, 2026-12-18; the
-synced `groups.json` still has them, and /content-check/ no longer flags them).
-Props: `leader`, `cacheVersion`.
+**Everyone the site introduces looks the same: a round photo and a name, never a bio** (David,
+2026-12-28; the build fails if a bio reaches a page or a script, `check-seo.mjs`).
+
+- `components/shared/LeaderCards.astro`: the widget pages use: a heading over a grid of cards (one
+  person: one centered card). Props: `people`, `title`, `cacheVersion`; the slot goes under the cards.
+  Group pages, Foundations ("Meet the Teacher"), the pastor page and `PastorWelcome`.
+- `components/shared/LeaderCard.astro`: one card (`leader`, `cacheVersion`); used by LeaderCards.
+- `components/shared/PersonPhoto.astro`: the round photo, or initials without one. Props: `person`,
+  `alt`, `cacheVersion`. The parent sets `--person-size`, `--person-border`, `--person-shadow`. Also
+  used by GroupCard, PrayerRequestButton and PrayerPopup.
+
+People outside groups (`PASTOR`, `PASTORS`, `FOUNDATIONS_TEACHER`) come from `utils/people.ts`.
+
+```astro
+<LeaderCards title="Meet the Teacher" people={[FOUNDATIONS_TEACHER]} />
+```
 
 ---
 
@@ -481,10 +493,8 @@ worship → say hello), five slanted cards (2 columns ≤1024, a numbered list
 
 ### PastorWelcome
 
-`components/shared/PastorWelcome.astro`: the pastors' round photo, their own
-welcome (last paragraph of the pastor's bio in `team.json`, + "We'd love to meet
-you!"), "Meet Our Pastors" and "Watch a service online first". Home, Plan Your
-Visit, About.
+`components/shared/PastorWelcome.astro`: "Our Pastors": the pastors' LeaderCards card, "Meet Our
+Pastors" and "Watch a service online first". Home, Plan Your Visit, About.
 
 ### ServiceSchedule
 

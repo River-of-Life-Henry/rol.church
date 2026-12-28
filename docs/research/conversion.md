@@ -45,7 +45,7 @@ will contact you), not the doctrine. Several large churches teach baptism as onl
 
 | Change | Why |
 |---|---|
-| Foundations, Baptism, Volunteer say **Register Interest**, twice: under the intro and at the end | Early main step; plain label |
+| Each page has its own interest button, twice: under the intro and at the end (see Button wording) | Early main step; says what the tap gets you |
 | Three "what happens next" steps (`config/interest.ts`) | Say what happens next; nobody expects to start this Sunday |
 | "We try to reply within 48 hours" in the middle step (`REPLY_TIME`; the church's goal, from David) | Say when, not only what |
 | Form pop-up: "Form not loading? Open it here", and Back closes the pop-up | Facebook visitors on phones |
@@ -57,6 +57,24 @@ steps through those form pages first (3 taps to leave the page in testing).
 **Test on real phones before going live:** open the dev link from a Facebook message on an
 iPhone and an Android phone, then open, fill, submit and close each form. Our checks ran in
 desktop Chrome with a stand-in form page.
+
+## Button wording (2026-12-28)
+
+"Register Interest" was replaced because "Register" sounds like enrolling, and one label hid three
+different next steps. David's rule: interest and "talk to us about it", not "sign up, do it today".
+
+| Page | Button | Why |
+|---|---|---|
+| Foundations | **Ask About the Next Class** | No date is set, so ask about it, don't join it |
+| Baptism | **Let's Talk About Baptism** | The next step is a conversation; fits "ready" and "still have questions" |
+| Volunteer | **I'm Interested in Serving** | Close to [Life.Church](https://www.life.church/serve/)'s "I'm interested in serving." |
+
+**How strong is this?** A reasoned choice, not a proven winner. No test of "Register Interest", or of
+any church's interest button, was found. What supports it: labels that name the action
+([NN/g](https://nngroup.com/articles/get-started/)) and vendor tests where specific beat generic
+([CXL](https://cxl.com/blog/ab-testing-forms/)). The much-quoted "+90% for *my* instead of *your*"
+counted clicks on one free-trial page ([ClickZ](https://clickz.com/me-vs-you-how-pronouns-affect-click-conversion-rates/32596/)),
+so it isn't a reason by itself.
 
 ## Not done, and why
 
