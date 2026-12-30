@@ -49,7 +49,7 @@ export const SPOTS = {
     label: 'Event description',
     where: 'Planning Center Calendar → Events → open the event → Edit → Description',
     min: 20,
-    max: 1500,
+    max: 3000, // the IYC 2027 trip details (2,819) are fine (David, 2026-12-30)
   },
   eventImage: {
     label: 'Featured event image',
