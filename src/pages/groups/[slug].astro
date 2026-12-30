@@ -15,7 +15,7 @@ import Icon from '../../components/ui/Icon.astro';
 import PageHero from '../../components/shared/PageHero.astro';
 import { UNLISTED_GROUPS, JOIN_GROUP_OPTIONS } from '../../config/church';
 import Button from '../../components/ui/Button.astro';
-import { metaDescription } from '../../utils/seo';
+import { descriptionHtml, metaDescription } from '../../utils/seo';
 import { groupImageProblem } from '../../utils/groupImages';
 import MissingContent from '../../components/ui/MissingContent.astro';
 import PhotoPair from '../../components/shared/PhotoPair.astro';
@@ -75,7 +75,7 @@ const joinAs = JOIN_GROUP_OPTIONS[group.slug] ?? null;
       <!-- Description -->
       {group.description && (
         <div class="group-description">
-          <Fragment set:html={group.description} />
+          <Fragment set:html={descriptionHtml(group.description, 2)} />
         </div>
       )}
       <MissingContent spot="groupDescription" problem={checkText(group.description, 'groupDescription')} />

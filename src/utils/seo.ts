@@ -9,6 +9,8 @@
  *   absoluteUrl(path)      https://rol.church/… with a trailing slash for pages
  *   metaDescription(text)  plain text trimmed to ≤155 characters at a word
  *                          boundary (never mid-word), for <meta name="description">
+ *   descriptionHtml(html, top)  a Planning Center description, its headings moved
+ *                          below the page's own (Planning Center's "Heading" is an <h1>)
  *
  * Rules (docs/conventions.md, docs/research/seo.md): no self-serving review
  * markup, no Event markup for weekly services, nothing about Chillicothe, say
@@ -40,6 +42,16 @@ export function metaDescription(text: string, max = 155): string {
   const sentence = cut.lastIndexOf('. ');
   if (sentence > max * 0.6) return cut.slice(0, sentence + 1);
   return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:\-–—]$/, '') + '…';
+}
+
+/**
+ * A Planning Center description, ready for set:html. Its editor's "Heading" button
+ * writes <h1>, but a page has one <h1> (its title; scripts/check-seo.mjs fails the
+ * deploy otherwise), so every heading moves down: <h1> becomes <h{top}>, <h2> the
+ * next level, and so on, to <h6> at most. Use this for every synced description.
+ */
+export function descriptionHtml(html: string, top: number): string {
+  return html.replace(/<(\/?)h([1-6])(?=[\s>])/gi, (_, slash, level) => `<${slash}h${Math.min(6, Number(level) + top - 1)}`);
 }
 
 /** "10:00" style 24-hour time from "10 AM" / "7 PM". */
