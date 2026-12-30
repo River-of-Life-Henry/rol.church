@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T09:50:44-06:00",
+  "updated_at": "2026-12-30T14:36:07-06:00",
   "events": [
     {
       "id": "238058132",
@@ -935,7 +935,7 @@
       "id": "245421351",
       "name": "Youth Laser Tag",
       "slug": "youth-laser-tag",
-      "description": "",
+      "description": "<div>\n  <div>We are going to Peoria to play a couple rounds, and then grab some dinner!</div>\n</div>",
       "summary": null,
       "startsAt": "2027-01-02T14:00:00-06:00",
       "endsAt": "2027-01-02T17:00:00-06:00",
