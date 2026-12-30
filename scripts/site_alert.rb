@@ -65,8 +65,8 @@ module SiteAlert
   FIXES = [
     [/<h1> elements/, "Planning Center: change \"Heading\" text in that event or group's description to bold."],
     [/no face data/, "On the Mac: python3 scripts/update-photo-faces.py, then commit. Until then the photo shows centered."],
-    [/event ".*says "Apostolic"/, "If it names another church, leave it. If it means us, change it in Planning Center."],
-    [/says "Apostolic"|mentions Chillicothe/, "Change the wording in Planning Center (event, group or bio on that page)."],
+    [/our own wording says "Apostolic"/, "Change it to \"Pentecostal\" in that file (Planning Center text may say Apostolic)."],
+    [/mentions Chillicothe/, "Change the wording in Planning Center (event, group or bio on that page)."],
     [/older than \d+ years/, "Pick a newer photo in src/utils/pagePhotos.ts."],
     [/same <title>|same description/, "Two pages have the same name: rename one of the events or groups in Planning Center."],
     [/leader's bio/, "Private text would be public: a page or script uses a bio. Fix the code before deploying."],

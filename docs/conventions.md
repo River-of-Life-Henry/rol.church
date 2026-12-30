@@ -119,7 +119,8 @@ nothing scrolls sideways. Use `Button`, `--tap` and `.tap-target`; run
 - Structured data comes from `utils/seo.ts` and the page's `schema` prop;
   facts in it come from config, never typed in.
 - Internal links use the trailing-slash URL (`/next-steps/visit/`).
-- Say "Pentecostal", never "Apostolic".
+- Say "Pentecostal", never "Apostolic", in our own wording (code, config, public files). Text synced
+  from Planning Center may say it; `check-seo.mjs` only reads our source.
 - `npm run build` enforces these (`scripts/check-seo.mjs`). See
   [research/seo.md](research/seo.md).
 

@@ -43,7 +43,10 @@ The build checks report through `scripts/check-report.mjs`:
 |---|---|---|---|
 | `blocking` | leader's bio, internal page listed, missing file | fails | fails |
 | `problems` | headings, wording, titles, old photos | fails | warns |
-| `notices` | new photo without face data, an event that says "Apostolic" | warns | warns |
+| `notices` | new photo without face data | warns | warns |
+
+"Apostolic" in Planning Center text is fine and never reported; only our own wording (`src/`) must say
+"Pentecostal".
 
 `deploy.yml` sets `CONTENT_BUILD=1` for `workflow_dispatch` (the sync) and the monthly rebuild. So a tag
 that failed only on `problems` still goes out with the next sync: fix it or delete the tag.

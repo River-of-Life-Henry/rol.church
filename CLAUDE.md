@@ -209,7 +209,8 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
 ## Church Identity
 
 - **Name:** River of Life (ROL)
-- **Denomination:** Pentecostal (say "Pentecostal church" — never "Apostolic"); a member church of the
+- **Denomination:** Pentecostal (say "Pentecostal church", never "Apostolic", in the site's own
+  wording; text from Planning Center may say Apostolic: David, 2026-12-30); a member church of the
   United Pentecostal Church International (UPCI) (`CHURCH.fellowship`, shown in the footer)
 - **Youth:** Wednesdays 7:15–8:15 PM (`YOUTH_TIME`)
 - **No "What We Believe" page** (David's decision): people should contact us with questions
