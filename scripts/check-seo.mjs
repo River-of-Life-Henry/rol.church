@@ -10,8 +10,8 @@
  *   - titles and descriptions are unique across indexable pages
  *   - "Chillicothe" appears only on /chillicothe/ (pages, llms.txt, sitemap),
  *     except in events (event cards and /events/<slug>/ pages), which are listed
- *   - the church is never called "Apostolic" (in an event's own text, often another
- *     church's name, it is only a notice)
+ *   - the site's own wording (src/, not synced data) says "Pentecostal", never "Apostolic".
+ *     Anything from Planning Center may say it (David, 2026-12-30)
  *   - Event markup (utils/eventSchema.ts) has what Google needs: name, dates with
  *     a timezone, a named place with an address; events at the church also have
  *     offers, performer, organizer and description; no free price on paid events
@@ -61,14 +61,13 @@ function eventProblems(ev) {
   return out;
 }
 
-/** Synced event names and slugs that contain a watched word: they also show outside event cards (hello bar, links) */
+/** Synced event names and slugs that mention Chillicothe: they also show outside event cards (hello bar, links) */
 const events = JSON.parse(await readFile(join(dist, '../src/data/events.json'), 'utf8')).events || [];
-const watchedNames = events.flatMap(e => [e.name.trim(), e.slug]).filter(n => /apostolic|chillicothe/i.test(n)).sort((a, b) => b.length - a.length);
+const watchedNames = events.flatMap(e => [e.name.trim(), e.slug]).filter(n => /chillicothe/i.test(n)).sort((a, b) => b.length - a.length);
 const withoutEventNames = s => watchedNames.reduce((t, n) => t.replaceAll(n, ''), decode(s));
 
 const problems = [];
 const blocking = []; // never deploy: private or internal content
-const notices = [];  // from synced events: warn only
 const seenTitle = new Map();
 const seenDesc = new Map();
 
@@ -131,10 +130,6 @@ for (const file of await files(dist, ['.html'])) {
   // Internal pages (content check: lists every event, blocked for crawlers) may too
   const isInternal = page.startsWith('/content-check/');
   if (page !== '/chillicothe/' && !isEventPage && !isInternal && /chillicothe/i.test(withoutEventNames(textOutsideEvents))) err('mentions Chillicothe (only /chillicothe/ may)');
-  // Other churches keep their real names (event venues synced from Planning Center); we are never "Apostolic".
-  const VENUE_NAMES = /\bApostolic(?: |%20)Pentecostal(?: |%20)Church\b/g; // Bloomington, IL (Section 9 youth events); %20 = map links
-  const ours = isEventPage ? '' : withoutEventNames(textOutsideEvents);
-  if (/\bapostolic\b/i.test(ours.replace(VENUE_NAMES, ''))) err('says "Apostolic" (say "Pentecostal")');
 
   if (!noindex) {
     if (title) { if (seenTitle.has(title)) err(`same <title> as ${seenTitle.get(title)}`); else seenTitle.set(title, page); }
@@ -168,11 +163,20 @@ for (const file of await files(dist, ['.txt', '.xml'])) {
   }
 }
 
-// An event that says "Apostolic": right for another church's name, wrong for ours. A person decides.
-for (const e of events) {
-  const said = [e.name, e.summary, e.description, e.location].filter(Boolean).join(' ').replace(/\bApostolic Pentecostal Church\b/g, '');
-  if (/\bapostolic\b/i.test(said)) notices.push(`event "${e.name.trim()}" (${e.startsAt.slice(0, 10)}) says "Apostolic" (fine for another church's name; ours is "Pentecostal")`);
+// Our own wording says "Pentecostal". Read from the source, not the built pages: there, text from
+// Planning Center (events, groups, bios, video titles) is mixed in, and that may say "Apostolic".
+{
+  const root = join(dist, '..');
+  const blank = m => m.replace(/[^\n]/g, ' '); // comments may say it; keep the line numbers
+  const own = [...await files(join(root, 'src'), ['.astro', '.ts', '.js', '.mjs']), ...await files(join(root, 'public'), ['.html', '.txt', '.webmanifest'])]
+    .filter(f => !f.includes(`${sep}src${sep}data${sep}`) && !f.endsWith(join('pages', 'live.astro'))); // both written by the sync
+  for (const file of own) {
+    const code = (await readFile(file, 'utf8')).replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|(?<![:\w"'])\/\/.*/g, blank);
+    code.split('\n').forEach((line, i) => {
+      if (/\bapostolic\b/i.test(line)) problems.push(`${relative(root, file)}:${i + 1}: our own wording says "Apostolic" (say "Pentecostal")`);
+    });
+  }
 }
 
-finish('SEO check', { blocking, problems, notices });
+finish('SEO check', { blocking, problems });
 console.log('\n✓ SEO check passed.');
