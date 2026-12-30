@@ -31,6 +31,14 @@ provider:
   iam:
     role:
       statements:
+        # From 2027-04-26 CloudWatch Logs only honours group-level actions on the log
+        # GROUP ARN. Serverless generates them on "...:*" (a stream ARN), so grant
+        # them here too. Its own statement still covers CreateLogStream/PutLogEvents.
+        - Effect: Allow
+          Action:
+            - logs:CreateLogGroup
+            - logs:TagResource
+          Resource: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/rol-webhooks-${opt:stage, self:provider.stage}*'
         - Effect: Allow
           Action:
             - dynamodb:PutItem
