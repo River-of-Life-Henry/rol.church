@@ -38,6 +38,7 @@ One entry per graphic in `graphics[]`. `render.cjs` writes `out/<file>`.
 | `photo` | not `choice` | `/hero/fb_<YYYYMMDD>_….jpg` (from `public/`) or `photos/<name>_<YYYYMMDD>_….jpg`. The date in the name is required, and older than 3 years fails the render |
 | `script` | all | Gold handwriting line (Dancing Script). Above the title, except on tiles and choice cards where it sits below |
 | `title` | all | Big white Montserrat title (shrinks automatically when long) |
+| `titleSize` | group | Title size in px when the name is too long for the circle (default 130) |
 | `lines` | header, banner, cover | Smaller white lines under the title (times, address); `""` (header, banner) adds a gap, e.g. between the times and the address |
 | `button` | banner | Pill "button" drawn into the image (the whole image is the link) |
 | `icon` | banner, tile, choice | Icon name from `src/utils/icons.ts`: on the button, in the gold circle on tiles and choice cards |

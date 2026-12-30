@@ -523,7 +523,7 @@ ${poly([[0, yL], [W, yR], [W, H], [0, H]], 'var(--color-navy)')}
 ${poly([[0, yL - t], [W, yR - t], [W, yR + t], [0, yL + t]], 'var(--color-gold)')}
 <div class="badge" style="position:absolute; left:${(W - B) / 2}px; top:${GROUP.band - B * 1.13}px; width:${B}px; height:${B}px; border-radius:50%; background:${g.mark ? 'white' : 'var(--color-gold)'}; border:14px solid var(--color-navy); box-shadow:0 14px 40px rgba(0,0,0,.28); display:flex; align-items:center; justify-content:center">${badge}</div>
 <div id="words" style="position:absolute; left:0; right:0; top:${GROUP.band + 62}px; text-align:center">
-  <div class="title" style="font-size:${GROUP.title}px; white-space:nowrap">${esc(g.title)}</div>
+  <div class="title" style="font-size:${g.titleSize || GROUP.title}px; white-space:nowrap">${esc(g.title)}</div>
   <div class="script" style="font-size:${GROUP.script}px; margin-top:20px; white-space:nowrap">${esc(g.script)}</div>
 </div>
 `, g.size);

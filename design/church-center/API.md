@@ -576,6 +576,8 @@ With `Accept: application/json` it answers 500 but still saves: check the group 
 in `public/preview/cc-upload/groups/`. Group ids: `src/data/groups.json` (Sages 2414413). The old Youth ("Current
 Youth Ministries" logo) and Ladies ("Pursue") pictures are in `versions/group-headers-before/`.
 
+**Prepare a Place Revival** (group 3332509, private, added 2026-12-30): `header-prepare-a-place.jpg`, flame icon like `home-revival.jpg`, "Revival 2027" like `pap-header.jpg`. The public API refuses `description` too ("cannot be assigned"), so the image and the description both need the browser.
+
 The website does not use these (the name would show twice): it uses each group's plain photo,
 `groupHeaderPhoto()` in `src/utils/groups.ts`.
 
