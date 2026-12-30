@@ -92,26 +92,22 @@ the logo (all text is real text: `pdftotext` reads it); everything stays 0.26in+
 edge so home printers don't cut it. The check copy's "→" arrows come from a system font (Montserrat
 has no arrow).
 
-## Pastor's monthly calendar text (2026-12-18)
+## The calendar texts (updated 2026-12-30)
 
-**No email, no PDFs, no separate job** (David). The daily calendar-check text that already runs every
-morning (`phonelive/pco-calendar-all-day-check`, Planning Center People SMS) also, **14 days before the
-end of each month** (the 14th of February, 15th in a leap year, 16th of 30-day months, 17th of 31-day
-months), texts **Pastor Andrew Coffield and David** exactly this, for next month:
+No email and no PDFs (David). Two daily jobs in the `phonelive` GitHub organization text through
+Planning Center People at 7:04 AM Central. David is on every text. Each repo's README has the details.
 
-```
-[ROL] January 2027 calendar is ready for your OK.
-3 events need a fix in Planning Center (in red):
-https://dev.rol.church/print/calendar/2027-01/check/
-Print copy:
-https://dev.rol.church/print/calendar/2027-01/
-```
+- **Pastor and David** (`pco-calendar-all-day-check`): events in the next 4 weeks that need a fix, and
+  events in the next 6 weeks with no group. From 14 days before the 1st through the 1st it is sent
+  every day and ends with that month's check and print links; the count of events needing a fix is
+  read from the check page (`<body data-problems="N">`).
+- **Group leaders** (`pco-calendar-event-reminders`): their own events in the next 6 weeks. Built but
+  **off** until David turns it on.
 
-The count is read from the check page (`<body data-problems="N">`). It is **Pastor's only calendar
-text**: the daily missing-items text goes to David only. Settings in that repo's `config.rb`
-(`monthly_notice_days_before_month_end`, `monthly_notice_recipient_ids`, `website_url`);
-`FORCE_MONTHLY_NOTICE=1` sends it on any day (test mode texts David only). The private Admin calendar
-is skipped by the daily checks.
+**Keep the rules in step.** Both jobs carry a copy of this site's event rules in `event_rules.rb`:
+what `scripts/sync_events.rb` lists, and `eventIssues()`/`checkText()`/`SPOTS.eventDescription` in
+`src/utils/contentCheck.ts` (description 20 to 3,000 characters). When those change here, change
+`event_rules.rb` in both repos. The print check page looks only at time, location and group.
 
 ## Look (2026-12-18, David: "the one with the blocks", then "use the branding guide")
 
