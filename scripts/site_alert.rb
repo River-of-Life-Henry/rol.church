@@ -17,8 +17,8 @@
 #   phonelive/pco-calendar-all-day-check); emails through AWS SES.
 #
 # Not a nuisance: the run before it is the memory (nothing is stored). The same
-#   failure alerts once a day, the same warning once. A dev.rol.church-only
-#   failure is emailed, not texted. Cancelled runs are ignored.
+#   failure alerts once a day, the same warning once. Anything only about
+#   dev.rol.church starts with [DEV]. Cancelled runs are ignored.
 #
 # Usage:
 #   ruby scripts/site_alert.rb RUN_ID             print the alert, send nothing
@@ -212,13 +212,22 @@ module SiteAlert
     names.length < 3 ? names.join(" and ") : "#{names[0..-2].join(', ')} and #{names.last}"
   end
 
-  # @return [Hash, nil] :subject, :text (nil = email only), :email (nil = text only)
+  # One alert when dev and the rest have the same news, otherwise one each, so [DEV] is always right
+  def split_dev(items)
+    dev, rest = items.partition { |i| i.job["name"] == "dev" }
+    news = ->(list) { list.map { |i| [i.kind, i.repeat, signature(i.problems)] }.uniq }
+    return [items] if dev.any? && rest.any? && news.call(dev) == news.call(rest)
+
+    [rest, dev].reject(&:empty?)
+  end
+
+  # @return [Hash, nil] :subject, :text, :email (nil = text only)
   def compose(run, items, test: false)
     items = items.reject { |i| i.repeat == :today } unless test
     return if items.empty?
 
     failed, fixed, warned = %i[failed fixed warning].map { |k| items.select { |i| i.kind == k } }
-    mark = test ? "TEST " : ""
+    mark = "#{'[DEV] ' if items.all? { |i| i.job['name'] == 'dev' }}#{'TEST ' if test}"
     at = Time.parse(run["updated_at"]).getlocal.strftime("%a %b %-d, %-l:%M %p")
     main = [failed, fixed, warned].find(&:any?)
     sites = list(main.map { |i| site(i.job) }.uniq)
@@ -261,10 +270,8 @@ module SiteAlert
     email << retries(run, failed).to_s if failed.any?
     email << "Sent by .github/workflows/alerts.yml (docs/alerts.md)"
 
-    dev_only = failed.any? && (failed + fixed).all? { |i| i.job["name"] == "dev" }
-    dev_only ||= failed.empty? && items.all? { |i| i.job["name"] == "dev" }
     already_emailed = failed.any? && failed.all? { |i| i.step == SYNC_REPORT_STEP }
-    { subject: subject, text: (dev_only ? nil : sms.compact.join("\n")), email: (already_emailed ? nil : email.join("\n")) }
+    { subject: subject, text: sms.compact.join("\n"), email: (already_emailed ? nil : email.join("\n")) }
   end
 
   # Text messages of at most 300 characters (Planning Center), split between lines
@@ -389,20 +396,21 @@ module SiteAlert
     if jobs.empty? && failed?(run) # an invalid workflow file: nothing even started
       items << Item.new(kind: :failed, job: { "name" => run["name"] }, problems: ["The workflow could not start: its file in .github/workflows is probably invalid"])
     end
-    alert = compose(run, items, test: test)
-    unless alert
+    alerts = split_dev(items).filter_map { |group| compose(run, group, test: test) }
+    if alerts.empty?
       puts items.any? ? "The same problem was already reported today: no alert" : "Nothing to report"
       return
     end
 
-    puts "", "TEXT#{' (none: email only)' unless alert[:text]}", alert[:text].to_s, "", "EMAIL#{' (none: the sync already emailed its report)' unless alert[:email]}", alert[:subject], alert[:email].to_s
+    alerts.each { |alert| puts "", "TEXT", alert[:text], "", "EMAIL#{' (none: the sync already emailed its report)' unless alert[:email]}", alert[:subject], alert[:email].to_s }
     return puts("", "Not sent (no --send)") unless sending
 
     # One channel failing must not stop the other; either failing turns this run red
     broken = []
-    { "text" => alert[:text] && -> { send_text(alert[:text]) }, "email" => alert[:email] && -> { send_email(alert[:subject], alert[:email]) } }.each do |name, deliver|
-      next unless deliver
-
+    deliveries = alerts.flat_map do |a|
+      [["text", -> { send_text(a[:text]) }], (["email", -> { send_email(a[:subject], a[:email]) }] if a[:email])].compact
+    end
+    deliveries.each do |name, deliver|
       deliver.call
       puts "SENT: #{name}"
     rescue StandardError => e

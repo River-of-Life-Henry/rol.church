@@ -10,9 +10,12 @@ leader photos without face data, the word "Apostolic" in an event and one event'
 | | Text | Email | How often |
 |---|---|---|---|
 | **FAILED** rol.church, the sync, the Google calendar copy, webhooks, video | yes | yes | right away; the same problem at most once a day |
-| **FAILED** dev.rol.church only | no | yes | same |
-| **Warning**: the site updated, but the checks noticed something new in the content | yes (not dev only) | yes | once |
-| **FIXED**: works again after a failure | yes (not dev only) | yes | once |
+| **FAILED** dev.rol.church only: starts with **[DEV]** | yes | yes | same |
+| **Warning**: the site updated, but the checks noticed something new in the content | yes | yes | once |
+| **FIXED**: works again after a failure | yes | yes | once |
+
+Anything only about dev.rol.church starts with **[DEV]**, in the text and the email's subject. When dev and
+rol.church have the same news it is one alert (no [DEV]); different news, one each.
 
 Each one names the site, the step, the exact error, how to fix it and the log's address. The text is
 short; the email also has every problem, why it ran, and the log up to the error. When a sync script

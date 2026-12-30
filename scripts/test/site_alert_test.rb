@@ -72,11 +72,21 @@ class SiteAlertTest < Minitest::Test
     assert_includes both[:text], "Fix: Planning Center"
     assert_operator A.split_text(both[:text]).length, :<=, 2
     dev = A.compose(RUN, [decide(job("dev", "failure", H1))])
-    assert_nil dev[:text]
-    assert dev[:email]
+    assert dev[:text].start_with?("[DEV] [ROL site] dev.rol.church did NOT update")
+    assert dev[:subject].start_with?("[DEV] ")
+    refute_includes both[:text], "[DEV]"
     synced = A.compose(RUN, [decide(job("sync", "failure", "ERROR: x", step: A::SYNC_REPORT_STEP))])
     assert synced[:text]
     assert_nil synced[:email]
+  end
+
+  def test_dev_is_told_apart_only_when_its_news_differs
+    dev = decide(job("dev", "failure", H1))
+    assert_equal 1, A.split_dev([decide(job("prod", "failure", H1)), dev]).length
+    fixed = decide(job("prod", "success", ""), job("prod", "failure", H1))
+    assert_equal ["[ROL site] rol.church FIXED: working again", "[DEV] [ROL site] dev.rol.church did NOT update"],
+                 A.split_dev([fixed, dev]).map { |g| A.compose(RUN, g)[:subject] }
+    assert_empty A.split_dev([])
   end
 
   def test_text_parts_fit_and_lose_nothing
