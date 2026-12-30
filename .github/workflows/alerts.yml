@@ -36,6 +36,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
+        with: { sparse-checkout: scripts/site_alert.rb, sparse-checkout-cone-mode: false, filter: 'blob:none' }   # not the photos: 30 seconds
       - name: Read the run and send the alert
         run: ruby scripts/site_alert.rb "$RUN_ID" $FLAGS
         env:

@@ -299,8 +299,8 @@ module SiteAlert
     end
   end
 
-  def github(path, raw: false)
-    with_retry("GitHub #{path}") do
+  def github(path, raw: false, tries: 3)
+    with_retry("GitHub #{path}", tries: tries) do
       uri = URI("https://api.github.com/repos/#{ENV.fetch('GITHUB_REPOSITORY')}/#{path}")
       req = Net::HTTP::Get.new(uri, "Authorization" => "Bearer #{ENV.fetch('GH_TOKEN')}", "Accept" => "application/vnd.github+json", "User-Agent" => "site-alert")
       res = http(uri, req)
@@ -314,10 +314,11 @@ module SiteAlert
     end
   end
 
-  # A log that can't be read must not stop the alert
+  # A log that can't be read must not stop the alert. Just after a run ends GitHub answers 404
+  # for its log for a few seconds: 6 tries wait 45 seconds in all.
   def job_log(job)
     @logs ||= {}
-    @logs[job["id"]] ||= clean(github("actions/jobs/#{job['id']}/logs", raw: true))
+    @logs[job["id"]] ||= clean(github("actions/jobs/#{job['id']}/logs", raw: true, tries: 6))
   rescue StandardError => e
     @logs[job["id"]] = ["##[error]The log could not be read (#{e.message})"]
   end
