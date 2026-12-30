@@ -199,8 +199,8 @@ module SiteAlert
 
   def retries(run, items)
     names = items.map { |i| i.job["name"] }
-    if (names & %w[prod dev]).any? then "Every website sync (6 hours at most) tries again."
-    elsif names.include?("sync") then "The next sync (6 hours at most) tries again."
+    if (names & %w[prod dev]).any? then "Tries again within 6 hours."
+    elsif names.include?("sync") then "Tries again within 6 hours."
     end
   end
 
@@ -222,7 +222,8 @@ module SiteAlert
     at = Time.parse(run["updated_at"]).getlocal.strftime("%a %b %-d, %-l:%M %p")
     main = [failed, fixed, warned].find(&:any?)
     sites = list(main.map { |i| site(i.job) }.uniq)
-    headline = if failed.any? then "#{sites} FAILED#{' again (same problem)' if failed.all?(&:repeat)}"
+    deploys = failed.any? && failed.all? { |i| %w[prod dev].include?(i.job["name"]) }
+    headline = if failed.any? then "#{sites} #{deploys ? 'did NOT update' : 'FAILED'}#{' (same problem again)' if failed.all?(&:repeat)}"
                elsif fixed.any? then "#{sites} FIXED: working again"
                else "#{sites} updated, with a warning"
                end
@@ -231,10 +232,12 @@ module SiteAlert
     problems = main.flat_map(&:problems).uniq
     how = fixes(problems)
 
-    # The text: short, but the actual problem, not "something failed"
+    # The text: the actual problem, not "something failed", in as few parts as possible
+    # (phones can show the parts out of order). Everything else is in the email.
     sms = [subject, at]
-    sms.concat(failed.map { |i| meaning(i.job, run["name"]) }.uniq)
-    sms << "Step: #{failed.map(&:step).compact.uniq.first(2).map { |s| s.sub(/ \(.*/, '') }.join(', ')}" if failed.any?(&:step)
+    sms.concat(failed.map { |i| meaning(i.job, run["name"]) }.uniq) unless deploys
+    # A build check names itself; any other error needs its step
+    sms << "Step: #{failed.map(&:step).compact.uniq.first(2).map { |s| s.sub(/ \(.*/, '') }.join(', ')}" if failed.any?(&:step) && problems.grep(/ check: /).empty?
     sms.concat(problems.first(3).map { |p| "- #{clip(p, 180)}" })
     sms << "+#{problems.length - 3} more in the email" if problems.length > 3
     sms.concat(how.first(2).map { |f| "Fix: #{f}" })
@@ -344,7 +347,7 @@ module SiteAlert
 
   def send_text(body)
     split_text(body).each_with_index do |part, i|
-      sleep 1 if i.positive? # keep the parts in order
+      sleep 10 if i.positive? # 1 second apart, part 3 arrived before part 2 (2026-12-30)
       with_retry("Text") do
         uri = URI("https://api.planningcenteronline.com/people/v2/messaging_campaigns")
         req = Net::HTTP::Post.new(uri, "Content-Type" => "application/json", "User-Agent" => "site-alert")

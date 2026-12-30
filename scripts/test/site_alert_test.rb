@@ -67,9 +67,10 @@ class SiteAlertTest < Minitest::Test
 
   def test_who_gets_a_text
     both = A.compose(RUN, [decide(job("prod", "failure", H1)), decide(job("dev", "failure", H1))])
-    assert_includes both[:text], "rol.church and dev.rol.church FAILED"
+    assert_includes both[:text], "rol.church and dev.rol.church did NOT update"
     assert_equal 1, both[:text].scan("8 <h1>").length
     assert_includes both[:text], "Fix: Planning Center"
+    assert_operator A.split_text(both[:text]).length, :<=, 2
     dev = A.compose(RUN, [decide(job("dev", "failure", H1))])
     assert_nil dev[:text]
     assert dev[:email]
