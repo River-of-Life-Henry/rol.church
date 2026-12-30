@@ -38,6 +38,7 @@ concurrency:
 permissions:
   contents: write
   actions: write
+  deployments: read   # deploy-and-wait.sh: did the last deploy fail?
 
 jobs:
   sync:
@@ -187,19 +188,18 @@ jobs:
 
           echo "SUCCESS: Verified push - $LOCAL is on main"
 
-      - name: Trigger deploy workflow
-        if: steps.git-check.outputs.changes == 'true'
-        run: |
-          # GitHub Actions pushes using GITHUB_TOKEN don't trigger other workflows
-          # So we explicitly trigger the deploy workflow: rebuild dev.rol.church (main) and
-          # rol.church (latest release tag + this new data), both on S3/CloudFront
-          gh workflow run deploy.yml --ref main -f target=both
-          echo "SUCCESS: Triggered Deploy site (dev + prod)"
+      # Deploys when data changed, and also when the last dev or prod deploy failed (so a failed
+      # deploy is retried on every sync, not only when Planning Center changes again). Waits for
+      # the result: a failed deploy fails this run. The step name is known to scripts/site_alert.rb,
+      # which leaves the text/email to the Deploy site run itself.
+      - name: Deploy and wait for the result
+        run: scripts/deploy-and-wait.sh
         env:
+          CHANGED: ${{ steps.git-check.outputs.changes }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Fail run if any sync script failed
-        if: steps.sync.outcome == 'failure'
+        if: always() && steps.sync.outcome == 'failure'
         run: |
           echo "ERROR: One or more sync scripts failed (see 'Run sync scripts' log). Data from the others was still committed."
           exit 1

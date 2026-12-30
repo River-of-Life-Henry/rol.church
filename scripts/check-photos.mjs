@@ -11,6 +11,7 @@
 import { readdir, readFile } from 'fs/promises';
 import { join, dirname, relative } from 'path';
 import { fileURLToPath } from 'url';
+import { finish } from './check-report.mjs';
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const MAX_YEARS = 3;
@@ -40,9 +41,5 @@ for (const file of await html(dist)) {
 }
 
 for (const [photo, pages] of aging) console.warn(`⚠ ${photo} turns ${MAX_YEARS} years old within 90 days (${[...pages].join(', ')})`);
-if (old.size) {
-  console.error(`\n✗ Photo check: ${old.size} photo(s) older than ${MAX_YEARS} years:`);
-  for (const [photo, pages] of old) console.error(`  ${photo} on ${[...pages].join(', ')}`);
-  process.exit(1);
-}
+finish('Photo check', { problems: [...old].map(([photo, pages]) => `${photo} is older than ${MAX_YEARS} years, on ${[...pages].join(', ')}`) });
 console.log(`\n✓ Photo check passed (no photos older than ${MAX_YEARS} years).`);
