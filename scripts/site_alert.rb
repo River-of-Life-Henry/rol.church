@@ -48,8 +48,11 @@ module SiteAlert
   TEXT_TO = [13_451_237].freeze
   EMAIL_TO = ENV["ALERT_EMAIL"] || "david.plappert@rol.church"
 
-  # The sync's last step. When only this failed, the Deploy site run sends the alert.
+  # The sync's last step. When it failed because the deploy failed (DEPLOY_FAILED, printed by
+  # deploy-and-wait.sh), the Deploy site run sends the alert; a deploy that never started or
+  # never finished is the sync's to tell.
   WAIT_STEP = "Deploy and wait for the result"
+  DEPLOY_FAILED = "ERROR: the website did not update"
   # sync_all.rb already emailed its own report when this step fails: text only
   SYNC_REPORT_STEP = "Fail run if any sync script failed"
 
@@ -143,7 +146,12 @@ module SiteAlert
   end
 
   def failed?(job)
-    %w[failure timed_out startup_failure].include?(job["conclusion"]) && failed_steps(job) != [WAIT_STEP]
+    %w[failure timed_out startup_failure].include?(job["conclusion"])
+  end
+
+  # Failed only because the deploy it waited for failed
+  def left_to_deploy?(job, log)
+    failed?(job) && failed_steps(job) == [WAIT_STEP] && log.call(job).any? { |l| l.start_with?(DEPLOY_FAILED) }
   end
 
   def day(time)
@@ -154,6 +162,9 @@ module SiteAlert
   # @param log [Proc] job → its cleaned log lines
   # @return [Item, nil]
   def decide(job, prev, log)
+    return if left_to_deploy?(job, log)
+
+    prev = nil if prev && left_to_deploy?(prev, log)
     if failed?(job)
       lines = log.call(job)
       problems = problems_in(lines)
@@ -382,13 +393,24 @@ module SiteAlert
 
   # ---- Main --------------------------------------------------------------------
 
+  # A run that asked for this alert itself (its "alert" job) is still finishing
+  def finished_run(id)
+    40.times do
+      run = github("actions/runs/#{id}")
+      return run if run["status"] == "completed"
+
+      sleep 5
+    end
+    raise "Run #{id} was still not finished"
+  end
+
   def main(args)
     test = args.delete("--test")
     sending = args.delete("--send")
     run_id = args.first.to_s
     abort "usage: site_alert.rb RUN_ID [--send] [--test]" unless run_id =~ /\A\d+\z/
 
-    run = github("actions/runs/#{run_id}")
+    run = finished_run(run_id)
     jobs = github("actions/runs/#{run_id}/jobs?per_page=100")["jobs"]
     puts "#{run['name']} run #{run['run_number']}: #{run['conclusion']} (#{jobs.map { |j| "#{j['name']} #{j['conclusion']}" }.join(', ')})"
 

@@ -25,6 +25,9 @@ fails, `sync_all.rb` already emails its own report, so only the text is added. C
 
 - `.github/workflows/alerts.yml` runs after every run of the workflows in its list. **Add new
   workflows to that list** (`scripts/test/site_alert_test.rb` checks it).
+- **GitHub doesn't report runs started with its own token**, and the sync starts deploys that way. So
+  `deploy.yml` and `daily-sync.yml` end with an `alert` job that asks for the alert (`-f live=true`) when
+  the bot started them. Any workflow another workflow starts needs that job (the tests check it).
 - `scripts/site_alert.rb` reads the run's jobs and logs and compares them with the run before, so
   nothing is stored (the repo is public: no GitHub issues). Texts: Planning Center People
   `messaging_campaigns`, to `TEXT_TO`. Emails: SES, to `EMAIL_TO`. If a text or email can't be sent,

@@ -60,9 +60,12 @@ class SiteAlertTest < Minitest::Test
   end
 
   def test_sync_leaves_a_failed_deploy_to_the_deploy_run
-    waiting = job("sync", "failure", "ERROR: the website did not update", step: A::WAIT_STEP)
+    waiting = job("sync", "failure", "#{A::DEPLOY_FAILED} (failure). See x", step: A::WAIT_STEP)
     assert_nil decide(waiting)
     assert_nil decide(job("sync", "success", ""), waiting)
+    never = job("sync", "failure", "ERROR: the Deploy site run never started", step: A::WAIT_STEP)
+    assert_equal ["ERROR: the Deploy site run never started"], decide(never).problems
+    assert_includes File.read(File.expand_path("../deploy-and-wait.sh", __dir__)), A::DEPLOY_FAILED
   end
 
   def test_who_gets_a_text
@@ -95,6 +98,15 @@ class SiteAlertTest < Minitest::Test
     assert(parts.all? { |p| p.length <= 300 })
     assert_equal body.gsub(/\s/, ""), parts.map { |p| p.sub(/ \[\d+\/\d+\]\z/, "") }.join.gsub(/\s/, "")
     assert_equal ["short"], A.split_text("short")
+  end
+
+  # GitHub starts nothing after a run started with its own token: such a run must ask for the alert
+  def test_workflows_the_bot_starts_ask_for_their_alert
+    root = File.expand_path("../..", __dir__)
+    text = Dir[File.join(root, "{.github/workflows/*.yml,scripts/*.sh}")].map { |f| File.read(f) }.join
+    started = text.scan(/^\s*(?:- run: )?gh workflow run ([\w-]+\.yml)/).flatten.uniq - ["alerts.yml"]
+    assert_includes started, "deploy.yml"
+    started.each { |f| assert_match(/gh workflow run alerts\.yml .*live=true/, File.read(File.join(root, ".github/workflows", f)), f) }
   end
 
   # The names site_alert.rb relies on must match the workflow files

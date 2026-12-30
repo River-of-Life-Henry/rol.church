@@ -24,6 +24,10 @@ on:
         description: 'Send a real text and email, marked TEST (off = only show them in the log)'
         type: boolean
         default: false
+      live:
+        description: 'A real alert, as after any run (used by runs that GitHub does not report by itself)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -41,7 +45,7 @@ jobs:
         run: ruby scripts/site_alert.rb "$RUN_ID" $FLAGS
         env:
           RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
-          FLAGS: ${{ github.event_name == 'workflow_run' && '--send' || (inputs.send && '--send --test' || '--test') }}
+          FLAGS: ${{ (github.event_name == 'workflow_run' || inputs.live) && '--send' || (inputs.send && '--send --test' || '--test') }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ROL_PLANNING_CENTER_CLIENT_ID: ${{ secrets.ROL_PLANNING_CENTER_CLIENT_ID }}
           ROL_PLANNING_CENTER_SECRET: ${{ secrets.ROL_PLANNING_CENTER_SECRET }}

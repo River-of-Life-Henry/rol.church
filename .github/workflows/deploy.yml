@@ -114,3 +114,16 @@ jobs:
             "sourceControl": { "provider": "github", "repository": "https://github.com/${{ github.repository }}",
                                "revision": "'"$(git rev-parse HEAD)"'" },
             "metadata": { "buildNumber": "${{ github.run_number }}" } }'
+
+  # GitHub starts alerts.yml by itself after every run, except runs started with its own token
+  # (the sync starts deploys that way), so those ask for it here. docs/alerts.md
+  alert:
+    needs: [dev, prod]
+    if: always() && github.triggering_actor == 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run alerts.yml -R "$GITHUB_REPOSITORY" --ref main -f run_id="$GITHUB_RUN_ID" -f live=true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
