@@ -16,7 +16,7 @@ import { CHURCH } from '../../config/church';
 import { featuredEventPages } from '../../utils/eventFeed';
 import { chicago, eventDate as formatEventDate, eventTime } from '../../utils/dates';
 import { faceAttrs } from '../../utils/faceData';
-import { metaDescription } from '../../utils/seo';
+import { descriptionHtml, metaDescription } from '../../utils/seo';
 import { eventSchema, eventPrice } from '../../utils/eventSchema';
 import MissingContent from '../../components/ui/MissingContent.astro';
 import { eventIssues } from '../../utils/contentCheck';
@@ -71,7 +71,7 @@ const { style: heroFacePosition, ...heroFace } = faceAttrs(heroImage, { backgrou
             <div class="event-description">
               <h2>About This Event</h2>
               {event.summary && <p class="summary">{event.summary}</p>}
-              {event.description && <div class="description" set:html={event.description} />}
+              {event.description && <div class="description" set:html={descriptionHtml(event.description, 3)} />}
             </div>
           ) : (
             <div class="event-description">
@@ -272,6 +272,12 @@ const { style: heroFacePosition, ...heroFace } = faceAttrs(heroImage, { backgrou
 
   .event-description .description :global(p) {
     margin-bottom: 1rem;
+  }
+
+  .event-description .description :global(:is(h3, h4, h5, h6)) {
+    color: var(--color-navy);
+    font-size: 1.15rem;
+    margin: 1.5rem 0 0.5rem;
   }
 
   .registration-section {
