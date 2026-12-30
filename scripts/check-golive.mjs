@@ -20,6 +20,7 @@ import { readdir, readFile } from 'fs/promises';
 import { existsSync } from 'fs';
 import { join, dirname, relative } from 'path';
 import { fileURLToPath } from 'url';
+import { finish } from './check-report.mjs';
 
 const mode = process.argv[2];
 if (!['prod', 'dev'].includes(mode)) { console.error('usage: check-golive.mjs prod|dev [dist]'); process.exit(2); }
@@ -38,6 +39,7 @@ const rel = (f) => '/' + relative(dist, f);
 const text = files.filter(f => /\.(html|css|js|txt|xml|json|webmanifest)$/.test(f));
 const html = text.filter(f => f.endsWith('.html'));
 const problems = [];
+const mentions = []; // a dev link typed in Planning Center: warns when only data changed
 const stats = { html: html.length, indexable: 0, noindex: 0 };
 
 for (const f of text) {
@@ -45,7 +47,7 @@ for (const f of text) {
   const p = rel(f);
   if (mode === 'prod') {
     if (/missing-content|content-check|Update it in Planning Center/.test(body)) problems.push(`${p}: red missing-content helper / content-check trace`);
-    if (body.includes('dev.rol.church') && !p.startsWith('/preview/')) problems.push(`${p}: mentions dev.rol.church`);
+    if (body.includes('dev.rol.church') && !p.startsWith('/preview/')) mentions.push(`${p}: mentions dev.rol.church`);
   }
   if (!f.endsWith('.html')) continue;
   const noindex = /<meta name="robots" content="noindex/.test(body);
@@ -86,9 +88,5 @@ if (mode === 'prod') {
 }
 
 console.log(`${mode} build at ${dist}: ${stats.html} HTML files, ${stats.indexable} indexable, ${stats.noindex} noindex${stats.sitemap != null ? `, ${stats.sitemap} sitemap URLs` : ''}`);
-if (problems.length) {
-  const shown = problems.slice(0, 40);
-  console.log(`✗ ${problems.length} problem(s):\n  - ${shown.join('\n  - ')}${problems.length > shown.length ? `\n  … and ${problems.length - shown.length} more` : ''}`);
-  process.exit(1);
-}
+finish('Go-live check', { blocking: problems, problems: mentions });
 console.log(`✓ Ready for ${mode === 'prod' ? 'rol.church' : 'a hidden dev.rol.church'}.`);

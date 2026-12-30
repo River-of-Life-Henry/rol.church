@@ -17,6 +17,7 @@ consistent. Start here, then jump to the guide you need.
 | [`phone-plivo.md`](phone-plivo.md) | The church phone number: where it is held (Plivo) and how to log in |
 | [brand-guide.md](brand-guide.md) | Make anything look like River of Life: logo, colors (with contrast proofs), type, slants, photos, buttons, pop-ups, Church Center and social specs, DO/DON'T lists, a machine-readable summary for AI |
 | [printable-calendar.md](printable-calendar.md) | Print the month calendar (`/print/calendar/`), or change the monthly email that sends Pastor next month's calendar (public + red "what's missing" copy) two weeks before month end |
+| [alerts.md](alerts.md) | Know what the failure texts and emails mean, change who gets them, or see why content can't block a deploy |
 | [visual-testing.md](visual-testing.md) | Prove a change didn't break how the site looks (screenshot every page, pixel-diff before/after). |
 
 Research and plans:

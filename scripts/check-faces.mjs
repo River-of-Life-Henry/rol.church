@@ -8,7 +8,8 @@
  *
  *   1. Face data: every local photo a page shows (an <img>, or a
  *      background-image in a style attribute) is in src/data/photo_faces.json.
- *      Fix: `python3 scripts/update-photo-faces.py` (macOS).
+ *      Fix: `python3 scripts/update-photo-faces.py` (macOS). Only a notice, never a
+ *      failure: new photos arrive with the sync, and one without face data just shows centered.
  *   2. Wiring: every such photo that has faces carries data-face (it goes
  *      through <Photo> or spreads faceAttrs(src)), so FaceFrame can frame it.
  *
@@ -23,6 +24,7 @@
 import { readdir, readFile } from 'fs/promises';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { finish } from './check-report.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(ROOT, process.env.DIST || 'dist');
@@ -75,8 +77,8 @@ const cutByFile = [...used].filter(k => {
   return mainFaces(d.faces).some(([x, y, w, h]) => y - h * 0.25 < 0 || y + h > d.h || x < 0 || x + w > d.w);
 });
 
+const notices = [...missingData].map(([k, p]) => `${k} (on ${p}): no face data. Run: python3 scripts/update-photo-faces.py`);
 const problems = [
-  ...[...missingData].map(([k, p]) => `${k} (on ${p}): no face data. Run: python3 scripts/update-photo-faces.py`),
   ...[...unwired].map(([k, p]) => `${k} (on ${p}): has faces but no data-face. Use <Photo> or spread faceAttrs(src) (utils/faceData.ts)`),
 ];
 if (cutByFile.length) {
@@ -84,9 +86,5 @@ if (cutByFile.length) {
   console.log('  (re-crop at the source: run the daily sync with fb_recrop = 1):');
   for (const k of cutByFile.sort()) console.log(`  - ${k}`);
 }
-if (problems.length) {
-  console.error(`\n✗ Face check: ${problems.length} problem(s):`);
-  for (const p of problems) console.error(`  ${p}`);
-  process.exit(1);
-}
-console.log(`✓ Face check passed (${used.size} photos: all have face data and are framed on their faces).`);
+finish('Face check', { problems, notices });
+console.log(`✓ Face check passed (${used.size} photos${notices.length ? `, ${notices.length} without face data` : ': all have face data and are framed on their faces'}).`);

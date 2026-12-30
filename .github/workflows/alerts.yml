@@ -1,0 +1,49 @@
+name: Site alerts
+
+# Texts and emails David when a workflow below fails, works again, or finishes with a warning
+# about the content: what broke, at which step, the exact error and how to fix it.
+# The logic is in scripts/site_alert.rb; docs/alerts.md explains it.
+# A new workflow is only watched once its name is in this list.
+on:
+  workflow_run:
+    workflows:
+      - Deploy site
+      - Daily Website Sync
+      - Google Calendar Mirror
+      - Google Calendar Maintenance
+      - Sync Cloudflare Video (Post-Service)
+      - Deploy Webhooks Lambda
+      - Export all Facebook photos (manual)
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Run to report on (the number at the end of its address)'
+        required: true
+      send:
+        description: 'Send a real text and email, marked TEST (off = only show them in the log)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  alert:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Read the run and send the alert
+        run: ruby scripts/site_alert.rb "$RUN_ID" $FLAGS
+        env:
+          RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+          FLAGS: ${{ github.event_name == 'workflow_run' && '--send' || (inputs.send && '--send --test' || '--test') }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ROL_PLANNING_CENTER_CLIENT_ID: ${{ secrets.ROL_PLANNING_CENTER_CLIENT_ID }}
+          ROL_PLANNING_CENTER_SECRET: ${{ secrets.ROL_PLANNING_CENTER_SECRET }}
+          SES_FROM_EMAIL: ${{ secrets.SES_FROM_EMAIL }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID_ROL }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY_ROL }}

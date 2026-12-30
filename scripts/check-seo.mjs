@@ -2,14 +2,16 @@
 /**
  * Build-time SEO / AI-readiness checker (runs after `astro build`).
  *
- * Fails the build when a built page breaks a rule in docs/research/seo.md:
+ * Fails the build when a built page breaks a rule in docs/research/seo.md (when only synced
+ * data changed, most rules warn instead: scripts/check-report.mjs):
  *   - exactly one <h1>, a <title>, a meta description (≤ 160 chars, not cut
  *     mid-word), a canonical on SITE_URL (default https://rol.church) with a trailing slash,
  *     og:image, and valid JSON-LD
  *   - titles and descriptions are unique across indexable pages
  *   - "Chillicothe" appears only on /chillicothe/ (pages, llms.txt, sitemap),
  *     except in events (event cards and /events/<slug>/ pages), which are listed
- *   - the church is never called "Apostolic"
+ *   - the church is never called "Apostolic" (in an event's own text, often another
+ *     church's name, it is only a notice)
  *   - Event markup (utils/eventSchema.ts) has what Google needs: name, dates with
  *     a timezone, a named place with an address; events at the church also have
  *     offers, performer, organizer and description; no free price on paid events
@@ -18,6 +20,7 @@
 import { readdir, readFile, stat } from 'fs/promises';
 import { join, dirname, relative, sep } from 'path';
 import { fileURLToPath } from 'url';
+import { finish } from './check-report.mjs';
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 // The address the site was built for (SITE_URL, same default as src/config/church.ts)
@@ -59,7 +62,14 @@ function eventProblems(ev) {
   return out;
 }
 
+/** Synced event names and slugs that contain a watched word: they also show outside event cards (hello bar, links) */
+const events = JSON.parse(await readFile(join(dist, '../src/data/events.json'), 'utf8')).events || [];
+const watchedNames = events.flatMap(e => [e.name.trim(), e.slug]).filter(n => /apostolic|chillicothe/i.test(n)).sort((a, b) => b.length - a.length);
+const withoutEventNames = s => watchedNames.reduce((t, n) => t.replaceAll(n, ''), decode(s));
+
 const problems = [];
+const blocking = []; // never deploy: private or internal content
+const notices = [];  // from synced events: warn only
 const seenTitle = new Map();
 const seenDesc = new Map();
 
@@ -69,8 +79,8 @@ for (const file of await files(dist, ['.html'])) {
   const html = await readFile(file, 'utf8');
   if (page === '/presentation/' || file.endsWith('presentation.html')) continue; // internal deck (noindex)
   // Printable calendars (docs/printable-calendar.md): bare print documents, only noindex required
-  if (page.startsWith('/print/')) { if (!/<meta name="robots" content="noindex/.test(html)) problems.push(`${page}: print page without noindex`); continue; }
-  if (page.startsWith('/preview/')) { if (!/<meta name="robots" content="noindex/.test(html)) problems.push(`${page}: preview page without noindex`); continue; } // internal previews
+  if (page.startsWith('/print/')) { if (!/<meta name="robots" content="noindex/.test(html)) blocking.push(`${page}: print page without noindex`); continue; }
+  if (page.startsWith('/preview/')) { if (!/<meta name="robots" content="noindex/.test(html)) blocking.push(`${page}: preview page without noindex`); continue; } // internal previews
   const err = msg => problems.push(`${page}: ${msg}`);
   const noindex = /<meta name="robots" content="noindex/.test(html);
 
@@ -121,10 +131,11 @@ for (const file of await files(dist, ['.html'])) {
   const isEventPage = page.startsWith('/events/') && page !== '/events/';
   // Internal pages (content check: lists every event, blocked for crawlers) may too
   const isInternal = page.startsWith('/content-check/');
-  if (page !== '/chillicothe/' && !isEventPage && !isInternal && /chillicothe/i.test(textOutsideEvents)) err('mentions Chillicothe (only /chillicothe/ may)');
+  if (page !== '/chillicothe/' && !isEventPage && !isInternal && /chillicothe/i.test(withoutEventNames(textOutsideEvents))) err('mentions Chillicothe (only /chillicothe/ may)');
   // Other churches keep their real names (event venues synced from Planning Center); we are never "Apostolic".
   const VENUE_NAMES = /\bApostolic(?: |%20)Pentecostal(?: |%20)Church\b/g; // Bloomington, IL (Section 9 youth events); %20 = map links
-  if (/\bapostolic\b/i.test(text.replace(VENUE_NAMES, ''))) err('says "Apostolic" (say "Pentecostal")');
+  const ours = isEventPage ? '' : withoutEventNames(textOutsideEvents);
+  if (/\bapostolic\b/i.test(ours.replace(VENUE_NAMES, ''))) err('says "Apostolic" (say "Pentecostal")');
 
   if (!noindex) {
     if (title) { if (seenTitle.has(title)) err(`same <title> as ${seenTitle.get(title)}`); else seenTitle.set(title, page); }
@@ -145,16 +156,16 @@ for (const file of await files(dist, ['.txt', '.xml'])) {
   const internal = JSON.parse((churchTs.match(/INTERNAL_PATHS = (\[[^\]]*\])/) || [])[1].replace(/'/g, '"'));
   const robots = await readFile(join(dist, 'robots.txt'), 'utf8');
   for (const p of internal) {
-    if (!/dev\.rol\.church/.test(robots) && !robots.includes(`Disallow: ${p}`)) problems.push(`robots.txt: missing "Disallow: ${p}" (INTERNAL_PATHS)`);
+    if (!/dev\.rol\.church/.test(robots) && !robots.includes(`Disallow: ${p}`)) blocking.push(`robots.txt: missing "Disallow: ${p}" (INTERNAL_PATHS)`);
   }
   for (const file of await files(dist, ['.txt', '.xml'])) {
     if (file.endsWith('robots.txt')) continue;
     const body = await readFile(file, 'utf8');
-    for (const p of internal) if (body.includes(`${SITE}${p}`) || (file.endsWith('llms.txt') && body.includes(p))) problems.push(`/${relative(dist, file)}: lists internal ${p}`);
+    for (const p of internal) if (body.includes(`${SITE}${p}`) || (file.endsWith('llms.txt') && body.includes(p))) blocking.push(`/${relative(dist, file)}: lists internal ${p}`);
   }
-  for (const file of await files(dist, ['.md', '.mdx'])) problems.push(`/${relative(dist, file)}: a docs file is in the build`);
+  for (const file of await files(dist, ['.md', '.mdx'])) blocking.push(`/${relative(dist, file)}: a docs file is in the build`);
   for (const dir of ['docs', 'design', 'research']) {
-    try { await readFile(join(dist, dir, 'README.md')); problems.push(`/${dir}/ is in the build`); } catch {}
+    try { await readFile(join(dist, dir, 'README.md')); blocking.push(`/${dir}/ is in the build`); } catch {}
   }
 }
 
@@ -168,13 +179,15 @@ for (const file of await files(dist, ['.txt', '.xml'])) {
   for (const file of await files(dist, ['.html', '.js', '.txt', '.xml'])) {
     const body = decode(await readFile(file, 'utf8'));
     const hit = lines.find(l => body.includes(l));
-    if (hit) problems.push(`/${relative(dist, file)}: contains a leader's bio ("${hit.slice(0, 40)}"); never show bios or import src/data/*.json in a browser script`);
+    if (hit) blocking.push(`/${relative(dist, file)}: contains a leader's bio ("${hit.slice(0, 40)}"); never show bios or import src/data/*.json in a browser script`);
   }
 }
 
-if (problems.length) {
-  console.error(`\n✗ SEO check: ${problems.length} problem(s):`);
-  for (const p of problems) console.error('  ' + p);
-  process.exit(1);
+// An event that says "Apostolic": right for another church's name, wrong for ours. A person decides.
+for (const e of events) {
+  const said = [e.name, e.summary, e.description, e.location].filter(Boolean).join(' ').replace(/\bApostolic Pentecostal Church\b/g, '');
+  if (/\bapostolic\b/i.test(said)) notices.push(`event "${e.name.trim()}" (${e.startsAt.slice(0, 10)}) says "Apostolic" (fine for another church's name; ours is "Pentecostal")`);
 }
+
+finish('SEO check', { blocking, problems, notices });
 console.log('\n✓ SEO check passed.');

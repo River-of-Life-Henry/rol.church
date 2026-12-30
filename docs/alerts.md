@@ -1,0 +1,52 @@
+# Site alerts: texts and emails when something breaks
+
+Since 2026-12-30 (David: "I want texts if possible ... more verbose and specific to what is
+happening"). Before this, a failed deploy was silent: the sync showed green once it had *started*
+a deploy, and nothing tried again until Planning Center changed. In December 2026 new
+leader photos without face data, the word "Apostolic" in an event and one event's headings each did that.
+
+## What David gets
+
+| | Text | Email | How often |
+|---|---|---|---|
+| **FAILED** rol.church, the sync, the Google calendar copy, webhooks, video | yes | yes | right away; the same problem at most once a day |
+| **FAILED** dev.rol.church only | no | yes | same |
+| **Warning**: the site updated, but the checks noticed something new in the content | yes (not dev only) | yes | once |
+| **FIXED**: works again after a failure | yes (not dev only) | yes | once |
+
+Each one names the site, the step, the exact error, how to fix it and the log's address. The text is
+short; the email also has every problem, why it ran, and the log up to the error. When a sync script
+fails, `sync_all.rb` already emails its own report, so only the text is added. Cancelled runs are ignored.
+
+## How it works
+
+- `.github/workflows/alerts.yml` runs after every run of the workflows in its list. **Add new
+  workflows to that list** (`scripts/test/site_alert_test.rb` checks it).
+- `scripts/site_alert.rb` reads the run's jobs and logs and compares them with the run before, so
+  nothing is stored (the repo is public: no GitHub issues). Texts: Planning Center People
+  `messaging_campaigns`, to `TEXT_TO`. Emails: SES, to `EMAIL_TO`. If a text or email can't be sent,
+  the Site alerts run itself fails.
+- `FIXES` in that file maps an error to its "Fix:" line; `JOBS` names each job.
+
+Try it: `ruby scripts/site_alert.rb RUN_ID` prints the alert for any past run (needs `GH_TOKEN` and
+`GITHUB_REPOSITORY`). `gh workflow run alerts.yml -f run_id=RUN_ID -f send=true` sends it, marked TEST.
+Tests: `ruby scripts/test/site_alert_test.rb`.
+
+## Content can't block a deploy
+
+The build checks report through `scripts/check-report.mjs`:
+
+| Kind | Examples | Push or tag | New synced data (`CONTENT_BUILD=1`) |
+|---|---|---|---|
+| `blocking` | leader's bio, internal page listed, missing file | fails | fails |
+| `problems` | headings, wording, titles, old photos | fails | warns |
+| `notices` | new photo without face data, an event that says "Apostolic" | warns | warns |
+
+`deploy.yml` sets `CONTENT_BUILD=1` for `workflow_dispatch` (the sync) and the monthly rebuild. So a tag
+that failed only on `problems` still goes out with the next sync: fix it or delete the tag.
+
+## Failed deploys are tried again
+
+The sync's last step, `scripts/deploy-and-wait.sh`, waits for the deploy and fails with it. It also
+deploys when nothing changed but the last dev or prod deploy failed, so every sync (6 hours at most)
+retries. Inside a deploy, installing packages and uploading are tried 3 times.

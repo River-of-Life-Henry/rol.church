@@ -94,7 +94,7 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
   `calc(var(--box-slant) + …)`.
 - **Faces in frame:** every photo goes through `<Photo>` or spreads `faceAttrs(src)` (utils/faceData.ts)
   and declares what must stay clear (`--face-safe-top/right/bottom/left`); `FaceFrame.astro` positions it.
-  New photos need face data: `python3 scripts/update-photo-faces.py` (`check-faces.mjs` fails the build
+  New photos need face data: `python3 scripts/update-photo-faces.py` (`check-faces.mjs` warns
   otherwise). `tools/visual-diff/face-audit.js` checks every face at every size.
 - **No white streaks:** colored slanted blocks that meet share one slant (see slant.css SEAMS);
   `tools/visual-diff/seam-audit.js` must print "No white streaks between colored sections."
@@ -275,9 +275,17 @@ Bugsnag is integrated across all components of the system.
 
 ### daily-sync.yml - Sync Data from Planning Center
 - **Triggers:** Every 6 hours, manual, webhook
-- **What it does:** Runs all sync scripts, commits changes, triggers deploy
+- **What it does:** Runs all sync scripts, commits changes, deploys and waits for the result
+  (`scripts/deploy-and-wait.sh`; a failed deploy is retried on every sync)
 - **Concurrency:** Cancel queued runs if new one triggered (keep running one)
 - **Retry logic:** Up to 3 attempts for git push conflicts
+
+### alerts.yml - Texts and emails when something breaks
+- **Triggers:** after every run of the workflows in its list (**add new workflows there**)
+- **What it does:** `scripts/site_alert.rb` texts (Planning Center) and emails David what failed, the
+  exact error and the fix; also warnings about synced content, and "fixed". Docs: `docs/alerts.md`
+- **Content never blocks a deploy:** build checks report through `scripts/check-report.mjs`
+  (`blocking` / `problems` / `notices`); use it in every new check
 
 ### deploy-webhooks.yml - Deploy Lambda
 - **Triggers:** Push to webhooks/, manual

@@ -9,6 +9,7 @@
 import { readdir, readFile } from 'fs/promises';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { finish } from './check-report.mjs';
 import { existsSync } from 'fs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -137,8 +138,7 @@ async function main() {
         console.error(`    (and ${pages.length - 1} other page(s))`);
       }
     }
-    console.error('');
-    process.exit(1);
+    finish('Asset check', { blocking: [...missingAssets].map(([asset, pages]) => `${asset} is missing (on ${pages[0]})`) });
   }
 }
 
