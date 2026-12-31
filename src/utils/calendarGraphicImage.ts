@@ -142,7 +142,7 @@ interface ListStyle {
   cols?: 1 | 2;
   /** Room for the date */
   numW: number;
-  /** Room for other dates on the right; 0 = under the name */
+  /** Room for notes on the right; 0 = under the name */
   metaW?: number;
   max: number;
   min?: number;
@@ -169,9 +169,9 @@ function metaLines(b: Board, r: AgendaRow, size: number, w: number): string[] | 
 }
 
 const NAME_LH = 1.12, META_LH = 1.28;
-/** Other dates: a bit smaller than the name, but never under 23px unless the name is too */
+/** Notes: a bit smaller than the name, but never under 23px unless the name is too */
 const metaSize = (size: number) => Math.max(Math.min(23, size * 0.92), size * 0.74);
-/** Room for "also 10, 17" on the right, only in a month that has any */
+/** Room for "through Mar 21" on the right, only in a month that has any */
 const notesW = (rows: AgendaRow[], w: number) => (rows.some(r => r.notes.length) ? w : 0);
 /** Balanced columns, in date order down each one */
 const split = (rows: AgendaRow[], cols: number) => cols === 1 ? [rows] : [rows.slice(0, Math.ceil(rows.length / 2)), rows.slice(Math.ceil(rows.length / 2))];
@@ -434,7 +434,7 @@ function weekCards(b: Board, rows: AgendaRow[], key: string, box: Box) {
     const ms = metaSize(size);
     const cards = weeks.map(w => ({ ...w, items: w.rows.map(r => {
       const name = b.wrap(r.name, size, nameW);
-      // The day is on the left; the right side has any other dates
+      // The day is on the left; the right side has any note
       const meta = r.notes.flatMap(f => b.wrap(f, ms, metaW, 'semi') ?? ['\0']);
       return { r, name, meta, h: Math.max((name?.length ?? 0) * size * NAME_LH, meta.length * ms * META_LH, size * NAME_LH) + size * 0.3 };
     }) }));
