@@ -142,7 +142,7 @@ interface ListStyle {
   cols?: 1 | 2;
   /** Room for the date */
   numW: number;
-  /** Room for day and time on the right; 0 = under the name */
+  /** Room for the weekday on the right; 0 = under the name */
   metaW?: number;
   max: number;
   min?: number;
@@ -153,8 +153,8 @@ interface ListStyle {
   mark?: (row: AgendaRow, cy: number) => void;
 }
 
-/** "Sat · 2 PM · in Bloomington", as pieces that stay whole when wrapped */
-const metaParts = (r: AgendaRow) => [[r.weekday, r.time].filter(Boolean).join(' '), ...r.notes].filter(Boolean);
+/** "Wed · also 10, 17", as pieces that stay whole when wrapped */
+const metaParts = (r: AgendaRow) => [r.weekday, ...r.notes].filter(Boolean);
 
 /** Join pieces with " · ", starting a new line when one doesn't fit */
 function metaLines(b: Board, r: AgendaRow, size: number, w: number): string[] | null {
@@ -172,7 +172,7 @@ function metaLines(b: Board, r: AgendaRow, size: number, w: number): string[] | 
 }
 
 const NAME_LH = 1.12, META_LH = 1.28;
-/** Day and time: a bit smaller than the name, but never under 23px unless the name is too */
+/** Weekday: a bit smaller than the name, but never under 23px unless the name is too */
 const metaSize = (size: number) => Math.max(Math.min(23, size * 0.92), size * 0.74);
 /** Balanced columns, in date order down each one */
 const split = (rows: AgendaRow[], cols: number) => cols === 1 ? [rows] : [rows.slice(0, Math.ceil(rows.length / 2)), rows.slice(Math.ceil(rows.length / 2))];
@@ -326,7 +326,7 @@ const DESIGNS: Record<string, (x: Ctx) => Promise<void> | void> = {
     const size = b.sizeFor(title, 620, 86);
     b.text(title, M, 420, size, { font: 'heavy' });
     b.text(KICKER, W - M, 412, 48, { font: 'script', color: b.c.teal, anchor: 'end' });
-    drawList(b, rows, { x: M + 10, y: 470, w: W - 2 * M - 20, h: 740 }, { numW: 128, metaW: 300, max: 40, stripe: b.c.white });
+    drawList(b, rows, { x: M + 10, y: 470, w: W - 2 * M - 20, h: 740 }, { numW: 128, metaW: 230, max: 40, stripe: b.c.white });
     footer(b);
   },
 
@@ -370,7 +370,7 @@ const DESIGNS: Record<string, (x: Ctx) => Promise<void> | void> = {
     b.slant(M, y + 12, W - 2 * M, 70, b.c.navy, { s: 12, r: 12, shadow: false });
     b.text(year, M + 28, y + 62, 40, { font: 'heavy', color: b.c.white });
     b.text(KICKER, W - M - 28, y + 58, 42, { font: 'script', color: b.c.gold, anchor: 'end' });
-    drawList(b, rows, { x: M, y: y + 116, w: W - 2 * M, h: 1212 - y - 116 }, { numW: 140, metaW: 300, max: 44, num: b.c.navy });
+    drawList(b, rows, { x: M, y: y + 116, w: W - 2 * M, h: 1212 - y - 116 }, { numW: 140, metaW: 230, max: 44, num: b.c.navy });
     footer(b);
   },
 
@@ -430,14 +430,13 @@ function weekCards(b: Board, rows: AgendaRow[], key: string, box: Box) {
   const weeks = printMonth(key).weeks.map(w => w.filter(d => d.inMonth).map(d => d.day)).map(days => ({
     from: days[0], to: days[days.length - 1], rows: rows.filter(r => r.first >= days[0] && r.first <= days[days.length - 1]),
   })).filter(w => w.rows.length);
-  const tab = 178, gap = 14, pad = 17, dayW = 104, metaW = 268, nameW = box.w - tab - dayW - metaW - 76;
+  const tab = 178, gap = 14, pad = 17, dayW = 104, metaW = rows.some(r => r.notes.length) ? 200 : 0, nameW = box.w - tab - dayW - metaW - 76;
   const l = largest(42, 14, size => {
     const ms = metaSize(size);
     const cards = weeks.map(w => ({ ...w, items: w.rows.map(r => {
       const name = b.wrap(r.name, size, nameW);
-      // The day is on the left; the right side has the time and notes
-      const facts = [r.time, ...r.notes].filter(Boolean);
-      const meta = facts.flatMap(f => b.wrap(f, ms, metaW, 'semi') ?? ['\0']);
+      // The day is on the left; the right side has any other dates
+      const meta = r.notes.flatMap(f => b.wrap(f, ms, metaW, 'semi') ?? ['\0']);
       return { r, name, meta, h: Math.max((name?.length ?? 0) * size * NAME_LH, meta.length * ms * META_LH, size * NAME_LH) + size * 0.3 };
     }) }));
     if (cards.some(c => c.items.some(i => !i.name || i.meta.includes('\0')))) return null;
@@ -487,7 +486,7 @@ function dateCards(b: Board, rows: AgendaRow[], box: Box) {
       const items = rows.map(r => ({
         r, name: b.wrap(r.name, size, cw - 40),
         // The weekday is on the card's colored strip
-        meta: r.time || r.notes.length ? metaLines(b, { ...r, weekday: '' }, ms, cw - 40) : [],
+        meta: r.notes.length ? metaLines(b, { ...r, weekday: '' }, ms, cw - 40) : [],
       }));
       return items.every(i => i.name && i.meta && i.name.length * size * NAME_LH + i.meta.length * ms * META_LH <= ch - head - 26) ? { size, ms, items, cols, lines, cw, ch, head } : null;
     });
