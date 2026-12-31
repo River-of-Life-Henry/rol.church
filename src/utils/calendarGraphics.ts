@@ -6,7 +6,7 @@
  * Same months and same events as the printable calendar (printCalendar.ts), but
  * a list for a phone screen instead of a grid for paper:
  *   - an event on back-to-back days is one row ("4–9")
- *   - in a busy month, a weekly event is one row ("also 10, 17")
+ *   - every date of a repeating event is its own row, never "also 10, 17" (David, 2026-12-31)
  *   - no event times or locations (David, 2026-12-31), like the printable calendar
  */
 import { eventDays, eventKind, listedEvents, printMonth, type PrintEvent, type RawEvent } from './printCalendar';
@@ -49,37 +49,27 @@ export interface AgendaRow {
   date: string;
   /** "Sat" or "Mon–Sat" (only the Date Cards design shows it: David, 2026-12-31) */
   weekday: string;
-  /** Its other dates: "also 10, 17", "through Mar 21" */
+  /** When it runs past this month: "through Mar 21" */
   notes: string[];
 }
-
-/** More rows than this and weekly events fold into one row */
-const FOLD_ABOVE = 12;
 
 const dayNumber = (d: string) => Number(d.slice(8));
 const weekday = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
 const shortDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const plusDay = (d: string) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };
 
-/** The month's events, one row each, in date order */
+/** The month's events in date order: a row per date, back-to-back days together */
 export function monthAgenda(monthKey: string, events: RawEvent[] = listedEvents()): AgendaRow[] {
-  interface Run { e: RawEvent; days: string[]; events: number }
+  interface Run { e: RawEvent; days: string[] }
   const runs: Run[] = [];
   for (const e of events) {
     const days = eventDays(e);
     if (!days.some(d => d.startsWith(monthKey))) continue;
     // The same event entered once per day (a week of revival) is one run
     const before = runs.find(r => r.e.name.trim() === e.name.trim() && plusDay(r.days[r.days.length - 1]) === days[0]);
-    if (before) { before.days.push(...days); before.events++; } else runs.push({ e, days: [...days], events: 1 });
+    if (before) before.days.push(...days); else runs.push({ e, days: [...days] });
   }
-  const weekly = new Map<string, Run[]>();
-  for (const r of runs) {
-    const k = [r.e.name.trim(), r.days.length > 1 ? r.days[0] : weekday(r.days[0])].join('|');
-    weekly.set(k, [...(weekly.get(k) || []), r]);
-  }
-  const fold = runs.length > FOLD_ABOVE;
-  const rows = (fold ? [...weekly.values()] : runs.map(r => [r])).map((same): AgendaRow => {
-    const { e, days } = same[0];
+  const rows = runs.map(({ e, days }): AgendaRow => {
     const inMonth = days.filter(d => d.startsWith(monthKey));
     const a = inMonth[0], b = inMonth[inMonth.length - 1];
     const lastDay = days[days.length - 1];
@@ -88,10 +78,7 @@ export function monthAgenda(monthKey: string, events: RawEvent[] = listedEvents(
       first: dayNumber(a), last: dayNumber(b),
       date: a === b ? `${dayNumber(a)}` : `${dayNumber(a)}–${dayNumber(b)}`,
       weekday: a === b ? weekday(a) : `${weekday(a)}–${weekday(b)}`,
-      notes: [
-        ...(lastDay > b ? [`through ${shortDate(lastDay)}`] : []),
-        ...(same.length > 1 ? [`also ${same.slice(1).map(r => dayNumber(r.days[0])).join(', ')}`] : []),
-      ],
+      notes: lastDay > b ? [`through ${shortDate(lastDay)}`] : [],
     };
   });
   return rows.sort((x, y) => x.first - y.first);
