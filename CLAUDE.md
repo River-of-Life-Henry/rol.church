@@ -282,6 +282,10 @@ Bugsnag is integrated across all components of the system.
   `https://dev.rol.church/print/calendar/<yyyy-mm>/check/` (missing items in red) and the print copy
   `/print/calendar/<yyyy-mm>/`. It is Pastor's only calendar text. Docs: `docs/printable-calendar.md`
 
+### Facebook calendar graphics (`/social/calendar/<yyyy-mm>/`, also `next_month`)
+- Ten 4:5 pictures of the month's events to download and post, drawn at build time from the same
+  events and months as the printable calendar. Docs: `docs/social-calendar.md`
+
 ### calendar-mirror.yml / calendar-maintenance.yml - Google calendar copy
 - **calendar-mirror.yml:** makes the Google calendar in `GOOGLE_CALENDAR_ID` (still the robot's
   **ROL Mirror Test** calendar; the Master calendar is not shared with the robot) an exact copy of the

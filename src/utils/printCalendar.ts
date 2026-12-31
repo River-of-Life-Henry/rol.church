@@ -67,7 +67,7 @@ export interface PrintMonth {
   singles: PrintEvent[][][];
 }
 
-interface RawEvent {
+export interface RawEvent {
   id: string;
   name: string;
   startsAt: string;
@@ -119,7 +119,7 @@ function problemsFor(e: RawEvent): SpotKey[] {
 }
 
 /** Every day (yyyy-mm-dd, Central) an event runs on */
-function eventDays(e: RawEvent): string[] {
+export function eventDays(e: RawEvent): string[] {
   const first = chicagoDay(e.startsAt);
   // An end at exactly midnight belongs to the day before
   const endMs = e.endsAt ? new Date(e.endsAt).getTime() - 1 : new Date(e.startsAt).getTime();
@@ -135,22 +135,32 @@ function eventDays(e: RawEvent): string[] {
   return days;
 }
 
-/** Events listed by day (yyyy-mm-dd), in start order */
-function eventsByDay(): Map<string, PrintEvent[]> {
-  const raw = ((eventsJson as { events: RawEvent[] }).events || [])
+/** The events the website lists, in start order (shared with the Facebook graphics, utils/calendarGraphics.ts) */
+export function listedEvents(): RawEvent[] {
+  return ((eventsJson as { events: RawEvent[] }).events || [])
     .filter(e => isListedOnWebsite(e) && !(e.tags || []).some(t => /hidden/i.test(t)))
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+}
+
+/** Block color: featured = gold, a group's event = teal, church-wide = navy */
+export function eventKind(e: RawEvent): PrintEvent['kind'] {
+  const groups = (e.groups || []).map(groupLabel);
+  return e.featured ? 'featured' : groups.every(g => g === 'Everyone') ? 'church' : 'group';
+}
+
+/** Events listed by day (yyyy-mm-dd), in start order */
+function eventsByDay(): Map<string, PrintEvent[]> {
+  const raw = listedEvents();
   const map = new Map<string, PrintEvent[]>();
   for (const e of raw) {
     const groups = (e.groups || []).map(groupLabel);
-    const churchWide = !groups.length || groups.every(g => g === 'Everyone');
     // Group line (David, 2026-12-18): never "Everyone"; skip a group whose name is already
     // in the title ("Regional Hyphen Events" doesn't repeat "Hyphen")
     const title = e.name.trim();
     const shown = groups.filter(g => g !== 'Everyone' && !inTitle(g, title));
     const ev: PrintEvent = {
       id: e.id, name: title, group: shown.join(' · '),
-      kind: e.featured ? 'featured' : churchWide ? 'church' : 'group', problems: problemsFor(e),
+      kind: eventKind(e), problems: problemsFor(e),
     };
     for (const day of eventDays(e)) {
       const list = map.get(day) || [];

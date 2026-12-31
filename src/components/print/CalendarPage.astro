@@ -1,0 +1,42 @@
+---
+/**
+ * The bare page around the Facebook calendar graphics (/social/calendar/):
+ * noindex, brand styles, no site header, footer or tracking, like the print pages.
+ * Props: title (also the <h1>), kicker (script line above it).
+ */
+import { CHURCH } from '../../config/church';
+import '../../styles/fonts.css';
+import '../../styles/tokens.css';
+import '../../styles/base.css';
+import '../../styles/slant.css';
+import '../../styles/buttons.css';
+
+interface Props { title: string; kicker: string }
+const { title, kicker } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} | {CHURCH.name}</title>
+    <link rel="icon" href="/favicon.png" />
+  </head>
+  <body>
+    <header class="slant-bottom">
+      <p class="kicker">{kicker}</p>
+      <h1>{title}</h1>
+      <slot name="nav" />
+    </header>
+    <main><slot /></main>
+    <style>
+      body { font-family: var(--font-sans); color: var(--color-navy); margin: 0; line-height: 1.6; background: var(--color-bg-alt); }
+      header { background: var(--color-navy); color: var(--color-bg); padding: 1.75rem max(1.25rem, calc((100% - 72rem) / 2)) 0; }
+      h1 { color: var(--color-bg); font-size: clamp(1.75rem, 5vw, 2.75rem); line-height: 1.15; margin: 0 0 1rem; }
+      .kicker { font-family: var(--font-script); color: var(--color-gold); font-size: 1.6rem; line-height: 1.2; margin: 0; }
+      main { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    </style>
+  </body>
+</html>
