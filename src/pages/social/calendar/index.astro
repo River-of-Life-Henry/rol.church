@@ -1,0 +1,34 @@
+---
+/**
+ * /social/calendar/: links to every month's Facebook calendar graphics, first
+ * the ones that always mean the right month (this_month, next_month, last_month).
+ * Unlisted, noindex, blocked in robots.txt (INTERNAL_PATHS). Docs: docs/social-calendar.md.
+ */
+import CalendarPage from '../../../components/print/CalendarPage.astro';
+import Button from '../../../components/ui/Button.astro';
+import { printMonth, printMonthKeys, monthKeyFrom } from '../../../utils/printCalendar';
+
+const quick = [
+  { slug: 'next_month', label: 'Next month', offset: 1 },
+  { slug: 'this_month', label: 'This month', offset: 0 },
+  { slug: 'last_month', label: 'Last month', offset: -1 },
+];
+---
+
+<CalendarPage title="Facebook calendar graphics" kicker="Ready to post">
+  <h2>Links that always show the right month</h2>
+  <ul>
+    {quick.map(q => (
+      <li><Button href={`/social/calendar/${q.slug}/`} size="large" icon="calendar">{q.label}</Button> <span>now {printMonth(monthKeyFrom(q.offset)).title}</span></li>
+    ))}
+  </ul>
+  <h2>Every month</h2>
+  <ul>
+    {printMonthKeys().map(k => <li><Button href={`/social/calendar/${k}/`} icon="calendar">{printMonth(k).title}</Button></li>)}
+  </ul>
+  <style>
+    ul { list-style: none; padding: 0; display: grid; gap: 1rem; justify-items: start; }
+    h2 { font-size: 1.25rem; margin: 1.5rem 0 1rem; }
+    span { margin-left: 0.5rem; color: var(--color-text-light); }
+  </style>
+</CalendarPage>

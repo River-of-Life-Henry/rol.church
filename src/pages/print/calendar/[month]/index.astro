@@ -6,14 +6,12 @@
  *
  * Also the static links /print/calendar/this_month/, last_month/, next_month/
  * (and this-month/, last-month/, next-month/). These are REDIRECTS, not copies
- * (David, 2026-12-18): GitHub Pages can't send a server redirect, so each is a
- * tiny page whose script works out the month in Central time at the moment it's
- * opened and location.replace()s to /print/calendar/<yyyy-mm>/. Without
- * JavaScript, a meta refresh goes to the month it meant when the site was built.
+ * (David, 2026-12-18): components/print/MonthRedirect.astro.
  * Docs: docs/printable-calendar.md.
  */
 import PrintCalendar from '../../../../components/print/PrintCalendar.astro';
-import { printMonth, printMonthKeys, monthKeyFrom, PRINT_ALIASES } from '../../../../utils/printCalendar';
+import MonthRedirect from '../../../../components/print/MonthRedirect.astro';
+import { printMonth, printMonthKeys, PRINT_ALIASES } from '../../../../utils/printCalendar';
 
 export function getStaticPaths() {
   return [
@@ -23,27 +21,8 @@ export function getStaticPaths() {
 }
 
 const { follow } = Astro.props as { follow?: number };
-const built = follow === undefined ? (Astro.params.month as string) : monthKeyFrom(follow);
-const fallback = `/print/calendar/${built}/`;
 ---
 
-{follow === undefined ? (
-  <PrintCalendar month={printMonth(built)} />
-) : (
-  <html lang="en">
-    <head>
-      <meta charset="utf-8" />
-      <meta name="robots" content="noindex, nofollow" />
-      <title>Printable calendar</title>
-      <script is:inline define:vars={{ off: follow }}>
-        var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'numeric' }).formatToParts(new Date());
-        var get = function (t) { return Number(parts.filter(function (p) { return p.type === t; })[0].value); };
-        var d = new Date(Date.UTC(get('year'), get('month') - 1 + off, 1));
-        location.replace('/print/calendar/' + d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + location.search);
-      </script>
-      <meta http-equiv="refresh" content={`1;url=${fallback}`} />
-      <link rel="canonical" href={fallback} />
-    </head>
-    <body><p>Opening the calendar… <a href={fallback}>Continue</a></p></body>
-  </html>
-)}
+{follow === undefined
+  ? <PrintCalendar month={printMonth(Astro.params.month as string)} />
+  : <MonthRedirect base="/print/calendar/" offset={follow} title="Printable calendar" />}

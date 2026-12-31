@@ -87,6 +87,7 @@ the home page.
 | `/chillicothe` | `pages/chillicothe.astro` | Campus sponsorship page: live by direct link only (not in the menu or sitemap, `noindex`); the only page that mentions Chillicothe |
 | `/content-check` | `pages/content-check.astro` (+ `content-check.txt.ts`) | Admin: everything to update in Planning Center (unlisted, `noindex`) |
 | `/print/calendar/`, `/print/calendar/<yyyy-mm>/` (+ `/check/` on dev), `/print/calendar/this_month/` (`last_month`, `next_month`, hyphen forms too) | `pages/print/calendar/**` → `components/print/PrintCalendar.astro` | Printable month calendar, event names only; the check copy marks missing time/location/group in red. Internal (`INTERNAL_PATHS`, `noindex`, not in the sitemap). See [printable-calendar.md](printable-calendar.md) |
+| `/social/calendar/`, `/social/calendar/<yyyy-mm>/`, `/social/calendar/next_month/` (`this_month`, `last_month`, hyphens too) | `pages/social/calendar/**` → `utils/calendarGraphicImage.ts` | Ten Facebook graphics (4:5 PNG and JPG) of the month's events. Internal, `noindex`. See [social-calendar.md](social-calendar.md) |
 
 ## Data flow
 

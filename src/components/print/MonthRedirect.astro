@@ -1,0 +1,33 @@
+---
+/**
+ * A link that always means the right month (this_month, next_month…): works the
+ * month out in Central time when it's opened, then goes to `${base}<yyyy-mm>/`.
+ * Without JavaScript, a meta refresh goes to the month it meant at build time.
+ * Used by /print/calendar/ and /social/calendar/ (the site is static, so the
+ * server can't do it).
+ *
+ * Props: base ('/print/calendar/'), offset (months from now), title.
+ */
+import { monthKeyFrom } from '../../utils/printCalendar';
+
+interface Props { base: string; offset: number; title: string }
+const { base, offset, title } = Astro.props;
+const fallback = `${base}${monthKeyFrom(offset)}/`;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+    <script is:inline define:vars={{ off: offset, base }}>
+      var parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'numeric' }).formatToParts(new Date());
+      var get = function (t) { return Number(parts.filter(function (p) { return p.type === t; })[0].value); };
+      var d = new Date(Date.UTC(get('year'), get('month') - 1 + off, 1));
+      location.replace(base + d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + location.search);
+    </script>
+    <meta http-equiv="refresh" content={`1;url=${fallback}`} />
+    <link rel="canonical" href={fallback} />
+  </head>
+  <body><p>Opening the calendar… <a href={fallback}>Continue</a></p></body>
+</html>

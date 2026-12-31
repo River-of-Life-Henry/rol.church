@@ -272,3 +272,25 @@ export const TESTIMONIAL_PHOTOS: string[] = [
   PHOTOS.celebrationFour,
 ];
 
+/**
+ * Smiling photos for the monthly Facebook calendar graphics (/social/calendar/,
+ * utils/calendarGraphics.ts). Indoor photos work in any month; `months` keeps
+ * summer and Christmas photos in season. The graphics rotate through the list
+ * month by month and skip a photo when its faces don't all fit the space or
+ * it is over 3 years old.
+ */
+export const SOCIAL_PHOTOS: { src: string; months?: number[] }[] = [
+  { src: PHOTOS.christmasFamily, months: [12] },
+  { src: PHOTOS.ladiesSign },
+  { src: PHOTOS.signTrio },
+  { src: PHOTOS.youngAdultsSign },
+  { src: PHOTOS.kidsBasketballs },
+  { src: PHOTOS.foursomeSign },
+  { src: PHOTOS.paintNight },
+  { src: PHOTOS.trio },
+  { src: PHOTOS.youngAdults },
+  { src: PHOTOS.celebrationFour },
+  { src: PHOTOS.parkFriends, months: [5, 6, 7, 8, 9] },
+  { src: PHOTOS.kidsHayride, months: [9, 10, 11] },
+  { src: PHOTOS.familyGroup, months: [9, 10, 11] },
+];

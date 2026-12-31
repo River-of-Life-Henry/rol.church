@@ -1,0 +1,74 @@
+---
+/**
+ * /social/calendar/<yyyy-mm>/: ten Facebook graphics of the month's events, to
+ * look at and download. /social/calendar/next_month/ (this_month, last_month,
+ * and with hyphens) go to the right month when opened (MonthRedirect).
+ * Months and events are the printable calendar's. Docs: docs/social-calendar.md.
+ */
+import CalendarPage from '../../../../components/print/CalendarPage.astro';
+import MonthRedirect from '../../../../components/print/MonthRedirect.astro';
+import Button from '../../../../components/ui/Button.astro';
+import { CALENDAR_GRAPHICS, GRAPHIC_SIZE, agendaText, graphicPath } from '../../../../utils/calendarGraphics';
+import { printMonth, printMonthKeys, PRINT_ALIASES } from '../../../../utils/printCalendar';
+
+export function getStaticPaths() {
+  return [
+    ...printMonthKeys().map(month => ({ params: { month }, props: { follow: undefined } })),
+    ...Object.entries(PRINT_ALIASES).map(([month, follow]) => ({ params: { month }, props: { follow } })),
+  ];
+}
+
+const { follow } = Astro.props as { follow?: number };
+const month = Astro.params.month as string;
+const keys = printMonthKeys();
+const at = keys.indexOf(month);
+const sections = [
+  { title: 'With photos', items: CALENDAR_GRAPHICS.filter(g => g.photos) },
+  { title: 'Without photos', items: CALENDAR_GRAPHICS.filter(g => !g.photos) },
+];
+---
+
+{follow !== undefined ? <MonthRedirect base="/social/calendar/" offset={follow} title="Facebook calendar graphics" /> : (
+  <CalendarPage title={`${printMonth(month).title} graphics`} kicker="Ready to post">
+    <nav slot="nav" aria-label="Months">
+      {at > 0 && <Button href={`/social/calendar/${keys[at - 1]}/`} color="ghost" icon="calendar">{printMonth(keys[at - 1]).title}</Button>}
+      {at < keys.length - 1 && <Button href={`/social/calendar/${keys[at + 1]}/`} color="ghost" icon="calendar">{printMonth(keys[at + 1]).title}</Button>}
+    </nav>
+    <p>
+      Pick one and download it, then add it to a Facebook post as a photo. Each is {GRAPHIC_SIZE.width} × {GRAPHIC_SIZE.height},
+      the tallest shape Facebook shows whole in the feed. PNG has the sharpest text; JPG is smaller, for texting.
+      Events come from Planning Center, so a change there shows up here after the next website update.
+    </p>
+    {sections.map(s => (
+      <section>
+        <h2>{s.title}</h2>
+        <ul>
+          {s.items.map(g => (
+            <li id={g.id}>
+              <a href={graphicPath(month, g.id, 'png')}>
+                <img src={graphicPath(month, g.id, 'jpg')} width={GRAPHIC_SIZE.width} height={GRAPHIC_SIZE.height} loading="lazy" alt={`${g.name} design. ${agendaText(month)}`} />
+              </a>
+              <h3>{Number(g.id.slice(0, 2))}. {g.name}</h3>
+              <p>{g.about}</p>
+              <div class="downloads">
+                <Button href={graphicPath(month, g.id, 'png')} icon="download" download aria-label={`Download ${g.name} as PNG`}>PNG</Button>
+                <Button href={graphicPath(month, g.id, 'jpg')} icon="download" download aria-label={`Download ${g.name} as JPG`}>JPG</Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <style>
+      nav { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+      p { max-width: 65ch; }
+      h2 { font-size: 1.5rem; margin: 2rem 0 1rem; }
+      h3 { font-size: 1.125rem; margin: 0.75rem 0 0; }
+      ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 2.5rem 1.75rem; }
+      li p { margin: 0 0 0.75rem; color: var(--color-text-light); }
+      img { display: block; width: 100%; height: auto; border-radius: var(--box-radius-sm); }
+      li > a { display: block; filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--color-navy) 24%, transparent)); }
+      .downloads { display: flex; gap: 0.75rem; }
+    </style>
+  </CalendarPage>
+)}
