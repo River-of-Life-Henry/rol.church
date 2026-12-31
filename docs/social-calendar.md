@@ -30,6 +30,7 @@ The website's events (`listedEvents()`), as a list (`monthAgenda()` in `utils/ca
 
 - back-to-back days of one event are one row ("4–9")
 - every date of a repeating event has its own row, however busy the month (David, 2026-12-31: no "also 10, 17")
+- **no slogan** ("Where life begins"), here or on any social graphic or link preview (David, 2026-12-31)
 - **no event times or locations** (David, 2026-12-31), like the printed calendar. Only Date Cards (10)
   shows the weekday. The footer still has the church's address and service times
 

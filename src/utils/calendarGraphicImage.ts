@@ -227,7 +227,6 @@ function drawList(b: Board, rows: AgendaRow[], box: Box, style: ListStyle) {
 
 // ── Shared pieces ────────────────────────────────────────────────────────────
 
-const KICKER = CHURCH.slogan;
 const SERVICES = `Sundays ${dayTimes('Sunday').replace(' AM &', ' &')} · Wednesdays ${dayTimes('Wednesday')}`;
 const ADDRESS = `${CHURCH.location.street}, ${CHURCH.location.city}, ${CHURCH.location.state}`;
 
@@ -264,10 +263,9 @@ const DESIGNS: Record<string, (x: Ctx) => Promise<void> | void> = {
     b.text(year, 195, 240, 44, { font: 'heavy', color: b.c.gold, anchor: 'middle' });
     const ms = b.sizeFor(month, 730, 190);
     b.text(month, 185 + ms * 0.3, 650, ms, { font: 'heavy', color: b.c.white, anchor: 'middle', rotate: -90 });
-    b.text(KICKER, 462, 105, 50, { font: 'script', color: b.c.teal });
-    b.text('What’s', 458, 200, 98, { font: 'heavy' });
-    b.text('Happening', 458, 296, 98, { font: 'heavy' });
-    const x = 466, y = 350, h = 850;
+    b.text('What’s', 458, 136, 98, { font: 'heavy' });
+    b.text('Happening', 458, 232, 98, { font: 'heavy' });
+    const x = 466, y = 292, h = 908;
     b.parts.push(`<rect x="${x - 2.5}" y="${y + 20}" width="5" height="${h - 40}" rx="2.5" fill="${b.c.navy}" opacity=".25"/>`);
     drawList(b, rows, { x: x + 34, y, w: W - 44 - x - 34, h }, {
       numW: 122, max: 46,
@@ -281,20 +279,18 @@ const DESIGNS: Record<string, (x: Ctx) => Promise<void> | void> = {
     await photo(0, 0, W, 520, undefined, { bottom: 130 });
     b.poly([[0, 452], [W, 386], [W, 536], [0, 602]], b.c.gold);
     b.poly([[0, 440], [W, 374], [W, 524], [0, 590]], b.c.navy);
-    const size = b.sizeFor(`${month} ${year}`, 610, 88);
-    b.text(`${month} ${year}`, M, 545, size, { font: 'heavy', color: b.c.white });
-    b.text(KICKER, W - M, 480, 44, { font: 'script', color: b.c.gold, anchor: 'end' });
+    const size = b.sizeFor(`${month} ${year}`, 760, 100);
+    b.text(`${month} ${year}`, W / 2, 482 + size * 0.36, size, { font: 'heavy', color: b.c.white, anchor: 'middle' });
     drawList(b, rows, { x: M, y: 640, w: W - 2 * M, h: 585 }, { cols: 2, numW: 104, max: 40 });
     footer(b);
   },
 
   async '03-photo-bottom'({ b, rows, month, year, photo }) {
     b.poly([[0, 0], [W, 0], [W, H], [0, H]], b.c.white);
-    b.text(KICKER, M, 92, 52, { font: 'script', color: b.c.teal });
     const size = b.sizeFor(month, 640, 130);
-    b.text(month, M - 6, 98 + size * 0.86, size, { font: 'heavy' });
-    b.text(year, W - M, 98 + size * 0.86, 84, { font: 'heavy', color: b.c.teal, anchor: 'end' });
-    drawList(b, rows, { x: M, y: 262, w: W - 2 * M, h: 585 }, { cols: 2, numW: 104, max: 40 });
+    b.text(month, M - 6, 60 + size * 0.86, size, { font: 'heavy' });
+    b.text(year, W - M, 60 + size * 0.86, 84, { font: 'heavy', color: b.c.teal, anchor: 'end' });
+    drawList(b, rows, { x: M, y: 224, w: W - 2 * M, h: 623 }, { cols: 2, numW: 104, max: 40 });
     await photo(0, 880, W, 360, `M0,946L${W},880L${W},1240L0,1240Z`, { top: 66, bottom: 40 });
     b.poly([[0, 940], [W, 874], [W, 888], [0, 954]], b.c.gold);
     b.poly([[0, 1240], [W, 1196], [W, H], [0, H]], b.c.navy);
@@ -305,10 +301,9 @@ const DESIGNS: Record<string, (x: Ctx) => Promise<void> | void> = {
     b.poly([[0, 0], [W, 0], [W, H], [0, H]], b.c.navy);
     await photo(0, 0, W, 560, undefined, { bottom: 190 });
     b.fade(0, W, 330, 561);
-    b.text(KICKER, W / 2, 470, 56, { font: 'script', color: b.c.gold, anchor: 'middle' });
     const title = `${month} ${year}`;
-    b.text(title, W / 2, 572, b.sizeFor(title, W - 2 * M, 104), { font: 'heavy', color: b.c.white, anchor: 'middle' });
-    drawList(b, rows, { x: M, y: 630, w: W - 2 * M, h: 595 }, { cols: 2, numW: 104, max: 40, name: b.c.white, num: b.c.gold, meta: b.c.pale });
+    b.text(title, W / 2, 548, b.sizeFor(title, W - 2 * M, 104), { font: 'heavy', color: b.c.white, anchor: 'middle' });
+    drawList(b, rows, { x: M, y: 604, w: W - 2 * M, h: 621 }, { cols: 2, numW: 104, max: 40, name: b.c.white, num: b.c.gold, meta: b.c.pale });
     footer(b, { dark: true });
   },
 
@@ -322,9 +317,7 @@ const DESIGNS: Record<string, (x: Ctx) => Promise<void> | void> = {
       await photo(x, y, w, h, b.slantPath(x, y, w, h, 18, 12), { top: 14, bottom: 14 });
     }
     const title = `${month} ${year}`;
-    const size = b.sizeFor(title, 620, 86);
-    b.text(title, M, 420, size, { font: 'heavy' });
-    b.text(KICKER, W - M, 412, 48, { font: 'script', color: b.c.teal, anchor: 'end' });
+    b.text(title, M - 4, 424, b.sizeFor(title, W - 2 * M, 108), { font: 'heavy' });
     drawList(b, rows, { x: M + 10, y: 470, w: W - 2 * M - 20, h: 740 }, { numW: 128, metaW: notesW(rows, 230), max: 40, stripe: b.c.white });
     footer(b);
   },
@@ -333,8 +326,8 @@ const DESIGNS: Record<string, (x: Ctx) => Promise<void> | void> = {
   '06-blocks'({ b, rows, month, year }) {
     b.poly([[0, 0], [W, 0], [W, H], [0, H]], b.c.white);
     b.slant(M - 20, 36, W - 2 * M + 40, 200, b.c.navy, { s: 26, r: 20 });
-    b.text(KICKER, M + 20, 108, 44, { font: 'script', color: b.c.gold });
-    b.text(month, M + 16, 192, b.sizeFor(month, 560, 80), { font: 'heavy', color: b.c.white });
+    const size = b.sizeFor(month, 600, 100);
+    b.text(month, M + 16, 142 + size * 0.36, size, { font: 'heavy', color: b.c.white });
     b.text(year, W - M - 16, 168, 84, { font: 'heavy', color: b.c.gold, anchor: 'end' });
     cards(b, rows, { x: M - 20, y: 258, w: W - 2 * M + 40, h: 950 }, rows.length > 7 ? 2 : 1);
     footer(b);
@@ -368,27 +361,24 @@ const DESIGNS: Record<string, (x: Ctx) => Promise<void> | void> = {
     const y = base + size * 0.24;
     b.slant(M, y + 12, W - 2 * M, 70, b.c.navy, { s: 12, r: 12, shadow: false });
     b.text(year, M + 28, y + 62, 40, { font: 'heavy', color: b.c.white });
-    b.text(KICKER, W - M - 28, y + 58, 42, { font: 'script', color: b.c.gold, anchor: 'end' });
     drawList(b, rows, { x: M, y: y + 116, w: W - 2 * M, h: 1212 - y - 116 }, { numW: 140, metaW: notesW(rows, 230), max: 44, num: b.c.navy });
     footer(b);
   },
 
   '09-week-by-week'({ b, rows, month, year, key }) {
     b.poly([[0, 0], [W, 0], [W, H], [0, H]], b.c.pale);
-    b.text(KICKER, M, 96, 50, { font: 'script', color: b.c.teal });
     const title = `${month} ${year}`;
     const size = b.sizeFor(title, W - 2 * M, 112);
-    b.text(title, M - 4, 200, size, { font: 'heavy' });
-    weekCards(b, rows, key, { x: M - 16, y: 238, w: W - 2 * M + 32, h: 975 });
+    b.text(title, M - 4, 144, size, { font: 'heavy' });
+    weekCards(b, rows, key, { x: M - 16, y: 188, w: W - 2 * M + 32, h: 1025 });
     footer(b);
   },
 
   '10-date-cards'({ b, rows, month, year }) {
     b.poly([[0, 0], [W, 0], [W, H], [0, H]], b.c.navy);
-    b.text(KICKER, W / 2, 88, 50, { font: 'script', color: b.c.gold, anchor: 'middle' });
     const title = `${month} ${year}`;
-    b.text(title, W / 2, 186, b.sizeFor(title, W - 2 * M, 100), { font: 'heavy', color: b.c.white, anchor: 'middle' });
-    dateCards(b, rows, { x: 40, y: 224, w: W - 80, h: 990 });
+    b.text(title, W / 2, 136, b.sizeFor(title, W - 2 * M, 100), { font: 'heavy', color: b.c.white, anchor: 'middle' });
+    dateCards(b, rows, { x: 40, y: 178, w: W - 80, h: 1036 });
     footer(b, { dark: true });
   },
 };

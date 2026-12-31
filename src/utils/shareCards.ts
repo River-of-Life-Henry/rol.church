@@ -60,7 +60,7 @@ const PLACE_LINE = '425 University Ave, Henry, IL';
 /** Pages and their cards. A page missing here gets the home card. */
 const PAGE_CARDS: Record<string, Omit<CardInput, 'page'>> = {
   '/': { title: 'River of Life', kicker: 'Welcome home', lines: [SERVICE_LINE, PLACE_LINE], photo: PHOTOS.familyGroup },
-  '/about/': { title: 'About River of Life', kicker: 'Where life begins', lines: ['A Pentecostal church in Henry, IL'], photo: PAGE_HERO.about },
+  '/about/': { title: 'About River of Life', kicker: 'Get to know us', lines: ['A Pentecostal church in Henry, IL'], photo: PAGE_HERO.about },
   '/about/contact/': { title: 'Contact Us', kicker: "We'd love to hear from you", lines: [CHURCH.phone, PLACE_LINE], photo: PAGE_HERO.contact },
   '/about/pastor/': { title: 'Our Pastors', kicker: 'Andrew & Chelsea Coffield', lines: ['Senior Pastors, River of Life'], photo: '/team/andrew_coffield.jpg' },
   // Pastor Andrew preaching (a frame of the 12/6/2026 service recording)

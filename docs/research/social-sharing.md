@@ -23,6 +23,8 @@ never call Planning Center). The file name has a hash of the content
 and the URL changes, so Facebook/LinkedIn/X fetch the new picture instead of
 their cached one. Design changes: bump `SHARE_CARD_VERSION`.
 
+**No slogan on social:** never "Where life begins" on a card or graphic (David, 2026-12-31).
+
 **Add a page:** add it to `PAGE_CARDS` in `shareCards.ts` (title, kicker,
 lines, photo). Without an entry a page gets the home card.
 
