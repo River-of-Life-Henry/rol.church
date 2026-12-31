@@ -7,12 +7,9 @@
  * a list for a phone screen instead of a grid for paper:
  *   - an event on back-to-back days is one row ("4–9")
  *   - in a busy month, a weekly event is one row ("also 10, 17")
- *   - an event outside Henry shows its town, never a street address (some are homes)
- *   - an all-day event shows no time (in Planning Center that means nobody set one)
+ *   - no event times or locations (David, 2026-12-31), like the printable calendar
  */
-import { chicago, chicagoDay } from './dates';
 import { eventDays, eventKind, listedEvents, printMonth, type PrintEvent, type RawEvent } from './printCalendar';
-import { HENRY } from './locations';
 
 /** 4:5 is the tallest picture Facebook shows whole in the feed; under its 2048px limit, so it isn't resized. */
 export const GRAPHIC_SIZE = { width: 1632, height: 2040, dpi: 300 } as const;
@@ -52,9 +49,7 @@ export interface AgendaRow {
   date: string;
   /** "Sat" or "Mon–Sat" */
   weekday: string;
-  /** "2 PM"; empty when there's no single time */
-  time: string;
-  /** Extra facts: town, other dates */
+  /** Its other dates: "also 10, 17", "through Mar 21" */
   notes: string[];
 }
 
@@ -65,12 +60,6 @@ const dayNumber = (d: string) => Number(d.slice(8));
 const weekday = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
 const shortDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const plusDay = (d: string) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };
-
-/** "Bloomington" from "…, Bloomington, IL 61704, USA"; empty for Henry or no address */
-export function townOf(location?: string | null): string {
-  const town = (location || '').match(/([^,]+),\s*[A-Z]{2}\s+\d{5}/)?.[1].trim() || '';
-  return town === HENRY.city ? '' : town;
-}
 
 /** The month's events, one row each, in date order */
 export function monthAgenda(monthKey: string, events: RawEvent[] = listedEvents()): AgendaRow[] {
@@ -85,7 +74,7 @@ export function monthAgenda(monthKey: string, events: RawEvent[] = listedEvents(
   }
   const weekly = new Map<string, Run[]>();
   for (const r of runs) {
-    const k = [r.e.name.trim(), r.days.length > 1 ? r.days[0] : weekday(r.days[0]), r.e.allDay ? '' : r.e.startsAt.slice(11, 16), townOf(r.e.location)].join('|');
+    const k = [r.e.name.trim(), r.days.length > 1 ? r.days[0] : weekday(r.days[0])].join('|');
     weekly.set(k, [...(weekly.get(k) || []), r]);
   }
   const fold = runs.length > FOLD_ABOVE;
@@ -94,15 +83,12 @@ export function monthAgenda(monthKey: string, events: RawEvent[] = listedEvents(
     const inMonth = days.filter(d => d.startsWith(monthKey));
     const a = inMonth[0], b = inMonth[inMonth.length - 1];
     const lastDay = days[days.length - 1];
-    const town = townOf(e.location);
     return {
       name: e.name.trim(), kind: eventKind(e),
       first: dayNumber(a), last: dayNumber(b),
       date: a === b ? `${dayNumber(a)}` : `${dayNumber(a)}–${dayNumber(b)}`,
       weekday: a === b ? weekday(a) : `${weekday(a)}–${weekday(b)}`,
-      time: days.length > 1 || e.allDay || chicagoDay(e.startsAt) !== a ? '' : chicago(e.startsAt, { hour: 'numeric', minute: '2-digit' }).replace(':00', ''),
       notes: [
-        ...(town ? [`in ${town}`] : []),
         ...(lastDay > b ? [`through ${shortDate(lastDay)}`] : []),
         ...(same.length > 1 ? [`also ${same.slice(1).map(r => dayNumber(r.days[0])).join(', ')}`] : []),
       ],
@@ -115,5 +101,5 @@ export function monthAgenda(monthKey: string, events: RawEvent[] = listedEvents(
 export function agendaText(monthKey: string): string {
   const rows = monthAgenda(monthKey);
   return `River of Life events for ${printMonth(monthKey).title}: ` +
-    (rows.map(r => `${r.date} ${r.name}, ${[[r.weekday, r.time].filter(Boolean).join(' '), ...r.notes].join(', ')}`).join('; ') || 'none listed yet') + '.';
+    (rows.map(r => `${r.date} ${r.name}, ${[r.weekday, ...r.notes].join(', ')}`).join('; ') || 'none listed yet') + '.';
 }

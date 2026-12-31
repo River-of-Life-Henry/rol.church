@@ -28,10 +28,10 @@ To reach further, raise the window in `scripts/sync_events.rb` and `SYNC_WEEKS_A
 
 The website's events (`listedEvents()`), as a list (`monthAgenda()` in `utils/calendarGraphics.ts`):
 
-- back-to-back days of one event are one row ("4–9"), without a time
+- back-to-back days of one event are one row ("4–9")
 - with more than 12 rows, a weekly event becomes one row ("also 10, 17")
-- an event outside Henry shows its town; never a street address (some are people's homes)
-- an all-day event shows no time (nobody set one in Planning Center)
+- **no event times or locations** (David, 2026-12-31), like the printed calendar; only the weekday. The
+  footer still has the church's address and service times
 
 ## Code
 
