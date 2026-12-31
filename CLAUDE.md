@@ -119,6 +119,9 @@ webhooks/, infra/        Lambda webhook handler; domain/redirect infrastructure
    to https://dev.rol.church. Watch the run (`gh run watch`) and confirm the change is live.
    **rol.church only changes on a git tag** (`git tag -a vX.Y.Z -m … && git push origin vX.Y.Z`):
    tag when David asks to release to prod.
+   **Dev always has everything on prod** (David, 2026-12-31). To ship one change without dev's other
+   unreleased work: commit on `main`, cherry-pick onto a branch cut from the newest tag, tag that, then
+   `git merge --no-ff <tag>` into `main` and push. `git log main..<tag>` must print nothing.
    Exception: `eddm/` (postcard archive) is not part of the site; `deploy.yml` ignores it, so a
    push that only touches `eddm/` deploys nothing.
    If the change touches `scripts/` sync logic, also run `gh workflow run daily-sync.yml` so the
