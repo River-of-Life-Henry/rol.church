@@ -47,7 +47,7 @@ export interface AgendaRow {
   last: number;
   /** "4" or "4–9" */
   date: string;
-  /** "Sat" or "Mon–Sat" */
+  /** "Sat" or "Mon–Sat" (only the Date Cards design shows it: David, 2026-12-31) */
   weekday: string;
   /** Its other dates: "also 10, 17", "through Mar 21" */
   notes: string[];
@@ -101,5 +101,5 @@ export function monthAgenda(monthKey: string, events: RawEvent[] = listedEvents(
 export function agendaText(monthKey: string): string {
   const rows = monthAgenda(monthKey);
   return `River of Life events for ${printMonth(monthKey).title}: ` +
-    (rows.map(r => `${r.date} ${r.name}, ${[r.weekday, ...r.notes].join(', ')}`).join('; ') || 'none listed yet') + '.';
+    (rows.map(r => `${[`${r.date} ${r.name}`, ...r.notes].join(', ')}`).join('; ') || 'none listed yet') + '.';
 }
