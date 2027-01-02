@@ -1,6 +1,6 @@
 name: Site alerts
 
-# Texts and emails David when a workflow below fails, works again, or finishes with a warning
+# Pushes to David (Church Center) when a workflow below fails, works again, or finishes with a warning
 # about the content: what broke, at which step, the exact error and how to fix it.
 # The logic is in scripts/site_alert.rb; docs/alerts.md explains it.
 # A new workflow is only watched once its name is in this list.
@@ -21,7 +21,7 @@ on:
         description: 'Run to report on (the number at the end of its address)'
         required: true
       send:
-        description: 'Send a real text and email, marked TEST (off = only show them in the log)'
+        description: 'Send a real push, marked TEST (off = only show them in the log)'
         type: boolean
         default: false
       live:

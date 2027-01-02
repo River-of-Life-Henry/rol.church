@@ -1,4 +1,7 @@
-# Site alerts: texts and emails when something breaks
+# Site alerts: a push when something breaks
+
+> Since 2027-01-02 every alert and the sync's report is a **Church Center push** with a button that opens
+> the run (David: no texts, no emails). The longer email is sent only when Planning Center refuses the push.
 
 Since 2026-12-30 (David: "I want texts if possible ... more verbose and specific to what is
 happening"). Before this, a failed deploy was silent: the sync showed green once it had *started*
@@ -7,19 +10,18 @@ leader photos without face data, the word "Apostolic" in an event and one event'
 
 ## What David gets
 
-| | Text | Email | How often |
-|---|---|---|---|
-| **FAILED** rol.church, the sync, the Google calendar copy, webhooks, video | yes | yes | right away; the same problem at most once a day |
-| **FAILED** dev.rol.church only: starts with **[DEV]** | yes | yes | same |
-| **Warning**: the site updated, but the checks noticed something new in the content | yes | yes | once |
-| **FIXED**: works again after a failure | yes | yes | once |
+| | Push | How often |
+|---|---|---|
+| **FAILED** rol.church, the sync, the Google calendar copy, webhooks, video | yes | right away; the same problem at most once a day |
+| **FAILED** dev.rol.church only: starts with **[DEV]** | yes | same |
+| **Warning**: the site updated, but the checks noticed something new in the content | yes | once |
+| **FIXED**: works again after a failure | yes | once |
 
-Anything only about dev.rol.church starts with **[DEV]**, in the text and the email's subject. When dev and
+Anything only about dev.rol.church starts with **[DEV]**, in the title. When dev and
 rol.church have the same news it is one alert (no [DEV]); different news, one each.
 
-Each one names the site, the step, the exact error, how to fix it and the log's address. The text is
-short; the email also has every problem, why it ran, and the log up to the error. When a sync script
-fails, `sync_all.rb` already emails its own report, so only the text is added. Cancelled runs are ignored.
+Each one names the site, the step, the exact error, how to fix it and the log's address. The fallback
+email also has every problem, why it ran, and the log up to the error. Cancelled runs are ignored.
 
 ## How it works
 
@@ -29,9 +31,9 @@ fails, `sync_all.rb` already emails its own report, so only the text is added. C
   `deploy.yml` and `daily-sync.yml` end with an `alert` job that asks for the alert (`-f live=true`) when
   the bot started them. Any workflow another workflow starts needs that job (the tests check it).
 - `scripts/site_alert.rb` reads the run's jobs and logs and compares them with the run before, so
-  nothing is stored (the repo is public: no GitHub issues). Texts: Planning Center People
-  `messaging_campaigns`, to `TEXT_TO`. Emails: SES, to `EMAIL_TO`. If a text or email can't be sent,
-  the Site alerts run itself fails.
+  nothing is stored (the repo is public: no GitHub issues). Pushes: Planning Center People
+  `church_center_announcements`, to `PUSH_TO`. Fallback emails: SES, to `EMAIL_TO`. If neither can be
+  sent, the Site alerts run itself fails.
 - `FIXES` in that file maps an error to its "Fix:" line; `JOBS` names each job.
 
 Try it: `ruby scripts/site_alert.rb RUN_ID` prints the alert for any past run (needs `GH_TOKEN` and

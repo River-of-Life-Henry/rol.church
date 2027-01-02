@@ -60,8 +60,8 @@
 #   AWS_ACCESS_KEY_ID              - AWS credentials (Rekognition + SES)
 #   AWS_SECRET_ACCESS_KEY          - AWS credentials
 #   AWS_REGION                     - AWS region (default: us-east-1)
-#   SES_FROM_EMAIL                 - Email sender (must be SES verified)
-#   CHANGELOG_EMAIL                - Email recipient (default: david.plappert@rol.church)
+#   SES_FROM_EMAIL                 - Sender if the report push is refused (SES verified)
+#   CHANGELOG_EMAIL                - Recipient of that fallback email (default: david.plappert@rol.church)
 #
 # ==============================================================================
 
@@ -477,7 +477,45 @@ rescue => e
   nil
 end
 
-# Send changelog email via AWS SES
+# The report as one push: errors first, then to-dos, then what changed.
+#
+# @return [Array(String, String)] title and body (at most 300 characters)
+def changelog_push
+  errors = $state.errors.map { |e| "#{e[:script]}: #{e[:message]}" }
+  todos = $state.alerts.map { |a| a[:message].to_s.strip }
+  # "events: 2 added, 1 removed" for each part of the site that changed
+  changes = $state.changelog.filter_map do |part, kinds|
+    next unless kinds.is_a?(Hash)
+
+    counts = kinds.filter_map { |kind, list| "#{list.length} #{kind}" if list.is_a?(Array) && list.any? }
+    "#{part.to_s.tr('_', ' ')}: #{counts.join(', ')}" if counts.any?
+  end
+  title = if errors.any? then "🚨 Website sync had errors"
+          elsif todos.any? then "📝 Website: something to fix"
+          else "🔄 Website updated"
+          end
+  body = (errors + todos + changes).join("\n")
+  body = "Open the run for the details." if body.empty?
+  [title, body.length > 300 ? "#{body[0, 297]}..." : body]
+end
+
+# Tell David about the sync: a Church Center push with a button to this run,
+# or the full email below if Planning Center refuses the push.
+#
+# @return [Boolean] whether the push was accepted
+def push_changelog
+  # Loaded only now: it sets TZ, which the sync scripts must not inherit
+  require_relative "site_alert"
+  run = ENV["GITHUB_RUN_ID"] ? "https://github.com/#{ENV['GITHUB_REPOSITORY']}/actions/runs/#{ENV['GITHUB_RUN_ID']}" : "https://rol.church"
+  SiteAlert.send_push(*changelog_push, run)
+  puts "INFO: Report pushed to David"
+  true
+rescue StandardError => e
+  puts "WARN: The push was refused (#{e.message}); sending the email instead"
+  false
+end
+
+# Send the report: push first, email through AWS SES as the fallback
 # The scheduled run whose report also carries standing alerts (cron 0 */6:
 # 12:00 UTC = 6 or 7 AM Central)
 ALERT_DIGEST_UTC_HOUR = 12
@@ -502,6 +540,8 @@ def send_changelog_email
     puts "INFO: No changes or errors#{has_alerts ? ' (alerts wait for the daily digest run)' : ''}, skipping email"
     return
   end
+
+  return if push_changelog
 
   # Check for AWS SES configuration
   from_email = ENV["SES_FROM_EMAIL"]

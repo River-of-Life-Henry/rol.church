@@ -70,24 +70,48 @@ class SiteAlertTest < Minitest::Test
 
   def test_who_gets_a_text
     both = A.compose(RUN, [decide(job("prod", "failure", H1)), decide(job("dev", "failure", H1))])
-    assert_includes both[:text], "rol.church and dev.rol.church did NOT update"
+    assert_equal "🚨 rol.church and dev.rol.church did NOT update", both[:subject]
+    assert_equal "https://x/1", both[:link]
     assert_equal 1, both[:text].scan("8 <h1>").length
     assert_includes both[:text], "Fix: Planning Center"
     assert_operator A.split_text(both[:text]).length, :<=, 2
     dev = A.compose(RUN, [decide(job("dev", "failure", H1))])
-    assert dev[:text].start_with?("[DEV] [ROL site] dev.rol.church did NOT update")
-    assert dev[:subject].start_with?("[DEV] ")
+    assert_equal "🚨 [DEV] dev.rol.church did NOT update", dev[:subject]
     refute_includes both[:text], "[DEV]"
     synced = A.compose(RUN, [decide(job("sync", "failure", "ERROR: x", step: A::SYNC_REPORT_STEP))])
     assert synced[:text]
     assert_nil synced[:email]
   end
 
+  # Runs +main+'s sending part with fake channels. @return [Array] what was sent
+  def deliver(push_ok:, email_ok: true)
+    sent = []
+    failed_job = job("prod", "failure", H1) # built here: the fakes run inside SiteAlert
+    fake = { finished_run: ->(_id) { RUN.merge("id" => 1) }, github: ->(*) { { "jobs" => [failed_job] } }, previous_job: ->(*) { nil },
+             job_log: ->(j) { A.clean(j["log"]) },
+             send_push: ->(title, _body, link, *) { push_ok ? sent << [:push, title, link] : raise("down") },
+             send_email: ->(subject, _body) { email_ok ? sent << [:email, subject] : raise("down too") } }
+    fake.each { |name, body| A.singleton_class.send(:alias_method, "real_#{name}", name); A.define_singleton_method(name, &body) }
+    status = 0
+    capture_io { A.main(%w[1 --send]) rescue status = $!.is_a?(SystemExit) ? $!.status : raise }
+    [sent, status]
+  rescue SystemExit => e
+    [sent, e.status]
+  ensure
+    fake.each_key { |name| A.singleton_class.send(:alias_method, name, "real_#{name}") }
+  end
+
+  def test_push_first_email_only_when_refused
+    assert_equal [[[:push, "🚨 rol.church did NOT update", "https://x/1"]], 0], deliver(push_ok: true)
+    assert_equal [[[:email, "🚨 rol.church did NOT update"]], 0], deliver(push_ok: false)
+    assert_equal [[], 1], deliver(push_ok: false, email_ok: false)
+  end
+
   def test_dev_is_told_apart_only_when_its_news_differs
     dev = decide(job("dev", "failure", H1))
     assert_equal 1, A.split_dev([decide(job("prod", "failure", H1)), dev]).length
     fixed = decide(job("prod", "success", ""), job("prod", "failure", H1))
-    assert_equal ["[ROL site] rol.church FIXED: working again", "[DEV] [ROL site] dev.rol.church did NOT update"],
+    assert_equal ["✅ rol.church FIXED: working again", "🚨 [DEV] dev.rol.church did NOT update"],
                  A.split_dev([fixed, dev]).map { |g| A.compose(RUN, g)[:subject] }
     assert_empty A.split_dev([])
   end
