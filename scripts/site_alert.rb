@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 # ==============================================================================
-# Site alerts: a text and an email that say exactly what went wrong
+# Site alerts: a Church Center push that says exactly what went wrong
 # ==============================================================================
 #
 # Purpose:
@@ -13,8 +13,11 @@
 #                synced content (scripts/check-report.mjs)
 #     - FIXED:   it works again after a failure
 #
-#   Texts go through Planning Center People (messaging_campaigns, as in
-#   phonelive/pco-calendar-all-day-check); emails through AWS SES.
+#   Alerts are Church Center pushes (Planning Center People,
+#   church_center_announcements), with a button that opens the run (David,
+#   2027-01-02: no texts, no emails). If Planning Center refuses the push, the
+#   longer email goes out through AWS SES instead, so an outage there can't
+#   hide a problem here.
 #
 # Not a nuisance: the run before it is the memory (nothing is stored). The same
 #   failure alerts once a day, the same warning once. Anything only about
@@ -44,8 +47,11 @@ ENV["TZ"] = "America/Chicago"
 $stdout.sync = true
 
 module SiteAlert
-  # Planning Center person who gets the texts (David Plappert)
-  TEXT_TO = [13_451_237].freeze
+  # Planning Center person who gets the pushes (David Plappert)
+  PUSH_TO = [13_451_237].freeze
+  # Church Center's limits for a push's title and button label
+  TITLE_MAX = 70
+  BUTTON_MAX = 25
   EMAIL_TO = ENV["ALERT_EMAIL"] || "david.plappert@rol.church"
 
   # The sync's last step. When it failed because the deploy failed (DEPLOY_FAILED, printed by
@@ -53,7 +59,7 @@ module SiteAlert
   # never finished is the sync's to tell.
   WAIT_STEP = "Deploy and wait for the result"
   DEPLOY_FAILED = "ERROR: the website did not update"
-  # sync_all.rb already emailed its own report when this step fails: text only
+  # sync_all.rb already pushed its own report when this step fails: no email fallback needed
   SYNC_REPORT_STEP = "Fail run if any sync script failed"
 
   # Job name → [what it is, what a failure means]
@@ -232,7 +238,8 @@ module SiteAlert
     [rest, dev].reject(&:empty?)
   end
 
-  # @return [Hash, nil] :subject, :text, :email (nil = text only)
+  # @return [Hash, nil] :subject (push title), :text (push body), :link, :email
+  #   (sent only if the push is refused; nil = no fallback)
   def compose(run, items, test: false)
     items = items.reject { |i| i.repeat == :today } unless test
     return if items.empty?
@@ -247,22 +254,22 @@ module SiteAlert
                elsif fixed.any? then "#{sites} FIXED: working again"
                else "#{sites} updated, with a warning"
                end
-    subject = "#{mark}[ROL site] #{headline}"
+    icon = failed.any? ? "🚨" : (fixed.any? ? "✅" : "⚠️")
+    subject = "#{icon} #{mark}#{headline}"
 
     problems = main.flat_map(&:problems).uniq
     how = fixes(problems)
 
-    # The text: the actual problem, not "something failed", in as few parts as possible
+    # The push: the actual problem, not "something failed", in as few parts as possible
     # (phones can show the parts out of order). Everything else is in the email.
-    sms = [subject, at]
+    sms = [at]
     sms.concat(failed.map { |i| meaning(i.job, run["name"]) }.uniq) unless deploys
     # A build check names itself; any other error needs its step
     sms << "Step: #{failed.map(&:step).compact.uniq.first(2).map { |s| s.sub(/ \(.*/, '') }.join(', ')}" if failed.any?(&:step) && problems.grep(/ check: /).empty?
     sms.concat(problems.first(3).map { |p| "- #{clip(p, 180)}" })
-    sms << "+#{problems.length - 3} more in the email" if problems.length > 3
+    sms << "+#{problems.length - 3} more in the log" if problems.length > 3
     sms.concat(how.first(2).map { |f| "Fix: #{f}" })
     sms << retries(run, failed) if failed.any?
-    sms << run["html_url"]
 
     email = [headline, "=" * headline.length, "", "When:     #{at} Central", "Workflow: #{run['name']} (run #{run['run_number']})",
              "Why it ran: #{trigger(run)}", "Commit:   #{run['head_sha'].to_s[0, 8]}", "Log:      #{run['html_url']}", ""]
@@ -282,10 +289,10 @@ module SiteAlert
     email << "Sent by .github/workflows/alerts.yml (docs/alerts.md)"
 
     already_emailed = failed.any? && failed.all? { |i| i.step == SYNC_REPORT_STEP }
-    { subject: subject, text: sms.compact.join("\n"), email: (already_emailed ? nil : email.join("\n")) }
+    { subject: subject, text: sms.compact.join("\n"), link: run["html_url"], email: (already_emailed ? nil : email.join("\n")) }
   end
 
-  # Text messages of at most 300 characters (Planning Center), split between lines
+  # Push bodies of at most 300 characters (Planning Center), split between lines
   def split_text(body, max = 300)
     return [body] if body.length <= max
 
@@ -363,17 +370,25 @@ module SiteAlert
 
   # ---- Sending -----------------------------------------------------------------
 
-  def send_text(body)
-    split_text(body).each_with_index do |part, i|
-      sleep 10 if i.positive? # 1 second apart, part 3 arrived before part 2 (2026-12-30)
-      with_retry("Text") do
-        uri = URI("https://api.planningcenteronline.com/people/v2/messaging_campaigns")
+  # Push to David, in numbered parts when it is long. Each part is tried 3
+  # times and must come back with an ID, or this raises.
+  #
+  # @param title [String] cut at TITLE_MAX
+  # @param body [String]
+  # @param link [String] what the button opens
+  # @param button [String] the button's label
+  def send_push(title, body, link, button = "Open the run")
+    # Last part first: Church Center lists the newest on top, so they then read in order
+    split_text(body).reverse.each_with_index do |part, i|
+      sleep 2 if i.positive?
+      with_retry("Push") do
+        uri = URI("https://api.planningcenteronline.com/people/v2/church_center_announcements")
         req = Net::HTTP::Post.new(uri, "Content-Type" => "application/json", "User-Agent" => "site-alert")
         req.basic_auth(ENV.fetch("ROL_PLANNING_CENTER_CLIENT_ID"), ENV.fetch("ROL_PLANNING_CENTER_SECRET"))
-        req.body = JSON.generate(data: { attributes: { body: part, recipient_ids: TEXT_TO } })
+        req.body = JSON.generate(data: { attributes: { title: title[0, TITLE_MAX], body: part, recipient_ids: PUSH_TO, link: link, link_text: button[0, BUTTON_MAX], auto_read_time: "1_week" } })
         res = http(uri, req)
         raise "Planning Center said #{res.code}: #{res.body.to_s[0, 200]}" unless res.is_a?(Net::HTTPSuccess)
-        raise "Planning Center gave no campaign id" unless JSON.parse(res.body).dig("data", "id")
+        raise "Planning Center gave no announcement id" unless JSON.parse(res.body).dig("data", "id")
       end
     end
   end
@@ -424,20 +439,24 @@ module SiteAlert
       return
     end
 
-    alerts.each { |alert| puts "", "TEXT", alert[:text], "", "EMAIL#{' (none: the sync already emailed its report)' unless alert[:email]}", alert[:subject], alert[:email].to_s }
+    alerts.each { |alert| puts "", "PUSH", alert[:subject], alert[:text], "Button: #{alert[:link]}", "", "EMAIL, only if the push is refused#{' (none)' unless alert[:email]}", alert[:email].to_s }
     return puts("", "Not sent (no --send)") unless sending
 
-    # One channel failing must not stop the other; either failing turns this run red
+    # Push first; the email is the fallback. This run goes red only when an
+    # alert reached David neither way, and GitHub then emails about that.
     broken = []
-    deliveries = alerts.flat_map do |a|
-      [["text", -> { send_text(a[:text]) }], (["email", -> { send_email(a[:subject], a[:email]) }] if a[:email])].compact
-    end
-    deliveries.each do |name, deliver|
-      deliver.call
-      puts "SENT: #{name}"
+    alerts.each do |a|
+      send_push(a[:subject], a[:text], a[:link])
+      puts "SENT: push"
     rescue StandardError => e
-      broken << name
-      puts "::error::The #{name} was not sent: #{e.message.to_s.lines.first.to_s.strip}"
+      puts "::warning::The push was refused (#{e.message.to_s.lines.first.to_s.strip}); trying email"
+      begin
+        send_email(a[:subject], a[:email] || a[:text])
+        puts "SENT: email"
+      rescue StandardError => e2
+        broken << a[:subject]
+        puts "::error::The alert was not sent: #{e2.message.to_s.lines.first.to_s.strip}"
+      end
     end
     exit 1 if broken.any?
   end

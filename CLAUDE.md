@@ -284,9 +284,9 @@ Bugsnag is integrated across all components of the system.
 - **Concurrency:** Cancel queued runs if new one triggered (keep running one)
 - **Retry logic:** Up to 3 attempts for git push conflicts
 
-### alerts.yml - Texts and emails when something breaks
+### alerts.yml - A push when something breaks
 - **Triggers:** after every run of the workflows in its list (**add new workflows there**)
-- **What it does:** `scripts/site_alert.rb` texts (Planning Center) and emails David what failed, the
+- **What it does:** `scripts/site_alert.rb` pushes to David (Church Center; email only if refused) what failed, the
   exact error and the fix; also warnings about synced content, and "fixed". Docs: `docs/alerts.md`
 - **Content never blocks a deploy:** build checks report through `scripts/check-report.mjs`
   (`blocking` / `problems` / `notices`); use it in every new check
