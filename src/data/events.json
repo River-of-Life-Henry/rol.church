@@ -1,31 +1,6 @@
 {
-  "updated_at": "2027-01-01T00:08:44-06:00",
+  "updated_at": "2027-01-01T23:35:44-06:00",
   "events": [
-    {
-      "id": "206257495",
-      "name": "Chillicothe Life Group",
-      "slug": "chillicothe-life-group",
-      "description": "<div>\n  Life Group Meeting\n</div>",
-      "summary": null,
-      "startsAt": "2026-10-04T00:00:00-05:00",
-      "endsAt": "2026-10-04T23:59:59-05:00",
-      "location": "Chillicothe, IL",
-      "allDay": true,
-      "tags": [
-        "David-Import-2026"
-      ],
-      "groups": [
-        {
-          "id": "2895651",
-          "name": "All Church Events"
-        }
-      ],
-      "featured": false,
-      "imageUrl": null,
-      "registrationUrl": null,
-      "registrationPrice": null,
-      "createdAt": "2025-11-20T20:10:26-06:00"
-    },
     {
       "id": "169015532",
       "name": "Music Practice",
